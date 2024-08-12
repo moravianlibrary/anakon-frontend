@@ -1,0 +1,160 @@
+@import './../../../../variables';
+
+.content {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - $header-height);
+    overflow: auto;
+
+    .selection-bar {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: $gap-2;
+        background-color: $primary-color-200;
+
+        .left {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: $gap-1;
+        }
+
+        .right {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: $gap-3;
+
+            .link {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-1;
+                align-items: center;
+                cursor: pointer;
+            }
+        }
+    }
+
+    .container {
+
+        width: max-content;
+
+        .search,
+        .formatting {
+            display: flex;
+            flex-direction: column;
+            padding: $gap-2;
+
+        }
+
+        .search {
+            .title-container {
+                margin-left: 110px;
+            }
+
+            .rows {
+                display: flex;
+                flex-direction: column;
+                padding: $gap-2 0;
+
+                .row {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    gap: $gap-2;
+
+                    input {
+                        height: 32px;
+                        border-radius: $border-radius;
+                        border: $text-color-900 1px solid;
+                        min-width: 300px;
+                        outline: none;
+
+                        &:focus {
+                            border: $text-color-900 2px solid;
+                        }
+                    }
+
+                    .material-symbols-outlined {
+                        color: $text-color-400;
+                    }
+                }
+            }
+
+            .add-row {
+                display: flex;
+                flex-direction: row;
+                cursor: pointer;
+                align-items: center;
+                color: $text-color-800;
+                margin-left: 110px;
+
+                &:hover {
+                    color: $text-color-900;
+                }
+            }
+        }
+
+        .formatting {
+            margin-left: 110px;
+
+            .check-field {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: $gap-1;
+                font-size: $font-size-100;
+                padding: $gap-1 0;
+            }
+
+            .row {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: $gap-2;
+            }
+        }
+
+        .title-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+
+            .left {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: $gap-1;
+
+                .title {
+                    font-size: $font-size-400;
+                }
+            }
+
+            .check-field {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: $gap-1;
+                font-size: $font-size-100;
+            }
+        }
+
+        .action-btns {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: end;
+            padding: $gap-2;
+            gap: $gap-1;
+
+            .btn {
+                font-weight: 600;
+            }
+        }
+    }
+
+}

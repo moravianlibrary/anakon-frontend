@@ -1,0 +1,11 @@
+@import './../variables';
+
+.content {
+    display: flex;
+    flex-direction: column;
+
+    .header {
+        height: $header-height;
+        width: 100%;
+    }
+}

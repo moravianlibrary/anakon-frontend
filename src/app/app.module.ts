@@ -1,0 +1,28 @@
+import { NgModule } from "@angular/core";
+import { AppComponent } from "./app.component";
+import { HeaderComponent } from "./components/header/header.component";
+import { BrowserModule } from "@angular/platform-browser";
+import { HttpClientModule } from "@angular/common/http";
+import { FormsModule } from "@angular/forms";
+import { AppRoutingModule } from "./app-routing.module";
+import { MarcSearchComponent } from './components/marc/marc-search/marc-search.component';
+import { MarcComponent } from './components/marc/marc.component';
+
+@NgModule({
+    declarations: [
+        AppComponent,
+        HeaderComponent,
+        MarcSearchComponent,
+        MarcComponent
+    ],
+    imports: [
+        BrowserModule,
+        AppRoutingModule,
+        HttpClientModule,
+        FormsModule
+    ],
+    providers: [
+    ],
+    bootstrap: [AppComponent],
+})
+export class AppModule { }

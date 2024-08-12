@@ -1,1 +1,102 @@
-/* You can add global styles to this file, and also import other style files */
+@import './variables';
+
+html {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+}
+
+*,
+*:before,
+*:after {
+    -webkit-box-sizing: inherit;
+    -moz-box-sizing: inherit;
+    box-sizing: inherit;
+}
+
+html {
+    font-size: 62.5%;
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    height: 100%;
+}
+
+body {
+    height: 100%;
+    margin: 0;
+    background: #ffffff;
+    font-size: $font-size-200;
+    color: $text-color-900;
+}
+
+.btn {
+    cursor: pointer;
+    padding: $gap-1 $gap-2;
+    border-radius: $border-radius;
+    border: $text-color-900 1px solid;
+    font-size: $font-size-200;
+    background-color: transparent;
+
+    &.primary-color {
+        border: $primary-color-800 1px solid;
+        background-color: $primary-color-800;
+        color: $text-color-0;
+    }
+
+    &.secondary-color {
+        border: $secondary-color-400 1px solid;
+        background-color: $secondary-color-400;
+        color: $text-color-0;
+    }
+
+    &:hover {
+        background-color: $background-color-50;
+
+        &.primary-color {
+            border: $primary-color-900 1px solid;
+            background-color: $primary-color-900;
+        }
+
+        &.secondary-color {
+            border: $secondary-color-800 1px solid;
+            background-color: $secondary-color-800;
+        }
+    }
+}
+
+/* FONTS */
+.poppins-extralight {
+    font-weight: 200;
+}
+
+.poppins-regular {
+    font-weight: 400;
+}
+
+.poppins-medium {
+    font-weight: 500;
+}
+
+.poppins-semibold {
+    font-weight: 600;
+}
+
+.poppins-bold {
+    font-weight: 700;
+}
+
+/* ICONS */
+.material-symbols-outlined {
+    font-variation-settings:
+        'FILL' 0,
+        'wght' 300,
+        'GRAD' 0,
+        'opsz' 20
+}
+
+.material-symbols-outlined {
+    height: $font-size-400;
+    width: $font-size-400;
+    font-size: $font-size-400;
+}

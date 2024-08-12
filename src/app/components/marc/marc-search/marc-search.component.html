@@ -1,0 +1,140 @@
+<div class="content">
+    <div class="selection-bar">
+        <div class="left">
+            <button class="btn">
+                MZK
+            </button>
+            <button class="btn">
+                03
+            </button>
+        </div>
+        <div class="right">
+            <div class="link">
+                <span class="material-symbols-outlined">
+                    favorite
+                </span>
+                <div class="text">
+                    Šablony
+                </div>
+            </div>
+            <div class="link">
+                <span class="material-symbols-outlined">
+                    bookmark
+                </span>
+                <div class="text">
+                    Uložené
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="advanced-search">
+            <div class="search">
+
+                <div class="title-container">
+                    <div class="left">
+                        <div class="title">
+                            Vyhledávání
+                        </div>
+                        <span class="material-symbols-outlined">
+                            replay
+                        </span>
+                    </div>
+                    <div class="check-field">
+                        <span class="material-symbols-outlined">
+                            check_box_outline_blank
+                        </span>
+                        <div class="text">
+                            ruční zadávání polí
+                        </div>
+                    </div>
+                </div>
+                <div class="rows">
+                    <div class="row" *ngFor="let rule of rules">
+                        <span class="material-symbols-outlined">
+                            drag_indicator
+                        </span>
+                        <button class="btn">
+                            {{rule.operator}}
+                        </button>
+                        <button class="btn">
+                            {{rule.what}}
+                        </button>
+                        <span>z</span>
+                        <button class="btn">
+                            {{rule.where}}
+                        </button>
+                        <button class="btn">
+                            {{rule.does}}
+                        </button>
+                        <input type="text">
+                        <span class="material-symbols-outlined">
+                            close
+                        </span>
+                    </div>
+                </div>
+
+                <div class="add-row">
+                    <span class="material-symbols-outlined">
+                        add
+                    </span>
+                    <span>
+                        přidat řádek
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="formatting">
+                <div class="title-container">
+                    <div class="left">
+                        <div class="title">
+                            Formátování výstupu
+                        </div>
+                        <span class="material-symbols-outlined">
+                            replay
+                        </span>
+                    </div>
+                    <div class="check-field">
+                        <span class="material-symbols-outlined">
+                            check_box_outline_blank
+                        </span>
+                        <div class="text">
+                            ruční zadávání polí
+                        </div>
+                    </div>
+                </div>
+                <div class="check-field">
+                    <span class="material-symbols-outlined">
+                        check_box_outline_blank
+                    </span>
+                    <div class="text">
+                        ruční zadávání polí
+                    </div>
+                </div>
+                <div class="row">
+                    <button class="btn">
+                        Všechna pole
+                    </button>
+                    <button class="btn">
+                        první výskyt
+                    </button>
+                    <button class="btn">
+                        obsah
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+        <div class="action-btns">
+            <button class="btn">
+                Uložit
+            </button>
+            <button class="btn secondary-color">
+                Hledat
+            </button>
+        </div>
+    </div>
+
+</div>
