@@ -1,12 +1,14 @@
 <div class="content">
     <div class="selection-bar">
         <div class="left">
-            <button class="btn">
-                MZK
-            </button>
-            <button class="btn">
-                03
-            </button>
+
+            <app-dropdown id="library" [title]="'MZK'" [items]="['MZK', 'MZK1']"
+                (selectionChange)="onLibraryChange($event)">
+            </app-dropdown>
+
+            <app-dropdown id="base" [title]="'03'" [items]="['03', '01']" (selectionChange)="onBaseChange($event)">
+            </app-dropdown>
+
         </div>
         <div class="right">
             <div class="link">
@@ -40,9 +42,12 @@
                             replay
                         </span>
                     </div>
-                    <div class="check-field">
-                        <span class="material-symbols-outlined">
+                    <div class="check-field" (click)="toggleSearchByFieldNumber()">
+                        <span *ngIf="!searchByFieldNumber" class="material-symbols-outlined">
                             check_box_outline_blank
+                        </span>
+                        <span *ngIf="searchByFieldNumber" class="material-symbols-outlined">
+                            check_box
                         </span>
                         <div class="text">
                             ruční zadávání polí
@@ -54,27 +59,32 @@
                         <span class="material-symbols-outlined">
                             drag_indicator
                         </span>
-                        <button class="btn">
-                            {{rule.operator}}
-                        </button>
-                        <button class="btn">
-                            {{rule.what}}
-                        </button>
+                        <app-dropdown id="operator + {{rule.id}}" [title]="rule.operator"
+                            [items]="[rule.operator, rule.operator + '1']" (selectionChange)="onOperatorChange($event)">
+                        </app-dropdown>
+
+                        <app-dropdown id="what + {{rule.id}}" [title]="rule.what" [items]="[rule.what, rule.what + '1']"
+                            (selectionChange)="onWhatChange($event)">
+                        </app-dropdown>
+
                         <span>z</span>
-                        <button class="btn">
-                            {{rule.where}}
-                        </button>
-                        <button class="btn">
-                            {{rule.does}}
-                        </button>
+
+                        <app-dropdown id="where + {{rule.id}}" [title]="rule.where"
+                            [items]="[rule.where, rule.where + '1']" (selectionChange)="onWhereChange($event)">
+                        </app-dropdown>
+
+                        <app-dropdown id="does + {{rule.id}}" [title]="rule.does" [items]="[rule.does, rule.does + '1']"
+                            (selectionChange)="onDoesChange($event)">
+                        </app-dropdown>
+
                         <input type="text">
-                        <span class="material-symbols-outlined">
+                        <span class="material-symbols-outlined" (click)="removeRowClicked(rule.id)">
                             close
                         </span>
                     </div>
                 </div>
 
-                <div class="add-row">
+                <div class="add-row" (click)="addRowClicked()">
                     <span class="material-symbols-outlined">
                         add
                     </span>
@@ -95,33 +105,39 @@
                             replay
                         </span>
                     </div>
-                    <div class="check-field">
-                        <span class="material-symbols-outlined">
+                    <div class="check-field" (click)="toggleFormatByFieldNumber()">
+                        <span *ngIf="!formatByFieldNumber" class="material-symbols-outlined">
                             check_box_outline_blank
+                        </span>
+                        <span *ngIf="formatByFieldNumber" class="material-symbols-outlined">
+                            check_box
                         </span>
                         <div class="text">
                             ruční zadávání polí
                         </div>
                     </div>
                 </div>
-                <div class="check-field">
-                    <span class="material-symbols-outlined">
+                <div class="check-field" (click)="toggleDowloadCSV()">
+                    <span *ngIf="!dowloadCSV" class="material-symbols-outlined">
                         check_box_outline_blank
                     </span>
+                    <span *ngIf="dowloadCSV" class="material-symbols-outlined">
+                        check_box
+                    </span>
                     <div class="text">
-                        ruční zadávání polí
+                        stáhnout jako csv
                     </div>
                 </div>
                 <div class="row">
-                    <button class="btn">
-                        Všechna pole
-                    </button>
-                    <button class="btn">
-                        první výskyt
-                    </button>
-                    <button class="btn">
-                        obsah
-                    </button>
+                    <app-dropdown id="format-field" [title]="'Všechna pole'" [items]="['Všechna pole', 'Všechna pole1']"
+                        (selectionChange)="onFormatFieldChange($event)">
+                    </app-dropdown>
+                    <app-dropdown id="format-second" [title]="'první výskyt'"
+                        [items]="['první výskyt', 'první výskyt1']" (selectionChange)="onFormatSecondChange($event)">
+                    </app-dropdown>
+                    <app-dropdown id="format-third" [title]="'obsah'" [items]="['obsah', 'obsah1']"
+                        (selectionChange)="onFormatThirdChange($event)">
+                    </app-dropdown>
                 </div>
 
             </div>

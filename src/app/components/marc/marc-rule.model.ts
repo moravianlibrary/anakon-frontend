@@ -1,4 +1,5 @@
-export class MARCRule {
+export interface MARCRule {
+    id: string;
     operator: string;
     what: string;
     where: string;

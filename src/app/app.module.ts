@@ -7,13 +7,15 @@ import { FormsModule } from "@angular/forms";
 import { AppRoutingModule } from "./app-routing.module";
 import { MarcSearchComponent } from './components/marc/marc-search/marc-search.component';
 import { MarcComponent } from './components/marc/marc.component';
+import { DropdownComponent } from './components/shared/dropdown/dropdown.component';
 
 @NgModule({
     declarations: [
         AppComponent,
         HeaderComponent,
         MarcSearchComponent,
-        MarcComponent
+        MarcComponent,
+        DropdownComponent
     ],
     imports: [
         BrowserModule,

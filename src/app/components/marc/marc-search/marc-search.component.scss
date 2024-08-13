@@ -38,15 +38,34 @@
     }
 
     .container {
-
+        min-width: 800px;
         width: max-content;
 
         .search,
         .formatting {
             display: flex;
             flex-direction: column;
-            padding: $gap-2;
+            padding: $gap-3 $gap-2;
 
+        }
+
+        .check-field {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+            width: max-content;
+            gap: $gap;
+            font-size: $font-size-100;
+            color: $text-color-800;
+            cursor: pointer;
+
+            &:hover {
+                color: $text-color-900;
+
+                .material-symbols-outlined {
+                    color: $text-color-900;
+                }
+            }
         }
 
         .search {
@@ -58,11 +77,13 @@
                 display: flex;
                 flex-direction: column;
                 padding: $gap-2 0;
+                gap: $gap-2;
 
                 .row {
                     display: flex;
                     flex-direction: row;
                     align-items: center;
+                    justify-content: space-between;
                     gap: $gap-2;
 
                     input {
@@ -77,9 +98,7 @@
                         }
                     }
 
-                    .material-symbols-outlined {
-                        color: $text-color-400;
-                    }
+
                 }
             }
 
@@ -90,9 +109,14 @@
                 align-items: center;
                 color: $text-color-800;
                 margin-left: 110px;
+                width: max-content;
 
                 &:hover {
                     color: $text-color-900;
+
+                    .material-symbols-outlined {
+                        color: $text-color-900;
+                    }
                 }
             }
         }
@@ -101,11 +125,6 @@
             margin-left: 110px;
 
             .check-field {
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                gap: $gap-1;
-                font-size: $font-size-100;
                 padding: $gap-1 0;
             }
 
@@ -133,14 +152,6 @@
                     font-size: $font-size-400;
                 }
             }
-
-            .check-field {
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                gap: $gap-1;
-                font-size: $font-size-100;
-            }
         }
 
         .action-btns {
@@ -153,8 +164,18 @@
 
             .btn {
                 font-weight: 600;
+
             }
         }
     }
 
+}
+
+.material-symbols-outlined {
+    color: $text-color-400;
+    cursor: pointer;
+
+    &:hover {
+        color: $text-color-900;
+    }
 }

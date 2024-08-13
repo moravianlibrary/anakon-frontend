@@ -1,0 +1,6 @@
+<div (click)="toggleDropdown()" class="dropdown">
+    <button class="btn">{{ title }}</button>
+    <ul *ngIf="isOpen">
+        <li *ngFor="let item of items" (click)="selectItem(item, $event)">{{ item }}</li>
+    </ul>
+</div>
