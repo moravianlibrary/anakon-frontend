@@ -54,92 +54,61 @@
                         </div>
                     </div>
                 </div>
-                <div class="rows">
-                    <div class="row" *ngFor="let rule of rules">
-                        <span class="material-symbols-outlined">
-                            drag_indicator
-                        </span>
-                        <app-dropdown id="operator + {{rule.id}}" [title]="rule.operator"
-                            [items]="[rule.operator, rule.operator + '1']" (selectionChange)="onOperatorChange($event)">
-                        </app-dropdown>
+                <div class="groups">
 
-                        <app-dropdown id="what + {{rule.id}}" [title]="rule.what" [items]="[rule.what, rule.what + '1']"
-                            (selectionChange)="onWhatChange($event)">
-                        </app-dropdown>
-
-                        <span>z</span>
-
-                        <app-dropdown id="where + {{rule.id}}" [title]="rule.where"
-                            [items]="[rule.where, rule.where + '1']" (selectionChange)="onWhereChange($event)">
-                        </app-dropdown>
-
-                        <app-dropdown id="does + {{rule.id}}" [title]="rule.does" [items]="[rule.does, rule.does + '1']"
-                            (selectionChange)="onDoesChange($event)">
-                        </app-dropdown>
-
-                        <input type="text">
-                        <span class="material-symbols-outlined" (click)="removeRowClicked(rule.id)">
+                    <div class="group-container" *ngFor="let group of groups">
+                        <span class="material-symbols-outlined icon" (click)="removeGroupClicked(group.id)">
                             close
                         </span>
-                    </div>
-                </div>
 
-                <div class="add-row" (click)="addRowClicked()">
-                    <span class="material-symbols-outlined">
-                        add
-                    </span>
-                    <span>
-                        přidat řádek
-                    </span>
-                </div>
+                        <div class="group">
+                            <div class="rows">
+                                <div class="row" *ngFor="let rule of group.rules">
 
-            </div>
+                                    <span class="material-symbols-outlined icon"
+                                        (click)="removeRowClicked(group.id ,rule.id)">
+                                        close
+                                    </span>
+                                    <!-- <app-dropdown id="what + {{rule.id}}" [title]="rule.quantifier"
+                                        [items]="marcSearchService.quantifierValues"
+                                        (selectionChange)="onWhatChange($event)">
+                                    </app-dropdown> -->
+                                    <span>Alespoň jedno</span>
+                                    <span>pole z</span>
 
-            <div class="formatting">
-                <div class="title-container">
-                    <div class="left">
-                        <div class="title">
-                            Formátování výstupu
+                                    <app-dropdown id="where + {{rule.id}}" [title]="rule.field"
+                                        [items]="[rule.field, rule.field + '1']"
+                                        (selectionChange)="onWhereChange($event)" [isCompleterDropdown]="true">
+                                    </app-dropdown>
+
+                                    <app-dropdown id="does + {{rule.id}}" [title]="rule.comparison"
+                                        [positiveItems]="marcSearchService.comparisonValuesPositive"
+                                        [negativeItems]="marcSearchService.comparisonValuesNegative"
+                                        [dualColumns]="true" (selectionChange)="onDoesChange($event)">
+                                    </app-dropdown>
+
+                                    <input type="text">
+
+                                </div>
+                                <div class="row">
+                                    <div class="add-btn" (click)="addRowClicked(group.id)">
+                                        <span class="material-symbols-outlined">
+                                            add
+                                        </span>
+                                    </div>
+
+                                </div>
+                            </div>
                         </div>
+
+
+                    </div>
+                    <div class="add-group-btn" (click)="addGroupClicked()">
                         <span class="material-symbols-outlined">
-                            replay
+                            add
                         </span>
                     </div>
-                    <div class="check-field" (click)="toggleFormatByFieldNumber()">
-                        <span *ngIf="!formatByFieldNumber" class="material-symbols-outlined">
-                            check_box_outline_blank
-                        </span>
-                        <span *ngIf="formatByFieldNumber" class="material-symbols-outlined">
-                            check_box
-                        </span>
-                        <div class="text">
-                            ruční zadávání polí
-                        </div>
-                    </div>
                 </div>
-                <div class="check-field" (click)="toggleDowloadCSV()">
-                    <span *ngIf="!dowloadCSV" class="material-symbols-outlined">
-                        check_box_outline_blank
-                    </span>
-                    <span *ngIf="dowloadCSV" class="material-symbols-outlined">
-                        check_box
-                    </span>
-                    <div class="text">
-                        stáhnout jako csv
-                    </div>
-                </div>
-                <div class="row">
-                    <app-dropdown id="format-field" [title]="'Všechna pole'" [items]="['Všechna pole', 'Všechna pole1']"
-                        (selectionChange)="onFormatFieldChange($event)">
-                    </app-dropdown>
-                    <app-dropdown id="format-second" [title]="'první výskyt'"
-                        [items]="['první výskyt', 'první výskyt1']" (selectionChange)="onFormatSecondChange($event)">
-                    </app-dropdown>
-                    <app-dropdown id="format-third" [title]="'obsah'" [items]="['obsah', 'obsah1']"
-                        (selectionChange)="onFormatThirdChange($event)">
-                    </app-dropdown>
-                </div>
-
             </div>
 
         </div>

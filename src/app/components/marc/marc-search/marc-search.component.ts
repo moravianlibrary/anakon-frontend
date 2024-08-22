@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { MARCRule } from '../marc-rule.model';
+import { MARCGroup, MARCRule } from '../../../models/marc-rule.model';
+import { MarcSearchService } from '../../../services/marc-search.service';
 
 @Component({
   selector: 'app-marc-search',
@@ -12,18 +13,28 @@ export class MarcSearchComponent {
   formatByFieldNumber: boolean = false;
   dowloadCSV: boolean = false;
 
-  private idCounter = 0;
+  private idRuleCounter = 0;
+  private idGroupCounter = 0;
 
-  rules: MARCRule[] = [
+  groups: MARCGroup[] = [
     {
-      id: this.generateUniqueId(),
-      operator: 'AND',
-      what: 'Alespoň jedno pole',
-      where: 'všechna pole',
-      does: 'obsahuje',
-      input: ''
+      id: this.generateGroupUniqueId(),
+      rules: [
+        {
+          id: this.generateRuleUniqueId(),
+          quantifier: 'Alespoň jedno',
+          field: 'všechna pole',
+          comparison: 'obsahuje',
+          input: ''
+        }
+      ],
+      operator: 'AND'
     }
   ];
+
+  constructor(
+    public marcSearchService: MarcSearchService
+  ) { }
 
   toggleSearchByFieldNumber() {
     this.searchByFieldNumber = !this.searchByFieldNumber;
@@ -37,25 +48,59 @@ export class MarcSearchComponent {
     this.dowloadCSV = !this.dowloadCSV;
   }
 
-  addRowClicked() {
+  addRowClicked(groupId: string) {
     const newRule: MARCRule = {
-      id: this.generateUniqueId(),
-      operator: 'AND',
-      what: 'Alespoň jedno pole',
-      where: 'všechna pole',
-      does: 'začíná na',
+      id: this.generateRuleUniqueId(),
+      quantifier: 'Alespoň jedno',
+      field: 'všechna pole',
+      comparison: 'obsahuje',
       input: ''
     };
-    this.rules.push(newRule);
+
+    const group = this.groups.find(group => group.id === groupId);
+    if (group) {
+      group.rules.push(newRule);
+    }
   }
 
-  private generateUniqueId(): string {
-    this.idCounter++;
-    return `rule-${this.idCounter}`;
+  removeRowClicked(groupId: string, ruleId: string) {
+    const group = this.groups.find(group => group.id === groupId);
+    if (group) {
+      group.rules = group.rules.filter(rule => rule.id !== ruleId);
+    }
   }
 
-  removeRowClicked(ruleId: string) {
-    this.rules = this.rules.filter(rule => rule.id !== ruleId);
+  addGroupClicked() {
+    const newGroup: MARCGroup = {
+      id: this.generateGroupUniqueId(),
+      rules: [],
+      operator: 'AND'
+    };
+
+    const newRule: MARCRule = {
+      id: this.generateRuleUniqueId(),
+      quantifier: 'Alespoň jedno',
+      field: 'všechna pole',
+      comparison: 'obsahuje',
+      input: ''
+    };
+
+    newGroup.rules.push(newRule);
+    this.groups.push(newGroup);
+  }
+
+  removeGroupClicked(groupId: string) {
+    this.groups = this.groups.filter(group => group.id !== groupId);
+  }
+
+  private generateRuleUniqueId(): string {
+    this.idRuleCounter++;
+    return `rule-${this.idRuleCounter}`;
+  }
+
+  private generateGroupUniqueId(): string {
+    this.idGroupCounter++;
+    return `group-${this.idGroupCounter}`;
   }
 
   onOperatorChange(value: string) { }

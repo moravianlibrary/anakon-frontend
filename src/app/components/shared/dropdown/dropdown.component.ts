@@ -1,6 +1,7 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
+import { Field } from '../../../models/field.model';
 
 @Component({
   selector: 'app-dropdown',
@@ -8,13 +9,22 @@ import { DropdownService } from '../../../services/dropdown.service';
   styleUrl: './dropdown.component.scss'
 })
 export class DropdownComponent implements OnInit, OnDestroy {
-  @Input() title: string = 'Default Title';
-  @Input() items: string[] = ['Item 1', 'Item 2', 'Item 3'];
   @Input() id!: string;
-  @Output() selectionChange = new EventEmitter<string>();
+  @Input() title: string = 'Default Title';
+  @Input() items: string[] | Field[] = [];
+  @Input() positiveItems: string[] = [];
+  @Input() negativeItems: string[] = [];
+  @Input() isComparisonDropdown: boolean = false;
+  @Input() isCompleterDropdown: boolean = false;
+  @Input() dualColumns: boolean = false;
+  @Output() selectionChange = new EventEmitter<any>();
+
+  @ViewChild('inputField') inputField: ElementRef;
 
   isOpen: boolean = false;
-  selectedValue?: string;
+  filteredItems: any[] = [];
+  searchText: string = '';
+
   private subscription!: Subscription;
 
   constructor(
@@ -24,35 +34,63 @@ export class DropdownComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
+      if (this.isOpen) {
+        this.searchText = '';
+        this.filterItems();
+      }
     });
+    this.filteredItems = this.items;
   }
 
-  ngOnDestroy() {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-  }
+  toggleDropdown(event: Event) {
+    event.stopPropagation();
 
-  toggleDropdown() {
     if (!this.isOpen) {
       this.dropdownService.openDropdown(this.id);
+
+      if (this.isCompleterDropdown) {
+        setTimeout(() => {
+          this.inputField?.nativeElement.focus();
+        }, 0);
+      }
+
     } else {
       this.dropdownService.closeDropdown(this.id);
     }
   }
 
-  selectItem(item: string, event: Event) {
+  filterItems() {
+    if (typeof this.items[0] === 'string') {
+      this.filteredItems = (this.items as string[]).filter(item => item.toLowerCase().includes(this.searchText.toLowerCase()));
+    } else if (typeof this.items[0] === 'object') {
+      this.filteredItems = (this.items as Field[]).filter(field =>
+        field.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
+        field.subfields.some(subfield => subfield.name.toLowerCase().includes(this.searchText.toLowerCase()))
+      );
+    }
+  }
+
+  selectItem(item: any, event: Event) {
     event.stopPropagation();
-    this.selectedValue = item;
-    this.title = this.selectedValue;
     this.selectionChange.emit(item);
+    this.title = item;
     this.isOpen = false;
+    this.searchText = '';
+    this.filteredItems = this.items;
   }
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
-    if (this.isOpen && !this.elementRef.nativeElement.contains(event.target)) {
+    const clickedInside = this.elementRef.nativeElement.contains(event.target);
+
+    if (!clickedInside && this.isOpen && !(event.target as HTMLElement).closest('.dropdown')) {
       this.isOpen = false;
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
     }
   }
 }
