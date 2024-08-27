@@ -1,6 +1,6 @@
 export interface Field {
     name: string;
-    designation: string;
+    code: string;
     subfields: Subfield[];
 }
 

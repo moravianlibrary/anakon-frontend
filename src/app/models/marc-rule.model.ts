@@ -1,14 +1,23 @@
 export interface MARCRule {
     id: string;
     quantifier: string;
-    field: string;
+    field: MARCField;
     comparison: string;
     input: string;
+}
+
+export interface MARCField {
+    code: string;
+    name: string;
 }
 
 export interface MARCGroup {
     id: string;
     rules: MARCRule[];
-    operator: 'AND' | 'OR';
+    operator: 'AND' | 'OR' | undefined;
 }
 
+export interface MARCQuery {
+    groups: MARCGroup[];
+    operator: 'AND' | 'OR' | undefined;
+}

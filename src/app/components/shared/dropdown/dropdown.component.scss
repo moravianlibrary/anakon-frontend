@@ -49,7 +49,7 @@
                 }
             }
 
-            li {
+            .hover-item {
                 padding: $gap-1 $gap-2;
                 border-radius: $border-radius;
                 cursor: pointer;
@@ -58,7 +58,24 @@
                     background-color: $background-color-50;
                 }
 
+                &.field {
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: space-between;
+                    gap: $gap-4;
+                }
 
+                &.padding-left {
+                    padding-left: $gap-3;
+                }
+
+                .code {
+                    color: $text-color-800;
+                }
+            }
+
+            .border {
+                border-top: 1px $background-color-200 solid;
             }
         }
 

@@ -1,0 +1,30 @@
+<div class="results">
+    <div *ngIf="this.marcSearchService.showResults" class="results-count">
+        <h3>Výsledků celkem: {{this.marcSearchService.results.length}}</h3>
+    </div>
+    <div *ngIf="marcSearchService.results.length && this.marcSearchService.showResults">
+        <div class="result" *ngFor="let result of marcSearchService.results; let i = index">
+            <ul class="list">
+                <li *ngFor="let fullFieldCode of marcSearchService.searchFields">
+                    <strong>{{ fullFieldCode }}:</strong>
+                    <span>
+                        {{ result._source?.['df_' + fullFieldCode.split('$')[0]]?.[fullFieldCode.split('$')[1]] ||
+                        'Nenalezeno' }}
+                    </span>
+                </li>
+            </ul>
+
+            <div class="show-json">
+                <span (click)="toggleDetails(result)">
+                    <span *ngIf="!result.showDetails" class="material-symbols-outlined">add</span>
+                    <span *ngIf="result.showDetails" class="material-symbols-outlined">remove</span>
+                </span>
+            </div>
+
+            <div *ngIf="result.showDetails">
+                <h3>Celý záznam:</h3>
+                <pre>{{ result | json }}</pre>
+            </div>
+        </div>
+    </div>
+</div>

@@ -2,11 +2,12 @@
     <div class="selection-bar">
         <div class="left">
 
-            <app-dropdown id="library" [title]="'MZK'" [items]="['MZK', 'MZK1']"
+            <app-dropdown id="library" [title]="library" [items]="marcSearchService.libraries"
                 (selectionChange)="onLibraryChange($event)">
             </app-dropdown>
 
-            <app-dropdown id="base" [title]="'03'" [items]="['03', '01']" (selectionChange)="onBaseChange($event)">
+            <app-dropdown id="base" [title]="base" [items]="marcSearchService.bases"
+                (selectionChange)="onBaseChange($event)">
             </app-dropdown>
 
         </div>
@@ -54,72 +55,79 @@
                         </div>
                     </div>
                 </div>
-                <div class="groups">
+                <div class="query">
 
-                    <div class="group-container" *ngFor="let group of groups">
-                        <span class="material-symbols-outlined icon" (click)="removeGroupClicked(group.id)">
-                            close
-                        </span>
+                    <div class="groups">
+                        <div class="group-container" *ngFor="let group of query.groups">
+                            <span class="material-symbols-outlined icon" (click)="removeGroupClicked(group.id)">
+                                close
+                            </span>
 
-                        <div class="group">
-                            <div class="rows">
-                                <div class="row" *ngFor="let rule of group.rules">
+                            <div class="group">
+                                <div class="rows">
+                                    <div class="row" *ngFor="let rule of group.rules">
 
-                                    <span class="material-symbols-outlined icon"
-                                        (click)="removeRowClicked(group.id ,rule.id)">
-                                        close
-                                    </span>
-                                    <!-- <app-dropdown id="what + {{rule.id}}" [title]="rule.quantifier"
-                                        [items]="marcSearchService.quantifierValues"
-                                        (selectionChange)="onWhatChange($event)">
-                                    </app-dropdown> -->
-                                    <span>Alespoň jedno</span>
-                                    <span>pole z</span>
-
-                                    <app-dropdown id="where + {{rule.id}}" [title]="rule.field"
-                                        [items]="[rule.field, rule.field + '1']"
-                                        (selectionChange)="onWhereChange($event)" [isCompleterDropdown]="true">
-                                    </app-dropdown>
-
-                                    <app-dropdown id="does + {{rule.id}}" [title]="rule.comparison"
-                                        [positiveItems]="marcSearchService.comparisonValuesPositive"
-                                        [negativeItems]="marcSearchService.comparisonValuesNegative"
-                                        [dualColumns]="true" (selectionChange)="onDoesChange($event)">
-                                    </app-dropdown>
-
-                                    <input type="text">
-
-                                </div>
-                                <div class="row">
-                                    <div class="add-btn" (click)="addRowClicked(group.id)">
-                                        <span class="material-symbols-outlined">
-                                            add
+                                        <span class="material-symbols-outlined icon"
+                                            (click)="removeRowClicked(group.id, rule.id)">
+                                            close
                                         </span>
-                                    </div>
 
+                                        <!-- <app-dropdown id="quantifier-{{rule.id}}" [title]="rule.quantifier"
+                                            [items]="marcSearchService.quantifierValues"
+                                            (selectionChange)="onQuantifierChange($event, rule.id)">
+                                        </app-dropdown> -->
+                                        <span>Alespoň jedno</span>
+                                        <span>pole z</span>
+
+                                        <app-dropdown id="field-{{rule.id}}" [title]="rule.field.name"
+                                            [items]="marcSearchService.fieldValues"
+                                            (selectionChange)="onFieldChange($event, rule.id)"
+                                            [isCompleterDropdown]="true">
+                                        </app-dropdown>
+
+                                        <app-dropdown id="comparison-{{rule.id}}" [title]="rule.comparison"
+                                            [positiveItems]="marcSearchService.comparisonValuesPositive"
+                                            [negativeItems]="marcSearchService.comparisonValuesNegative"
+                                            [dualColumns]="true"
+                                            (selectionChange)="onComparisonChange($event, rule.id)">
+                                        </app-dropdown>
+
+                                        <input type="text" [(ngModel)]="rule.input">
+
+                                    </div>
+                                    <div class="row">
+                                        <div class="add-btn" (click)="addRowClicked(group.id)">
+                                            <span class="material-symbols-outlined">
+                                                add
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="group.operator !== undefined" (click)="onOperatorChange(group.id)"
+                                    class="group-operator">
+                                    {{group.operator}}
                                 </div>
                             </div>
                         </div>
-
-
+                        <div class="add-group-btn" (click)="addGroupClicked()">
+                            <span class="material-symbols-outlined">
+                                add
+                            </span>
+                        </div>
                     </div>
-                    <div class="add-group-btn" (click)="addGroupClicked()">
-                        <span class="material-symbols-outlined">
-                            add
-                        </span>
+                    <div *ngIf="query.operator !== undefined" (click)="onQueryOperatorChange()" class="query-operator">
+                        {{query.operator}}
                     </div>
                 </div>
             </div>
-
         </div>
         <div class="action-btns">
             <button class="btn">
                 Uložit
             </button>
-            <button class="btn secondary-color">
+            <button class="btn secondary-color" (click)="onSearchClick()">
                 Hledat
             </button>
         </div>
     </div>
-
 </div>

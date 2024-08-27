@@ -8,6 +8,7 @@ import { AppRoutingModule } from "./app-routing.module";
 import { MarcSearchComponent } from './components/marc/marc-search/marc-search.component';
 import { MarcComponent } from './components/marc/marc.component';
 import { DropdownComponent } from './components/shared/dropdown/dropdown.component';
+import { MarcResultsComponent } from './components/marc/marc-results/marc-results.component';
 
 @NgModule({
     declarations: [
@@ -15,7 +16,8 @@ import { DropdownComponent } from './components/shared/dropdown/dropdown.compone
         HeaderComponent,
         MarcSearchComponent,
         MarcComponent,
-        DropdownComponent
+        DropdownComponent,
+        MarcResultsComponent
     ],
     imports: [
         BrowserModule,

@@ -4,10 +4,27 @@
     <button (click)="toggleDropdown($event)" *ngIf="!isCompleterDropdown || !isOpen" class="btn">{{ title }}</button>
     <div class="dropdown-menu" *ngIf="isOpen">
         <ul class="list" *ngIf="!dualColumns">
-            <li *ngFor="let item of filteredItems" (click)="selectItem(item, $event)">
-                {{ item.name ? item.name : item }}
+            <li class="border" *ngFor="let item of filteredItems">
+                <div class="hover-item field " (click)="selectItem(item, $event)">
+                    <span>
+                        {{ item.name ? item.name : item }}
+                    </span>
+                    <span class="code">
+                        {{ item.code ? item.code : '' }}
+                    </span>
+                </div>
+
                 <ul *ngIf="item.subfields">
-                    <li *ngFor="let subfield of item.subfields">{{ subfield.name }}</li>
+                    <li *ngFor="let subfield of item.subfields">
+                        <div class="hover-item field padding-left" (click)="selectSubfield(item, subfield, $event)">
+                            <span>
+                                {{ subfield.name }}
+                            </span>
+                            <span class="code">
+                                {{ subfield.code ? subfield.code : '' }}
+                            </span>
+                        </div>
+                    </li>
                 </ul>
             </li>
         </ul>
@@ -15,14 +32,14 @@
         <ul class="list dual" *ngIf="dualColumns">
             <div class="column">
                 <ul>
-                    <li class="item" *ngFor="let item of positiveItems" (click)="selectItem(item, $event)">
+                    <li class="item hover-item" *ngFor="let item of positiveItems" (click)="selectItem(item, $event)">
                         {{ item }}
                     </li>
                 </ul>
             </div>
             <div class="column">
                 <ul>
-                    <li class="item" *ngFor="let item of negativeItems" (click)="selectItem(item, $event)">
+                    <li class="item hover-item" *ngFor="let item of negativeItems" (click)="selectItem(item, $event)">
                         {{ item }}
                     </li>
                 </ul>

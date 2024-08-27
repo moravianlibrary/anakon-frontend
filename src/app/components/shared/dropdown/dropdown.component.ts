@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
-import { Field } from '../../../models/field.model';
+import { Field, Subfield } from '../../../models/field.model';
 
 @Component({
   selector: 'app-dropdown',
@@ -78,6 +78,20 @@ export class DropdownComponent implements OnInit, OnDestroy {
     this.searchText = '';
     this.filteredItems = this.items;
   }
+
+  selectSubfield(item: Field, subfield: Subfield, event: Event) {
+    event.stopPropagation();
+
+    this.selectionChange.emit({ item, subfield });
+
+    this.title = `${item.name} ${subfield.name}`;
+
+    this.isOpen = false;
+    this.searchText = '';
+    this.filteredItems = this.items;
+  }
+
+
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
