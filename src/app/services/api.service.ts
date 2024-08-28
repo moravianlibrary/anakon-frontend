@@ -9,7 +9,7 @@ import { MARCQuery, MARCGroup } from '../models/marc-rule.model';
 })
 export class ApiService {
 
-  apiMarcUrl = 'http://kstats.trinera.cloud:9200/anakon_test_1/_search';
+  apiMarcUrl = 'http://kstats.trinera.cloud:9200/anakon_test_2/_search';
 
   constructor(private http: HttpClient) { }
 
