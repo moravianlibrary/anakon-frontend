@@ -21,7 +21,7 @@ export class MarcSearchService {
 
   fieldValues: Field[] = [
     {
-      name: 'autor',
+      name: 'Autor',
       code: '100',
       subfields: [
         { name: 'jméno', code: '$a' },
@@ -31,17 +31,24 @@ export class MarcSearchService {
       ]
     },
     {
-      name: 'titul',
+      name: 'Titul',
       code: '245',
       subfields: [
-        { name: 'titul', code: '$a' }
+        { name: 'název', code: '$a' }
       ]
     },
     {
-      name: 'signatura',
+      name: 'Signatura',
       code: '910',
       subfields: [
         { name: 'signatura', code: '$b' }
+      ]
+    },
+    {
+      name: 'Elektronický přístup a lokace',
+      code: '856',
+      subfields: [
+        { name: 'odkaz', code: '$u' }
       ]
     }
   ];

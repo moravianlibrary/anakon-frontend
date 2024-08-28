@@ -21,15 +21,21 @@
     }
 
     .dropdown-menu {
+
+
         ul {
             list-style: none;
             padding: 0;
         }
 
         .list {
+            max-height: 300px;
+            height: max-content;
+            overflow: auto;
             position: absolute;
             top: 100%;
             left: 0;
+            min-width: 400px;
             width: max-content;
             background-color: $background-color-0;
             border: 1px solid $text-color-900;
@@ -43,15 +49,38 @@
             &.dual {
                 display: flex;
                 flex-direction: row;
+                min-width: unset;
 
                 .column .item {
                     min-width: 110px;
                 }
             }
 
+            .item:first-child .title-field:first-child {
+                border-radius: $border-radius 0 0 0;
+            }
+
+
+            .title-field {
+                font-weight: 500;
+                padding: $gap-1 $gap-2;
+                color: $text-color-1000;
+                background-color: $primary-color-200;
+
+                .code {
+                    color: $text-color-800;
+                }
+
+                &.field {
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: space-between;
+                    gap: $gap-4;
+                }
+            }
+
             .hover-item {
                 padding: $gap-1 $gap-2;
-                border-radius: $border-radius;
                 cursor: pointer;
 
                 &:hover {
@@ -74,11 +103,6 @@
                 }
             }
 
-            .border {
-                border-top: 1px $background-color-200 solid;
-            }
         }
-
-
     }
 }

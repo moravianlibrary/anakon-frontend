@@ -6,10 +6,11 @@
         <div class="result" *ngFor="let result of marcSearchService.results; let i = index">
             <ul class="list">
                 <li *ngFor="let fullFieldCode of marcSearchService.searchFields">
-                    <strong>{{ fullFieldCode }}:</strong>
-                    <span>
-                        {{ result._source?.['df_' + fullFieldCode.split('$')[0]]?.[fullFieldCode.split('$')[1]] ||
-                        'Nenalezeno' }}
+                    <span *ngFor="let fieldCodeItem of result._source?.['df_' + fullFieldCode.split('$')[0]]">
+                        <strong>{{ fullFieldCode }}:</strong>
+                        <span>
+                            {{ fieldCodeItem[fullFieldCode.split('$')[1]] || 'Nenalezeno' }}
+                        </span>
                     </span>
                 </li>
             </ul>

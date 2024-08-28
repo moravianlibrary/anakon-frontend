@@ -3,7 +3,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MARCQuery, MARCGroup } from '../models/marc-rule.model';
 
-
 @Injectable({
   providedIn: 'root'
 })
@@ -23,124 +22,137 @@ export class ApiService {
     };
     must.push(baseCondition);
 
-    query.groups.forEach((group: MARCGroup) => {
-      const groupConditions: any[] = group.rules.map(rule => {
+    const groupQueries = query.groups.map((group: MARCGroup) => {
+      const groupMust: any[] = [];
+      const groupShould: any[] = [];
+
+      group.rules.forEach(rule => {
         const [fieldCode, subfieldCode] = rule.field.code.split('$');
-        const elasticField = `df_${fieldCode}.${subfieldCode}`;
+        const elasticField = `df_${fieldCode}.${subfieldCode}.keyword`;
 
         let condition: any;
 
         switch (rule.comparison) {
           case 'je rovno':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: rule.input
+              term: {
+                [elasticField]: rule.input
               }
             };
             break;
+
           case 'obsahuje':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `*${rule.input}*`
+              wildcard: {
+                [elasticField]: `*${rule.input}*`
               }
             };
             break;
+
           case 'začíná na':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `${rule.input}*`
+              prefix: {
+                [elasticField]: rule.input
               }
             };
             break;
+
           case 'končí na':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `*${rule.input}`
+              wildcard: {
+                [elasticField]: `*${rule.input}`
               }
             };
             break;
+
           case 'existuje':
             condition = { exists: { field: elasticField } };
             break;
+
           case 'regEx':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `/${rule.input}/`
+              regexp: {
+                [elasticField]: rule.input
               }
             };
             break;
+
           case 'není rovno':
             condition = { term: { [elasticField]: rule.input } };
             mustNot.push(condition);
-            return null;
+            return;  // return null equivalent here
+
           case 'neobsahuje':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `*${rule.input}*`
+              wildcard: {
+                [elasticField]: `*${rule.input}*`
               }
             };
             mustNot.push(condition);
-            return null;
+            return;  // return null equivalent here
+
           case 'nezačíná na':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `${rule.input}*`
+              prefix: {
+                [elasticField]: rule.input
               }
             };
             mustNot.push(condition);
-            return null;
+            return;  // return null equivalent here
+
           case 'nekončí na':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `*${rule.input}`
+              wildcard: {
+                [elasticField]: `*${rule.input}`
               }
             };
             mustNot.push(condition);
-            return null;
+            return;  // return null equivalent here
+
           case 'neexistuje':
             condition = { exists: { field: elasticField } };
             mustNot.push(condition);
-            return null;
+            return;  // return null equivalent here
+
           case 'negRegEx':
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `/${rule.input}/`
+              regexp: {
+                [elasticField]: rule.input
               }
             };
             mustNot.push(condition);
-            return null;
+            return;  // return null equivalent here
+
           default:
+            // Default to wildcard for general queries
             condition = {
-              query_string: {
-                default_field: elasticField,
-                query: `*${rule.input}*`
+              wildcard: {
+                [elasticField]: `*${rule.input}*`
               }
             };
         }
 
-        return condition;
-      }).filter(Boolean);
-
-      if (!group.operator || group.rules.length === 1) {
-        must.push(...groupConditions);
-      } else {
-        if (group.operator === 'AND') {
-          must.push(...groupConditions);
+        if (!group.operator || group.operator === 'AND') {
+          groupMust.push(condition);
         } else if (group.operator === 'OR') {
-          should.push(...groupConditions);
+          groupShould.push(condition);
         }
+      });
+
+      if (group.operator === 'OR') {
+        return { bool: { should: groupShould, minimum_should_match: 1 } };
+      } else {
+        return { bool: { must: groupMust } };
       }
     });
 
+    if (query.operator === 'OR') {
+      should.push(...groupQueries);
+    } else {
+      must.push(...groupQueries);
+    }
+
+    // Return the full Elasticsearch query
     return {
       size: 1000,
       query: {
@@ -167,3 +179,4 @@ export class ApiService {
     return this.http.post(this.apiMarcUrl, body, { headers: headers });
   }
 }
+

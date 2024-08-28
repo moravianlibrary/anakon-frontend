@@ -25,7 +25,7 @@ export class MarcSearchComponent {
           {
             id: this.generateRuleUniqueId(),
             quantifier: 'Alespoň jedno',
-            field: { code: '100$a', name: 'autor jméno' },
+            field: { code: '100$a', name: 'Autor jméno' },
             comparison: 'obsahuje',
             input: ''
           }
@@ -60,7 +60,7 @@ export class MarcSearchComponent {
     const newRule: MARCRule = {
       id: this.generateRuleUniqueId(),
       quantifier: 'Alespoň jedno',
-      field: { code: '100$a', name: 'autor jméno' },
+      field: { code: '100$a', name: 'Autor jméno' },
       comparison: 'obsahuje',
       input: ''
     };
@@ -94,7 +94,7 @@ export class MarcSearchComponent {
     const newRule: MARCRule = {
       id: this.generateRuleUniqueId(),
       quantifier: 'Alespoň jedno',
-      field: { code: '100$a', name: 'autor jméno' },
+      field: { code: '100$a', name: 'Autor jméno' },
       comparison: 'obsahuje',
       input: ''
     };
