@@ -71,8 +71,11 @@ export class ApiService {
 
           case 'regEx':
             condition = {
-              regexp: {
-                [elasticField]: rule.input
+              "regexp": {
+                [elasticField]: {
+                  "value": rule.input,
+                  "flags": "ALL"
+                }
               }
             };
             break;
@@ -80,7 +83,7 @@ export class ApiService {
           case 'není rovno':
             condition = { term: { [elasticField]: rule.input } };
             mustNot.push(condition);
-            return;  // return null equivalent here
+            return;
 
           case 'neobsahuje':
             condition = {
@@ -89,7 +92,7 @@ export class ApiService {
               }
             };
             mustNot.push(condition);
-            return;  // return null equivalent here
+            return;
 
           case 'nezačíná na':
             condition = {
@@ -98,7 +101,7 @@ export class ApiService {
               }
             };
             mustNot.push(condition);
-            return;  // return null equivalent here
+            return;
 
           case 'nekončí na':
             condition = {
@@ -107,29 +110,24 @@ export class ApiService {
               }
             };
             mustNot.push(condition);
-            return;  // return null equivalent here
+            return;
 
           case 'neexistuje':
             condition = { exists: { field: elasticField } };
             mustNot.push(condition);
-            return;  // return null equivalent here
+            return;
 
           case 'negRegEx':
             condition = {
-              regexp: {
-                [elasticField]: rule.input
+              "regexp": {
+                [elasticField]: {
+                  "value": rule.input,
+                  "flags": "ALL"
+                }
               }
             };
             mustNot.push(condition);
-            return;  // return null equivalent here
-
-          default:
-            // Default to wildcard for general queries
-            condition = {
-              wildcard: {
-                [elasticField]: `*${rule.input}*`
-              }
-            };
+            return;
         }
 
         if (!group.operator || group.operator === 'AND') {
@@ -171,11 +169,8 @@ export class ApiService {
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + btoa('elastic:PWxBryKKc62AtypdjUws')
     });
-    console.log(query);
 
     const body = this.buildMARCElasticSearchQuery(query, base);
-    console.log(body);
-
     return this.http.post(this.apiMarcUrl, body, { headers: headers });
   }
 }

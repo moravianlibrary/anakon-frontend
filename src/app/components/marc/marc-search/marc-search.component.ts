@@ -187,9 +187,13 @@ export class MarcSearchComponent {
     });
   }
 
-  onLibraryChange(value: string) { }
+  onLibraryChange(value: string) {
+    this.library = value;
+  }
 
-  onBaseChange(value: string) { }
+  onBaseChange(value: string) {
+    this.base = value;
+  }
 
   onFormatFieldChange(value: string) { }
 

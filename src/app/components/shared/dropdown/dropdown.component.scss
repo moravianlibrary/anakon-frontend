@@ -35,7 +35,6 @@
             position: absolute;
             top: 100%;
             left: 0;
-            min-width: 400px;
             width: max-content;
             background-color: $background-color-0;
             border: 1px solid $text-color-900;
@@ -45,6 +44,10 @@
             list-style: none;
             z-index: 1000;
             box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+
+            &.wide {
+                min-width: 400px;
+            }
 
             &.dual {
                 display: flex;

@@ -1,5 +1,8 @@
 @import './../../../../variables';
 
+
+$operator-width: 80px;
+
 .content {
     display: flex;
     flex-direction: column;
@@ -144,7 +147,7 @@
                                     .icon {
                                         position: absolute;
                                         left: 0;
-                                        top: 18px;
+                                        top: 50%;
                                         transform: translateY(-50%);
                                         color: white;
                                         transition: color 0.2s;
@@ -190,7 +193,7 @@
                                 cursor: pointer;
                                 background-color: $primary-color-200;
                                 font-size: $font-size-400;
-                                width: 80px;
+                                width: $operator-width;
 
                                 &:hover {
                                     background-color: $primary-color-300;
@@ -200,27 +203,7 @@
                         }
                     }
 
-                    .add-group-btn {
-                        display: flex;
-                        flex-direction: row;
-                        cursor: pointer;
-                        align-items: center;
-                        justify-content: center;
-                        color: $primary-color-0;
-                        padding: $gap-1;
-                        margin: 0 0 0 $gap-2;
-                        border: $primary-color-200 2px solid;
-                        border-radius: $border-radius;
 
-                        .material-symbols-outlined {
-                            color: $primary-color-900;
-                        }
-
-                        &:hover {
-                            color: $text-color-900;
-                            border: $primary-color-300 2px solid;
-                        }
-                    }
                 }
 
                 .query-operator {
@@ -231,11 +214,37 @@
                     background-color: $primary-color-200;
                     border-radius: 0 $border-radius $border-radius 0;
                     font-size: $font-size-400;
-                    width: 80px;
+                    width: $operator-width;
 
                     &:hover {
                         background-color: $primary-color-300;
                     }
+                }
+            }
+
+            .add-group-btn {
+                display: flex;
+                flex-direction: row;
+                cursor: pointer;
+                align-items: center;
+                justify-content: center;
+                color: $primary-color-0;
+                padding: $gap-1;
+                margin: 0 0 0 $gap-2;
+                border: $primary-color-200 2px solid;
+                border-radius: $border-radius;
+
+                .material-symbols-outlined {
+                    color: $primary-color-900;
+                }
+
+                &.margin-right {
+                    margin-right: calc($operator-width + $gap-1);
+                }
+
+                &:hover {
+                    color: $text-color-900;
+                    border: $primary-color-300 2px solid;
                 }
             }
 

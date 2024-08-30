@@ -109,15 +109,17 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="add-group-btn" (click)="addGroupClicked()">
-                            <span class="material-symbols-outlined">
-                                add
-                            </span>
-                        </div>
+
                     </div>
                     <div *ngIf="query.operator !== undefined" (click)="onQueryOperatorChange()" class="query-operator">
                         {{query.operator}}
                     </div>
+                </div>
+                <div class="add-group-btn" [class.margin-right]="query.operator !== undefined"
+                    (click)="addGroupClicked()">
+                    <span class="material-symbols-outlined">
+                        add
+                    </span>
                 </div>
             </div>
         </div>
