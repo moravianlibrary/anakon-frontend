@@ -26,29 +26,54 @@ export class MarcSearchService {
       subfields: [
         { name: 'jméno', code: '$a' },
         { name: 'datum', code: '$d' },
-        { name: 'provenience dat', code: '$7' },
-        { name: 'relationship', code: '$4' }
+        { name: 'role', code: '$4' },
+        { name: 'číslo autority', code: '$7' }
+      ]
+    },
+    {
+      name: 'Vedlejší autor',
+      code: '700',
+      subfields: [
+        { name: 'jméno', code: '$a' },
+        { name: 'datum', code: '$d' },
+        { name: 'role', code: '$4' },
+        { name: 'číslo autority', code: '$7' }
       ]
     },
     {
       name: 'Titul',
       code: '245',
       subfields: [
-        { name: 'název', code: '$a' }
+        { name: 'název', code: '$a' },
+        { name: 'vedlejší název', code: '$b' },
+        { name: 'číslo části', code: '$n' },
+        { name: 'název části', code: '$p' }
       ]
     },
     {
-      name: 'Signatura',
+      name: 'Lokační údaje',
       code: '910',
       subfields: [
+        { name: 'sigla', code: '$a' },
         { name: 'signatura', code: '$b' }
       ]
     },
     {
-      name: 'Elektronický přístup a lokace',
+      name: 'Elektronická lokace',
       code: '856',
       subfields: [
-        { name: 'odkaz', code: '$u' }
+        { name: 'URL', code: '$u' },
+        { name: 'popisek odkazu', code: '$y' },
+        { name: 'poznámka', code: '$z' }
+      ]
+    },
+    {
+      name: 'Nakladatelské údaje',
+      code: '856',
+      subfields: [
+        { name: 'místo vydání', code: '$a' },
+        { name: 'nakladatel', code: '$b' },
+        { name: 'datum vydání', code: '$c' }
       ]
     }
   ];
@@ -69,13 +94,9 @@ export class MarcSearchService {
     'negRegEx'
   ];
 
-  libraries: string[] = [
-    'MZK'
-  ];
-
   bases: string[] = [
-    '01',
-    '03'
+    'MZK01',
+    'MZK03'
   ];
 
   constructor() { }

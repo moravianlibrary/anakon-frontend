@@ -8,7 +8,8 @@ export interface MARCRule {
 
 export interface MARCField {
     code: string;
-    name: string;
+    fieldName: string;
+    subfieldName: string;
 }
 
 export interface MARCGroup {

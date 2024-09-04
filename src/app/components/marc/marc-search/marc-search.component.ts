@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-rule.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { ApiService } from '../../../services/api.service';
@@ -6,13 +6,17 @@ import { ApiService } from '../../../services/api.service';
 @Component({
   selector: 'app-marc-search',
   templateUrl: './marc-search.component.html',
-  styleUrl: './marc-search.component.scss'
+  styleUrls: ['./marc-search.component.scss']
 })
 export class MarcSearchComponent {
 
   searchByFieldNumber: boolean = false;
   formatByFieldNumber: boolean = false;
   dowloadCSV: boolean = false;
+
+  showSaveQueryDialog = false;
+  queryName: string = '';
+
 
   private idRuleCounter = 0;
   private idGroupCounter = 0;
@@ -25,7 +29,11 @@ export class MarcSearchComponent {
           {
             id: this.generateRuleUniqueId(),
             quantifier: 'Alespoň jedno',
-            field: { code: '100$a', name: 'Autor jméno' },
+            field: {
+              code: '100$a',
+              fieldName: 'Autor',
+              subfieldName: 'jméno'
+            },
             comparison: 'obsahuje',
             input: ''
           }
@@ -36,13 +44,12 @@ export class MarcSearchComponent {
     operator: undefined
   };
 
-  library = 'MZK';
-  base = '03';
+  base = 'MZK03';
 
   constructor(
     public marcSearchService: MarcSearchService,
-    private api: ApiService
-  ) { }
+    private api: ApiService) {
+  }
 
   toggleSearchByFieldNumber() {
     this.searchByFieldNumber = !this.searchByFieldNumber;
@@ -60,7 +67,11 @@ export class MarcSearchComponent {
     const newRule: MARCRule = {
       id: this.generateRuleUniqueId(),
       quantifier: 'Alespoň jedno',
-      field: { code: '100$a', name: 'Autor jméno' },
+      field: {
+        code: '100$a',
+        fieldName: 'Autor',
+        subfieldName: 'jméno'
+      },
       comparison: 'obsahuje',
       input: ''
     };
@@ -69,7 +80,7 @@ export class MarcSearchComponent {
     if (group) {
       group.rules.push(newRule);
       if (group.rules.length > 1 && group.operator === undefined) {
-        group.operator = 'OR';
+        group.operator = 'AND';
       }
     }
   }
@@ -94,15 +105,25 @@ export class MarcSearchComponent {
     const newRule: MARCRule = {
       id: this.generateRuleUniqueId(),
       quantifier: 'Alespoň jedno',
-      field: { code: '100$a', name: 'Autor jméno' },
+      field: {
+        code: '100$a',
+        fieldName: 'Autor',
+        subfieldName: 'jméno'
+      },
       comparison: 'obsahuje',
       input: ''
     };
 
     newGroup.rules.push(newRule);
     this.query.groups.push(newGroup);
-    if (this.query.groups.length > 1 && this.query.operator === undefined) {
-      this.query.operator = 'AND';
+
+    const groupWithOperator = this.query.groups.find(group => group.operator !== undefined);
+    if (groupWithOperator && this.query.operator === undefined) {
+      this.query.operator = groupWithOperator.operator === 'AND' ? 'OR' : 'AND';
+    }
+
+    if (this.query.operator === undefined && this.query.groups.length > 1) {
+      this.query.operator = 'OR';
     }
   }
 
@@ -144,7 +165,8 @@ export class MarcSearchComponent {
   onFieldChange(value: any, ruleId: string) {
     const rule = this.findRuleById(ruleId);
     if (rule) {
-      rule.field.name = value.item.name + ' ' + value.subfield.name;
+      rule.field.fieldName = value.item.name;
+      rule.field.subfieldName = value.subfield.name;
       rule.field.code = value.item.code + value.subfield.code;
     }
   }
@@ -180,24 +202,78 @@ export class MarcSearchComponent {
       });
     });
 
-    this.api.search(this.query, this.library + this.base).subscribe(response => {
-      console.log(response);
+    this.api.search(this.query, this.base).subscribe(response => {
       this.marcSearchService.results = response.hits.hits;
       this.marcSearchService.showResults = true;
     });
-  }
-
-  onLibraryChange(value: string) {
-    this.library = value;
   }
 
   onBaseChange(value: string) {
     this.base = value;
   }
 
-  onFormatFieldChange(value: string) { }
+  onFieldInputChange(ruleId: string, event: any, part: 'field' | 'subfield') {
+    const rule = this.findRuleById(ruleId);
+    if (rule) {
+      const value = event.target.value;
 
-  onFormatSecondChange(value: string) { }
+      if (part === 'field') {
+        const subfieldPart = rule.field.code.split('$')[1] || '';
+        rule.field.code = `${value}$${subfieldPart}`;
+      } else if (part === 'subfield') {
+        const fieldPart = rule.field.code.split('$')[0] || '';
+        rule.field.code = `${fieldPart}$${value}`;
+      }
+    }
+  }
 
-  onFormatThirdChange(value: string) { }
+  openSaveQueryDialog() {
+    this.showSaveQueryDialog = true;
+  }
+
+  closeQueryDialog() {
+    this.queryName = '';
+    this.showSaveQueryDialog = false;
+  }
+
+  saveQuery() {
+    if (this.queryName.trim() === '') {
+      alert('Prosím, zadejte název dotazu.');
+      return;
+    }
+
+    const queries = JSON.parse(localStorage.getItem('queries') || '[]');
+
+    queries.push({
+      name: this.queryName,
+      query: this.query
+    });
+
+    localStorage.setItem('queries', JSON.stringify(queries));
+
+    this.closeQueryDialog();
+  }
+
+  getSavedQueries(): any[] {
+    return JSON.parse(localStorage.getItem('queries') || '[]');
+  }
+
+  onSavedQueryClicked(selectedQuery: any) {
+    const savedQueries = this.getSavedQueries();
+    const query = savedQueries.find(q => q.name === selectedQuery.name);
+
+    if (query) {
+      this.query = query.query;
+    } else {
+      alert('Dotaz nebyl nalezen.');
+    }
+  }
+
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const clickedElement = event.target as HTMLElement;
+    if (clickedElement.classList.contains('dialog-background')) {
+      this.closeQueryDialog();
+    }
+  }
 }

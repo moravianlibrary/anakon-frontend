@@ -30,6 +30,22 @@ body {
     color: $text-color-900;
 }
 
+h2 {
+    font-weight: 500;
+}
+
+input {
+    height: 32px;
+    border-radius: $border-radius;
+    border: $text-color-900 1px solid;
+    padding: 0 $gap-1;
+    outline: none;
+
+    &:focus {
+        border: $text-color-900 2px solid;
+    }
+}
+
 .btn {
     cursor: pointer;
     padding: $gap-1 $gap-2;
@@ -100,4 +116,14 @@ body {
     height: $font-size-400;
     width: $font-size-400;
     font-size: $font-size-400;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
 }

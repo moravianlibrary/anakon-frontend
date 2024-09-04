@@ -10,12 +10,15 @@ import { Field, Subfield } from '../../../models/field.model';
 })
 export class DropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
+  @Input() preTitle: string = '';
   @Input() title: string = 'Default Title';
   @Input() items: string[] | Field[] = [];
   @Input() positiveItems: string[] = [];
   @Input() negativeItems: string[] = [];
   @Input() isComparisonDropdown: boolean = false;
   @Input() isCompleterDropdown: boolean = false;
+  @Input() isStructuredDropdown: boolean = false;
+  @Input() changeTitle: boolean = false;
   @Input() dualColumns: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
 
@@ -40,6 +43,9 @@ export class DropdownComponent implements OnInit, OnDestroy {
       }
     });
     this.filteredItems = this.items;
+
+
+
   }
 
   toggleDropdown(event: Event) {
@@ -73,7 +79,10 @@ export class DropdownComponent implements OnInit, OnDestroy {
   selectItem(item: any, event: Event) {
     event.stopPropagation();
     this.selectionChange.emit(item);
-    this.title = item;
+    if (this.changeTitle) {
+      this.title = item;
+
+    }
     this.isOpen = false;
     this.searchText = '';
     this.filteredItems = this.items;
@@ -84,8 +93,10 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
     this.selectionChange.emit({ item, subfield });
 
-    this.title = `${item.name} ${subfield.name}`;
-
+    if (this.changeTitle) {
+      this.preTitle = item.name;
+      this.title = subfield.name;
+    }
     this.isOpen = false;
     this.searchText = '';
     this.filteredItems = this.items;

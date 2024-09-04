@@ -3,6 +3,54 @@
 
 $operator-width: 80px;
 
+
+.dialog-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .dialog {
+        background-color: white;
+        box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.4);
+        position: relative;
+        border-radius: $border-radius;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: $gap-3;
+        justify-content: space-between;
+        min-width: 300px;
+
+        .title {
+            text-align: center;
+        }
+
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            gap: $gap-1;
+            font-size: $font-size-200;
+
+            input {
+                width: 280px;
+            }
+        }
+
+        .action-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: $gap-2;
+        }
+
+    }
+}
+
 .content {
     display: flex;
     flex-direction: column;
@@ -28,14 +76,7 @@ $operator-width: 80px;
             flex-direction: row;
             align-items: center;
             gap: $gap-3;
-
-            .link {
-                display: flex;
-                flex-direction: row;
-                gap: $gap-1;
-                align-items: center;
-                cursor: pointer;
-            }
+            padding-right: $gap-5;
         }
     }
 
@@ -53,12 +94,13 @@ $operator-width: 80px;
         .check-field {
             display: flex;
             flex-direction: row;
-            align-items: flex-end;
+            align-items: center;
             width: max-content;
             gap: $gap;
             font-size: $font-size-100;
             color: $text-color-800;
             cursor: pointer;
+            user-select: none;
 
             &:hover {
                 color: $text-color-900;
@@ -130,6 +172,30 @@ $operator-width: 80px;
                                     align-items: center;
                                     gap: $gap-2;
                                     padding-left: $gap-3;
+
+                                    .field-number {
+                                        display: flex;
+                                        gap: $gap-2;
+                                        align-items: center;
+
+                                        input {
+                                            height: 32px;
+                                            border-radius: $border-radius;
+                                            border: $text-color-900 1px solid;
+                                            padding: 0 $gap-1;
+                                            outline: none;
+                                            min-width: 70px;
+                                            width: 70px;
+
+                                            &:focus {
+                                                border: $text-color-900 2px solid;
+                                            }
+                                        }
+
+                                        span {
+                                            width: 8px;
+                                        }
+                                    }
 
                                     input {
                                         height: 32px;

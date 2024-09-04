@@ -1,11 +1,15 @@
 <div class="dropdown">
     <input #inputField class="input" *ngIf="isCompleterDropdown && isOpen" type="text" [(ngModel)]="searchText"
-        (input)="filterItems()" placeholder="{{title}}" />
-    <button (click)="toggleDropdown($event)" *ngIf="!isCompleterDropdown || !isOpen" class="btn">{{ title }}</button>
+        (input)="filterItems()" placeholder="{{ preTitle + title}}" />
+    <button (click)="toggleDropdown($event)" *ngIf="!isCompleterDropdown || !isOpen" class="btn">
+        <span class="pretitle">{{ preTitle }}</span>
+        {{ title }}
+    </button>
     <div class="dropdown-menu" *ngIf="isOpen">
         <ul class="list" [class.wide]="isCompleterDropdown" *ngIf="!dualColumns">
             <li class="item" *ngFor="let item of filteredItems">
-                <div class="title-field field" [class.hover-item]="!item.subfields" (click)="selectItem(item, $event)">
+                <div class="field" [class.hover-item]="!item.subfields" [class.title-field]="isStructuredDropdown"
+                    (click)="selectItem(item, $event)">
                     <span>
                         {{ item.name ? item.name : item }}
                     </span>
