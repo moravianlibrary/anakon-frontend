@@ -19,94 +19,98 @@ export class ApiService {
 
     const mainMust: any = [baseCondition]; // Přidání podmínky na bazi
 
-    if (MARCQuery.operator !== undefined) {
-      const queryMustShould: any[] = []; // Operator na úrovni query (AND/OR)
 
-      MARCQuery.groups.forEach((group: MARCGroup, index: number) => {
-        const groupConditions: any[] = [];
+    const queryMustShould: any[] = []; // Operator na úrovni query (AND/OR)
 
-        group.rules.forEach(rule => {
-          const [fieldCode, subfieldCode] = rule.field.code.split('$');
-          const elasticField = `df_${fieldCode}.${subfieldCode}.keyword`;
+    MARCQuery.groups.forEach((group: MARCGroup, index: number) => {
+      const groupConditions: any[] = [];
 
-          let condition: any;
+      group.rules.forEach(rule => {
+        const [fieldCode, subfieldCode] = rule.field.code.split('$');
+        const elasticField = `df_${fieldCode}.${subfieldCode}.keyword`;
 
-          switch (rule.comparison) {
-            case 'je rovno':
-              condition = { term: { [elasticField]: rule.input } };
-              break;
-            case 'obsahuje':
-              condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
-              break;
-            case 'začíná na':
-              condition = { prefix: { [elasticField]: rule.input } };
-              break;
-            case 'končí na':
-              condition = { wildcard: { [elasticField]: `*${rule.input}` } };
-              break;
-            case 'existuje':
-              condition = { exists: { field: elasticField } };
-              break;
-            case 'regEx':
-              condition = {
-                regexp: {
-                  [elasticField]: { value: rule.input, flags: 'ALL' }
-                }
-              };
-              break;
-            case 'není rovno':
-              condition = { term: { [elasticField]: rule.input } };
-              groupConditions.push({ bool: { must_not: condition } });
-              return;
-            case 'neobsahuje':
-              condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
-              groupConditions.push({ bool: { must_not: condition } });
-              return;
-            case 'nezačíná na':
-              condition = { prefix: { [elasticField]: rule.input } };
-              groupConditions.push({ bool: { must_not: condition } });
-              return;
-            case 'nekončí na':
-              condition = { wildcard: { [elasticField]: `*${rule.input}` } };
-              groupConditions.push({ bool: { must_not: condition } });
-              return;
-            case 'neexistuje':
-              condition = { exists: { field: elasticField } };
-              groupConditions.push({ bool: { must_not: condition } });
-              return;
-            case 'negRegEx':
-              condition = {
-                regexp: {
-                  [elasticField]: { value: rule.input, flags: 'ALL' }
-                }
-              };
-              groupConditions.push({ bool: { must_not: condition } });
-              return;
-          }
+        let condition: any;
 
-          // Přidání podmínky do skupiny
-          if (group.operator === 'AND') {
-            groupConditions.push(condition);
-          } else if (group.operator === 'OR') {
-            groupConditions.push(condition);
-          } else if (group.operator === undefined) {
-            queryMustShould.push(condition);
-          }
-        });
+        switch (rule.comparison) {
+          case 'je rovno':
+            condition = { term: { [elasticField]: rule.input } };
+            break;
+          case 'obsahuje':
+            condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
+            break;
+          case 'začíná na':
+            condition = { prefix: { [elasticField]: rule.input } };
+            break;
+          case 'končí na':
+            condition = { wildcard: { [elasticField]: `*${rule.input}` } };
+            break;
+          case 'existuje':
+            condition = { exists: { field: elasticField } };
+            break;
+          case 'regEx':
+            condition = {
+              regexp: {
+                [elasticField]: { value: rule.input, flags: 'ALL' }
+              }
+            };
+            break;
+          case 'není rovno':
+            condition = { term: { [elasticField]: rule.input } };
+            groupConditions.push({ bool: { must_not: condition } });
+            return;
+          case 'neobsahuje':
+            condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
+            groupConditions.push({ bool: { must_not: condition } });
+            return;
+          case 'nezačíná na':
+            condition = { prefix: { [elasticField]: rule.input } };
+            groupConditions.push({ bool: { must_not: condition } });
+            return;
+          case 'nekončí na':
+            condition = { wildcard: { [elasticField]: `*${rule.input}` } };
+            groupConditions.push({ bool: { must_not: condition } });
+            return;
+          case 'neexistuje':
+            condition = { exists: { field: elasticField } };
+            groupConditions.push({ bool: { must_not: condition } });
+            return;
+          case 'negRegEx':
+            condition = {
+              regexp: {
+                [elasticField]: { value: rule.input, flags: 'ALL' }
+              }
+            };
+            groupConditions.push({ bool: { must_not: condition } });
+            return;
+        }
 
+        // Přidání podmínky do skupiny
         if (group.operator === 'AND') {
-          queryMustShould.push({ bool: { must: groupConditions } });
+          groupConditions.push(condition);
         } else if (group.operator === 'OR') {
-          queryMustShould.push({ bool: { should: groupConditions, minimum_should_match: 1 } });
+          groupConditions.push(condition);
+        } else if (group.operator === undefined) {
+          if (MARCQuery.operator !== undefined) {
+            queryMustShould.push(condition);
+          } else {
+            mainMust.push(condition);
+          }
         }
       });
 
-      if (MARCQuery.operator === 'AND') {
-        mainMust.push({ bool: { must: queryMustShould } });
-      } else if (MARCQuery.operator === 'OR') {
-        mainMust.push({ bool: { should: queryMustShould, minimum_should_match: 1 } });
+      if (group.operator === 'AND') {
+        queryMustShould.push({ bool: { must: groupConditions } });
+      } else if (group.operator === 'OR') {
+        queryMustShould.push({ bool: { should: groupConditions, minimum_should_match: 1 } });
       }
+    });
+
+    if (MARCQuery.operator === 'AND') {
+      mainMust.push({ bool: { must: queryMustShould } });
+    } else if (MARCQuery.operator === 'OR') {
+      mainMust.push({ bool: { should: queryMustShould, minimum_should_match: 1 } });
     }
+
 
     return {
       size: 1000,

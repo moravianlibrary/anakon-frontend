@@ -69,7 +69,7 @@ export class MarcSearchService {
     },
     {
       name: 'Nakladatelské údaje',
-      code: '856',
+      code: '260',
       subfields: [
         { name: 'místo vydání', code: '$a' },
         { name: 'nakladatel', code: '$b' },
