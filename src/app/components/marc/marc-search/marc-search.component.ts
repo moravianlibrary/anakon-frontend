@@ -264,6 +264,19 @@ export class MarcSearchComponent {
 
     if (query) {
       this.query = query.query;
+
+      const maxGroupId = Math.max(
+        ...query.query.groups.map((group: any) => group.id || 0),
+        0
+      );
+
+      const maxRuleId = Math.max(
+        ...query.query.groups.flatMap((group: any) => group.rules.map((rule: any) => rule.id || 0)),
+        0
+      );
+
+      this.idGroupCounter = maxGroupId + 1;
+      this.idRuleCounter = maxRuleId + 1;
     } else {
       alert('Dotaz nebyl nalezen.');
     }

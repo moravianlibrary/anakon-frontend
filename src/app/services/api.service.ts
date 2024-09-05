@@ -84,10 +84,9 @@ export class ApiService {
             return;
         }
 
+
         // Přidání podmínky do skupiny
-        if (group.operator === 'AND') {
-          groupConditions.push(condition);
-        } else if (group.operator === 'OR') {
+        if (group.operator === 'AND' || group.operator === 'OR') {
           groupConditions.push(condition);
         } else if (group.operator === undefined) {
           if (MARCQuery.operator !== undefined) {
@@ -99,9 +98,17 @@ export class ApiService {
       });
 
       if (group.operator === 'AND') {
-        queryMustShould.push({ bool: { must: groupConditions } });
+        if (MARCQuery.operator !== undefined) {
+          queryMustShould.push({ bool: { must: groupConditions } });
+        } else {
+          mainMust.push({ bool: { must: groupConditions } });
+        }
       } else if (group.operator === 'OR') {
-        queryMustShould.push({ bool: { should: groupConditions, minimum_should_match: 1 } });
+        if (MARCQuery.operator !== undefined) {
+          queryMustShould.push({ bool: { should: groupConditions, minimum_should_match: 1 } });
+        } else {
+          mainMust.push({ bool: { should: groupConditions, minimum_should_match: 1 } });
+        }
       }
     });
 

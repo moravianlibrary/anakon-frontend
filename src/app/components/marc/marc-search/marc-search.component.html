@@ -89,7 +89,7 @@
                                         </app-dropdown>
 
                                         <div *ngIf="searchByFieldNumber" class="field-number">
-                                            <input *ngIf="searchByFieldNumber" type="number"
+                                            <input *ngIf="searchByFieldNumber" type="text"
                                                 [(ngModel)]="rule.field.code.split('$')[0]"
                                                 (input)="onFieldInputChange(rule.id, $event, 'field')">
                                             <span>$</span>

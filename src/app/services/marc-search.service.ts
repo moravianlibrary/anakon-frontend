@@ -96,7 +96,8 @@ export class MarcSearchService {
 
   bases: string[] = [
     'MZK01',
-    'MZK03'
+    'MZK03',
+    'MZK04'
   ];
 
   constructor() { }
