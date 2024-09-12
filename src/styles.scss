@@ -30,6 +30,21 @@ body {
     color: $text-color-900;
 }
 
+ul {
+    list-style: none;
+    padding: 0;
+    margin: $gap-1 0;
+}
+
+a {
+    color: $primary-color-800;
+    text-decoration: none;
+
+    &:hover {
+        color: $primary-color-900;
+    }
+}
+
 h2 {
     font-weight: 500;
 }
@@ -44,6 +59,13 @@ input {
     &:focus {
         border: $text-color-900 2px solid;
     }
+}
+
+button {
+    padding: 0;
+    margin: 0;
+    border: none;
+    background-color: unset;
 }
 
 .btn {

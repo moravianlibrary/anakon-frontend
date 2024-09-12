@@ -12,9 +12,9 @@ export class ApiService {
 
   constructor(private http: HttpClient) { }
 
-  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, base: string): any {
+  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined): any {
     const baseCondition = {
-      match: { base: base }
+      match: { base: MARCQuery.base }
     };
 
     const mainMust: any = [baseCondition]; // Přidání podmínky na bazi
@@ -118,27 +118,33 @@ export class ApiService {
       mainMust.push({ bool: { should: queryMustShould, minimum_should_match: 1 } });
     }
 
+    const sort: any[] = [];
+    if (sortField && sortOrder) {
+      const keywordField = `${sortField}.keyword`;
+      sort.push({ [keywordField]: sortOrder });
+    }
 
     return {
-      size: 1000,
+      size: 500,
       query: {
         bool: {
           must: mainMust
         }
-      }
+      },
+      sort: sort
     };
   }
 
 
 
 
-  search(query: MARCQuery, base: string): Observable<any> {
+  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + btoa('elastic:PWxBryKKc62AtypdjUws')
     });
 
-    const body = this.buildMARCElasticSearchQuery(query, base);
+    const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder);
     return this.http.post(this.apiMarcUrl, body, { headers: headers });
   }
 }

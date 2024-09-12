@@ -11,6 +11,7 @@ import { MarcComponent } from './components/marc/marc.component';
 import { DropdownComponent } from './components/shared/dropdown/dropdown.component';
 import { MarcResultsComponent } from './components/marc/marc-results/marc-results.component';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { MarcResultComponent } from './components/marc/marc-result/marc-result.component';
 
 @NgModule({
     declarations: [
@@ -19,7 +20,8 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
         MarcSearchComponent,
         MarcComponent,
         DropdownComponent,
-        MarcResultsComponent
+        MarcResultsComponent,
+        MarcResultComponent
 
     ],
     imports: [

@@ -1,5 +1,5 @@
-import { Component, HostListener } from '@angular/core';
-import { MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-rule.model';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { MARCField, MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-rule.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { ApiService } from '../../../services/api.service';
 
@@ -8,7 +8,7 @@ import { ApiService } from '../../../services/api.service';
   templateUrl: './marc-search.component.html',
   styleUrls: ['./marc-search.component.scss']
 })
-export class MarcSearchComponent {
+export class MarcSearchComponent implements OnInit {
 
   searchByFieldNumber: boolean = false;
   formatByFieldNumber: boolean = false;
@@ -21,38 +21,30 @@ export class MarcSearchComponent {
   private idRuleCounter = 0;
   private idGroupCounter = 0;
 
-  query: MARCQuery = {
-    groups: [
-      {
-        id: this.generateGroupUniqueId(),
-        rules: [
-          {
-            id: this.generateRuleUniqueId(),
-            quantifier: 'Alespoň jedno',
-            field: {
-              code: '100$a',
-              fieldName: 'Autor',
-              subfieldName: 'jméno'
-            },
-            comparison: 'obsahuje',
-            input: ''
-          }
-        ],
-        operator: undefined
-      }
-    ],
-    operator: undefined
-  };
-
-  base = 'MZK03';
-
   constructor(
     public marcSearchService: MarcSearchService,
     private api: ApiService) {
   }
 
+  ngOnInit(): void {
+    this.addGroupClicked();
+  }
+
   toggleSearchByFieldNumber() {
+    if (this.searchByFieldNumber) {
+      this.fillInFieldNames();
+    }
     this.searchByFieldNumber = !this.searchByFieldNumber;
+  }
+
+  fillInFieldNames() {
+    this.marcSearchService.query.groups.forEach(group => {
+      group.rules.forEach(rule => {
+        let names = this.marcSearchService.getFieldAndSubfieldName(rule.field.code);
+        rule.field.fieldName = names?.fieldName;
+        rule.field.subfieldName = names?.subfieldName;
+      });
+    });
   }
 
   toggleFormatByFieldNumber() {
@@ -76,7 +68,7 @@ export class MarcSearchComponent {
       input: ''
     };
 
-    const group = this.query.groups.find(group => group.id === groupId);
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
       group.rules.push(newRule);
       if (group.rules.length > 1 && group.operator === undefined) {
@@ -86,7 +78,7 @@ export class MarcSearchComponent {
   }
 
   removeRowClicked(groupId: string, ruleId: string) {
-    const group = this.query.groups.find(group => group.id === groupId);
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
       group.rules = group.rules.filter(rule => rule.id !== ruleId);
       if (group.rules.length <= 1) {
@@ -115,22 +107,22 @@ export class MarcSearchComponent {
     };
 
     newGroup.rules.push(newRule);
-    this.query.groups.push(newGroup);
+    this.marcSearchService.query.groups.push(newGroup);
 
-    const groupWithOperator = this.query.groups.find(group => group.operator !== undefined);
-    if (groupWithOperator && this.query.operator === undefined) {
-      this.query.operator = groupWithOperator.operator === 'AND' ? 'OR' : 'AND';
+    const groupWithOperator = this.marcSearchService.query.groups.find(group => group.operator !== undefined);
+    if (groupWithOperator && this.marcSearchService.query.operator === undefined) {
+      this.marcSearchService.query.operator = groupWithOperator.operator === 'AND' ? 'OR' : 'AND';
     }
 
-    if (this.query.operator === undefined && this.query.groups.length > 1) {
-      this.query.operator = 'OR';
+    if (this.marcSearchService.query.operator === undefined && this.marcSearchService.query.groups.length > 1) {
+      this.marcSearchService.query.operator = 'OR';
     }
   }
 
   removeGroupClicked(groupId: string) {
-    this.query.groups = this.query.groups.filter(group => group.id !== groupId);
-    if (this.query.groups.length <= 1) {
-      this.query.operator = undefined;
+    this.marcSearchService.query.groups = this.marcSearchService.query.groups.filter(group => group.id !== groupId);
+    if (this.marcSearchService.query.groups.length <= 1) {
+      this.marcSearchService.query.operator = undefined;
     }
   }
 
@@ -145,14 +137,14 @@ export class MarcSearchComponent {
   }
 
   onOperatorChange(groupId: string) {
-    const group = this.query.groups.find(group => group.id === groupId);
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
       group.operator = group.operator === 'AND' ? 'OR' : 'AND';
     }
   }
 
   onQueryOperatorChange() {
-    this.query.operator = this.query.operator === 'AND' ? 'OR' : 'AND';
+    this.marcSearchService.query.operator = this.marcSearchService.query.operator === 'AND' ? 'OR' : 'AND';
   }
 
   onQuantifierChange(value: string, ruleId: string) {
@@ -179,7 +171,7 @@ export class MarcSearchComponent {
   }
 
   findRuleById(ruleId: string): MARCRule | undefined {
-    for (const group of this.query.groups) {
+    for (const group of this.marcSearchService.query.groups) {
       const rule = group.rules.find(r => r.id === ruleId);
       if (rule) {
         return rule;
@@ -189,27 +181,13 @@ export class MarcSearchComponent {
   }
 
   onSearchClick() {
-    this.marcSearchService.showResults = false;
-    this.marcSearchService.searchFields = [];
-
-    this.query.groups.forEach(group => {
-      group.rules.forEach(rule => {
-        const [fieldCode, subfieldCode] = rule.field.code.split('$');
-        const fullFieldCode = `${fieldCode}$${subfieldCode}`;
-        if (!this.marcSearchService.searchFields.includes(fullFieldCode)) {
-          this.marcSearchService.searchFields.push(fullFieldCode);
-        }
-      });
-    });
-
-    this.api.search(this.query, this.base).subscribe(response => {
-      this.marcSearchService.results = response.hits.hits;
-      this.marcSearchService.showResults = true;
-    });
+    this.marcSearchService.sortField = undefined;
+    this.marcSearchService.sortOrder = undefined;
+    this.marcSearchService.search();
   }
 
   onBaseChange(value: string) {
-    this.base = value;
+    this.marcSearchService.query.base = value;
   }
 
   onFieldInputChange(ruleId: string, event: any, part: 'field' | 'subfield') {
@@ -242,11 +220,13 @@ export class MarcSearchComponent {
       return;
     }
 
+    this.fillInFieldNames();
+
     const queries = JSON.parse(localStorage.getItem('queries') || '[]');
 
     queries.push({
       name: this.queryName,
-      query: this.query
+      query: this.marcSearchService.query
     });
 
     localStorage.setItem('queries', JSON.stringify(queries));
@@ -261,9 +241,8 @@ export class MarcSearchComponent {
   onSavedQueryClicked(selectedQuery: any) {
     const savedQueries = this.getSavedQueries();
     const query = savedQueries.find(q => q.name === selectedQuery.name);
-
     if (query) {
-      this.query = query.query;
+      this.marcSearchService.query = query.query;
 
       const maxGroupId = Math.max(
         ...query.query.groups.map((group: any) => group.id || 0),
@@ -289,4 +268,10 @@ export class MarcSearchComponent {
       this.closeQueryDialog();
     }
   }
+
+  @HostListener('document:keydown.enter', ['$event'])
+  onEnterKey(event: KeyboardEvent) {
+    this.onSearchClick();
+  }
+
 }

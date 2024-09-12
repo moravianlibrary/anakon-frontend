@@ -1,31 +1,103 @@
 <div class="results">
-    <div *ngIf="this.marcSearchService.showResults" class="results-count">
-        <h3>Výsledků celkem: {{this.marcSearchService.results.length}}</h3>
+    <div *ngIf="marcSearchService.showResults" class="results-count">
+        <h3>Výsledků celkem: {{ marcSearchService.resultsCount }}</h3>
     </div>
-    <div *ngIf="marcSearchService.results.length && this.marcSearchService.showResults">
-        <div class="result" *ngFor="let result of marcSearchService.results; let i = index">
-            <ul class="list">
-                <li *ngFor="let fullFieldCode of marcSearchService.searchFields">
-                    <span *ngFor="let fieldCodeItem of result._source?.['df_' + fullFieldCode.split('$')[0]]">
-                        <strong>{{ fullFieldCode }}:</strong>
+
+    <div *ngIf="marcSearchService.results.length && marcSearchService.showResults">
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th [class.sort]="marcSearchService.sortField === 'cf_001'" (click)="onSortClick('cf_001')">
                         <span>
-                            {{ fieldCodeItem[fullFieldCode.split('$')[1]] || 'Nenalezeno' }}
+                            ID
                         </span>
-                    </span>
-                </li>
-            </ul>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === 'cf_001' && marcSearchService.sortOrder === 'asc'">
+                            arrow_drop_up
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === 'cf_001' && marcSearchService.sortOrder === 'desc'">
+                            arrow_drop_down
+                        </span>
+                    </th>
 
-            <div class="show-json">
-                <span (click)="toggleDetails(result)">
-                    <span *ngIf="!result.showDetails" class="material-symbols-outlined">add</span>
-                    <span *ngIf="result.showDetails" class="material-symbols-outlined">remove</span>
-                </span>
-            </div>
+                    <th [class.sort]="marcSearchService.sortField === 'df_245.a'" (click)="onSortClick('df_245.a')">
+                        <span>
+                            Název
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === 'df_245.a' && marcSearchService.sortOrder === 'asc'">
+                            arrow_drop_up
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === 'df_245.a' && marcSearchService.sortOrder === 'desc'">
+                            arrow_drop_down
+                        </span>
+                    </th>
 
-            <div *ngIf="result.showDetails">
-                <h3>Celý záznam:</h3>
-                <pre>{{ result | json }}</pre>
-            </div>
-        </div>
+                    <th [class.sort]="marcSearchService.sortField === marcSearchService.formatFieldToElastic(field, 'df')"
+                        *ngFor="let field of marcSearchService.searchFields" (click)="onSortClick(field)">
+                        <span>
+                            {{ field }}
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === marcSearchService.formatFieldToElastic(field, 'df') && marcSearchService.sortOrder === 'asc'">
+                            arrow_drop_up
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === marcSearchService.formatFieldToElastic(field, 'df') && marcSearchService.sortOrder === 'desc'">
+                            arrow_drop_down
+                        </span>
+                    </th>
+
+                    <th [class.sort]="marcSearchService.sortField === 'df_856.u'" (click)="onSortClick('df_856.u')">
+                        <span>
+                            Odkazy
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === 'df_856.u' && marcSearchService.sortOrder === 'asc'">
+                            arrow_drop_up
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortField === 'df_856.u' && marcSearchService.sortOrder === 'desc'">
+                            arrow_drop_down
+                        </span>
+                    </th>
+
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="table-row" [class.active]="marcSearchService.getCurrentIndex() === i && modalOpen"
+                    *ngFor="let result of marcSearchService.results; let i = index" (click)="openMarcModal(i)">
+                    <td>{{ result._source?.cf_001 || 'Nenalezeno' }}</td>
+
+                    <td *ngIf="result._source?.['df_245']">
+                        <span *ngFor="let title of result._source['df_245']">
+                            {{ title?.a || 'Nenalezeno' }}<br>
+                        </span>
+                    </td>
+
+                    <td *ngFor="let field of marcSearchService.searchFields">
+                        <span>{{ getFieldValues(result, field).join(' | ') }}</span>
+                    </td>
+
+                    <td>
+                        <a class="link" *ngFor="let link of result._source['df_856']; let i = index" [href]="link.u"
+                            target="_blank" [title]="link.u">
+                            {{ '[' + (i + 1) + ']'}}
+                        </a>
+                        <br>
+                    </td>
+                </tr>
+
+            </tbody>
+        </table>
     </div>
+
+    <app-marc-result #marcResultComponent [result]="marcSearchService.getCurrentRecord()"
+        [index]="marcSearchService.getCurrentIndex()" [resultsCount]="marcSearchService.resultsCount"
+        (changePageClicked)="onPageChange($event)" (modalClosed)="closeMarcModal()">
+    </app-marc-result>
+
+
 </div>

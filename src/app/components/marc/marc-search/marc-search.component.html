@@ -17,7 +17,7 @@
     <div class="selection-bar">
         <div class="left">
 
-            <app-dropdown id="library" [title]="base" [items]="marcSearchService.bases"
+            <app-dropdown id="library" [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
                 (selectionChange)="onBaseChange($event)">
             </app-dropdown>
 
@@ -59,7 +59,7 @@
                 <div class="query">
 
                     <div class="groups">
-                        <div class="group-container" *ngFor="let group of query.groups">
+                        <div class="group-container" *ngFor="let group of marcSearchService.query.groups">
                             <span class="material-symbols-outlined icon" (click)="removeGroupClicked(group.id)">
                                 close
                             </span>
@@ -80,8 +80,17 @@
                                         <span>Alespoň jedno</span>
                                         <span>pole z</span>
 
-                                        <app-dropdown *ngIf="!searchByFieldNumber" id="field-{{rule.id}}"
-                                            [preTitle]="rule.field.fieldName" [title]="rule.field.subfieldName"
+                                        <app-dropdown
+                                            *ngIf="!searchByFieldNumber && rule.field.fieldName && rule.field.subfieldName"
+                                            id="field-{{rule.id}}" [preTitle]="rule.field.fieldName"
+                                            [title]="rule.field.subfieldName" [items]="marcSearchService.fieldValues"
+                                            (selectionChange)="onFieldChange($event, rule.id)"
+                                            [isCompleterDropdown]="true" [isStructuredDropdown]="true"
+                                            [changeTitle]="true">
+                                        </app-dropdown>
+                                        <app-dropdown
+                                            *ngIf="!searchByFieldNumber && (!rule.field.fieldName || !rule.field.subfieldName)"
+                                            id="field-{{rule.id}}" [title]="rule.field.code"
                                             [items]="marcSearchService.fieldValues"
                                             (selectionChange)="onFieldChange($event, rule.id)"
                                             [isCompleterDropdown]="true" [isStructuredDropdown]="true"
@@ -89,12 +98,10 @@
                                         </app-dropdown>
 
                                         <div *ngIf="searchByFieldNumber" class="field-number">
-                                            <input *ngIf="searchByFieldNumber" type="text"
-                                                [(ngModel)]="rule.field.code.split('$')[0]"
+                                            <input type="text" [(ngModel)]="rule.field.code.split('$')[0]"
                                                 (input)="onFieldInputChange(rule.id, $event, 'field')">
                                             <span>$</span>
-                                            <input *ngIf="searchByFieldNumber" type="text"
-                                                [(ngModel)]="rule.field.code.split('$')[1]"
+                                            <input type="text" [(ngModel)]="rule.field.code.split('$')[1]"
                                                 (input)="onFieldInputChange(rule.id, $event, 'subfield')">
 
                                         </div>
@@ -126,11 +133,12 @@
                         </div>
 
                     </div>
-                    <div *ngIf="query.operator !== undefined" (click)="onQueryOperatorChange()" class="query-operator">
-                        {{query.operator}}
+                    <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onQueryOperatorChange()"
+                        class="query-operator">
+                        {{marcSearchService.query.operator}}
                     </div>
                 </div>
-                <div class="add-group-btn" [class.margin-right]="query.operator !== undefined"
+                <div class="add-group-btn" [class.margin-right]="marcSearchService.query.operator !== undefined"
                     (click)="addGroupClicked()">
                     <span class="material-symbols-outlined">
                         add

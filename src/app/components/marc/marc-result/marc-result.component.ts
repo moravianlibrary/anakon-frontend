@@ -1,0 +1,64 @@
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, HostListener } from '@angular/core';
+import { MARCData } from '../../../models/marc-data.model';
+
+@Component({
+  selector: 'app-marc-result',
+  templateUrl: './marc-result.component.html',
+  styleUrls: ['./marc-result.component.scss']
+})
+export class MarcResultComponent implements OnChanges {
+
+  currentView: 'json' | 'marc' | 'html' = 'html';
+  isVisible: boolean = false;
+
+  @Input() result: any;
+  @Input() index: number;
+  @Input() resultsCount: number;
+  marcResult: MARCData[] = [];
+
+  @Output() changePageClicked = new EventEmitter<number>();
+  @Output() modalClosed = new EventEmitter<any>();
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['result'] && this.result) {
+      this.marcResult = MARCData.fromJsonArray(this.result._source);
+    }
+  }
+
+  openModal(index: number) {
+    this.isVisible = true;
+    this.changePageClicked.emit(index);
+  }
+
+  closeModal() {
+    this.isVisible = false;
+    this.modalClosed.emit();
+  }
+
+  switchView(view: 'json' | 'marc' | 'html') {
+    this.currentView = view;
+  }
+
+  navigateRecord(direction: 'previous' | 'next') {
+    if (direction === 'previous' && this.index > 0) {
+      this.changePageClicked.emit(this.index - 1);
+    } else if (direction === 'next' && this.index < this.resultsCount - 1) {
+      this.changePageClicked.emit(this.index + 1);
+    }
+  }
+
+  getCurrentRecord() {
+    return this.result;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if (this.isVisible) {
+      if (event.key === 'ArrowLeft') {
+        this.navigateRecord('previous');
+      } else if (event.key === 'ArrowRight') {
+        this.navigateRecord('next');
+      }
+    }
+  }
+}

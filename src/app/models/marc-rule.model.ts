@@ -8,8 +8,8 @@ export interface MARCRule {
 
 export interface MARCField {
     code: string;
-    fieldName: string;
-    subfieldName: string;
+    fieldName: string | undefined;
+    subfieldName: string | undefined;
 }
 
 export interface MARCGroup {
@@ -21,4 +21,5 @@ export interface MARCGroup {
 export interface MARCQuery {
     groups: MARCGroup[];
     operator: 'AND' | 'OR' | undefined;
+    base: string;
 }
