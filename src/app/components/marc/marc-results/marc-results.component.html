@@ -69,16 +69,28 @@
             <tbody>
                 <tr class="table-row" [class.active]="marcSearchService.getCurrentIndex() === i && modalOpen"
                     *ngFor="let result of marcSearchService.results; let i = index" (click)="openMarcModal(i)">
-                    <td>{{ result._source?.cf_001 || 'Nenalezeno' }}</td>
+                    <td>
+                        <span #textElement
+                            [attr.data-full-text]="checkTextOverflow(textElement) ? result._source?.cf_001 : null"
+                            [class.tooltip]="checkTextOverflow(textElement)">
+                            {{ result._source?.cf_001 || 'Nenalezeno' }}
+                        </span>
+                    </td>
 
                     <td *ngIf="result._source?.['df_245']">
-                        <span *ngFor="let title of result._source['df_245']">
+                        <span #textElement [attr.data-full-text]="checkTextOverflow(textElement) ? title?.a : null"
+                            [class.tooltip]="checkTextOverflow(textElement)"
+                            *ngFor="let title of result._source['df_245']">
                             {{ title?.a || 'Nenalezeno' }}<br>
                         </span>
                     </td>
 
                     <td *ngFor="let field of marcSearchService.searchFields">
-                        <span>{{ getFieldValues(result, field).join(' | ') }}</span>
+                        <span #textElement
+                            [attr.data-full-text]="checkTextOverflow(textElement) ? getFieldValues(result, field).join(' | ') : null"
+                            [class.tooltip]="checkTextOverflow(textElement)">
+                            {{ getFieldValues(result, field).join(' | ') }}
+                        </span>
                     </td>
 
                     <td>

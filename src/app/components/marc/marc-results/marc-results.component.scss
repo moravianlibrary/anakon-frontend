@@ -49,14 +49,35 @@
         }
 
         td {
+            max-width: 200px;
+            position: relative;
+
+
             &.highlight {
                 font-weight: bold;
             }
 
             span {
                 display: block;
-            }
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                overflow: hidden;
 
+                &.tooltip:hover::after {
+                    content: attr(data-full-text);
+                    position: absolute;
+                    z-index: 100;
+                    left: 0;
+                    bottom: 100%;
+                    white-space: pre-wrap;
+                    word-wrap: break-word;
+                    background-color: $background-color-50;
+                    padding: $gap;
+                    border: 1px solid $background-color-100;
+                    max-width: 300px;
+                    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.2);
+                }
+            }
 
         }
 

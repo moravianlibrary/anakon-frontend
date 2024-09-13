@@ -174,7 +174,9 @@ export class MarcSearchService {
 
     this.query.groups.forEach(group => {
       group.rules.forEach(rule => {
-        if (!this.searchFields.includes(rule.field.code)) {
+        console.log(rule.field.code);
+
+        if (!this.searchFields.includes(rule.field.code) && rule.field.code !== '856$u' && rule.field.code !== '245$a') {
           this.searchFields.push(rule.field.code);
         }
       });

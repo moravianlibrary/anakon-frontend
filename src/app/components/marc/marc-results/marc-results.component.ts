@@ -59,4 +59,9 @@ export class MarcResultsComponent {
     }
     this.marcSearchService.search();
   }
+
+  checkTextOverflow(element: HTMLElement): boolean {
+    return element.scrollWidth > element.clientWidth;
+  }
+
 }

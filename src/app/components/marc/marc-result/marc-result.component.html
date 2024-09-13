@@ -73,26 +73,26 @@
 
             <div *ngIf="currentView === 'html'">
                 <div class="html-view">
-                    <h1 class="poppins-regular title">{{ result._source?.df_245[0]?.a }}</h1>
-                    <h4 class="poppins-regular subtitle">{{ result._source?.df_245[0]?.b }}</h4>
+                    <h1 class="poppins-regular title">{{ result?._source?.df_245[0]?.a }}</h1>
+                    <h4 class="poppins-regular subtitle">{{ result?._source?.df_245[0]?.b }}</h4>
 
                     <h2 class="poppins-regular author">
-                        <span *ngFor="let author of result._source?.df_100">{{ author.a }}</span>
+                        <span *ngFor="let author of result?._source?.df_100">{{ author.a }}</span>
                     </h2>
 
-                    <p><strong>Nakladatel:</strong> {{ result._source?.df_260[0]?.b }}</p>
-                    <p><strong>Datum vydání:</strong> {{ result._source?.df_260[0]?.c }}</p>
+                    <p><strong>Nakladatel:</strong> {{ result?._source?.df_260[0]?.b }}</p>
+                    <p><strong>Datum vydání:</strong> {{ result?._source?.df_260[0]?.c }}</p>
 
                     <p><strong>Sigla:</strong>
-                        <span *ngFor="let sigla of result._source?.df_910">{{ sigla.a }}</span>
+                        <span *ngFor="let sigla of result?._source?.df_910">{{ sigla.a }}</span>
                     </p>
 
                     <p><strong>Signatura:</strong>
-                        <span *ngFor="let signatura of result._source?.df_910">{{ signatura.b }}</span>
+                        <span *ngFor="let signatura of result?._source?.df_910">{{ signatura.b }}</span>
                     </p>
 
                     <ul>
-                        <li *ngFor="let link of result._source?.df_856">
+                        <li *ngFor="let link of result?._source?.df_856">
                             <a [href]="link.u" target="_blank">{{ link.u }}</a>
                         </li>
                     </ul>
