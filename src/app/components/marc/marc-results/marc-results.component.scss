@@ -63,6 +63,23 @@
                 background-color: $primary-color-300;
             }
 
+            &.download {
+                min-width: max-content;
+                width: 34px;
+
+                .material-symbols-outlined {
+                    font-size: 20px;
+                    width: 20px;
+                    height: 20px;
+                    font-variation-settings:
+                        'FILL' 1,
+                        'wght' 300,
+                        'GRAD' 0,
+                        'opsz' 20
+                }
+
+            }
+
             .material-symbols-outlined {
                 vertical-align: middle;
                 line-height: 0.9;
@@ -112,6 +129,24 @@
 
             &:hover {
                 background-color: $primary-color-300;
+            }
+
+            &.download {
+                min-width: max-content;
+                width: 34px;
+
+
+
+                .material-symbols-outlined {
+                    font-size: 20px;
+                    width: 20px;
+                    height: 20px;
+                    font-variation-settings:
+                        'FILL' 1,
+                        'wght' 300,
+                        'GRAD' 0,
+                        'opsz' 20
+                }
             }
         }
 
@@ -173,4 +208,20 @@
             overflow-x: auto;
         }
     }
+}
+
+.tooltip:hover::after {
+    content: attr(data-full-text);
+    font-weight: 400;
+    position: absolute;
+    z-index: 100;
+    right: 0;
+    bottom: 100%;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background-color: $background-color-50;
+    padding: $gap;
+    border: 1px solid $background-color-100;
+    max-width: 300px;
+    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.2);
 }

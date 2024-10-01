@@ -13,11 +13,13 @@
 
 
     <div *ngIf="marcSearchService.aggResults.length">
-        <table class="agg-table">
+        <table class="agg-table results-table">
             <thead>
                 <tr>
                     <th class="count" (click)="onSortAggClick('_count')">
-                        Počet
+                        <span class="text">
+                            Počet
+                        </span>
                         <span class="material-symbols-outlined"
                             *ngIf="marcSearchService.sortAggField === '_count' && marcSearchService.sortAggOrder === 'asc'">
                             arrow_drop_up
@@ -28,8 +30,12 @@
                         </span>
                     </th>
                     <th (click)="onSortAggClick('_key')">
-                        {{ marcSearchService.aggKey? marcTranslateService.getCombinedName(marcSearchService.aggKey) :
-                        'Klíč'}}
+                        <span class="text">
+                            {{ marcSearchService.aggKey? marcTranslateService.getCombinedName(marcSearchService.aggKey)
+                            :
+                            'Klíč'}}
+                        </span>
+
                         <span class="material-symbols-outlined"
                             *ngIf="marcSearchService.sortAggField === '_key' && marcSearchService.sortAggOrder === 'asc'">
                             arrow_drop_up
@@ -38,6 +44,15 @@
                             *ngIf="marcSearchService.sortAggField === '_key' && marcSearchService.sortAggOrder === 'desc'">
                             arrow_drop_down
                         </span>
+                    </th>
+                    <th class="download" (click)="downloadTableAsCSV()">
+
+                        <span #textElement class="tooltip" [attr.data-full-text]="'Stáhnout obsah tabulky jako CSV'">
+                            <span class="material-symbols-outlined">
+                                download
+                            </span>
+                        </span>
+
                     </th>
                 </tr>
             </thead>
@@ -56,7 +71,7 @@
             <thead>
                 <tr>
                     <th [class.sort]="marcSearchService.sortFieldFullCode === 'cf_001'" (click)="onSortClick('cf_001')">
-                        <span>
+                        <span class="text">
                             ID
                         </span>
                         <span class="material-symbols-outlined"
@@ -71,7 +86,7 @@
 
                     <th [class.sort]="marcSearchService.sortFieldFullCode === 'df_245.a'"
                         (click)="onSortClick('df_245.a')">
-                        <span>
+                        <span class="text">
                             Název
                         </span>
                         <span class="material-symbols-outlined"
@@ -86,7 +101,7 @@
 
                     <th [class.sort]="marcSearchService.sortFieldFullCode === field.fullCode"
                         *ngFor="let field of marcSearchService.searchFields" (click)="onSortClick(field.fullCode)">
-                        <span>
+                        <span class="text">
                             {{ marcTranslateService.getCombinedName(field.fullCode) }}
                         </span>
                         <span class="material-symbols-outlined"
@@ -101,7 +116,7 @@
 
                     <th [class.sort]="marcSearchService.sortFieldFullCode === 'df_856.u'"
                         (click)="onSortClick('df_856.u')">
-                        <span>
+                        <span class="text">
                             Odkazy
                         </span>
                         <span class="material-symbols-outlined"
@@ -113,7 +128,13 @@
                             arrow_drop_down
                         </span>
                     </th>
-
+                    <th class="download" (click)="downloadTableAsCSV()">
+                        <span #textElement class="tooltip" [attr.data-full-text]="'Stáhnout obsah tabulky jako CSV'">
+                            <span class="material-symbols-outlined">
+                                download
+                            </span>
+                        </span>
+                    </th>
                 </tr>
             </thead>
             <tbody>
