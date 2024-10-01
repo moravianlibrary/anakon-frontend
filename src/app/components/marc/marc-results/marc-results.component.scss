@@ -5,7 +5,88 @@
     height: 100%;
 
     .results-count {
-        padding: 0 $gap-2;
+        margin: $gap-2 ;
+    }
+
+    .back-to-agg-btn {
+        display: flex;
+        flex-direction: row;
+        gap: $gap-1;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        margin-left: $gap-2;
+        color: $secondary-color-400;
+
+        .material-symbols-outlined {
+            border-radius: 50%;
+            background-color: $secondary-color-400;
+            color: $background-color-0;
+        }
+
+        p {
+            margin: 0;
+        }
+
+        &:hover {
+
+            color: $secondary-color-800;
+
+            .material-symbols-outlined {
+                background-color: $secondary-color-800;
+            }
+        }
+    }
+
+    .agg-table {
+        border-collapse: collapse;
+        margin-top: $gap-2;
+
+        th {
+            background-color: $primary-color-200;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            cursor: pointer;
+            min-width: 300px;
+            text-align: left;
+
+            &.count {
+                min-width: 100px;
+            }
+
+            &.sort {
+                background-color: $primary-color-300;
+            }
+
+            &:hover {
+                background-color: $primary-color-300;
+            }
+
+            .material-symbols-outlined {
+                vertical-align: middle;
+                line-height: 0.9;
+            }
+        }
+
+        th,
+        td {
+            padding: $gap-1;
+            text-align: left;
+        }
+
+        .table-row {
+            border-bottom: 1px solid $background-color-100;
+            cursor: pointer;
+
+            &:hover {
+                background-color: $background-color-50;
+            }
+
+            &.active {
+                background-color: $background-color-50;
+            }
+        }
     }
 
     .results-table {
@@ -19,6 +100,11 @@
             top: 0;
             z-index: 1;
             cursor: pointer;
+
+            .material-symbols-outlined {
+                vertical-align: middle;
+                line-height: 0.9;
+            }
 
             &.sort {
                 background-color: $primary-color-300;

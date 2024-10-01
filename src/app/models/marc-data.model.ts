@@ -1,8 +1,8 @@
 export class MARCData {
     dataType: 'cf' | 'df';
     code: string;
-    ind1: string;
-    ind2: string;
+    ind1?: string;
+    ind2?: string;
     subfields: MarcSubfield[];
     cfValue: string;
 

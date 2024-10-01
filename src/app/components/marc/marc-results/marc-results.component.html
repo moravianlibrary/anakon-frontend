@@ -1,65 +1,115 @@
 <div class="results">
+
+    <button *ngIf="marcSearchService.showBackToAggResults" class="back-to-agg-btn" (click)="backToAggClicked()">
+        <span class="material-symbols-outlined">
+            arrow_back
+        </span>
+        <p>Zpět na tabulku četností</p>
+    </button>
+
     <div *ngIf="marcSearchService.showResults" class="results-count">
         <h3>Výsledků celkem: {{ marcSearchService.resultsCount }}</h3>
+    </div>
+
+
+    <div *ngIf="marcSearchService.aggResults.length">
+        <table class="agg-table">
+            <thead>
+                <tr>
+                    <th class="count" (click)="onSortAggClick('_count')">
+                        Počet
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortAggField === '_count' && marcSearchService.sortAggOrder === 'asc'">
+                            arrow_drop_up
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortAggField === '_count' && marcSearchService.sortAggOrder === 'desc'">
+                            arrow_drop_down
+                        </span>
+                    </th>
+                    <th (click)="onSortAggClick('_key')">
+                        {{ marcSearchService.aggKey? marcTranslateService.getCombinedName(marcSearchService.aggKey) :
+                        'Klíč'}}
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortAggField === '_key' && marcSearchService.sortAggOrder === 'asc'">
+                            arrow_drop_up
+                        </span>
+                        <span class="material-symbols-outlined"
+                            *ngIf="marcSearchService.sortAggField === '_key' && marcSearchService.sortAggOrder === 'desc'">
+                            arrow_drop_down
+                        </span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="table-row" *ngFor="let agg of marcSearchService.aggResults" (click)="onAggRowClick(agg.key)">
+                    <td>{{ agg.doc_count }}</td>
+                    <td>{{ agg.key }}</td>
+                </tr>
+            </tbody>
+        </table>
+
     </div>
 
     <div *ngIf="marcSearchService.results.length && marcSearchService.showResults">
         <table class="results-table">
             <thead>
                 <tr>
-                    <th [class.sort]="marcSearchService.sortField === 'cf_001'" (click)="onSortClick('cf_001')">
+                    <th [class.sort]="marcSearchService.sortFieldFullCode === 'cf_001'" (click)="onSortClick('cf_001')">
                         <span>
                             ID
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === 'cf_001' && marcSearchService.sortOrder === 'asc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === 'cf_001' && marcSearchService.sortOrder === 'asc'">
                             arrow_drop_up
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === 'cf_001' && marcSearchService.sortOrder === 'desc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === 'cf_001' && marcSearchService.sortOrder === 'desc'">
                             arrow_drop_down
                         </span>
                     </th>
 
-                    <th [class.sort]="marcSearchService.sortField === 'df_245.a'" (click)="onSortClick('df_245.a')">
+                    <th [class.sort]="marcSearchService.sortFieldFullCode === 'df_245.a'"
+                        (click)="onSortClick('df_245.a')">
                         <span>
                             Název
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === 'df_245.a' && marcSearchService.sortOrder === 'asc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === 'df_245.a' && marcSearchService.sortOrder === 'asc'">
                             arrow_drop_up
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === 'df_245.a' && marcSearchService.sortOrder === 'desc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === 'df_245.a' && marcSearchService.sortOrder === 'desc'">
                             arrow_drop_down
                         </span>
                     </th>
 
-                    <th [class.sort]="marcSearchService.sortField === marcSearchService.formatFieldToElastic(field, 'df')"
-                        *ngFor="let field of marcSearchService.searchFields" (click)="onSortClick(field)">
+                    <th [class.sort]="marcSearchService.sortFieldFullCode === field.fullCode"
+                        *ngFor="let field of marcSearchService.searchFields" (click)="onSortClick(field.fullCode)">
                         <span>
-                            {{ field }}
+                            {{ marcTranslateService.getCombinedName(field.fullCode) }}
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === marcSearchService.formatFieldToElastic(field, 'df') && marcSearchService.sortOrder === 'asc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === field.fullCode && marcSearchService.sortOrder === 'asc'">
                             arrow_drop_up
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === marcSearchService.formatFieldToElastic(field, 'df') && marcSearchService.sortOrder === 'desc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === field.fullCode && marcSearchService.sortOrder === 'desc'">
                             arrow_drop_down
                         </span>
                     </th>
 
-                    <th [class.sort]="marcSearchService.sortField === 'df_856.u'" (click)="onSortClick('df_856.u')">
+                    <th [class.sort]="marcSearchService.sortFieldFullCode === 'df_856.u'"
+                        (click)="onSortClick('df_856.u')">
                         <span>
                             Odkazy
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === 'df_856.u' && marcSearchService.sortOrder === 'asc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === 'df_856.u' && marcSearchService.sortOrder === 'asc'">
                             arrow_drop_up
                         </span>
                         <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortField === 'df_856.u' && marcSearchService.sortOrder === 'desc'">
+                            *ngIf="marcSearchService.sortFieldFullCode === 'df_856.u' && marcSearchService.sortOrder === 'desc'">
                             arrow_drop_down
                         </span>
                     </th>

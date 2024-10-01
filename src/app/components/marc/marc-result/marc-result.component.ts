@@ -51,6 +51,10 @@ export class MarcResultComponent implements OnChanges {
     return this.result;
   }
 
+  getVufindLink() {
+    return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
+  }
+
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
     if (this.isVisible) {

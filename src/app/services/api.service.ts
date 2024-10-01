@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { MARCQuery, MARCGroup, MARCRule } from '../models/marc-rule.model';
+import { MARCQuery, MARCGroup, MARCRule } from '../models/marc-query.model';
 
 @Injectable({
   providedIn: 'root'
@@ -12,13 +12,16 @@ export class ApiService {
 
   constructor(private http: HttpClient) { }
 
-  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined): any {
+  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined): any {
     const baseCondition = {
       match: { base: MARCQuery.base }
     };
 
     const mainMust: any = [baseCondition]; // Přidání podmínky na bazi
 
+    if (baseRule) {
+      mainMust.push({ match: { [`${baseRule.field.fullCode}.keyword`]: baseRule.input } });
+    }
 
     const queryMustShould: any[] = []; // Operator na úrovni query (AND/OR)
 
@@ -26,64 +29,79 @@ export class ApiService {
       const groupConditions: any[] = [];
 
       group.rules.forEach(rule => {
-        const [fieldCode, subfieldCode] = rule.field.code.split('$');
-        const elasticField = `df_${fieldCode}.${subfieldCode}.keyword`;
 
         let condition: any;
 
-        switch (rule.comparison) {
-          case 'je rovno':
-            condition = { term: { [elasticField]: rule.input } };
-            break;
-          case 'obsahuje':
-            condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
-            break;
-          case 'začíná na':
-            condition = { prefix: { [elasticField]: rule.input } };
-            break;
-          case 'končí na':
-            condition = { wildcard: { [elasticField]: `*${rule.input}` } };
-            break;
-          case 'existuje':
-            condition = { exists: { field: elasticField } };
-            break;
-          case 'regEx':
-            condition = {
-              regexp: {
-                [elasticField]: { value: rule.input, flags: 'ALL' }
-              }
-            };
-            break;
-          case 'není rovno':
-            condition = { term: { [elasticField]: rule.input } };
-            groupConditions.push({ bool: { must_not: condition } });
-            return;
-          case 'neobsahuje':
-            condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
-            groupConditions.push({ bool: { must_not: condition } });
-            return;
-          case 'nezačíná na':
-            condition = { prefix: { [elasticField]: rule.input } };
-            groupConditions.push({ bool: { must_not: condition } });
-            return;
-          case 'nekončí na':
-            condition = { wildcard: { [elasticField]: `*${rule.input}` } };
-            groupConditions.push({ bool: { must_not: condition } });
-            return;
-          case 'neexistuje':
-            condition = { exists: { field: elasticField } };
-            groupConditions.push({ bool: { must_not: condition } });
-            return;
-          case 'negRegEx':
-            condition = {
-              regexp: {
-                [elasticField]: { value: rule.input, flags: 'ALL' }
-              }
-            };
-            groupConditions.push({ bool: { must_not: condition } });
-            return;
+        if (rule.field.type === 'cf') {
+          console.log(rule);
+
+
+          const adjustedIndexFrom = (Number(rule.indexFrom) - 1);
+          const elasticField = `${rule.field.fullCode}.keyword`;
+          condition = {
+            regexp: {
+              [elasticField]: { value: `.{${adjustedIndexFrom}}${rule.input}.*`, flags: 'NONE' }
+            }
+          };
         }
 
+        else {
+          const elasticField = `${rule.field.fullCode}.keyword`;
+
+          switch (rule.comparison) {
+            case 'je rovno':
+              condition = { term: { [elasticField]: rule.input } };
+              break;
+            case 'obsahuje':
+              condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
+              break;
+            case 'začíná na':
+              condition = { prefix: { [elasticField]: rule.input } };
+              break;
+            case 'končí na':
+              condition = { wildcard: { [elasticField]: `*${rule.input}` } };
+              break;
+            case 'existuje':
+              condition = { exists: { field: elasticField } };
+              break;
+            case 'regEx':
+              condition = {
+                regexp: {
+                  [elasticField]: { value: rule.input, flags: 'ALL' }
+                }
+              };
+              break;
+            case 'není rovno':
+              condition = { term: { [elasticField]: rule.input } };
+              groupConditions.push({ bool: { must_not: condition } });
+              return;
+            case 'neobsahuje':
+              condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
+              groupConditions.push({ bool: { must_not: condition } });
+              return;
+            case 'nezačíná na':
+              condition = { prefix: { [elasticField]: rule.input } };
+              groupConditions.push({ bool: { must_not: condition } });
+              return;
+            case 'nekončí na':
+              condition = { wildcard: { [elasticField]: `*${rule.input}` } };
+              groupConditions.push({ bool: { must_not: condition } });
+              return;
+            case 'neexistuje':
+              condition = { exists: { field: elasticField } };
+              groupConditions.push({ bool: { must_not: condition } });
+              return;
+            case 'negRegEx':
+              condition = {
+                regexp: {
+                  [elasticField]: { value: rule.input, flags: 'ALL' }
+                }
+              };
+              groupConditions.push({ bool: { must_not: condition } });
+              return;
+          }
+
+        }
 
         // Přidání podmínky do skupiny
         if (group.operator === 'AND' || group.operator === 'OR') {
@@ -118,33 +136,46 @@ export class ApiService {
       mainMust.push({ bool: { should: queryMustShould, minimum_should_match: 1 } });
     }
 
-    const sort: any[] = [];
-    if (sortField && sortOrder) {
-      const keywordField = `${sortField}.keyword`;
-      sort.push({ [keywordField]: sortOrder });
+
+    const aggregations: any = {};
+
+    if (MARCQuery.aggregation) {
+      const elasticField = `${MARCQuery.aggregation.fullCode}.keyword`;
+
+      aggregations['fieldCounts'] = {
+        terms: {
+          field: elasticField,
+          size: 100,
+          ...(sortField && sortOrder ? { order: { [sortField]: sortOrder } } : {})
+        }
+      };
     }
 
+    const size = MARCQuery.aggregation ? 0 : 500;
+
     return {
-      size: 500,
+      size: size,
       query: {
         bool: {
           must: mainMust
         }
       },
-      sort: sort
+      aggs: Object.keys(aggregations).length ? aggregations : undefined,
+      sort: !MARCQuery.aggregation && sortField && sortOrder ? [{ [`${sortField}.keyword`]: sortOrder }] : undefined
     };
   }
 
 
 
 
-  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined): Observable<any> {
+
+  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + btoa('elastic:PWxBryKKc62AtypdjUws')
     });
 
-    const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder);
+    const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, baseRule);
     return this.http.post(this.apiMarcUrl, body, { headers: headers });
   }
 }

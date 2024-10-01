@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
-import { Field, Subfield } from '../../../models/field.model';
+import { MARCSearchDataField, MARCSearchSubfield } from '../../../models/marc-search.model';
 
 @Component({
   selector: 'app-dropdown',
@@ -12,7 +12,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
   @Input() preTitle: string = '';
   @Input() title: string = 'Default Title';
-  @Input() items: string[] | Field[] = [];
+  @Input() items: string[] | MARCSearchDataField[] = [];
   @Input() positiveItems: string[] = [];
   @Input() negativeItems: string[] = [];
   @Input() isComparisonDropdown: boolean = false;
@@ -43,9 +43,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
       }
     });
     this.filteredItems = this.items;
-
-
-
   }
 
   toggleDropdown(event: Event) {
@@ -67,14 +64,21 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
   filterItems() {
     if (typeof this.items[0] === 'string') {
-      this.filteredItems = (this.items as string[]).filter(item => item.toLowerCase().includes(this.searchText.toLowerCase()));
-    } else if (typeof this.items[0] === 'object') {
-      this.filteredItems = (this.items as Field[]).filter(field =>
+      this.filteredItems = (this.items as string[]).filter(item =>
+        item.toLowerCase().includes(this.searchText.toLowerCase())
+      );
+    } else if (typeof this.items[0] === 'object' && 'subfields' in this.items[0]) {
+      this.filteredItems = (this.items as MARCSearchDataField[]).filter((field: MARCSearchDataField) =>
         field.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        field.subfields.some(subfield => subfield.name.toLowerCase().includes(this.searchText.toLowerCase()))
+        field.subfields.some(subfield =>
+          subfield.name.toLowerCase().includes(this.searchText.toLowerCase())
+        )
       );
     }
+    console.log(this.items);
+
   }
+
 
   selectItem(item: any, event: Event) {
     event.stopPropagation();
@@ -88,7 +92,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
     this.filteredItems = this.items;
   }
 
-  selectSubfield(item: Field, subfield: Subfield, event: Event) {
+  selectSubfield(item: MARCSearchDataField, subfield: MARCSearchSubfield, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit({ item, subfield });

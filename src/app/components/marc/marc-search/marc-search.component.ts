@@ -1,7 +1,9 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { MARCField, MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-rule.model';
+import { MARCField, MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { ApiService } from '../../../services/api.service';
+import { MARCTranslateService } from '../../../services/marc-translate.service';
+import { MARCSearchDataField } from '../../../models/marc-search.model';
 
 @Component({
   selector: 'app-marc-search',
@@ -17,13 +19,12 @@ export class MarcSearchComponent implements OnInit {
   showSaveQueryDialog = false;
   queryName: string = '';
 
-
   private idRuleCounter = 0;
   private idGroupCounter = 0;
 
   constructor(
     public marcSearchService: MarcSearchService,
-    private api: ApiService) {
+    public marcTranslateService: MARCTranslateService) {
   }
 
   ngOnInit(): void {
@@ -31,20 +32,7 @@ export class MarcSearchComponent implements OnInit {
   }
 
   toggleSearchByFieldNumber() {
-    if (this.searchByFieldNumber) {
-      this.fillInFieldNames();
-    }
     this.searchByFieldNumber = !this.searchByFieldNumber;
-  }
-
-  fillInFieldNames() {
-    this.marcSearchService.query.groups.forEach(group => {
-      group.rules.forEach(rule => {
-        let names = this.marcSearchService.getFieldAndSubfieldName(rule.field.code);
-        rule.field.fieldName = names?.fieldName;
-        rule.field.subfieldName = names?.subfieldName;
-      });
-    });
   }
 
   toggleFormatByFieldNumber() {
@@ -55,18 +43,31 @@ export class MarcSearchComponent implements OnInit {
     this.dowloadCSV = !this.dowloadCSV;
   }
 
+  toggleAggregation() {
+    if (this.marcSearchService.searchAgg) {
+      this.marcSearchService.query.aggregation = undefined;
+      this.marcSearchService.searchAgg = false;
+    } else {
+      this.marcSearchService.query.aggregation = {
+        fullCode: 'df_100.a',
+        fieldCode: '100',
+        subfieldCode: 'a',
+        type: 'df'
+      };
+      this.marcSearchService.searchAgg = true;
+    }
+  }
+
   addRowClicked(groupId: string) {
-    const newRule: MARCRule = {
-      id: this.generateRuleUniqueId(),
-      quantifier: 'Alespoň jedno',
-      field: {
-        code: '100$a',
-        fieldName: 'Autor',
-        subfieldName: 'jméno'
-      },
-      comparison: 'obsahuje',
-      input: ''
-    };
+    const newRule: MARCRule = new MARCRule(
+      this.generateRuleUniqueId(),
+      'Alespoň jedno',
+      new MARCField('df_100.a'),
+      'obsahuje',
+      '',
+      0,
+      0
+    );
 
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
@@ -94,17 +95,15 @@ export class MarcSearchComponent implements OnInit {
       operator: undefined
     };
 
-    const newRule: MARCRule = {
-      id: this.generateRuleUniqueId(),
-      quantifier: 'Alespoň jedno',
-      field: {
-        code: '100$a',
-        fieldName: 'Autor',
-        subfieldName: 'jméno'
-      },
-      comparison: 'obsahuje',
-      input: ''
-    };
+    const newRule: MARCRule = new MARCRule(
+      this.generateRuleUniqueId(),
+      'Alespoň jedno',
+      new MARCField('df_100.a'),
+      'obsahuje',
+      '',
+      0,
+      0
+    );
 
     newGroup.rules.push(newRule);
     this.marcSearchService.query.groups.push(newGroup);
@@ -117,6 +116,9 @@ export class MarcSearchComponent implements OnInit {
     if (this.marcSearchService.query.operator === undefined && this.marcSearchService.query.groups.length > 1) {
       this.marcSearchService.query.operator = 'OR';
     }
+
+    console.log(this.marcSearchService.query);
+
   }
 
   removeGroupClicked(groupId: string) {
@@ -156,12 +158,26 @@ export class MarcSearchComponent implements OnInit {
 
   onFieldChange(value: any, ruleId: string) {
     const rule = this.findRuleById(ruleId);
+
     if (rule) {
-      rule.field.fieldName = value.item.name;
-      rule.field.subfieldName = value.subfield.name;
-      rule.field.code = value.item.code + value.subfield.code;
+      rule.field.fieldCode = value.item.code;
+      rule.field.subfieldCode = value.subfield.code;
+      const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
+      rule.field.fullCode = dataType + value.item.code + '.' + value.subfield.code;
+
     }
   }
+
+  onAggChange(value: any) {
+    const aggregation = this.marcSearchService.query.aggregation;
+    if (aggregation) {
+      aggregation.fieldCode = value.item.code;
+      aggregation.subfieldCode = value.subfield.code;
+      const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
+      aggregation.fullCode = dataType + value.item.code + '.' + value.subfield.code;
+    }
+  }
+
 
   onComparisonChange(value: string, ruleId: string) {
     const rule = this.findRuleById(ruleId);
@@ -181,7 +197,7 @@ export class MarcSearchComponent implements OnInit {
   }
 
   onSearchClick() {
-    this.marcSearchService.sortField = undefined;
+    this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.search();
   }
@@ -190,20 +206,47 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.query.base = value;
   }
 
-  onFieldInputChange(ruleId: string, event: any, part: 'field' | 'subfield') {
+  onFieldInputChange(ruleId: string, event: any) {
     const rule = this.findRuleById(ruleId);
+
     if (rule) {
       const value = event.target.value;
-
-      if (part === 'field') {
-        const subfieldPart = rule.field.code.split('$')[1] || '';
-        rule.field.code = `${value}$${subfieldPart}`;
-      } else if (part === 'subfield') {
-        const fieldPart = rule.field.code.split('$')[0] || '';
-        rule.field.code = `${fieldPart}$${value}`;
-      }
+      rule.field.fullCode = rule.field.type + '_' + value + '.' + rule.field.subfieldCode;
     }
   }
+
+  onSubfieldInputChange(ruleId: string, event: any) {
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      const value = event.target.value;
+      rule.field.fullCode = rule.field.type + '_' + rule.field.fieldCode + '.' + value;
+    }
+  }
+
+  onAggFieldInputChange(event: any) {
+    if (!this.marcSearchService.query.aggregation) {
+      return;
+    }
+
+    const value = event.target.value;
+    const subfieldPart = this.marcSearchService.query.aggregation.subfieldCode || '';
+    this.marcSearchService.query.aggregation.fullCode = this.marcSearchService.query.aggregation.type + '_' + value + '.' + subfieldPart;
+
+
+  }
+
+  onAggSubfieldInputChange(event: any) {
+    if (!this.marcSearchService.query.aggregation) {
+      return;
+    }
+
+    const value = event.target.value;
+    const fieldPart = this.marcSearchService.query.aggregation.fieldCode || '';
+    this.marcSearchService.query.aggregation.fullCode = this.marcSearchService.query.aggregation.type + '_' + fieldPart + '.' + value;
+
+  }
+
 
   openSaveQueryDialog() {
     this.showSaveQueryDialog = true;
@@ -219,8 +262,6 @@ export class MarcSearchComponent implements OnInit {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
-
-    this.fillInFieldNames();
 
     const queries = JSON.parse(localStorage.getItem('queries') || '[]');
 
@@ -254,11 +295,52 @@ export class MarcSearchComponent implements OnInit {
         0
       );
 
+      if (query.query.aggregation) {
+        this.marcSearchService.searchAgg = true;
+      }
+      else {
+        this.marcSearchService.searchAgg = false;
+        this.marcSearchService.query.aggregation = undefined;
+
+      }
+
       this.idGroupCounter = maxGroupId + 1;
       this.idRuleCounter = maxRuleId + 1;
     } else {
       alert('Dotaz nebyl nalezen.');
     }
+  }
+
+  addControlRowClicked(groupId: string) {
+    const newRule: MARCRule = new MARCRule(
+      this.generateRuleUniqueId(),
+      '',
+      new MARCField('cf_001'),
+      'je rovno',
+      '',
+      1,
+      0
+    );
+
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+    if (group) {
+      group.rules.push(newRule);
+      if (group.rules.length > 1 && group.operator === undefined) {
+        group.operator = 'AND';
+      }
+    }
+  }
+
+  onControlFieldInputChange(ruleId: string, event: any) {
+
+    const rule = this.findRuleById(ruleId);
+    const value = event.target.value;
+
+    if (rule) {
+      rule.field.fullCode = rule.field.type + '_' + value;
+    }
+    console.log(rule);
+
   }
 
   @HostListener('click', ['$event'])

@@ -3,7 +3,7 @@ import { AppComponent } from "./app.component";
 import { HeaderComponent } from "./components/header/header.component";
 import { BrowserModule } from "@angular/platform-browser";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from "@angular/common/http";
+import { HttpClient, HttpClientModule } from "@angular/common/http";
 import { FormsModule } from "@angular/forms";
 import { AppRoutingModule } from "./app-routing.module";
 import { MarcSearchComponent } from './components/marc/marc-search/marc-search.component';
@@ -12,6 +12,7 @@ import { DropdownComponent } from './components/shared/dropdown/dropdown.compone
 import { MarcResultsComponent } from './components/marc/marc-results/marc-results.component';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { MarcResultComponent } from './components/marc/marc-result/marc-result.component';
+
 
 @NgModule({
     declarations: [
@@ -30,6 +31,7 @@ import { MarcResultComponent } from './components/marc/marc-result/marc-result.c
         HttpClientModule,
         FormsModule,
         BrowserAnimationsModule
+
     ],
     providers: [
 
