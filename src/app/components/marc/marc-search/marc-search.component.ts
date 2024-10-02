@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { MARCField, MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { ApiService } from '../../../services/api.service';
@@ -11,12 +11,14 @@ import { MARCSearchDataField } from '../../../models/marc-search.model';
   styleUrls: ['./marc-search.component.scss']
 })
 export class MarcSearchComponent implements OnInit {
+  @ViewChild('dialogInput') inputElement!: ElementRef;
 
   searchByFieldNumber: boolean = false;
   formatByFieldNumber: boolean = false;
   dowloadCSV: boolean = false;
 
   showSaveQueryDialog = false;
+  isQuerySaved = false;
   queryName: string = '';
 
   private idRuleCounter = 0;
@@ -250,6 +252,10 @@ export class MarcSearchComponent implements OnInit {
 
   openSaveQueryDialog() {
     this.showSaveQueryDialog = true;
+
+    setTimeout(() => {
+      this.inputElement.nativeElement.focus();
+    }, 0);
   }
 
   closeQueryDialog() {
@@ -265,14 +271,29 @@ export class MarcSearchComponent implements OnInit {
 
     const queries = JSON.parse(localStorage.getItem('queries') || '[]');
 
-    queries.push({
+    const queryCopy = {
       name: this.queryName,
-      query: this.marcSearchService.query
-    });
+      query: {
+        ...this.marcSearchService.query,
+        groups: this.marcSearchService.query.groups.map(group => ({
+          ...group,
+          rules: group.rules.map(rule => ({
+            ...rule,
+            indexFrom: rule.indexFrom, // getter
+            indexTo: rule.indexTo // getter
+          }))
+        }))
+      }
+    };
+
+    queries.push(queryCopy);
 
     localStorage.setItem('queries', JSON.stringify(queries));
-
-    this.closeQueryDialog();
+    this.isQuerySaved = true;
+    setTimeout(() => {
+      this.isQuerySaved = false;
+      this.showSaveQueryDialog = false;
+    }, 2000);
   }
 
   getSavedQueries(): any[] {
@@ -282,27 +303,42 @@ export class MarcSearchComponent implements OnInit {
   onSavedQueryClicked(selectedQuery: any) {
     const savedQueries = this.getSavedQueries();
     const query = savedQueries.find(q => q.name === selectedQuery.name);
+
     if (query) {
       this.marcSearchService.query = query.query;
 
+      console.log(query);
+
       const maxGroupId = Math.max(
-        ...query.query.groups.map((group: any) => group.id || 0),
+        ...query.query.groups.map((group: MARCGroup) => group.id.split('-')[1] || 0),
         0
       );
 
       const maxRuleId = Math.max(
-        ...query.query.groups.flatMap((group: any) => group.rules.map((rule: any) => rule.id || 0)),
+        ...query.query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => rule.id.split('-')[1] || 0)),
         0
       );
 
       if (query.query.aggregation) {
         this.marcSearchService.searchAgg = true;
-      }
-      else {
+      } else {
         this.marcSearchService.searchAgg = false;
         this.marcSearchService.query.aggregation = undefined;
-
       }
+
+      query.query.groups.forEach((group: MARCGroup, groupIndex: number) => {
+        group.rules.forEach((rule: MARCRule, ruleIndex: number) => {
+          const savedGroup = this.marcSearchService.query.groups[groupIndex];
+          const savedRule = savedGroup.rules[ruleIndex];
+
+          if (savedRule) {
+            savedRule.indexFrom = rule.indexFrom;
+            savedRule.indexTo = rule.indexTo;
+          }
+        });
+      });
+
+      console.log('indexFrom::', this.marcSearchService.query.groups[0].rules[1].indexFrom);
 
       this.idGroupCounter = maxGroupId + 1;
       this.idRuleCounter = maxRuleId + 1;
@@ -310,6 +346,7 @@ export class MarcSearchComponent implements OnInit {
       alert('Dotaz nebyl nalezen.');
     }
   }
+
 
   addControlRowClicked(groupId: string) {
     const newRule: MARCRule = new MARCRule(
@@ -321,6 +358,8 @@ export class MarcSearchComponent implements OnInit {
       1,
       0
     );
+
+    console.log(this.marcSearchService.query);
 
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
@@ -339,21 +378,23 @@ export class MarcSearchComponent implements OnInit {
     if (rule) {
       rule.field.fullCode = rule.field.type + '_' + value;
     }
-    console.log(rule);
-
   }
 
-  @HostListener('click', ['$event'])
-  handleClick(event: MouseEvent) {
+  @HostListener('click', ['$event']) handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
     if (clickedElement.classList.contains('dialog-background')) {
       this.closeQueryDialog();
     }
   }
 
-  @HostListener('document:keydown.enter', ['$event'])
-  onEnterKey(event: KeyboardEvent) {
-    this.onSearchClick();
+  @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
+    if (this.showSaveQueryDialog) {
+      this.saveQuery()
+    }
+    else {
+      this.onSearchClick();
+
+    }
   }
 
 }
