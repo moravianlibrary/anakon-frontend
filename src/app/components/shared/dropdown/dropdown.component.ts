@@ -70,15 +70,25 @@ export class DropdownComponent implements OnInit, OnDestroy {
         item.toLowerCase().includes(this.searchText.toLowerCase())
       );
     } else if (typeof this.items[0] === 'object' && 'subfields' in this.items[0]) {
-      this.filteredItems = (this.items as MARCSearchDataField[]).filter((field: MARCSearchDataField) =>
-        field.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        field.subfields.some(subfield =>
-          subfield.name.toLowerCase().includes(this.searchText.toLowerCase())
-        )
-      );
-    }
-    console.log(this.items);
+      this.filteredItems = (this.items as MARCSearchDataField[]).map((field: MARCSearchDataField) => {
+        if (field.name.toLowerCase().includes(this.searchText.toLowerCase())) {
+          return field;
+        }
 
+        const filteredSubfields = field.subfields.filter(subfield =>
+          subfield.name.toLowerCase().includes(this.searchText.toLowerCase())
+        );
+
+        if (filteredSubfields.length > 0) {
+          return {
+            ...field,
+            subfields: filteredSubfields
+          };
+        }
+
+        return null;
+      }).filter(field => field !== null);
+    }
   }
 
 

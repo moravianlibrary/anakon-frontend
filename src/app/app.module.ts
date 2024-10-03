@@ -12,6 +12,7 @@ import { DropdownComponent } from './components/shared/dropdown/dropdown.compone
 import { MarcResultsComponent } from './components/marc/marc-results/marc-results.component';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { MarcResultComponent } from './components/marc/marc-result/marc-result.component';
+import { HighlightPipe } from "./pipes/highlight.pipe";
 
 
 @NgModule({
@@ -22,8 +23,8 @@ import { MarcResultComponent } from './components/marc/marc-result/marc-result.c
         MarcComponent,
         DropdownComponent,
         MarcResultsComponent,
-        MarcResultComponent
-
+        MarcResultComponent,
+        HighlightPipe
     ],
     imports: [
         BrowserModule,

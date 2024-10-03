@@ -11,8 +11,7 @@
             <li class="item" *ngFor="let item of filteredItems">
                 <div class="field" [class.hover-item]="!item.subfields" [class.title-field]="isStructuredDropdown"
                     (click)="selectItem(item, $event)">
-                    <span>
-                        {{ item.name ? item.name : item }}
+                    <span [innerHTML]="(item.name ? item.name : item) | highlight: searchText">
                     </span>
                     <span class="code">
                         {{ item.code ? item.code : '' }}
@@ -22,8 +21,7 @@
                 <ul *ngIf="item.subfields">
                     <li *ngFor="let subfield of item.subfields">
                         <div class="hover-item field padding-left" (click)="selectSubfield(item, subfield, $event)">
-                            <span>
-                                {{ subfield.name }}
+                            <span [innerHTML]="subfield.name | highlight: searchText">
                             </span>
                             <span class="code">
                                 {{ subfield.code ? subfield.code : '' }}

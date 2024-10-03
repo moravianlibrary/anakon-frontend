@@ -40,6 +40,7 @@ $operator-width: 80px;
             flex-direction: column;
             gap: $gap-1;
             font-size: $font-size-200;
+            margin-bottom: $gap-3;
 
             input {
                 width: 280px;
@@ -435,11 +436,6 @@ $operator-width: 80px;
             justify-content: end;
             padding: $gap-2;
             gap: $gap-1;
-
-            .btn {
-                font-weight: 500;
-                letter-spacing: 1px;
-            }
         }
     }
 

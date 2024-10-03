@@ -50,6 +50,7 @@
             cursor: pointer;
             min-width: 300px;
             text-align: left;
+            transition: background-color 0.2s;
 
             &.count {
                 min-width: 100px;
@@ -117,6 +118,8 @@
             top: 0;
             z-index: 1;
             cursor: pointer;
+            transition: background-color 0.2s;
+
 
             .material-symbols-outlined {
                 vertical-align: middle;

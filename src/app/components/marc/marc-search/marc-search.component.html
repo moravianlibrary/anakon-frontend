@@ -10,8 +10,8 @@
                 <input #dialogInput type="text" id="queryName" [(ngModel)]="queryName">
             </div>
             <div class="action-btns">
-                <button class="btn" (click)="closeQueryDialog()">Zavřít</button>
-                <button class="btn primary-color" (click)="saveQuery()">Uložit</button>
+                <button class="btn white-color big" (click)="closeQueryDialog()">Zavřít</button>
+                <button class="btn primary-color big" (click)="saveQuery()">Uložit</button>
             </div>
         </ng-container>
         <ng-container *ngIf="isQuerySaved">
@@ -55,7 +55,7 @@
                 <div class="top-container">
                     <div class="left">
 
-                        <app-dropdown [styleClass]="'secondary-color'" id="library"
+                        <app-dropdown [styleClass]="'primary-color-light'" id="library"
                             [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
                             (selectionChange)="onBaseChange($event)">
                         </app-dropdown>
