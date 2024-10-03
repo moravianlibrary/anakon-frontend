@@ -31,7 +31,8 @@
                     </th>
                     <th (click)="onSortAggClick('_key')">
                         <span class="text">
-                            {{ marcSearchService.aggKey? marcTranslateService.getCombinedName(marcSearchService.aggKey)
+                            {{ marcSearchService.searchedAggKey?
+                            marcTranslateService.getCombinedName(marcSearchService.searchedAggKey)
                             :
                             'Klíč'}}
                         </span>

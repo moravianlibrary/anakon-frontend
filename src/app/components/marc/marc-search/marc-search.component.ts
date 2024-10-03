@@ -119,8 +119,6 @@ export class MarcSearchComponent implements OnInit {
       this.marcSearchService.query.operator = 'OR';
     }
 
-    console.log(this.marcSearchService.query);
-
   }
 
   removeGroupClicked(groupId: string) {
@@ -338,8 +336,6 @@ export class MarcSearchComponent implements OnInit {
         });
       });
 
-      console.log('indexFrom::', this.marcSearchService.query.groups[0].rules[1].indexFrom);
-
       this.idGroupCounter = maxGroupId + 1;
       this.idRuleCounter = maxRuleId + 1;
     } else {
@@ -358,9 +354,6 @@ export class MarcSearchComponent implements OnInit {
       1,
       0
     );
-
-    console.log(this.marcSearchService.query);
-
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
       group.rules.push(newRule);

@@ -58,7 +58,7 @@ export class MarcResultsComponent implements AfterViewChecked {
       this.marcSearchService.sortFieldFullCode = sortField;
       this.marcSearchService.sortOrder = 'asc';
     }
-    this.marcSearchService.search();
+    this.marcSearchService.search(false);
   }
 
   checkTextOverflow(element: HTMLElement): boolean {
@@ -70,7 +70,7 @@ export class MarcResultsComponent implements AfterViewChecked {
   }
 
   backToAggClicked() {
-    this.marcSearchService.search();
+    this.marcSearchService.search(false);
   }
 
   onSortAggClick(sortField: string) {
@@ -80,7 +80,7 @@ export class MarcResultsComponent implements AfterViewChecked {
       this.marcSearchService.sortAggField = sortField;
       this.marcSearchService.sortAggOrder = 'asc';
     }
-    this.marcSearchService.search();
+    this.marcSearchService.search(false);
   }
 
   downloadTableAsCSV() {
@@ -101,8 +101,6 @@ export class MarcResultsComponent implements AfterViewChecked {
 
 
     const csvContent = rows.join('\n');
-
-    console.log(csvContent);
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
 

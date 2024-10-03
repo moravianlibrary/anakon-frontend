@@ -38,6 +38,14 @@ export class MarcSearchService {
     aggregation: undefined
   };
 
+  searchedQuery: MARCQuery = {
+    groups: [],
+    operator: undefined,
+    base: 'MZK03',
+    aggregation: undefined
+  };
+  searchedAggKey: string | undefined = 'Klíč';
+
   private currentIndex = 0;
 
   constructor(private api: ApiService,
@@ -126,23 +134,31 @@ export class MarcSearchService {
     'MZK04'
   ];
 
-  search() {
+  search(searchVisibleQuery = true) {
     this.showResults = false;
     this.showAggResults = false;
     this.showBackToAggResults = false;
     this.searchFields = [];
     this.aggResults = [];
 
-    this.query.groups.forEach(group => {
+
+    if (searchVisibleQuery) {
+      this.searchedQuery = this.deepCopyQuery(this.query);
+      this.searchedAggKey = this.query.aggregation?.fullCode;
+    }
+
+    let requestQuery = searchVisibleQuery ? this.query : this.searchedQuery;
+
+    requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
-        if (!this.searchFields.includes(rule.field) && !this.tableFieldFullCodes.includes(rule.field.fullCode)) {
+        if (!this.searchFields.some(field => field.fullCode.includes(rule.field.fullCode)) && !this.tableFieldFullCodes.includes(rule.field.fullCode)) {
           this.searchFields.push(rule.field);
         }
       });
     });
 
     if (this.searchAgg) {
-      this.api.search(this.query, this.sortAggField, this.sortAggOrder, undefined).subscribe(response => {
+      this.api.search(requestQuery, this.sortAggField, this.sortAggOrder, undefined).subscribe(response => {
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
@@ -154,7 +170,7 @@ export class MarcSearchService {
       });
     }
     else {
-      this.api.search(this.query, this.sortFieldFullCode, this.sortOrder, undefined).subscribe(response => {
+      this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, undefined).subscribe(response => {
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
@@ -167,11 +183,12 @@ export class MarcSearchService {
     this.showAggResults = false;
     this.aggResults = [];
 
-    const queryCopy = JSON.parse(JSON.stringify(this.query));
+    const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
-    const agg = queryCopy.aggregation;
+
+    const agg = requestQuery.aggregation;
     if (agg) {
-      this.searchFields.push(queryCopy.aggregation);
+      this.searchFields.push(agg);
       const newRule: MARCRule = new MARCRule(
         'agg-condition',
         '',
@@ -182,9 +199,9 @@ export class MarcSearchService {
         0
       );
 
-      queryCopy.aggregation = undefined;
+      requestQuery.aggregation = undefined;
 
-      this.api.search(queryCopy, this.sortFieldFullCode, this.sortOrder, newRule).subscribe(response => {
+      this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, newRule).subscribe(response => {
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
@@ -193,5 +210,27 @@ export class MarcSearchService {
     }
 
   }
+
+  deepCopyQuery(query: MARCQuery): MARCQuery {
+    return {
+      ...query,
+      groups: query.groups.map(group => ({
+        ...group,
+        rules: group.rules.map(rule => ({
+          id: rule.id,
+          quantifier: rule.quantifier,
+          field: new MARCField(rule.field.fullCode),
+          comparison: rule.comparison,
+          input: rule.input,
+          _indexFrom: rule._indexFrom,
+          _indexTo: rule._indexTo,
+          indexFrom: rule.indexFrom,
+          indexTo: rule.indexTo
+        }))
+      })),
+      aggregation: query.aggregation ? new MARCField(query.aggregation.fullCode) : undefined
+    };
+  }
+
 
 }
