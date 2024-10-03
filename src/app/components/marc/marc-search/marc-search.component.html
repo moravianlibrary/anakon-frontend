@@ -34,17 +34,16 @@
 <div class="content">
     <div class="selection-bar">
         <div class="left">
-
-            <app-dropdown id="library" [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
-                (selectionChange)="onBaseChange($event)">
-            </app-dropdown>
-
+            <div class="title">
+                Vyhledávání
+            </div>
         </div>
+
         <div class="right">
-            <app-dropdown id="savedQuery" [title]="'Uložené'" [items]="getSavedQueries()"
+            <app-dropdown [styleClass]="'white-color'" id="savedQuery" [title]="'Uložené'" [items]="getSavedQueries()"
                 (selectionChange)="onSavedQueryClicked($event)">
             </app-dropdown>
-            <app-dropdown id="templateQuery" [title]="'Šablony'">
+            <app-dropdown [styleClass]="'white-color'" id="templateQuery" [title]="'Šablony'">
             </app-dropdown>
 
         </div>
@@ -53,11 +52,14 @@
         <div class="advanced-search">
             <div class="search">
 
-                <div class="title-container">
+                <div class="top-container">
                     <div class="left">
-                        <div class="title">
-                            Vyhledávání
-                        </div>
+
+                        <app-dropdown [styleClass]="'secondary-color'" id="library"
+                            [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
+                            (selectionChange)="onBaseChange($event)">
+                        </app-dropdown>
+
                     </div>
                     <div class="check-field" (click)="toggleSearchByFieldNumber()">
                         <span *ngIf="!searchByFieldNumber" class="material-symbols-outlined">
@@ -67,7 +69,7 @@
                             check_box
                         </span>
                         <div class="text">
-                            ruční zadávání polí
+                            číselné zadávání polí
                         </div>
                     </div>
                 </div>
@@ -103,7 +105,7 @@
                                                 [items]="marcSearchService.dataFieldValues"
                                                 (selectionChange)="onFieldChange($event, rule.id)"
                                                 [isCompleterDropdown]="true" [isStructuredDropdown]="true"
-                                                [changeTitle]="true">
+                                                [changeTitle]="true" [styleClass]="'secondary-color'">
                                             </app-dropdown>
 
                                             <div *ngIf="searchByFieldNumber" class="field-number">
@@ -119,7 +121,8 @@
                                                 [positiveItems]="marcSearchService.comparisonValuesPositive"
                                                 [negativeItems]="marcSearchService.comparisonValuesNegative"
                                                 [dualColumns]="true" [changeTitle]="true"
-                                                (selectionChange)="onComparisonChange($event, rule.id)">
+                                                (selectionChange)="onComparisonChange($event, rule.id)"
+                                                [styleClass]="'secondary-color'">
                                             </app-dropdown>
 
                                             <input type="text" [(ngModel)]="rule.input">
@@ -152,12 +155,13 @@
                                         </div>
                                     </ng-container>
                                     <div class="row">
-                                        <div class="add-btn" (click)="addRowClicked(group.id)">
+                                        <div class="btn add-btn secondary-color" (click)="addRowClicked(group.id)">
                                             <span class="material-symbols-outlined">
                                                 add
                                             </span>
                                         </div>
-                                        <div class="add-btn control" (click)="addControlRowClicked(group.id)">
+                                        <div class="btn add-btn control secondary-color"
+                                            (click)="addControlRowClicked(group.id)">
                                             <span class="material-symbols-outlined">
                                                 add
                                             </span>
@@ -204,7 +208,8 @@
                 [preTitle]="marcTranslateService.getFieldName(marcSearchService.query.aggregation.fullCode || '')"
                 [title]="marcTranslateService.getSubfieldName(marcSearchService.query.aggregation.fullCode || '-')"
                 [items]="marcSearchService.dataFieldValues" (selectionChange)="onAggChange($event)"
-                [isCompleterDropdown]="true" [isStructuredDropdown]="true" [changeTitle]="true">
+                [isCompleterDropdown]="true" [isStructuredDropdown]="true" [changeTitle]="true"
+                [styleClass]="'secondary-color'">
             </app-dropdown>
 
             <div *ngIf="marcSearchService.searchAgg && searchByFieldNumber && marcSearchService.query.aggregation && marcSearchService.query.aggregation.fullCode"
@@ -218,10 +223,10 @@
 
         </div>
         <div class="action-btns">
-            <button class="btn" (click)="openSaveQueryDialog()">
+            <button class="btn big white-color" (click)="openSaveQueryDialog()">
                 Uložit
             </button>
-            <button class="btn secondary-color" (click)="onSearchClick()">
+            <button class="btn big primary-color" (click)="onSearchClick()">
                 Hledat
             </button>
         </div>
