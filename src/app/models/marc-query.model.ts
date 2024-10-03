@@ -54,9 +54,6 @@ export class MARCField {
         const regex = /[^_.]+/g;
         const match = fullCode.match(regex);
 
-        console.log(match);
-
-
         if (match) {
             this.type = match[0];
             this.fieldCode = match[1];

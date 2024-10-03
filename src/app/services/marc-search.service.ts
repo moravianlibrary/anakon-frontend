@@ -45,6 +45,7 @@ export class MarcSearchService {
     aggregation: undefined
   };
   searchedAggKey: string | undefined = 'Klíč';
+  searchedAgg = false;
 
   private currentIndex = 0;
 
@@ -145,6 +146,7 @@ export class MarcSearchService {
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(this.query);
       this.searchedAggKey = this.query.aggregation?.fullCode;
+      this.searchedAgg = this.searchAgg;
     }
 
     let requestQuery = searchVisibleQuery ? this.query : this.searchedQuery;
@@ -157,7 +159,7 @@ export class MarcSearchService {
       });
     });
 
-    if (this.searchAgg) {
+    if (this.searchedAgg) {
       this.api.search(requestQuery, this.sortAggField, this.sortAggOrder, undefined).subscribe(response => {
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
