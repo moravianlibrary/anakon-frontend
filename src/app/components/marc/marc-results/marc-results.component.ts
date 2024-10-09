@@ -65,12 +65,26 @@ export class MarcResultsComponent implements AfterViewChecked {
     return element.scrollWidth > element.clientWidth;
   }
 
-  onAggRowClick(aggKey: string) {
-    this.marcSearchService.searchInAgg(aggKey);
+  prevAggResultClicked() {
+    if (this.marcSearchService.currentAggResultIndex > 1) {
+      let newIndex = this.marcSearchService.currentAggResultIndex - 1;
+      this.onAggRowClick(this.marcSearchService.aggResults[newIndex].key, newIndex);
+    }
+  }
+
+  nextAggResultClicked() {
+    if (this.marcSearchService.currentAggResultIndex < (this.marcSearchService.aggResults.length - 2)) {
+      let newIndex = this.marcSearchService.currentAggResultIndex + 1;
+      this.onAggRowClick(this.marcSearchService.aggResults[newIndex].key, newIndex);
+    }
+  }
+
+  onAggRowClick(aggKey: string, index: number) {
+    this.marcSearchService.searchInAgg(aggKey, index);
   }
 
   backToAggClicked() {
-    this.marcSearchService.search(false);
+    this.marcSearchService.backToAggClicked();
   }
 
   onSortAggClick(sortField: string) {
@@ -87,14 +101,15 @@ export class MarcResultsComponent implements AfterViewChecked {
     const rows = [];
 
     const headers = Array.from(document.querySelectorAll('.results-table thead th .text'))
-      .map(th => (th as HTMLElement).textContent?.trim() || '');
+      .map(th => `"${(th as HTMLElement).textContent?.trim() || ''}"`);
     rows.push(headers.join(','));
 
     const dataRows = Array.from(document.querySelectorAll('.results-table tbody tr'));
     dataRows.forEach(row => {
       const rowData = Array.from(row.querySelectorAll('td')).map(td => {
         const link = td.querySelector('a');
-        return link ? link.getAttribute('href') : (td as HTMLElement).textContent?.trim() || '';
+        const value = link ? link.getAttribute('href') : (td as HTMLElement).textContent?.trim() || '';
+        return `"${value?.replace(/"/g, '""')}"`;
       });
       rows.push(rowData.join(','));
     });

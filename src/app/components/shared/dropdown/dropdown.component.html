@@ -7,7 +7,7 @@
         {{ title }}
     </button>
     <div class="dropdown-menu" *ngIf="isOpen">
-        <ul class="list" [class.wide]="isCompleterDropdown" *ngIf="!dualColumns">
+        <ul class="list" [class.align-right]="alignRight" [class.wide]="isCompleterDropdown" *ngIf="!dualColumns">
             <li class="item" *ngFor="let item of filteredItems">
                 <div class="field" [class.hover-item]="!item.subfields" [class.title-field]="isStructuredDropdown"
                     (click)="selectItem(item, $event)">

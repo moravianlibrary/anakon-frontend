@@ -51,6 +51,11 @@
                 min-width: 400px;
             }
 
+            &.align-right {
+                left: unset;
+                right: 0;
+            }
+
             &.dual {
                 display: flex;
                 flex-direction: row;

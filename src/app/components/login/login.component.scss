@@ -1,0 +1,108 @@
+@import './../../../variables';
+
+.app-page-dialog {
+    padding-top: 100px;
+
+    a {
+        font-size: 13px;
+        color: #7a7a7a;
+
+        &:hover {
+            color: #333;
+        }
+    }
+
+    .app-dialog {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        margin: 0 auto 0;
+        padding: 16px;
+        width: 500px;
+        max-width: calc(100% - 10px);
+
+        .app-dialog-title {
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .app-error {
+            color: #c25555;
+            ;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .app-message {
+            font-size: 12px;
+            margin-top: 10px;
+            background: #3e3e3e;
+            color: #fff;
+            padding: 8px;
+        }
+
+        .app-dialog-content {
+            input {
+                background: $background-color-100;
+                border: 1px solid #ddd;
+                line-height: 35px;
+                margin-top: 12px;
+                padding: 0 10px;
+                width: 100%;
+                outline: none;
+
+                &:disabled {
+                    background: #cccccc;
+                }
+            }
+        }
+
+        .app-dialog-actions {
+            margin-top: 16px;
+
+            .app-dialog-button {
+                border-radius: 5px;
+                display: inline-block;
+                margin-right: 10px;
+                padding: 4px 16px;
+                line-height: 26px;
+                font-size: 12px;
+                cursor: pointer;
+                background: #fff;
+                color: #333;
+
+                &:hover {
+                    background: #eee;
+                    color: #222;
+                }
+
+                &.app-primary {
+                    color: #f2f2f2;
+                    background: $primary-color-100;
+
+                    &:hover {
+                        color: #fff;
+                        background: $primary-color-200;
+                    }
+                }
+
+                &.app-disabled {
+                    user-select: none;
+                    pointer-events: none;
+                    background: #e8e8e8 !important;
+                    color: #ababab !important;
+                    cursor: default;
+                }
+            }
+        }
+    }
+
+    @media only screen and (max-width: 500px) {
+        padding-top: 50px;
+
+        .app-dialog {
+            border: none;
+        }
+    }
+}

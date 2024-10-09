@@ -40,10 +40,8 @@
         </div>
 
         <div class="right">
-            <app-dropdown [styleClass]="'white-color'" id="savedQuery" [title]="'Uložené'" [items]="getSavedQueries()"
-                (selectionChange)="onSavedQueryClicked($event)">
-            </app-dropdown>
-            <app-dropdown [styleClass]="'white-color'" id="templateQuery" [title]="'Šablony'">
+            <app-dropdown [id]="'saved-queries'" [styleClass]="'white-color'" id="savedQuery" [title]="'Uložené'"
+                [items]="getSavedQueries()" [alignRight]="true" (selectionChange)="onSavedQueryClicked($event)">
             </app-dropdown>
 
         </div>

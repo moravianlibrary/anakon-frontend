@@ -5,7 +5,7 @@
             ANAKON
         </div>
         <div class="features">
-            <div class="feature active">
+            <div class="feature active" routerLink="/marc">
                 MARC Scanner
             </div>
             <div class="feature">
@@ -17,8 +17,7 @@
         </div>
     </div>
     <div class="right">
-        <button class="btn white-color">
-            Odhlásit se
-        </button>
+        <app-dropdown [id]="'navbar-menu'" [title]="'menu'" [items]="dropdownMenuItems" [alignRight]="true"
+            (selectionChange)="menuItemClicked($event)" [styleClass]="'secondary-color'"></app-dropdown>
     </div>
 </div>

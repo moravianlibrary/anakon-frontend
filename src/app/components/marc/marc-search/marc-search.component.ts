@@ -30,7 +30,9 @@ export class MarcSearchComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.addGroupClicked();
+    if (this.marcSearchService.query.groups.length === 0) {
+      this.addGroupClicked();
+    }
   }
 
   toggleSearchByFieldNumber() {

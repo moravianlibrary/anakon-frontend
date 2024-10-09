@@ -20,6 +20,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() isStructuredDropdown: boolean = false;
   @Input() changeTitle: boolean = false;
   @Input() dualColumns: boolean = false;
+  @Input() alignRight: boolean = false;
   @Input() styleClass: string;
   @Output() selectionChange = new EventEmitter<any>();
 

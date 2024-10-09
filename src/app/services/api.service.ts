@@ -8,11 +8,11 @@ import { MARCQuery, MARCGroup, MARCRule } from '../models/marc-query.model';
 })
 export class ApiService {
 
-  apiMarcUrl = 'http://kstats.trinera.cloud:9200/anakon_test_2/_search';
+  apiMarcUrl = 'http://kstats.trinera.cloud:9200/anakon_test_3/_search';
 
   constructor(private http: HttpClient) { }
 
-  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined): any {
+  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined, limit: number, from: number): any {
     const baseCondition = {
       match: { base: MARCQuery.base }
     };
@@ -151,10 +151,11 @@ export class ApiService {
       };
     }
 
-    const size = MARCQuery.aggregation ? 0 : 500;
+    const size = MARCQuery.aggregation ? 0 : limit;
 
     return {
       size: size,
+      from: from,
       query: {
         bool: {
           must: mainMust
@@ -169,13 +170,13 @@ export class ApiService {
 
 
 
-  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined): Observable<any> {
+  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined, size: number, from: number): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + btoa('elastic:PWxBryKKc62AtypdjUws')
     });
 
-    const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, baseRule);
+    const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, baseRule, size, from);
     return this.http.post(this.apiMarcUrl, body, { headers: headers });
   }
 }

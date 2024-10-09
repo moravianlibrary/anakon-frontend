@@ -25,6 +25,10 @@ export class MarcSearchService {
   sortAggField: string = '_count';
   sortAggOrder: 'asc' | 'desc' | undefined = 'desc';
   aggKey: string | undefined = 'Klíč';
+  currentAggResultIndex: number = 0;
+
+  itemsPerPage = 500;
+  page = 1;
 
   jsonData: any;
 
@@ -135,6 +139,20 @@ export class MarcSearchService {
     'MZK04'
   ];
 
+  backToAggClicked() {
+    this.showResults = false;
+    this.showAggResults = true;
+  }
+  onSizeInputChange(event: any) {
+    let newSize = Number(event.target.value);
+    if (!isNaN(newSize) && newSize > 0) {
+      this.itemsPerPage = newSize;
+    } else {
+      event.target.value = event.target.value.replace(/\D/g, '');
+    }
+
+  }
+
   search(searchVisibleQuery = true) {
     this.showResults = false;
     this.showAggResults = false;
@@ -160,7 +178,7 @@ export class MarcSearchService {
     });
 
     if (this.searchedAgg) {
-      this.api.search(requestQuery, this.sortAggField, this.sortAggOrder, undefined).subscribe(response => {
+      this.api.search(requestQuery, this.sortAggField, this.sortAggOrder, undefined, this.itemsPerPage, this.searchFrom()).subscribe(response => {
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
@@ -172,7 +190,7 @@ export class MarcSearchService {
       });
     }
     else {
-      this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, undefined).subscribe(response => {
+      this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, undefined, this.itemsPerPage, this.searchFrom()).subscribe(response => {
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
@@ -180,17 +198,17 @@ export class MarcSearchService {
     }
   }
 
-  searchInAgg(aggKey: string) {
+  searchInAgg(aggKey: string, index: number) {
     this.showResults = false;
     this.showAggResults = false;
-    this.aggResults = [];
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
-
     const agg = requestQuery.aggregation;
     if (agg) {
-      this.searchFields.push(agg);
+      if (!this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
+        this.searchFields.push(agg);
+      }
       const newRule: MARCRule = new MARCRule(
         'agg-condition',
         '',
@@ -203,10 +221,13 @@ export class MarcSearchService {
 
       requestQuery.aggregation = undefined;
 
-      this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, newRule).subscribe(response => {
+
+      this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, newRule, this.itemsPerPage, this.searchFrom()).subscribe(response => {
+        this.currentAggResultIndex = index;
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
+        this.showAggResults = false;
         this.showBackToAggResults = true;
       });
     }
@@ -234,5 +255,9 @@ export class MarcSearchService {
     };
   }
 
+
+  searchFrom(): number {
+    return (this.page - 1) * this.itemsPerPage;
+  }
 
 }

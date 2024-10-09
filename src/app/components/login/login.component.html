@@ -1,0 +1,23 @@
+<div class="app-page-dialog">
+    <div class="app-dialog">
+
+        <div class="app-dialog-title">Přihlášení</div>
+
+        <div class="app-dialog-content">
+
+            <div *ngIf="state === 'failure'" class="app-error">{{ message }}</div>
+            <input type="email" [disabled]="state == 'loading'" [(ngModel)]="email" placeholder="E-mail" name="email">
+            <input type="password" [disabled]="state == 'loading'" [(ngModel)]="password" placeholder="Heslo"
+                name="password">
+        </div>
+
+        <div class="app-dialog-actions">
+            <div class="app-dialog-button app-primary" [class.app-disabled]="state == 'loading' || !email || !password"
+                (click)="onLogin()">
+                Přihlásit
+            </div>
+        </div>
+
+    </div>
+
+</div>

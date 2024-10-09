@@ -1,18 +1,47 @@
 <div class="results">
+    <div class="agg-actions">
+        <div *ngIf="marcSearchService.showBackToAggResults" class="back-to-agg-btn" (click)="backToAggClicked()">
+            <span class="material-symbols-outlined">
+                arrow_back
+            </span>
+            <span class="text">Zpět na tabulku četností</span>
+        </div>
+    </div>
+    <div class="actions">
+        <div *ngIf="marcSearchService.showResults" class="results-count">
+            <span>{{"Zobrazeno " + (marcSearchService.resultsCount === 0? 0 :
+                (marcSearchService.searchFrom() + 1)) + " - " +
+                (marcSearchService.resultsCount < (marcSearchService.searchFrom() + marcSearchService.itemsPerPage)?
+                    marcSearchService.resultsCount : (marcSearchService.searchFrom() + marcSearchService.itemsPerPage))
+                    + " / " + marcSearchService.resultsCount}}</span>
+        </div>
 
-    <button *ngIf="marcSearchService.showBackToAggResults" class="back-to-agg-btn" (click)="backToAggClicked()">
-        <span class="material-symbols-outlined">
-            arrow_back
-        </span>
-        <p>Zpět na tabulku četností</p>
-    </button>
+        <div class="agg" *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
+            <span [class.active]="marcSearchService.currentAggResultIndex > 1" class="material-symbols-outlined icon"
+                (click)="prevAggResultClicked()">
+                arrow_back_ios
+            </span>
+            <div class="key">{{
+                marcSearchService.aggResults[marcSearchService.currentAggResultIndex].key }}
+            </div>
+            <span [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 2)"
+                class="material-symbols-outlined icon" (click)="nextAggResultClicked()">
+                arrow_forward_ios
+            </span>
+        </div>
+        <div *ngIf="marcSearchService.showResults" class="set-results-count">
+            <app-dropdown [id]="'set-results-count'" [styleClass]="'secondary-color'"
+                [title]="marcSearchService.itemsPerPage.toString()"></app-dropdown>
 
-    <div *ngIf="marcSearchService.showResults" class="results-count">
-        <h3>Výsledků celkem: {{ marcSearchService.resultsCount }}</h3>
+            <!-- <input *ngIf="showItemsPerPageInput" type="text" [(ngModel)]="itemsPerPageInput"
+                (input)="marcSearchService.onSizeInputChange($event)"> -->
+            <span>výsledků na stranu</span>
+        </div>
     </div>
 
 
-    <div *ngIf="marcSearchService.aggResults.length">
+
+    <div *ngIf="marcSearchService.showAggResults">
         <table class="agg-table results-table">
             <thead>
                 <tr>
@@ -58,9 +87,11 @@
                 </tr>
             </thead>
             <tbody>
-                <tr class="table-row" *ngFor="let agg of marcSearchService.aggResults" (click)="onAggRowClick(agg.key)">
+                <tr class="table-row" *ngFor="let agg of marcSearchService.aggResults; let i = index"
+                    (click)="onAggRowClick(agg.key, i)">
                     <td>{{ agg.doc_count }}</td>
                     <td>{{ agg.key }}</td>
+                    <td></td>
                 </tr>
             </tbody>
         </table>
@@ -172,6 +203,7 @@
                         </a>
                         <br>
                     </td>
+                    <td></td>
                 </tr>
 
             </tbody>

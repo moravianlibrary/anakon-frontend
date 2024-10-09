@@ -1,12 +1,16 @@
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
-import { AppComponent } from "./app.component";
-import { MarcSearchComponent } from "./components/marc/marc-search/marc-search.component";
 import { MarcComponent } from "./components/marc/marc.component";
+import { AuthGuard } from "./auth.guard";
+import { UsersComponent } from "./user-management/users/users.component";
+import { AuthAdminGuard } from "./admin-auth.guard";
+import { LoginComponent } from "./components/login/login.component";
 
 const routes: Routes = [
-    { path: '', redirectTo: '/marc', pathMatch: 'full' },
-    { path: 'marc', component: MarcComponent },
+    { path: '', component: MarcComponent, canActivate: [AuthGuard] },
+    { path: 'marc', component: MarcComponent, canActivate: [AuthGuard] },
+    { path: 'users', component: UsersComponent, canActivate: [AuthAdminGuard] },
+    { path: 'login', component: LoginComponent }
 ];
 
 @NgModule({

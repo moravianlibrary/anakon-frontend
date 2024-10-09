@@ -1,4 +1,4 @@
-import { NgModule } from "@angular/core";
+import { APP_INITIALIZER, NgModule } from "@angular/core";
 import { AppComponent } from "./app.component";
 import { HeaderComponent } from "./components/header/header.component";
 import { BrowserModule } from "@angular/platform-browser";
@@ -13,7 +13,15 @@ import { MarcResultsComponent } from './components/marc/marc-results/marc-result
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { MarcResultComponent } from './components/marc/marc-result/marc-result.component';
 import { HighlightPipe } from "./pipes/highlight.pipe";
+import { UsersComponent } from './user-management/users/users.component';
+import { LoginComponent } from './components/login/login.component';
+import { AuthService } from "./services/auth.service";
 
+export function initializeApp(authService: AuthService) {
+    return (): Promise<any> => {
+        return authService.checkUserCredentials().toPromise();
+    };
+}
 
 @NgModule({
     declarations: [
@@ -24,7 +32,9 @@ import { HighlightPipe } from "./pipes/highlight.pipe";
         DropdownComponent,
         MarcResultsComponent,
         MarcResultComponent,
-        HighlightPipe
+        HighlightPipe,
+        UsersComponent,
+        LoginComponent
     ],
     imports: [
         BrowserModule,
@@ -36,7 +46,13 @@ import { HighlightPipe } from "./pipes/highlight.pipe";
     ],
     providers: [
 
-        provideAnimationsAsync('noop')
+        provideAnimationsAsync('noop'),
+        {
+            provide: APP_INITIALIZER,
+            useFactory: initializeApp,
+            deps: [AuthService],
+            multi: true
+        }
     ],
     bootstrap: [AppComponent],
 })
