@@ -47,7 +47,8 @@ export class MarcSearchService {
     groups: [],
     operator: undefined,
     base: 'MZK03',
-    aggregation: undefined
+    aggregation: undefined,
+    saved: false
   };
 
   searchedQuery: MARCQuery = {
@@ -58,7 +59,8 @@ export class MarcSearchService {
     groups: [],
     operator: undefined,
     base: 'MZK03',
-    aggregation: undefined
+    aggregation: undefined,
+    saved: false
   };
   searchedAggKey: string | undefined = 'Klíč';
   searchedAgg = false;

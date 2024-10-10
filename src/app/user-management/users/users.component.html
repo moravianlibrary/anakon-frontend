@@ -106,44 +106,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="dialog-line col color">
-                        <div class="search">
-                            <label for="new-read-input" class="search-icon-label">
-                                <span class="material-symbols-outlined search-icon icon">search</span>
-                            </label>
-                            <input id="new-read-input" type="text" autocomplete="off"
-                                (input)="onNewUserReadInputChange()" [(ngModel)]="newUserReadInputTerm"
-                                placeholder="Hledat zprostředkovatele">
-                        </div>
-                        <div class="value value-list">
-                            <div *ngFor="let right of filteredIdentityProviders" class="value-line"
-                                (click)="toggleNewUserRight(right)">
-                                <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box</span>
-                                <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box_outline_blank</span>
-                                <span class="parameter-label">{{right}}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="dialog-line dialog-line-color">
-                        <div class="value value-list">
-                            <div *ngFor="let right of libraries" class="value-line" (click)="toggleNewUserRight(right)">
-                                <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box</span>
-                                <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box_outline_blank</span>
-                                <span class="parameter-label">{{right}}</span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
             <div class="dialog-btns">
-                <button class="close-btn" (click)="closeAnyDialog()">
+                <button class="btn white-color" (click)="closeAnyDialog()">
                     Zavřít
                 </button>
-                <button class="main-btn" [class.disabled]="!newUserRequiredFilled()" (click)="createUser()">
+                <button class="main-btn btn primary-color" [class.disabled]="!newUserRequiredFilled()"
+                    (click)="createUser()">
                     Vytvořit uživatele
                 </button>
             </div>
@@ -219,44 +189,15 @@
                             </div>
                         </div>
                     </div>
-                    <div class="dialog-line col color">
-                        <div class="search">
-                            <label for="new-read-input" class="search-icon-label">
-                                <span class="material-symbols-outlined search-icon icon">search</span>
-                            </label>
-                            <input id="new-read-input" type="text" autocomplete="off"
-                                (input)="onNewUserReadInputChange()" [(ngModel)]="newUserReadInputTerm"
-                                placeholder="Hledat zprostředkovatele">
-                        </div>
-                        <div class="value value-list">
-                            <div *ngFor="let right of filteredIdentityProviders" class="value-line"
-                                (click)="toggleNewUserRight(right)">
-                                <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box</span>
-                                <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box_outline_blank</span>
-                                <span class="parameter-label">{{right}}</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="dialog-line dialog-line-color">
-                        <div class="value value-list">
-                            <div *ngFor="let right of libraries" class="value-line" (click)="toggleNewUserRight(right)">
-                                <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box</span>
-                                <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box_outline_blank</span>
-                                <span class="parameter-label">{{right}}</span>
-                            </div>
-                        </div>
-                    </div>
+
                 </div>
             </div>
             <div class="dialog-btns">
-                <button class="close-btn" (click)="closeAnyDialog()">
+                <button class="btn white-color" (click)="closeAnyDialog()">
                     Zavřít
                 </button>
-                <button class="main-btn" [class.disabled]="!editUserRequiredFilled()" (click)="editUser()">
+                <button class="main-btn btn primary-color" [class.disabled]="!editUserRequiredFilled()"
+                    (click)="editUser()">
                     Uložit změny
                 </button>
             </div>

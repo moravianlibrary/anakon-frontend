@@ -224,8 +224,14 @@
 
         </div>
         <div class="action-btns">
-            <button class="btn big white-color" (click)="openSaveQueryDialog()">
+            <button *ngIf="!marcSearchService.query.saved" class="btn big white-color" (click)="openSaveQueryDialog()">
                 Uložit
+            </button>
+            <button *ngIf="marcSearchService.query.saved" class="btn big white-color settings"
+                (click)="openSaveQueryDialog()">
+                <span class="material-symbols-outlined">
+                    settings
+                </span>
             </button>
             <button class="btn big primary-color" (click)="onSearchClick()">
                 Hledat

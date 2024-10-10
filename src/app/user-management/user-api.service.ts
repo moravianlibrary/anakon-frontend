@@ -71,7 +71,7 @@ export class UserApiService {
   resetUserPassword(userId: string): Observable<User> {
     const body = {};
     return this.post(`users/${userId}/reset-password`, body).pipe(map((response: any) => {
-      let user = User.fromJson(response.user);
+      let user = User.fromJson(response);
       return user;
     }));
   }

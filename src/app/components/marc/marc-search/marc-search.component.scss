@@ -72,19 +72,6 @@ $operator-width: 80px;
             justify-content: flex-end;
             gap: $gap-2;
 
-            .settings {
-                .material-symbols-outlined {
-                    color: $primary-color-800;
-                    font-size: $font-size-800;
-                    height: $font-size-800;
-                    width: $font-size-800;
-                    font-variation-settings:
-                        'FILL' 1,
-                        'wght' 700,
-                        'GRAD' 0,
-                        'opsz' 40
-                }
-            }
         }
 
     }
@@ -451,6 +438,23 @@ $operator-width: 80px;
             justify-content: end;
             padding: $gap-2;
             gap: $gap-1;
+
+            .settings {
+                .material-symbols-outlined {
+                    font-size: $font-size-500;
+                    height: $font-size-500;
+                    width: $font-size-500;
+
+                    &:hover {
+                        color: $text-color-400;
+                    }
+
+                    font-variation-settings: 'FILL' 1,
+                    'wght' 700,
+                    'GRAD' 0,
+                    'opsz' 20
+                }
+            }
         }
     }
 

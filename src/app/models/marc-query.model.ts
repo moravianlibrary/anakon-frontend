@@ -112,6 +112,7 @@ export class MARCQuery {
     operator: 'AND' | 'OR' | undefined;
     base: string;
     aggregation: MARCField | undefined;
+    saved: boolean;
 
     constructor(
         id: string,
@@ -121,7 +122,8 @@ export class MARCQuery {
         groups: MARCGroup[],
         operator: 'AND' | 'OR' | undefined,
         base: string,
-        aggregation: MARCField | undefined
+        aggregation: MARCField | undefined,
+        saved: boolean
     ) {
         this.id = id;
         this.created = created;
@@ -131,6 +133,7 @@ export class MARCQuery {
         this.operator = operator;
         this.base = base;
         this.aggregation = aggregation;
+        this.saved = saved;
     }
 
     static fromJson(json: any): MARCQuery {
@@ -145,7 +148,8 @@ export class MARCQuery {
             groups,
             parsedQuery.query.operator,
             parsedQuery.query.base,
-            aggregation
+            aggregation,
+            true
         );
     }
 
