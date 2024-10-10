@@ -2,15 +2,17 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCRule } from '../models/marc-query.model';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
 
-  apiMarcUrl = 'http://kstats.trinera.cloud:9200/anakon_test_3/_search';
+  apiMarcUrl = 'http://kstats.trinera.cloud:9200/anakon_test_3';
+  apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v2`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private auth: AuthService) { }
 
   private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined, limit: number, from: number): any {
     const baseCondition = {
@@ -166,10 +168,6 @@ export class ApiService {
     };
   }
 
-
-
-
-
   search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined, size: number, from: number): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
@@ -177,7 +175,27 @@ export class ApiService {
     });
 
     const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, baseRule, size, from);
-    return this.http.post(this.apiMarcUrl, body, { headers: headers });
+    return this.http.post(this.apiMarcUrl + '/_search', body, { headers: headers });
+  }
+
+  saveQuery(label: string, query: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+    });
+    const body = {
+      label: label,
+      query: query
+    }
+    return this.http.post(this.apiAnakonUrl + `/user-queries`, body, { headers: headers });
+  }
+
+  getSavedQueries(): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+    });
+    return this.http.get(this.apiAnakonUrl + `/user-queries`, { headers: headers });
   }
 }
 

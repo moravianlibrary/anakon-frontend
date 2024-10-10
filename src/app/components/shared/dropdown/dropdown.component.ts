@@ -1,7 +1,8 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
 import { MARCSearchDataField, MARCSearchSubfield } from '../../../models/marc-search.model';
+import { MARCQuery } from '../../../models/marc-query.model';
 
 @Component({
   selector: 'app-dropdown',
@@ -11,13 +12,16 @@ import { MARCSearchDataField, MARCSearchSubfield } from '../../../models/marc-se
 export class DropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
   @Input() preTitle: string = '';
-  @Input() title: string = 'Default Title';
-  @Input() items: string[] | MARCSearchDataField[] = [];
+  @Input() title: string = '';
+  @Input() icon: string = '';
+  @Input() showIcon: boolean = false;
+  @Input() items: string[] | MARCSearchDataField[] | MARCQuery[] = [];
   @Input() positiveItems: string[] = [];
   @Input() negativeItems: string[] = [];
   @Input() isComparisonDropdown: boolean = false;
   @Input() isCompleterDropdown: boolean = false;
   @Input() isStructuredDropdown: boolean = false;
+  @Input() isQueryDropdown: boolean = false;
   @Input() changeTitle: boolean = false;
   @Input() dualColumns: boolean = false;
   @Input() alignRight: boolean = false;
@@ -46,6 +50,13 @@ export class DropdownComponent implements OnInit, OnDestroy {
       }
     });
     this.filteredItems = this.items;
+
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['items']) {
+      this.filteredItems = this.items;
+    }
   }
 
   toggleDropdown(event: Event) {
@@ -98,7 +109,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
     this.selectionChange.emit(item);
     if (this.changeTitle) {
       this.title = item;
-
     }
     this.isOpen = false;
     this.searchText = '';

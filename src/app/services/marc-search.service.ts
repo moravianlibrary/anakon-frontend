@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MARCSearchDataField, MARCSearchSubfield } from '../models/marc-search.model';
 import { MARCField, MARCQuery, MARCRule } from '../models/marc-query.model';
 import { ApiService } from './api.service';
-import { Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, map } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { MARCTranslateService } from './marc-translate.service';
 
@@ -35,7 +35,15 @@ export class MarcSearchService {
   sortFieldFullCode: string = '';
   sortOrder: 'asc' | 'desc' | undefined;
 
+  private savedQueriesSubject = new BehaviorSubject<MARCQuery[]>([]);
+  public savedQueries$: Observable<MARCQuery[]> = this.savedQueriesSubject.asObservable();
+  private queriesLoaded = false;
+
   query: MARCQuery = {
+    id: 'new-query',
+    created: '',
+    lastModified: '',
+    label: '',
     groups: [],
     operator: undefined,
     base: 'MZK03',
@@ -43,6 +51,10 @@ export class MarcSearchService {
   };
 
   searchedQuery: MARCQuery = {
+    id: 'new-query',
+    created: '',
+    lastModified: '',
+    label: '',
     groups: [],
     operator: undefined,
     base: 'MZK03',
@@ -58,6 +70,9 @@ export class MarcSearchService {
     this.generateDataFieldValues();
   }
 
+  get savedQueries(): MARCQuery[] {
+    return this.savedQueriesSubject.value;
+  }
   setResults(results: any[]) {
     this.results = results;
   }
@@ -152,6 +167,20 @@ export class MarcSearchService {
     }
 
   }
+
+  getSavedQueries() {
+    this.api.getSavedQueries().subscribe((response: any) => {
+      const queries = MARCQuery.fromJsonArray(response);
+      this.savedQueriesSubject.next(queries);
+    });
+  }
+
+
+  clearSavedQueries() {
+    this.queriesLoaded = false;
+    this.savedQueriesSubject.next([]);
+  }
+
 
   search(searchVisibleQuery = true) {
     this.showResults = false;

@@ -17,7 +17,8 @@
         </div>
     </div>
     <div class="right">
-        <app-dropdown [id]="'navbar-menu'" [title]="'menu'" [items]="dropdownMenuItems" [alignRight]="true"
-            (selectionChange)="menuItemClicked($event)" [styleClass]="'secondary-color'"></app-dropdown>
+        <app-dropdown [id]="'navbar-menu'" [items]="dropdownMenuItems" [alignRight]="true"
+            (selectionChange)="menuItemClicked($event)" [styleClass]="'white-color'" [showIcon]="true"
+            [icon]="'menu'"></app-dropdown>
     </div>
 </div>

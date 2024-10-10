@@ -71,6 +71,20 @@ $operator-width: 80px;
             display: flex;
             justify-content: flex-end;
             gap: $gap-2;
+
+            .settings {
+                .material-symbols-outlined {
+                    color: $primary-color-800;
+                    font-size: $font-size-800;
+                    height: $font-size-800;
+                    width: $font-size-800;
+                    font-variation-settings:
+                        'FILL' 1,
+                        'wght' 700,
+                        'GRAD' 0,
+                        'opsz' 40
+                }
+            }
         }
 
     }

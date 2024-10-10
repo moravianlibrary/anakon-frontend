@@ -26,7 +26,8 @@ export class MarcSearchComponent implements OnInit {
 
   constructor(
     public marcSearchService: MarcSearchService,
-    public marcTranslateService: MARCTranslateService) {
+    public marcTranslateService: MARCTranslateService,
+    private api: ApiService) {
   }
 
   ngOnInit(): void {
@@ -264,13 +265,11 @@ export class MarcSearchComponent implements OnInit {
   }
 
   saveQuery() {
-    if (this.queryName.trim() === '') {
+    let queryName = this.queryName.trim();
+    if (queryName === '') {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
-
-    const queries = JSON.parse(localStorage.getItem('queries') || '[]');
-
     const queryCopy = {
       name: this.queryName,
       query: {
@@ -286,47 +285,66 @@ export class MarcSearchComponent implements OnInit {
       }
     };
 
-    queries.push(queryCopy);
-
-    localStorage.setItem('queries', JSON.stringify(queries));
-    this.isQuerySaved = true;
-    setTimeout(() => {
-      this.isQuerySaved = false;
-      this.showSaveQueryDialog = false;
-    }, 2000);
+    this.api.saveQuery(queryName, JSON.stringify(queryCopy)).subscribe({
+      next: (response: any) => {
+        if (response && response.id) {
+          this.isQuerySaved = true;
+          setTimeout(() => {
+            this.isQuerySaved = false;
+            this.showSaveQueryDialog = false;
+          }, 2000);
+        } else {
+          console.error("Nesprávná odpověď od serveru", response);
+          alert("Nastala chyba při ukládání dotazu.");
+        }
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          console.error("Nesprávná vstupní data:", err);
+          alert("Nastala chyba: Nesprávná vstupní data.");
+        } else if (err.status === 403) {
+          console.error("Neplatné nebo chybějící pověření:", err);
+          alert("Nemáš oprávnění k této operaci.");
+        } else if (err.status === 500) {
+          console.error("Interní chyba serveru:", err);
+          alert("Došlo k chybě na serveru. Zkus to prosím znovu později.");
+        } else {
+          console.error("Neočekávaná chyba:", err);
+          alert("Nastala neočekávaná chyba.");
+        }
+      }
+    });
   }
 
-  getSavedQueries(): any[] {
-    return JSON.parse(localStorage.getItem('queries') || '[]');
-  }
+
 
   onSavedQueryClicked(selectedQuery: any) {
-    const savedQueries = this.getSavedQueries();
-    const query = savedQueries.find(q => q.name === selectedQuery.name);
+    const savedQueries = this.marcSearchService.savedQueries;
+    const query = savedQueries.find(q => q.id === selectedQuery.id);
 
     if (query) {
-      this.marcSearchService.query = query.query;
+      this.marcSearchService.query = query;
 
       console.log(query);
 
       const maxGroupId = Math.max(
-        ...query.query.groups.map((group: MARCGroup) => group.id.split('-')[1] || 0),
+        ...query.groups.map((group: MARCGroup) => Number(group.id.split('-')[1]) || 0),
         0
       );
 
       const maxRuleId = Math.max(
-        ...query.query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => rule.id.split('-')[1] || 0)),
+        ...query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => rule.id.split('-')[1] || 0)),
         0
       );
 
-      if (query.query.aggregation) {
+      if (query.aggregation) {
         this.marcSearchService.searchAgg = true;
       } else {
         this.marcSearchService.searchAgg = false;
         this.marcSearchService.query.aggregation = undefined;
       }
 
-      query.query.groups.forEach((group: MARCGroup, groupIndex: number) => {
+      query.groups.forEach((group: MARCGroup, groupIndex: number) => {
         group.rules.forEach((rule: MARCRule, ruleIndex: number) => {
           const savedGroup = this.marcSearchService.query.groups[groupIndex];
           const savedRule = savedGroup.rules[ruleIndex];

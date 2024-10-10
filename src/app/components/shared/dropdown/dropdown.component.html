@@ -3,7 +3,8 @@
         (input)="filterItems()" placeholder="{{ preTitle + ' '  + title}}" />
     <button [ngClass]="styleClass" (click)="toggleDropdown($event)" *ngIf="!isCompleterDropdown || !isOpen"
         class="btn ">
-        <span class="pretitle">{{ preTitle }}</span>
+        <span *ngIf="showIcon" class="material-symbols-outlined">{{icon}}</span>
+        <span *ngIf="preTitle !== ''" class="pretitle">{{ preTitle }}</span>
         {{ title }}
     </button>
     <div class="dropdown-menu" *ngIf="isOpen">
@@ -11,7 +12,10 @@
             <li class="item" *ngFor="let item of filteredItems">
                 <div class="field" [class.hover-item]="!item.subfields" [class.title-field]="isStructuredDropdown"
                     (click)="selectItem(item, $event)">
-                    <span [innerHTML]="(item.name ? item.name : item) | highlight: searchText">
+                    <span *ngIf="isQueryDropdown"
+                        [innerHTML]="(item.label ? item.label : item) | highlight: searchText">
+                    </span>
+                    <span *ngIf="!isQueryDropdown" [innerHTML]="(item.name ? item.name : item) | highlight: searchText">
                     </span>
                     <span class="code">
                         {{ item.code ? item.code : '' }}
