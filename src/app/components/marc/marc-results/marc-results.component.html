@@ -158,7 +158,8 @@
                 </tr>
             </thead>
             <tbody>
-                <tr class="table-row" [class.active]="marcSearchService.getCurrentIndex() === i && modalOpen"
+                <tr class="table-row"
+                    [class.active]="marcSearchService.getCurrentIndex() === (i + marcSearchService.searchFrom()) && modalOpen"
                     *ngFor="let result of marcSearchService.results; let i = index" (click)="openMarcModal(i)">
                     <td>
                         <span #textElement
@@ -196,7 +197,7 @@
             </tbody>
         </table>
         <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
-            [total]="marcSearchService.resultsCount" (change)="marcSearchService.onPageChanged($event)">
+            [total]="marcSearchService.resultsCount" (change)="onPageChangedClicked($event)">
         </app-paginator>
     </div>
 

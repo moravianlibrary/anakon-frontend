@@ -217,7 +217,7 @@ export class MarcSearchComponent implements OnInit {
   onSearchClick() {
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
-    this.marcSearchService.search();
+    this.marcSearchService.search().subscribe(() => { });
   }
 
   onBaseChange(value: string) {

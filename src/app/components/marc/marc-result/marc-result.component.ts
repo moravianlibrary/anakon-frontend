@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, HostListener } from '@angular/core';
 import { MARCData } from '../../../models/marc-data.model';
+import { MarcSearchService } from '../../../services/marc-search.service';
 
 @Component({
   selector: 'app-marc-result',
@@ -18,6 +19,8 @@ export class MarcResultComponent implements OnChanges {
 
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<any>();
+
+  constructor(public marcSearchService: MarcSearchService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['result'] && this.result) {
@@ -41,9 +44,22 @@ export class MarcResultComponent implements OnChanges {
 
   navigateRecord(direction: 'previous' | 'next') {
     if (direction === 'previous' && this.index > 0) {
-      this.changePageClicked.emit(this.index - 1);
+      if (this.index > this.marcSearchService.searchFrom()) {
+        this.changePageClicked.emit(this.index - 1);
+      } else {
+        this.marcSearchService.onPageChanged(this.marcSearchService.page - 1).subscribe(() => {
+          this.changePageClicked.emit(this.index - 1);
+        })
+      }
     } else if (direction === 'next' && this.index < this.resultsCount - 1) {
-      this.changePageClicked.emit(this.index + 1);
+      if (this.index < this.marcSearchService.searchFrom() + this.marcSearchService.itemsPerPage - 1) {
+        this.changePageClicked.emit(this.index + 1);
+      } else {
+        this.marcSearchService.onPageChanged(this.marcSearchService.page + 1).subscribe(() => {
+          this.changePageClicked.emit(this.index + 1);
+        })
+      }
+
     }
   }
 

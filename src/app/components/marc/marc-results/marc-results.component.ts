@@ -13,6 +13,7 @@ export class MarcResultsComponent implements AfterViewChecked {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
 
   itemsPerPageList = [
+    '50',
     '500',
     '1 000',
     '2 500',
@@ -31,7 +32,7 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.cdRef.detectChanges();
   }
   openMarcModal(index: number) {
-    this.marcResultComponent.openModal(index);
+    this.marcResultComponent.openModal(index + this.marcSearchService.searchFrom());
     this.modalOpen = true;
   }
 
@@ -56,7 +57,7 @@ export class MarcResultsComponent implements AfterViewChecked {
   changeItemsPerPageClicked(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
     this.marcSearchService.itemsPerPage = count;
-    this.marcSearchService.search(false);
+    this.marcSearchService.search(false).subscribe(() => { });
   }
 
   onSortClick(sortField: string) {
@@ -70,7 +71,7 @@ export class MarcResultsComponent implements AfterViewChecked {
       this.marcSearchService.sortFieldFullCode = sortField;
       this.marcSearchService.sortOrder = 'asc';
     }
-    this.marcSearchService.search(false);
+    this.marcSearchService.search(false).subscribe(() => { });
   }
 
   checkTextOverflow(element: HTMLElement): boolean {
@@ -106,7 +107,11 @@ export class MarcResultsComponent implements AfterViewChecked {
       this.marcSearchService.sortAggField = sortField;
       this.marcSearchService.sortAggOrder = 'asc';
     }
-    this.marcSearchService.search(false);
+    this.marcSearchService.search(false).subscribe(() => { });
+  }
+
+  onPageChangedClicked(index: number) {
+    this.marcSearchService.onPageChanged(index).subscribe(() => { });
   }
 
   downloadTableAsCSV() {

@@ -44,17 +44,22 @@
                 flex-direction: row;
                 align-items: center;
                 justify-content: center;
+                user-select: none;
 
 
                 button {
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    cursor: pointer;
-                    color: $text-color-800;
+                    color: $text-color-400;
 
-                    &:hover {
-                        color: $text-color-1000;
+                    &.active {
+                        color: $text-color-800;
+                        cursor: pointer;
+
+                        :hover {
+                            color: $text-color-1000;
+                        }
                     }
                 }
             }
