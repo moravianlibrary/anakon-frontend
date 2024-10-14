@@ -8,15 +8,15 @@
             <div class="feature active" routerLink="/marc">
                 MARC Scanner
             </div>
-            <div class="feature">
+            <!-- <div class="feature">
                 MODS Scanner
             </div>
             <div class="feature">
                 Kramerius Scanner
-            </div>
+            </div> -->
         </div>
     </div>
-    <div class="right">
+    <div class="right" *ngIf="auth.isLoggedIn()">
         <app-dropdown [id]="'navbar-menu'" [items]="dropdownMenuItems" [alignRight]="true"
             (selectionChange)="menuItemClicked($event)" [styleClass]="'white-color'" [showIcon]="true"
             [icon]="'menu'"></app-dropdown>

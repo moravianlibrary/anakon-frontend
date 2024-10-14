@@ -1,9 +1,9 @@
 <div class="container">
-    <div class="app-dialog">
+    <div class="window">
 
-        <div class="app-dialog-title">Přihlášení</div>
+        <div class="title">Přihlášení</div>
 
-        <div class="app-dialog-content">
+        <div class="content">
 
             <div *ngIf="state === 'failure'" class="app-error">{{ message }}</div>
             <input type="email" [disabled]="state == 'loading'" [(ngModel)]="email" placeholder="E-mail" name="email">
@@ -11,8 +11,8 @@
                 name="password">
         </div>
 
-        <div class="app-dialog-actions">
-            <div class="app-dialog-button app-primary" [class.app-disabled]="state == 'loading' || !email || !password"
+        <div class="actions">
+            <div class="btn primary-color" [class.disabled]="state == 'loading' || !email || !password"
                 (click)="onLogin()">
                 Přihlásit
             </div>
