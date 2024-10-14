@@ -204,7 +204,7 @@ export class MarcSearchService {
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
-        if (!this.searchFields.some(field => field.fullCode.includes(rule.field.fullCode)) && !this.tableFieldFullCodes.includes(rule.field.fullCode)) {
+        if (rule.field.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(rule.field.fullCode)) && !this.tableFieldFullCodes.includes(rule.field.fullCode)) {
           this.searchFields.push(rule.field);
         }
       });
@@ -246,7 +246,7 @@ export class MarcSearchService {
 
     const agg = requestQuery.aggregation;
     if (agg) {
-      if (!this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
+      if (agg.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
         this.searchFields.push(agg);
       }
       const newRule: MARCRule = new MARCRule(
