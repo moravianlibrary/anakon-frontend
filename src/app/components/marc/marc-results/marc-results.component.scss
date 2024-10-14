@@ -3,11 +3,17 @@
 .results {
     padding: $gap-1 $gap-1 $gap-6 $gap-1;
     height: 100%;
+    display: flex;
+    flex-direction: column;
 
     .agg-actions {
         display: flex;
         flex-direction: row;
         margin: $gap-2;
+
+        .csv {
+            margin-left: auto;
+        }
 
         .back-to-agg-btn {
             display: flex;
@@ -91,8 +97,6 @@
                 align-items: center;
                 justify-content: center;
                 padding: $gap-1 $gap-2;
-                border-radius: $border-radius;
-                border: 2px solid $primary-color-100;
                 color: $text-color-900;
             }
 

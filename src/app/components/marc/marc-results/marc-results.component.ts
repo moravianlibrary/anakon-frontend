@@ -12,6 +12,13 @@ import { MARCTranslateService } from '../../../services/marc-translate.service';
 export class MarcResultsComponent implements AfterViewChecked {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
 
+  itemsPerPageList = [
+    '500',
+    '1 000',
+    '2 500',
+    '5 000',
+    '10 000'
+  ];
   modalOpen = false;
 
   constructor(
@@ -46,8 +53,13 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.marcSearchService.setCurrentIndex(newIndex);
   }
 
-  onSortClick(sortField: string) {
+  changeItemsPerPageClicked(value: string) {
+    const count = Number(value.replace(/\s+/g, ''));
+    this.marcSearchService.itemsPerPage = count;
+    this.marcSearchService.search(false);
+  }
 
+  onSortClick(sortField: string) {
     if (this.marcSearchService.sortFieldFullCode === sortField) {
       if (this.marcSearchService.sortOrder === 'asc') {
         this.marcSearchService.sortOrder = 'desc';
@@ -126,10 +138,8 @@ export class MarcResultsComponent implements AfterViewChecked {
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
+
     document.body.removeChild(link);
   }
-
-
-
 
 }

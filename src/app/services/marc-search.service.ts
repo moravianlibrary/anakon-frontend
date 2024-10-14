@@ -16,6 +16,7 @@ export class MarcSearchService {
   showBackToAggResults = false;
   results: any[] = [];
   resultsCount: number = 0;
+  aggResultsCount: number = 0;
 
   searchAgg: boolean = false;
   searchFields: MARCField[] = [];
@@ -95,6 +96,11 @@ export class MarcSearchService {
     return this.results[this.currentIndex];
   }
 
+  onPageChanged(page: number) {
+    this.page = page;
+    this.search(false);
+  }
+
   navigate(direction: 'previous' | 'next') {
     if (direction === 'previous' && this.currentIndex > 0) {
       this.currentIndex--;
@@ -158,17 +164,11 @@ export class MarcSearchService {
 
   backToAggClicked() {
     this.showResults = false;
+    this.showBackToAggResults = false;
     this.showAggResults = true;
+    this.resultsCount = this.aggResultsCount;
   }
-  onSizeInputChange(event: any) {
-    let newSize = Number(event.target.value);
-    if (!isNaN(newSize) && newSize > 0) {
-      this.itemsPerPage = newSize;
-    } else {
-      event.target.value = event.target.value.replace(/\D/g, '');
-    }
 
-  }
 
   getSavedQueries() {
     this.api.getSavedQueries().subscribe((response: any) => {
@@ -217,6 +217,7 @@ export class MarcSearchService {
           this.aggResults = response.aggregations.fieldCounts.buckets;
           this.aggKey = this.query.aggregation?.fullCode;
           this.showAggResults = true;
+          this.aggResultsCount = this.resultsCount;
         }
       });
     }

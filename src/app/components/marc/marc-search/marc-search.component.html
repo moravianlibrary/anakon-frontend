@@ -43,7 +43,7 @@
             <div class="right">
                 <app-dropdown [id]="'saved-queries'" [isQueryDropdown]="true" [styleClass]="'white-color'"
                     id="savedQuery" [title]="'Uložené'" [items]="(marcSearchService.savedQueries$ | async) ?? []"
-                    [alignRight]="true" (selectionChange)="onSavedQueryClicked($event)">
+                    [alignRight]="true" [showDefaultIcon]="true" (selectionChange)="onSavedQueryClicked($event)">
                 </app-dropdown>
             </div>
 
@@ -141,7 +141,7 @@
                                                     (input)="onControlFieldInputChange(rule.id, $event)">
                                             </div>
 
-                                            <span>na indexu od </span>
+                                            <span>na pozici od </span>
 
                                             <input class="small" type="text" [(ngModel)]="rule.indexFrom">
 
@@ -224,15 +224,11 @@
 
         </div>
         <div class="action-btns">
-            <button *ngIf="!marcSearchService.query.saved" class="btn big white-color" (click)="openSaveQueryDialog()">
+            <button *ngIf="marcSearchService.showAggResults || marcSearchService.showResults"
+                class="btn big white-color" (click)="openSaveQueryDialog()">
                 Uložit
             </button>
-            <button *ngIf="marcSearchService.query.saved" class="btn big white-color settings"
-                (click)="openSaveQueryDialog()">
-                <span class="material-symbols-outlined">
-                    settings
-                </span>
-            </button>
+
             <button class="btn big primary-color" (click)="onSearchClick()">
                 Hledat
             </button>

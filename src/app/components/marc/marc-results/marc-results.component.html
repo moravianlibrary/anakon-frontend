@@ -6,9 +6,13 @@
             </span>
             <span class="text">Zpět na tabulku četností</span>
         </div>
+        <div class="btn secondary-color csv" *ngIf="marcSearchService.showAggResults || marcSearchService.showResults"
+            (click)="downloadTableAsCSV()">
+            <span>Stáhnout CSV</span>
+        </div>
     </div>
     <div class="actions">
-        <div *ngIf="marcSearchService.showResults" class="results-count">
+        <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults" class="results-count">
             <span>{{"Zobrazeno " + (marcSearchService.resultsCount === 0? 0 :
                 (marcSearchService.searchFrom() + 1)) + " - " +
                 (marcSearchService.resultsCount < (marcSearchService.searchFrom() + marcSearchService.itemsPerPage)?
@@ -29,9 +33,10 @@
                 arrow_forward_ios
             </span>
         </div>
-        <div *ngIf="marcSearchService.showResults" class="set-results-count">
+        <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults" class="set-results-count">
             <app-dropdown [id]="'set-results-count'" [styleClass]="'secondary-color'"
-                [title]="marcSearchService.itemsPerPage.toString()"></app-dropdown>
+                [title]="marcSearchService.itemsPerPage.toString()" [items]="itemsPerPageList"
+                (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"></app-dropdown>
 
             <!-- <input *ngIf="showItemsPerPageInput" type="text" [(ngModel)]="itemsPerPageInput"
                 (input)="marcSearchService.onSizeInputChange($event)"> -->
@@ -75,15 +80,6 @@
                             arrow_drop_down
                         </span>
                     </th>
-                    <th class="download" (click)="downloadTableAsCSV()">
-
-                        <span #textElement class="tooltip" [attr.data-full-text]="'Stáhnout obsah tabulky jako CSV'">
-                            <span class="material-symbols-outlined">
-                                download
-                            </span>
-                        </span>
-
-                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -91,7 +87,6 @@
                     (click)="onAggRowClick(agg.key, i)">
                     <td>{{ agg.doc_count }}</td>
                     <td>{{ agg.key }}</td>
-                    <td></td>
                 </tr>
             </tbody>
         </table>
@@ -160,13 +155,6 @@
                             arrow_drop_down
                         </span>
                     </th>
-                    <th class="download" (click)="downloadTableAsCSV()">
-                        <span #textElement class="tooltip" [attr.data-full-text]="'Stáhnout obsah tabulky jako CSV'">
-                            <span class="material-symbols-outlined">
-                                download
-                            </span>
-                        </span>
-                    </th>
                 </tr>
             </thead>
             <tbody>
@@ -203,17 +191,18 @@
                         </a>
                         <br>
                     </td>
-                    <td></td>
                 </tr>
 
             </tbody>
         </table>
+        <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
+            [total]="marcSearchService.resultsCount" (change)="marcSearchService.onPageChanged($event)">
+        </app-paginator>
     </div>
 
     <app-marc-result #marcResultComponent [result]="marcSearchService.getCurrentRecord()"
         [index]="marcSearchService.getCurrentIndex()" [resultsCount]="marcSearchService.resultsCount"
         (changePageClicked)="onPageChange($event)" (modalClosed)="closeMarcModal()">
     </app-marc-result>
-
 
 </div>

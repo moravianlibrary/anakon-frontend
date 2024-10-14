@@ -1,0 +1,63 @@
+@import '../../../../variables';
+
+.paginator-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: $gap-2;
+
+    button {
+        border: none;
+        background: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+
+        &:disabled {
+            cursor: auto;
+
+            .material-symbols-outlined {
+                color: $disabled-color;
+            }
+        }
+    }
+
+    ul.pages-list {
+        display: flex;
+        align-items: center;
+        padding: 0;
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 0;
+            margin: 0 1px;
+            cursor: pointer;
+            user-select: none;
+            list-style: none;
+            border-radius: 3px;
+            border: 1px solid transparent;
+            min-width: 22px;
+            font-size: $font-size-200;
+            color: $text-color-900;
+
+            &.active {
+                border: 1px solid $primary-color-200;
+
+            }
+
+            &:hover {
+                background-color: $primary-color-200;
+                border: 1px solid $primary-color-200;
+            }
+        }
+
+        span {
+            user-select: none;
+        }
+
+
+    }
+}

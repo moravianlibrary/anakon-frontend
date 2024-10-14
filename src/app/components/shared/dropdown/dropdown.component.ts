@@ -22,6 +22,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() isCompleterDropdown: boolean = false;
   @Input() isStructuredDropdown: boolean = false;
   @Input() isQueryDropdown: boolean = false;
+  @Input() showDefaultIcon: boolean = false;
   @Input() changeTitle: boolean = false;
   @Input() dualColumns: boolean = false;
   @Input() alignRight: boolean = false;

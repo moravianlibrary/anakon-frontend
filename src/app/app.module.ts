@@ -16,6 +16,7 @@ import { HighlightPipe } from "./pipes/highlight.pipe";
 import { UsersComponent } from './user-management/users/users.component';
 import { LoginComponent } from './components/login/login.component';
 import { AuthService } from "./services/auth.service";
+import { PaginatorComponent } from './components/shared/paginator/paginator.component';
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
@@ -34,7 +35,8 @@ export function initializeApp(authService: AuthService) {
         MarcResultComponent,
         HighlightPipe,
         UsersComponent,
-        LoginComponent
+        LoginComponent,
+        PaginatorComponent
     ],
     imports: [
         BrowserModule,

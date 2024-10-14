@@ -15,7 +15,6 @@ export class MarcSearchComponent implements OnInit {
 
   searchByFieldNumber: boolean = false;
   formatByFieldNumber: boolean = false;
-  dowloadCSV: boolean = false;
 
   showSaveQueryDialog = false;
   isQuerySaved = false;
@@ -42,10 +41,6 @@ export class MarcSearchComponent implements OnInit {
 
   toggleFormatByFieldNumber() {
     this.formatByFieldNumber = !this.formatByFieldNumber;
-  }
-
-  toggleDowloadCSV() {
-    this.dowloadCSV = !this.dowloadCSV;
   }
 
   toggleAggregation() {
@@ -324,8 +319,12 @@ export class MarcSearchComponent implements OnInit {
 
     if (query) {
       this.marcSearchService.query = query;
+      this.marcSearchService.showResults = false;
+      this.marcSearchService.showAggResults = false;
+      this.marcSearchService.showBackToAggResults = false;
+      this.marcSearchService.aggResults = [];
+      this.marcSearchService.results = [];
 
-      console.log(query);
 
       const maxGroupId = Math.max(
         ...query.groups.map((group: MARCGroup) => Number(group.id.split('-')[1]) || 0),
@@ -371,7 +370,7 @@ export class MarcSearchComponent implements OnInit {
       new MARCField('cf_001'),
       'je rovno',
       '',
-      1,
+      0,
       0
     );
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);

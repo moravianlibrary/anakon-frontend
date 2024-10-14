@@ -1,0 +1,27 @@
+<div class="paginator-container" *ngIf="getNumberOfPages() > 1">
+    <button (click)="previousPage()" [disabled]="hasPreviousPage()">
+        <span class="material-symbols-outlined">chevron_left</span>
+    </button>
+
+    <ul class="pages-list">
+        <li *ngIf="this.firstPageListed > 1" class="page-number" (click)="changePage(1)">
+            {{ "1" }}
+        </li>
+        <span *ngIf="this.firstPageListed > 2">...</span>
+
+        <li class="page-number" *ngFor="let i of pagesList()" [ngClass]="{'active': i === page}"
+            (click)="changePage(i)">
+            {{ i }}
+        </li>
+
+        <span *ngIf="this.lastPageListed < this.getNumberOfPages() - 1">...</span>
+        <li *ngIf="this.lastPageListed < this.getNumberOfPages()" class="page-number"
+            (click)="changePage(this.getNumberOfPages())">
+            {{ this.getNumberOfPages() }}
+        </li>
+    </ul>
+    <button type="button" (click)="nextPage()" [disabled]="hasNextPage()">
+        <span class="material-symbols-outlined">chevron_right</span>
+    </button>
+
+</div>

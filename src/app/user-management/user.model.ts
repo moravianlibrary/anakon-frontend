@@ -20,7 +20,6 @@ export class User {
         item.lastModified = json['last_modified'];
         item.archived = json['archived'];
         item.password = password || json['password'];
-        console.log(item);
 
         return item;
     }

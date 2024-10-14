@@ -18,8 +18,6 @@ export class HeaderComponent {
   }
 
   menuItemClicked(item: string) {
-    console.log(item);
-
     if (item === 'Správa uživatelů') {
       this.router.navigate(['/', 'users']);
     }

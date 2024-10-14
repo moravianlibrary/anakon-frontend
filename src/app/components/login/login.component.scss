@@ -1,6 +1,6 @@
 @import './../../../variables';
 
-.app-page-dialog {
+.container {
     padding-top: 100px;
 
     a {
@@ -53,7 +53,7 @@
                 outline: none;
 
                 &:disabled {
-                    background: #cccccc;
+                    background: $disabled-color;
                 }
             }
         }
@@ -79,19 +79,19 @@
 
                 &.app-primary {
                     color: #f2f2f2;
-                    background: $primary-color-100;
+                    background: $primary-color-800;
 
                     &:hover {
                         color: #fff;
-                        background: $primary-color-200;
+                        background: $primary-color-900;
                     }
                 }
 
                 &.app-disabled {
                     user-select: none;
                     pointer-events: none;
-                    background: #e8e8e8 !important;
-                    color: #ababab !important;
+                    background: $disabled-color ;
+                    color: $disabled-color;
                     cursor: default;
                 }
             }

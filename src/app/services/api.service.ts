@@ -9,7 +9,6 @@ import { AuthService } from './auth.service';
 })
 export class ApiService {
 
-  apiMarcUrl = 'http://kstats.trinera.cloud:9200/anakon_test_3';
   apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v2`;
 
   constructor(private http: HttpClient, private auth: AuthService) { }
@@ -35,10 +34,8 @@ export class ApiService {
         let condition: any;
 
         if (rule.field.type === 'cf') {
-          console.log(rule);
 
-
-          const adjustedIndexFrom = (Number(rule.indexFrom) - 1);
+          const adjustedIndexFrom = (Number(rule.indexFrom));
           const elasticField = `${rule.field.fullCode}.keyword`;
           condition = {
             regexp: {
@@ -157,6 +154,7 @@ export class ApiService {
 
     return {
       size: size,
+      track_total_hits: true,
       from: from,
       query: {
         bool: {
@@ -171,11 +169,11 @@ export class ApiService {
   search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, baseRule: MARCRule | undefined, size: number, from: number): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa('elastic:PWxBryKKc62AtypdjUws')
+      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
     });
 
     const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, baseRule, size, from);
-    return this.http.post(this.apiMarcUrl + '/_search', body, { headers: headers });
+    return this.http.post(this.apiAnakonUrl + '/search', body, { headers: headers });
   }
 
   saveQuery(label: string, query: string): Observable<any> {
