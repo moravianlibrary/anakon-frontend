@@ -47,7 +47,6 @@ export class UsersComponent implements OnInit {
 
   newUserEmail: string = "";
   newUserName: string = "";
-  newUserInstitution: string = "";
   newUserAccessRights: string[] = [];
 
   constructor(
@@ -105,9 +104,6 @@ export class UsersComponent implements OnInit {
     else if (this.sortingColumn === "name") {
       this.sortByName();
     }
-    else if (this.sortingColumn === "institution") {
-      this.sortByInstitution();
-    }
     else if (this.sortingColumn === "lastModified") {
       this.sortByLastModified();
     }
@@ -129,13 +125,6 @@ export class UsersComponent implements OnInit {
       this.sortedUsers = [...this.sortedUsers].sort((a, b) => a.name.localeCompare(b.name));
     } else if (this.sortingDirection === 'desc') {
       this.sortedUsers = [...this.sortedUsers].sort((a, b) => b.name.localeCompare(a.name));
-    }
-  }
-  sortByInstitution() {
-    if (this.sortingDirection === 'asc') {
-      this.sortedUsers = [...this.sortedUsers].sort((a, b) => a.institution.localeCompare(b.institution));
-    } else if (this.sortingDirection === 'desc') {
-      this.sortedUsers = [...this.sortedUsers].sort((a, b) => b.institution.localeCompare(a.institution));
     }
   }
 
@@ -165,17 +154,6 @@ export class UsersComponent implements OnInit {
       );
     }
 
-    if (this.selectedUser.institution !== this.newUserInstitution) {
-      changed = true;
-      updatePromises.push(
-        this.userApi.changeUserInstitution(this.selectedUser.id, this.newUserInstitution)
-          .toPromise()
-          .then(user => {
-            this.selectedUser.institution = this.newUserInstitution;
-          })
-      );
-    }
-
     if (!this.arraysEqual(this.selectedUser.accessRights, this.newUserAccessRights)) {
       changed = true;
       updatePromises.push(
@@ -197,7 +175,6 @@ export class UsersComponent implements OnInit {
           this.showUserDialog = true;
           this.newUserEmail = '';
           this.newUserName = '';
-          this.newUserInstitution = '';
           this.newUserAccessRights = [];
         })
         .catch(error => {
@@ -231,7 +208,6 @@ export class UsersComponent implements OnInit {
     this.dialogErrorMessage = '';
     this.newUserEmail = '';
     this.newUserName = '';
-    this.newUserInstitution = '';
     this.newUserAccessRights = [];
   }
 
@@ -255,7 +231,6 @@ export class UsersComponent implements OnInit {
   onEditUserClicked() {
     this.showUserDialog = false;
     this.newUserName = this.selectedUser.name;
-    this.newUserInstitution = this.selectedUser.institution;
     this.newUserAccessRights = [...this.selectedUser.accessRights];
     this.showEditUserDialog = true;
   }
@@ -330,11 +305,11 @@ export class UsersComponent implements OnInit {
   }
 
   newUserRequiredFilled() {
-    return this.newUserEmail.length !== 0 && this.newUserName.length !== 0 && this.newUserInstitution.length !== 0;
+    return this.newUserEmail.length !== 0 && this.newUserName.length !== 0;
   }
 
   editUserRequiredFilled() {
-    return this.newUserName.length !== 0 && this.newUserInstitution.length !== 0;
+    return this.newUserName.length !== 0;
   }
 
   filterByReadInput(input: string) {
@@ -348,7 +323,6 @@ export class UsersComponent implements OnInit {
     this.sortedUsers = this.users.filter(user =>
       user.email.toLowerCase().includes(lowercasedInput) ||
       user.name.toLowerCase().includes(lowercasedInput) ||
-      user.institution.toLowerCase().includes(lowercasedInput) ||
       user.accessRights.some(right => right.toLowerCase().includes(lowercasedInput))
     );
     this.sort();
@@ -425,7 +399,7 @@ export class UsersComponent implements OnInit {
     }
     this.showCreateUserDialog = false;
     this.showLoadingDialog = true;
-    this.userApi.createUser(this.newUserEmail, this.newUserName, this.newUserInstitution, this.newUserAccessRights).subscribe((user) => {
+    this.userApi.createUser(this.newUserEmail, this.newUserName, this.newUserAccessRights).subscribe((user) => {
 
       this.users.push({ ...user });
       this.sortedUsers.push({ ...user });
@@ -433,7 +407,6 @@ export class UsersComponent implements OnInit {
       this.showLoadingDialog = false;
       this.newUserEmail = '';
       this.newUserName = '';
-      this.newUserInstitution = '';
       this.newUserAccessRights = [];
       this.passwordUser = user;
       this.filterByArchived();

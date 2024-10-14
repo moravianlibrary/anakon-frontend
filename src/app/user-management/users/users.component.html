@@ -9,8 +9,6 @@
             <div class="dialog-title">
                 <div class="title">{{selectedUser.name}}</div>
                 <div class="subtitle">{{selectedUser.login}}</div>
-                <div class="subtitle">{{selectedUser.institution}}</div>
-
             </div>
             <div class="dialog-line col">
                 <div class="label">Naposledy změněno</div>
@@ -81,14 +79,6 @@
                         </div>
                         <div class="value"><input type="text" id="name" class="text-input" [(ngModel)]="newUserName"
                                 (focus)="selectAll($event)"></div>
-                    </div>
-                    <div class="dialog-line col">
-                        <div class="label required-label">
-                            <span>Instituce</span>
-                            <span class="required">*povinné</span>
-                        </div>
-                        <div class="value"><input type="text" id="institution" class="text-input"
-                                [(ngModel)]="newUserInstitution" (focus)="selectAll($event)"></div>
                     </div>
                 </div>
 
@@ -164,14 +154,6 @@
                         </div>
                         <div class="value"><input type="text" id="name" class="text-input" [(ngModel)]="newUserName"
                                 (focus)="selectAll($event)"></div>
-                    </div>
-                    <div class="dialog-line col">
-                        <div class="label required-label">
-                            <span>Instituce</span>
-                            <span class="required">*povinné</span>
-                        </div>
-                        <div class="value"><input type="text" id="institution" class="text-input"
-                                [(ngModel)]="newUserInstitution" (focus)="selectAll($event)"></div>
                     </div>
                 </div>
 
@@ -346,20 +328,6 @@
                             arrow_drop_down
                         </span>
                     </th>
-                    <th (click)="changeSorting('institution')" class="sortable">
-                        <span class="col-name">Instituce</span>
-                        <span *ngIf="sortingColumn === 'institution' && sortingDirection === 'asc'"
-                            class="material-symbols-outlined">
-                            arrow_drop_up
-                        </span>
-                        <span *ngIf="sortingColumn === 'institution' && sortingDirection === 'desc' "
-                            class="material-symbols-outlined">
-                            arrow_drop_down
-                        </span>
-                        <span *ngIf="sortingColumn !== 'institution'" class="material-symbols-outlined invisible">
-                            arrow_drop_down
-                        </span>
-                    </th>
                     <th>
                         <span class="col-name">Přístupová práva</span>
                     </th>
@@ -389,7 +357,6 @@
                 <tr *ngFor="let user of sortedUsers">
                     <td [innerHTML]="user.email | highlight:userInputTerm"></td>
                     <td [innerHTML]="user.name | highlight:userInputTerm"></td>
-                    <td [innerHTML]="user.institution | highlight:userInputTerm"></td>
                     <td>
                         <div class="tags">
                             <div class="tag" *ngFor="let right of getVisibleRights(user.accessRights)"

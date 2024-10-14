@@ -3,7 +3,6 @@ export class User {
     login: string;
     email: string;
     name: string;
-    institution: string;
     accessRights: string[];
     lastModified: string;
     archived: boolean;
@@ -15,7 +14,6 @@ export class User {
         item.login = json['login'];
         item.email = json['email'];
         item.name = json['name'];
-        item.institution = json['institution'];
         item.accessRights = json['access_rights'];
         item.lastModified = json['last_modified'];
         item.archived = json['archived'];

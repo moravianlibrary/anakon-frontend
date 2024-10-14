@@ -9,7 +9,7 @@ import { User } from './user.model';
 })
 export class UserApiService {
 
-  private static userApiUrl = `https://api.anakon.trinera.cloud/api/v2`;
+  private static userApiUrl = `https://api.anakon.trinera.cloud/api/v3`;
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
@@ -60,14 +60,6 @@ export class UserApiService {
     }));
   }
 
-  changeUserInstitution(userId: string, userInstitution: string): Observable<User> {
-    const body = { institution: userInstitution };
-    return this.post(`users/${userId}/institution`, body).pipe(map((response: any) => {
-      let user = User.fromJson(response);
-      return user;
-    }));
-  }
-
   resetUserPassword(userId: string): Observable<User> {
     const body = {};
     return this.post(`users/${userId}/reset-password`, body).pipe(map((response: any) => {
@@ -92,11 +84,10 @@ export class UserApiService {
   //   }));
   // }
 
-  createUser(email: string, name: string, institution: string, rights: string[]): Observable<User> {
+  createUser(email: string, name: string, rights: string[]): Observable<User> {
     const body = {
       email: email,
       name: name,
-      institution: institution,
       access_rights: rights
     };
     return this.post(`users`, body).pipe(map((response: any) => {
