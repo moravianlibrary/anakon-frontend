@@ -22,12 +22,16 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() isCompleterDropdown: boolean = false;
   @Input() isStructuredDropdown: boolean = false;
   @Input() isQueryDropdown: boolean = false;
+  @Input() showDropdownIcon: boolean = false;
+  @Input() activeDropdownValue: string = '';
+  @Input() openOnHover: boolean = false;
   @Input() showDefaultIcon: boolean = false;
   @Input() changeTitle: boolean = false;
   @Input() dualColumns: boolean = false;
   @Input() alignRight: boolean = false;
   @Input() styleClass: string;
   @Output() selectionChange = new EventEmitter<any>();
+  @Output() buttonClicked = new EventEmitter<any>();
 
   @ViewChild('inputField') inputField: ElementRef;
   @ViewChild('dropdownBtn') dropdownBtn: ElementRef;
@@ -35,7 +39,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   isOpen: boolean = false;
   filteredItems: any[] = [];
   searchText: string = '';
-
+  isHovered: boolean = false;
   private subscription!: Subscription;
 
   constructor(
@@ -51,7 +55,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
       }
     });
     this.filteredItems = this.items;
-
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -61,6 +64,11 @@ export class DropdownComponent implements OnInit, OnDestroy {
   }
 
   toggleDropdown(event: Event) {
+    if (this.openOnHover) {
+      this.buttonClicked.emit();
+      return;
+    }
+
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -71,7 +79,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
           this.inputField?.nativeElement.focus();
         }, 0);
       }
-
     } else {
       this.dropdownService.closeDropdown(this.id);
     }
@@ -104,14 +111,13 @@ export class DropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-
   selectItem(item: any, event: Event) {
     event.stopPropagation();
     this.selectionChange.emit(item);
     if (this.changeTitle) {
       this.title = item;
     }
-    this.isOpen = false;
+    this.dropdownService.closeDropdown(this.id);
     this.searchText = '';
     this.filteredItems = this.items;
   }
@@ -125,19 +131,59 @@ export class DropdownComponent implements OnInit, OnDestroy {
       this.preTitle = item.name;
       this.title = subfield.name;
     }
-    this.isOpen = false;
+    this.dropdownService.closeDropdown(this.id);
     this.searchText = '';
     this.filteredItems = this.items;
   }
-
-
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
     const clickedInside = this.elementRef.nativeElement.contains(event.target);
 
     if (!clickedInside && this.isOpen && !(event.target as HTMLElement).closest('.dropdown')) {
-      this.isOpen = false;
+      this.dropdownService.closeDropdown(this.id);
+    }
+  }
+
+  @HostListener('mouseenter', ['$event'])
+  onMouseEnter(event: Event) {
+    if (this.openOnHover) {
+      this.isOpen = true;
+      this.isHovered = true;
+    }
+  }
+
+  @HostListener('mouseleave', ['$event'])
+  onMouseLeave(event: Event) {
+    if (this.openOnHover) {
+      this.isHovered = false;
+      setTimeout(() => {
+        if (!this.isHovered) {
+          this.isOpen = false;
+        }
+      }, 300); // Zpoždění pro případ, že se přesunete na menu
+    }
+  }
+
+  // Přidáme naslouchání pro hover nad dropdownem
+  @HostListener('document:mouseenter', ['$event'])
+  onDropdownMouseEnter(event: Event) {
+    const hoveredInside = this.elementRef.nativeElement.contains(event.target);
+    if (hoveredInside) {
+      this.isHovered = true;
+    }
+  }
+
+  @HostListener('document:mouseleave', ['$event'])
+  onDropdownMouseLeave(event: Event) {
+    const leftInside = this.elementRef.nativeElement.contains(event.target);
+    if (leftInside) {
+      this.isHovered = false;
+      setTimeout(() => {
+        if (!this.isHovered) {
+          this.isOpen = false;
+        }
+      }, 300);
     }
   }
 

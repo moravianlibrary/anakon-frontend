@@ -156,18 +156,16 @@
                                         </div>
                                     </ng-container>
                                     <div class="row">
-                                        <div class="btn add-btn secondary-color" (click)="addRowClicked(group.id)">
-                                            <span class="material-symbols-outlined">
-                                                add
-                                            </span>
-                                        </div>
-                                        <div class="btn add-btn control secondary-color"
-                                            (click)="addControlRowClicked(group.id)">
-                                            <span class="material-symbols-outlined">
-                                                add
-                                            </span>
-                                            <span>Kontrolní pole</span>
-                                        </div>
+                                        <app-dropdown [id]="'add-row-btn'" [icon]="'add'" [showIcon]="true"
+                                            [styleClass]="'secondary-color'" [items]="['pole', 'kontrolní pole']"
+                                            [showDropdownIcon]="true"
+                                            [activeDropdownValue]="addFieldType === 'df'? 'pole' : 'kontrolní pole'"
+                                            [openOnHover]="true"
+                                            (selectionChange)="onAddFieldTypeChanged($event, group.id)"
+                                            (buttonClicked)="onAddRowClicked(group.id)">
+
+                                        </app-dropdown>
+
                                     </div>
                                 </div>
                                 <div *ngIf="group.operator !== undefined" (click)="onOperatorChange(group.id)"

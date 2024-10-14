@@ -20,6 +20,8 @@ export class MarcSearchComponent implements OnInit {
   isQuerySaved = false;
   queryName: string = '';
 
+  addFieldType: 'df' | 'cf' = 'df';
+
   private idRuleCounter = 0;
   private idGroupCounter = 0;
 
@@ -55,6 +57,24 @@ export class MarcSearchComponent implements OnInit {
         type: 'df'
       };
       this.marcSearchService.searchAgg = true;
+    }
+  }
+
+  onAddFieldTypeChanged(fieldType: string, groupId: string) {
+    if (fieldType === 'pole') {
+      this.addFieldType = 'df';
+      this.addRowClicked(groupId);
+    } else {
+      this.addFieldType = 'cf';
+      this.addControlRowClicked(groupId);
+    }
+  }
+
+  onAddRowClicked(groupId: string) {
+    if (this.addFieldType === 'df') {
+      this.addRowClicked(groupId);
+    } else {
+      this.addControlRowClicked(groupId);
     }
   }
 

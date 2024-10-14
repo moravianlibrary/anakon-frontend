@@ -67,6 +67,14 @@
                 }
             }
 
+            &.light-color {
+                color: $text-color-800;
+
+                &:hover .item {
+                    color: $text-color-900;
+                }
+            }
+
             .item:first-child .title-field:first-child {
                 border-radius: $border-radius 0 0 0;
             }
@@ -90,12 +98,18 @@
                 }
             }
 
+
+
             .hover-item {
                 padding: $gap-1 $gap-2;
                 cursor: pointer;
 
                 &:hover {
                     background-color: $background-color-50;
+                }
+
+                &.padding-left {
+                    padding-left: $gap-3;
                 }
 
                 &.field {
@@ -105,13 +119,16 @@
                     gap: $gap-4;
                 }
 
-                &.padding-left {
-                    padding-left: $gap-3;
-                }
-
                 .code {
                     color: $text-color-800;
                 }
+            }
+
+            .field.left-align {
+                display: flex;
+                flex-direction: row;
+                justify-content: flex-start;
+                gap: $gap-2;
             }
 
         }
