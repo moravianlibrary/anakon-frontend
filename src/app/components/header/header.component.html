@@ -1,10 +1,10 @@
 <div class="header">
 
     <div class="left">
-        <div class="title">
+        <div class="title" routerLink="/">
             ANAKON
         </div>
-        <div class="features">
+        <div class="features" *ngIf="auth.isLoggedIn()">
             <div class="feature active" routerLink="/marc">
                 MARC Scanner
             </div>

@@ -64,6 +64,7 @@ export class MarcSearchService {
     saved: false
   };
   searchedAggKey: string | undefined = 'Klíč';
+  searchedNewRule: MARCRule;
   searchedAgg = false;
 
   private currentIndex = 0;
@@ -99,6 +100,18 @@ export class MarcSearchService {
   onPageChanged(page: number): Observable<any> {
     this.page = page;
 
+    if (this.searchedAgg && this.showBackToAggResults) {
+      /// opravit
+      return this.searchInAggAfterPageChanged(this.searchedAggKey || '', 0).pipe(
+        tap(() => {
+        }));
+    }
+    if (this.searchedAgg && !this.showBackToAggResults) {
+      /// opravit
+      return this.search(false).pipe(
+        tap(() => {
+        }));
+    }
     return this.search(false).pipe(
       tap(() => {
       }));
@@ -238,6 +251,28 @@ export class MarcSearchService {
   }
 
 
+  searchInAggAfterPageChanged(aggKey: string, index: number): Observable<any> {
+    this.showResults = false;
+    this.showAggResults = false;
+
+    const requestQuery = this.deepCopyQuery(this.searchedQuery);
+    requestQuery.aggregation = undefined;
+
+    return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, this.searchedNewRule, this.itemsPerPage, this.searchFrom()).pipe(
+      tap(response => {
+        this.currentAggResultIndex = index;
+        this.results = response.hits.hits;
+        this.resultsCount = response.hits.total.value;
+        this.showResults = true;
+        this.showAggResults = false;
+        this.showBackToAggResults = true;
+        return;
+      })
+    );
+  }
+
+
+
   searchInAgg(aggKey: string, index: number): Observable<any> {
     this.showResults = false;
     this.showAggResults = false;
@@ -245,6 +280,7 @@ export class MarcSearchService {
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
     const agg = requestQuery.aggregation;
+
     if (agg) {
       if (agg.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
         this.searchFields.push(agg);
@@ -258,6 +294,8 @@ export class MarcSearchService {
         0,
         0
       );
+
+      this.searchedNewRule = newRule;
 
       requestQuery.aggregation = undefined;
 

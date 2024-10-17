@@ -23,6 +23,8 @@
             color: $secondary-color-900;
             font-weight: 500;
             padding-right: $gap-1;
+            cursor: pointer;
+            user-select: none;
         }
 
         .features {

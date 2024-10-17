@@ -279,6 +279,28 @@ export class MarcSearchComponent implements OnInit {
     this.showSaveQueryDialog = false;
   }
 
+  onDeleteSearchClicked() {
+    this.marcSearchService.query = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      base: 'MZK03',
+      aggregation: undefined,
+      saved: false
+    };
+    this.addGroupClicked();
+    this.marcSearchService.showResults = false;
+    this.marcSearchService.showAggResults = false;
+    this.marcSearchService.showBackToAggResults = false;
+    this.marcSearchService.searchAgg = false;
+    this.marcSearchService.aggResults = [];
+    this.marcSearchService.results = [];
+  }
+
+
   saveQuery() {
     let queryName = this.queryName.trim();
     if (queryName === '') {

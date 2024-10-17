@@ -9,7 +9,7 @@ import { User } from '../user-management/user.model';
 })
 export class AuthService implements OnInit {
 
-  public user: User;
+  public user: User | undefined;
 
   constructor(private http: HttpClient, private router: Router) {
   }
@@ -59,11 +59,12 @@ export class AuthService implements OnInit {
   }
 
   getCredentials(): string {
-    return `${this.user.login}:${this.user.password}`;
+    return `${this.user?.login}:${this.user?.password}`;
   }
 
 
   logout() {
+    this.user = undefined;
     localStorage.removeItem('username');
     localStorage.removeItem('password');
   }

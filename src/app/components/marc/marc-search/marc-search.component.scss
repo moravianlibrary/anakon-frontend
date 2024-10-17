@@ -3,6 +3,9 @@
 
 $operator-width: 80px;
 
+input.invisible {
+    visibility: hidden;
+}
 
 .dialog-background {
     position: absolute;
@@ -101,6 +104,18 @@ $operator-width: 80px;
             .title {
                 font-size: $font-size-400;
             }
+
+            .icon {
+                color: $text-color-800;
+                height: $font-size-800;
+                width: $font-size-800;
+                font-size: $font-size-800;
+
+                &:hover {
+                    color: $text-color-900;
+
+                }
+            }
         }
 
         .right {
@@ -112,7 +127,7 @@ $operator-width: 80px;
     }
 
     .container {
-        min-width: 800px;
+        min-width: 700px;
         width: max-content;
 
         .search {
@@ -199,20 +214,29 @@ $operator-width: 80px;
                                 .row {
                                     position: relative;
                                     display: grid;
-                                    grid-template-columns: 90px 35px 180px 110px auto;
+                                    grid-template-columns: 180px 110px auto;
                                     flex-direction: row;
                                     align-items: center;
                                     gap: $gap-2;
                                     padding-left: $gap-3;
 
                                     &.cf {
-                                        display: flex;
+                                        display: grid;
+                                        grid-template-columns: 87px 73px 50px 48px auto;
                                         flex-direction: row;
                                         align-items: center;
 
                                         input.small {
                                             width: 50px;
                                             min-width: 50px;
+                                        }
+
+                                        .field-number {
+                                            width: 100%;
+
+                                            input {
+                                                width: 100%;
+                                            }
                                         }
                                     }
 
@@ -369,8 +393,6 @@ $operator-width: 80px;
                 flex-direction: row;
                 align-items: center;
                 gap: $gap-1;
-
-
             }
         }
 

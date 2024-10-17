@@ -37,6 +37,9 @@
             <div class="title">
                 Vyhledávání
             </div>
+            <span class="material-symbols-outlined icon" (click)="onDeleteSearchClicked()">
+                refresh
+            </span>
         </div>
 
         <div class="right">
@@ -96,9 +99,9 @@
                                             [items]="marcSearchService.quantifierValues"
                                             (selectionChange)="onQuantifierChange($event, rule.id)">
                                         </app-dropdown> -->
-
+                                            <!-- 
                                             <span>Alespoň jedno</span>
-                                            <span>pole z</span>
+                                            <span>pole z</span> -->
 
                                             <app-dropdown *ngIf="!searchByFieldNumber" id="field-{{rule.id}}"
                                                 [preTitle]="marcTranslateService.getFieldName(rule.field.fullCode)"
@@ -126,7 +129,9 @@
                                                 [styleClass]="'secondary-color'">
                                             </app-dropdown>
 
-                                            <input type="text" [(ngModel)]="rule.input">
+                                            <input
+                                                [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje'"
+                                                type="text" [(ngModel)]="rule.input">
 
                                         </div>
                                         <div class="row cf" *ngIf="rule.field.type === 'cf'">
@@ -134,7 +139,7 @@
                                                 (click)="removeRowClicked(group.id, rule.id)">
                                                 close
                                             </span>
-                                            <span>Kontrolní pole </span>
+                                            <!-- <span>Kontrolní pole </span> -->
 
                                             <div class="field-number">
                                                 <input type="text" [(ngModel)]="rule.field.fieldCode"
