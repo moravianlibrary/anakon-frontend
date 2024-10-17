@@ -303,7 +303,7 @@ export class MarcSearchComponent implements OnInit {
       groups: [],
       operator: undefined,
       base: 'MZK03',
-      aggregation: undefined,
+      aggregations: [],
       saved: false
     };
     this.addGroupClicked();

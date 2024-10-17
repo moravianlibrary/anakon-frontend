@@ -226,13 +226,13 @@
 
             <ng-container *ngFor="let agg of marcSearchService.query.aggregations; let i = index">
                 <div class="aggregations-list" *ngIf="i > 0">
-                    <app-dropdown *ngIf="marcSearchService.searchAgg && !searchByFieldNumber" id="field-agg-{{agg.id}}"
+                    <app-structured-dropdown *ngIf="marcSearchService.searchAgg && !searchByFieldNumber"
+                        id="field-agg-{{agg.id}}"
                         [preTitle]="marcTranslateService.getFieldName(agg.userSelected? agg.fullCode : '')"
                         [title]="marcTranslateService.getSubfieldName(agg.userSelected? agg.fullCode : 'vybrat')"
                         [items]="marcSearchService.dataFieldValues" (selectionChange)="onAggChange($event, agg.id)"
-                        [isCompleterDropdown]="true" [isStructuredDropdown]="true" [changeTitle]="true"
-                        [styleClass]="'secondary-color'">
-                    </app-dropdown>
+                        [changeTitle]="true" [styleClass]="'secondary-color'">
+                    </app-structured-dropdown>
 
                     <div *ngIf="searchByFieldNumber" class="field-number">
                         <input type="text" [(ngModel)]="marcSearchService.query.aggregations[i].fieldCode"
