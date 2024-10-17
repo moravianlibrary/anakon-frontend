@@ -61,7 +61,7 @@ export class MarcSearchComponent implements OnInit {
   }
 
   onAddFieldTypeChanged(fieldType: string, groupId: string) {
-    if (fieldType === 'pole') {
+    if (fieldType === 'datové pole') {
       this.addFieldType = 'df';
       this.addRowClicked(groupId);
     } else {

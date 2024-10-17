@@ -1,0 +1,18 @@
+<div class="dropdown">
+
+    <button [ngClass]="styleClass" (click)="toggleDropdown($event)" class="btn">
+        {{ title }}
+        <span *ngIf="showDefaultIcon" class="material-symbols-outlined">keyboard_arrow_down</span>
+    </button>
+
+    <div class="dropdown-menu" *ngIf="isOpen">
+        <ul class="list" [class.align-right]="alignRight">
+            <li class="item" *ngFor="let item of items">
+                <div class="field hover-item" (click)="selectItem(item, $event)">
+                    <span [innerHTML]="(item.label ? item.label : item) "></span>
+                </div>
+            </li>
+        </ul>
+
+    </div>
+</div>

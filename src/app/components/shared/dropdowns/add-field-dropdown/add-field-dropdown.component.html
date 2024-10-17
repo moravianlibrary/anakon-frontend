@@ -1,0 +1,19 @@
+<div class="dropdown">
+
+    <button [ngClass]="styleClass" class="btn" (mouseenter)="onMouseEnter($event)">
+        <span *ngIf="showIcon" class="material-symbols-outlined">{{icon}}</span>
+    </button>
+
+    <div class="dropdown-menu" *ngIf="isOpen">
+        <ul class="list" [class.align-right]="alignRight">
+            <li class="item" *ngFor="let item of items">
+                <div class="hover-item" (click)="selectItem(item, $event)">
+                    <span class="icon material-symbols-outlined">add</span>
+
+                    <span>{{item}}</span>
+                </div>
+            </li>
+        </ul>
+
+    </div>
+</div>

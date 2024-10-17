@@ -17,6 +17,7 @@ export class MarcSearchService {
   results: any[] = [];
   resultsCount: number = 0;
   aggResultsCount: number = 0;
+  isLoading = false;
 
   searchAgg: boolean = false;
   searchFields: MARCField[] = [];
@@ -206,6 +207,7 @@ export class MarcSearchService {
     this.showBackToAggResults = false;
     this.searchFields = [];
     this.aggResults = [];
+    this.isLoading = true;
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(this.query);
@@ -226,6 +228,7 @@ export class MarcSearchService {
     if (this.searchedAgg) {
       return this.api.search(requestQuery, this.sortAggField, this.sortAggOrder, undefined, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
+          this.isLoading = false;
           this.results = response.hits.hits;
           this.resultsCount = response.hits.total.value;
           this.showResults = true;
@@ -241,6 +244,7 @@ export class MarcSearchService {
     } else {
       return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, undefined, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
+          this.isLoading = false
           this.results = response.hits.hits;
           this.resultsCount = response.hits.total.value;
           this.showResults = true;
@@ -254,12 +258,15 @@ export class MarcSearchService {
   searchInAggAfterPageChanged(aggKey: string, index: number): Observable<any> {
     this.showResults = false;
     this.showAggResults = false;
+    this.isLoading = true;
+
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
     requestQuery.aggregation = undefined;
 
     return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, this.searchedNewRule, this.itemsPerPage, this.searchFrom()).pipe(
       tap(response => {
+        this.isLoading = false
         this.currentAggResultIndex = index;
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
@@ -276,6 +283,7 @@ export class MarcSearchService {
   searchInAgg(aggKey: string, index: number): Observable<any> {
     this.showResults = false;
     this.showAggResults = false;
+    this.isLoading = true;
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
@@ -301,6 +309,7 @@ export class MarcSearchService {
 
       return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, newRule, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
+          this.isLoading = false;
           this.currentAggResultIndex = index;
           this.results = response.hits.hits;
           this.resultsCount = response.hits.total.value;
@@ -311,6 +320,7 @@ export class MarcSearchService {
         })
       );
     } else {
+      this.isLoading = false;
       return of();
     }
   }

@@ -8,7 +8,7 @@ import { FormsModule } from "@angular/forms";
 import { AppRoutingModule } from "./app-routing.module";
 import { MarcSearchComponent } from './components/marc/marc-search/marc-search.component';
 import { MarcComponent } from './components/marc/marc.component';
-import { DropdownComponent } from './components/shared/dropdown/dropdown.component';
+import { DropdownComponent } from './components/shared/dropdowns/dropdown/dropdown.component';
 import { MarcResultsComponent } from './components/marc/marc-results/marc-results.component';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { MarcResultComponent } from './components/marc/marc-result/marc-result.component';
@@ -17,6 +17,10 @@ import { UsersComponent } from './user-management/users/users.component';
 import { LoginComponent } from './components/login/login.component';
 import { AuthService } from "./services/auth.service";
 import { PaginatorComponent } from './components/shared/paginator/paginator.component';
+import { LoaderComponent } from './components/shared/loader/loader.component';
+import { StructuredDropdownComponent } from './components/shared/dropdowns/structured-dropdown/structured-dropdown.component';
+import { MarcQueryDropdownComponent } from './components/shared/dropdowns/marc-query-dropdown/marc-query-dropdown.component';
+import { AddFieldDropdownComponent } from './components/shared/dropdowns/add-field-dropdown/add-field-dropdown.component';
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
@@ -36,7 +40,11 @@ export function initializeApp(authService: AuthService) {
         HighlightPipe,
         UsersComponent,
         LoginComponent,
-        PaginatorComponent
+        PaginatorComponent,
+        LoaderComponent,
+        StructuredDropdownComponent,
+        MarcQueryDropdownComponent,
+        AddFieldDropdownComponent
     ],
     imports: [
         BrowserModule,
