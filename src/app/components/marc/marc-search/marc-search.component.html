@@ -103,7 +103,8 @@
                                             <span>Alespoň jedno</span>
                                             <span>pole z</span> -->
 
-                                            <app-structured-dropdown *ngIf="!searchByFieldNumber" id="field-{{rule.id}}"
+                                            <app-structured-dropdown *ngIf="!searchByFieldNumber"
+                                                id="hhfield-{{rule.id}}"
                                                 [preTitle]="marcTranslateService.getFieldName(rule.field.fullCode)"
                                                 [title]="marcTranslateService.getSubfieldName(rule.field.fullCode)"
                                                 [items]="marcSearchService.dataFieldValues"

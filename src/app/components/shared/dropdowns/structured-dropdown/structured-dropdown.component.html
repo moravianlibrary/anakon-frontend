@@ -2,6 +2,7 @@
     <input #inputField class="input" *ngIf="isOpen" type="text" [(ngModel)]="searchText" (input)="filterItems()"
         placeholder="{{ preTitle + ' '  + title}}" />
 
+
     <button [ngClass]="styleClass" (click)="toggleDropdown($event)" *ngIf="!isOpen" class="btn">
         <span *ngIf="preTitle !== ''" class="pretitle">{{ preTitle }}</span>
         {{ title }}
@@ -11,20 +12,22 @@
         <ul class="list wide" [class.align-right]="alignRight">
             <li class="item" *ngFor="let item of filteredItems">
                 <div class="field title-field" (click)="selectItem(item, $event)">
-
                     <span [innerHTML]="(item.name ? item.name : '') | highlight: searchText"></span>
-                    <span *ngIf="item.code" class="code">{{ item.code ? item.code : '' }}</span>
+                    <span [innerHTML]="(item.code ? item.code : '') | highlight: searchText " *ngIf="item.code"
+                        class="code"></span>
                 </div>
 
                 <ul *ngIf="item.subfields">
                     <li *ngFor="let subfield of item.subfields">
                         <div class="hover-item field padding-left" (click)="selectSubfield(item, subfield, $event)">
                             <span [innerHTML]="subfield.name | highlight: searchText"></span>
-                            <span class="code">{{ subfield.code ? subfield.code : '' }}</span>
+                            <span [innerHTML]="(subfield.code ? subfield.code : '') | highlight: searchText"
+                                class="code"></span>
                         </div>
                     </li>
                 </ul>
             </li>
         </ul>
+
     </div>
 </div>

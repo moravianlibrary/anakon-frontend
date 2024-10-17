@@ -1,6 +1,5 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { MARCSearchDataField, MARCSearchSubfield } from '../../../../models/marc-search.model';
-import { MARCQuery } from '../../../../models/marc-query.model';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 
@@ -62,28 +61,34 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
+
   filterItems() {
+    this.filteredItems = this.items
+      .map((field: MARCSearchDataField) => {
+        if (field.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
+          field.code.toLowerCase().includes(this.searchText.toLowerCase())) {
+          return field;
+        }
 
-    this.filteredItems.map((field: MARCSearchDataField) => {
-      if (field.name.toLowerCase().includes(this.searchText.toLowerCase())) {
-        return field;
-      }
+        const filteredSubfields = field.subfields.filter(subfield =>
+          subfield.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
+          subfield.code.toLowerCase().includes(this.searchText.toLowerCase()
+          )
+        );
 
-      const filteredSubfields = field.subfields.filter(subfield =>
-        subfield.name.toLowerCase().includes(this.searchText.toLowerCase())
-      );
+        if (filteredSubfields.length > 0) {
+          return {
+            ...field,
+            subfields: filteredSubfields
+          };
+        }
 
-      if (filteredSubfields.length > 0) {
-        return {
-          ...field,
-          subfields: filteredSubfields
-        };
-      }
-
-      return null;
-    }).filter(field => field !== null);
-
+        return null;
+      })
+      .filter(field => field !== null) as MARCSearchDataField[];
   }
+
+
 
   selectItem(item: any, event: Event) {
     event.stopPropagation();
