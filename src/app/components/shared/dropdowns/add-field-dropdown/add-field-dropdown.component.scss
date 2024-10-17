@@ -36,14 +36,6 @@
                 right: 0;
             }
 
-            &.light-color {
-                color: $text-color-800;
-
-                &:hover .item {
-                    color: $text-color-900;
-                }
-            }
-
             .item:first-child .title-field:first-child {
                 border-radius: $border-radius 0 0 0;
             }
