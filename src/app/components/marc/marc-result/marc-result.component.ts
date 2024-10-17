@@ -78,6 +78,8 @@ export class MarcResultComponent implements OnChanges {
         this.navigateRecord('previous');
       } else if (event.key === 'ArrowRight') {
         this.navigateRecord('next');
+      } else if (event.key === 'Escape' || event.key === 'Esc') {
+        this.closeModal();
       }
     }
   }

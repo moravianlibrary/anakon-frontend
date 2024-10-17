@@ -18,6 +18,7 @@ export class MarcSearchService {
   results: any[] = [];
   resultsCount: number = 0;
   aggResultsCount: number = 0;
+  isLoading = false;
 
   searchAgg: boolean = false;
   searchFields: MARCField[] = [];
@@ -65,7 +66,9 @@ export class MarcSearchService {
     aggregations: [],
     saved: false
   };
+
   searchedAggKeys: string[] = [];
+  searchedNewRule: MARCRule;
   searchedAgg = false;
 
   private currentIndex = 0;
@@ -101,6 +104,18 @@ export class MarcSearchService {
   onPageChanged(page: number): Observable<any> {
     this.page = page;
 
+    // if (this.searchedAgg && this.showBackToAggResults) {
+    //   /// opravit
+    //   return this.searchInAggAfterPageChanged(this.searchedAggKey || '', 0).pipe(
+    //     tap(() => {
+    //     }));
+    // }
+    if (this.searchedAgg && !this.showBackToAggResults) {
+      /// opravit
+      return this.search(false).pipe(
+        tap(() => {
+        }));
+    }
     return this.search(false).pipe(
       tap(() => {
       }));
@@ -211,6 +226,7 @@ export class MarcSearchService {
     this.showBackToAggResults = false;
     this.searchFields = [];
     this.aggResults = [];
+    this.isLoading = true;
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(this.query);
@@ -232,6 +248,7 @@ export class MarcSearchService {
       let searchedAggKeys = this.searchedAggKeys;
       return this.api.search(requestQuery, this.sortAggField, this.sortAggOrder, true, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
+          this.isLoading = false;
           this.results = response.hits.hits;
           this.resultsCount = response.hits.total.value;
           this.showResults = true;
@@ -260,6 +277,7 @@ export class MarcSearchService {
     else {
       return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
+          this.isLoading = false
           this.results = response.hits.hits;
           this.resultsCount = response.hits.total.value;
           this.showResults = true;
@@ -289,9 +307,35 @@ export class MarcSearchService {
   }
 
 
+  // searchInAggAfterPageChanged(aggKey: string, index: number): Observable<any> {
+  //   this.showResults = false;
+  //   this.showAggResults = false;
+  //   this.isLoading = true;
+
+
+  //   const requestQuery = this.deepCopyQuery(this.searchedQuery);
+  //   requestQuery.aggregation = undefined;
+
+  //   return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, this.searchedNewRule, this.itemsPerPage, this.searchFrom()).pipe(
+  //     tap(response => {
+  //       this.isLoading = false
+  //       this.currentAggResultIndex = index;
+  //       this.results = response.hits.hits;
+  //       this.resultsCount = response.hits.total.value;
+  //       this.showResults = true;
+  //       this.showAggResults = false;
+  //       this.showBackToAggResults = true;
+  //       return;
+  //     })
+  //   );
+  // }
+
+
+
   searchInAgg(aggKey: string, index: number): Observable<any> {
     this.showResults = false;
     this.showAggResults = false;
+    this.isLoading = true;
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 

@@ -105,21 +105,23 @@ export class MarcResultsComponent implements AfterViewChecked {
   }
 
   prevAggResultClicked() {
-    if (this.marcSearchService.currentAggResultIndex > 1) {
+    if (this.marcSearchService.currentAggResultIndex > 0) {
       let newIndex = this.marcSearchService.currentAggResultIndex - 1;
       this.onAggRowClick(this.marcSearchService.aggResults[newIndex].key, newIndex);
     }
   }
 
   nextAggResultClicked() {
-    if (this.marcSearchService.currentAggResultIndex < (this.marcSearchService.aggResults.length - 2)) {
+    if (this.marcSearchService.currentAggResultIndex < (this.marcSearchService.aggResults.length - 1)) {
       let newIndex = this.marcSearchService.currentAggResultIndex + 1;
       this.onAggRowClick(this.marcSearchService.aggResults[newIndex].key, newIndex);
     }
   }
 
   onAggRowClick(aggKey: string, index: number) {
-    this.marcSearchService.searchInAgg(aggKey, index);
+    this.marcSearchService.searchInAgg(aggKey, index).subscribe(() => {
+
+    });
   }
 
   backToAggClicked() {

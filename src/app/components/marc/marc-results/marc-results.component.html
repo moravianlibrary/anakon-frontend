@@ -21,14 +21,14 @@
         </div>
 
         <div class="agg" *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
-            <span [class.active]="marcSearchService.currentAggResultIndex > 1" class="material-symbols-outlined icon"
+            <span [class.active]="marcSearchService.currentAggResultIndex > 0" class="material-symbols-outlined icon"
                 (click)="prevAggResultClicked()">
                 arrow_back_ios
             </span>
             <div class="key">{{
                 marcSearchService.aggResults[marcSearchService.currentAggResultIndex].key }}
             </div>
-            <span [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 2)"
+            <span [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 1)"
                 class="material-symbols-outlined icon" (click)="nextAggResultClicked()">
                 arrow_forward_ios
             </span>
@@ -45,7 +45,7 @@
     </div>
 
 
-
+    <app-loader *ngIf="marcSearchService.isLoading"></app-loader>
     <div *ngIf="marcSearchService.showAggResults">
         <table class="agg-table results-table">
             <thead>
@@ -68,8 +68,6 @@
                 </ng-container>
             </tbody>
         </table>
-
-
 
     </div>
 
