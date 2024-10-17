@@ -50,46 +50,26 @@
         <table class="agg-table results-table">
             <thead>
                 <tr>
-                    <th class="count" (click)="onSortAggClick('_count')">
-                        <span class="text">
-                            Počet
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === '_count' && marcSearchService.sortAggOrder === 'asc'">
-                            arrow_drop_up
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === '_count' && marcSearchService.sortAggOrder === 'desc'">
-                            arrow_drop_down
-                        </span>
-                    </th>
-                    <th (click)="onSortAggClick('_key')">
-                        <span class="text">
-                            {{ marcSearchService.searchedAggKey?
-                            marcTranslateService.getCombinedName(marcSearchService.searchedAggKey)
-                            :
-                            'Klíč'}}
-                        </span>
-
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === '_key' && marcSearchService.sortAggOrder === 'asc'">
-                            arrow_drop_up
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === '_key' && marcSearchService.sortAggOrder === 'desc'">
-                            arrow_drop_down
-                        </span>
-                    </th>
+                    <th *ngFor="let aggKey of marcSearchService.searchedAggKeys">{{
+                        marcTranslateService.getCombinedName(aggKey) }}</th>
+                    <th>Počet</th>
                 </tr>
             </thead>
             <tbody>
-                <tr class="table-row" *ngFor="let agg of marcSearchService.aggResults; let i = index"
-                    (click)="onAggRowClick(agg.key, i)">
-                    <td>{{ agg.doc_count }}</td>
-                    <td>{{ agg.key }}</td>
-                </tr>
+                <ng-container *ngFor="let agg of marcSearchService.aggResults">
+                    <ng-container *ngFor="let bucket of agg.buckets">
+                        <ng-container *ngFor="let row of generateRows(bucket)">
+                            <tr>
+                                <td *ngFor="let key of row.keys">{{ key }}</td>
+                                <td>{{ row.docCount }}</td>
+                            </tr>
+                        </ng-container>
+                    </ng-container>
+                </ng-container>
             </tbody>
         </table>
+
+
 
     </div>
 

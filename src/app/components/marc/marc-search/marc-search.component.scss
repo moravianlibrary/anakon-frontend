@@ -374,14 +374,20 @@ $operator-width: 80px;
             }
         }
 
-        .aggregation {
-            display: grid;
+        .aggregations {
+            display: flex;
             flex-direction: row;
             align-items: center;
             margin: 0 0 $gap-2 $gap-4;
-            gap: $gap-2;
-            grid-template-columns: max-content 180px;
+            gap: $gap-4;
             cursor: pointer;
+
+            .aggregations-list {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: $gap-4;
+            }
 
             span {
                 cursor: pointer;
@@ -407,7 +413,7 @@ $operator-width: 80px;
 
             .field-number {
                 display: flex;
-                gap: $gap-2;
+                gap: $gap-1;
                 align-items: center;
 
                 input {

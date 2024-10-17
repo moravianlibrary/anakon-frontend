@@ -24,6 +24,7 @@ export class MarcSearchComponent implements OnInit {
 
   private idRuleCounter = 0;
   private idGroupCounter = 0;
+  private idFieldCounter = 0;
 
   constructor(
     public marcSearchService: MarcSearchService,
@@ -37,6 +38,21 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+  private generateFieldUniqueId(): string {
+    this.idFieldCounter++;
+    return `field-${this.idFieldCounter}`;
+  }
+
+  private generateRuleUniqueId(): string {
+    this.idRuleCounter++;
+    return `rule-${this.idRuleCounter}`;
+  }
+
+  private generateGroupUniqueId(): string {
+    this.idGroupCounter++;
+    return `group-${this.idGroupCounter}`;
+  }
+
   toggleSearchByFieldNumber() {
     this.searchByFieldNumber = !this.searchByFieldNumber;
   }
@@ -47,16 +63,11 @@ export class MarcSearchComponent implements OnInit {
 
   toggleAggregation() {
     if (this.marcSearchService.searchAgg) {
-      this.marcSearchService.query.aggregation = undefined;
+      this.marcSearchService.query.aggregations = [];
       this.marcSearchService.searchAgg = false;
     } else {
-      this.marcSearchService.query.aggregation = {
-        fullCode: 'df_100.a',
-        fieldCode: '100',
-        subfieldCode: 'a',
-        type: 'df'
-      };
       this.marcSearchService.searchAgg = true;
+      this.marcSearchService.query.aggregations.push(new MARCField(this.generateFieldUniqueId(), ''));
     }
   }
 
@@ -82,7 +93,7 @@ export class MarcSearchComponent implements OnInit {
     const newRule: MARCRule = new MARCRule(
       this.generateRuleUniqueId(),
       'Alespoň jedno',
-      new MARCField('df_100.a'),
+      new MARCField(this.generateGroupUniqueId(), 'df_100.a'),
       'obsahuje',
       '',
       0,
@@ -118,7 +129,7 @@ export class MarcSearchComponent implements OnInit {
     const newRule: MARCRule = new MARCRule(
       this.generateRuleUniqueId(),
       'Alespoň jedno',
-      new MARCField('df_100.a'),
+      new MARCField(this.generateFieldUniqueId(), 'df_100.a'),
       'obsahuje',
       '',
       0,
@@ -146,15 +157,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  private generateRuleUniqueId(): string {
-    this.idRuleCounter++;
-    return `rule-${this.idRuleCounter}`;
-  }
 
-  private generateGroupUniqueId(): string {
-    this.idGroupCounter++;
-    return `group-${this.idGroupCounter}`;
-  }
 
   onOperatorChange(groupId: string) {
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
@@ -186,13 +189,14 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onAggChange(value: any) {
-    const aggregation = this.marcSearchService.query.aggregation;
+  onAggChange(value: any, aggId: string) {
+    const aggregation = this.findAggregationById(aggId);
     if (aggregation) {
       aggregation.fieldCode = value.item.code;
       aggregation.subfieldCode = value.subfield.code;
       const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
       aggregation.fullCode = dataType + value.item.code + '.' + value.subfield.code;
+      aggregation.userSelected = true;
     }
   }
 
@@ -213,6 +217,14 @@ export class MarcSearchComponent implements OnInit {
     }
     return undefined;
   }
+
+  findAggregationById(aggregationId: string): MARCField | undefined {
+    if (this.marcSearchService.query.aggregations) {
+      return this.marcSearchService.query.aggregations.find(aggregation => aggregation.id === aggregationId);
+    }
+    return undefined;
+  }
+
 
   onSearchClick() {
     this.marcSearchService.sortFieldFullCode = '';
@@ -242,29 +254,32 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onAggFieldInputChange(event: any) {
-    if (!this.marcSearchService.query.aggregation) {
+  onAggFieldInputChange(event: any, aggId: string) {
+    let aggregation = this.findAggregationById(aggId);
+    if (!aggregation) {
       return;
     }
 
     const value = event.target.value;
-    const subfieldPart = this.marcSearchService.query.aggregation.subfieldCode || '';
-    this.marcSearchService.query.aggregation.fullCode = this.marcSearchService.query.aggregation.type + '_' + value + '.' + subfieldPart;
-
-
+    const subfieldPart = aggregation.subfieldCode || '';
+    aggregation.fullCode = aggregation.type + '_' + value + '.' + subfieldPart;
   }
 
-  onAggSubfieldInputChange(event: any) {
-    if (!this.marcSearchService.query.aggregation) {
+  onAggSubfieldInputChange(event: any, aggId: string) {
+    let aggregation = this.findAggregationById(aggId);
+    if (!aggregation) {
       return;
     }
 
     const value = event.target.value;
-    const fieldPart = this.marcSearchService.query.aggregation.fieldCode || '';
-    this.marcSearchService.query.aggregation.fullCode = this.marcSearchService.query.aggregation.type + '_' + fieldPart + '.' + value;
+    const fieldPart = aggregation.fieldCode || '';
+    aggregation.fullCode = aggregation.type + '_' + fieldPart + '.' + value;
 
   }
 
+  addAggregation() {
+    this.marcSearchService.query.aggregations.push(new MARCField(this.generateFieldUniqueId(), ''));
+  }
 
   openSaveQueryDialog() {
     this.showSaveQueryDialog = true;
@@ -356,11 +371,11 @@ export class MarcSearchComponent implements OnInit {
         0
       );
 
-      if (query.aggregation) {
+      if (query.aggregations.length !== 0) {
         this.marcSearchService.searchAgg = true;
       } else {
         this.marcSearchService.searchAgg = false;
-        this.marcSearchService.query.aggregation = undefined;
+        this.marcSearchService.query.aggregations = [];
       }
 
       query.groups.forEach((group: MARCGroup, groupIndex: number) => {
@@ -387,7 +402,7 @@ export class MarcSearchComponent implements OnInit {
     const newRule: MARCRule = new MARCRule(
       this.generateRuleUniqueId(),
       '',
-      new MARCField('cf_001'),
+      new MARCField(this.generateFieldUniqueId(), 'cf_001'),
       'je rovno',
       '',
       0,

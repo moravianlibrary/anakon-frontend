@@ -3,6 +3,7 @@ import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCField } from '../../../models/marc-query.model';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
+import { AggregationBucket, AggregationResult } from '../../../models/marc-aggregation-result.model';
 
 @Component({
   selector: 'app-marc-results',
@@ -59,6 +60,31 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.marcSearchService.itemsPerPage = count;
     this.marcSearchService.search(false).subscribe(() => { });
   }
+  generateRows(bucket: AggregationBucket, parentKeys: string[] = []): any[] {
+    const rows: any[] = [];
+
+    if (!bucket || !bucket.key) {
+      return rows;
+    }
+
+    const currentKeys = [...parentKeys, bucket.key];
+
+    if (bucket.subBuckets && bucket.subBuckets.length > 0) {
+      bucket.subBuckets.forEach(subBucket => {
+        rows.push(...this.generateRows(subBucket, currentKeys));
+      });
+    } else {
+      rows.push({ keys: currentKeys, docCount: bucket.docCount });
+    }
+    return rows;
+  }
+
+
+
+  isLastBucket(bucket: AggregationBucket): boolean {
+    return !bucket.subBuckets || bucket.subBuckets.length === 0;
+  }
+
 
   onSortClick(sortField: string) {
     if (this.marcSearchService.sortFieldFullCode === sortField) {
@@ -109,6 +135,7 @@ export class MarcResultsComponent implements AfterViewChecked {
     }
     this.marcSearchService.search(false).subscribe(() => { });
   }
+
 
   onPageChangedClicked(index: number) {
     this.marcSearchService.onPageChanged(index).subscribe(() => { });

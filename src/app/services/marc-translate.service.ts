@@ -65,12 +65,12 @@ export class MARCTranslateService {
 
   getFieldName(fullCode: string): string {
     const { fieldCode } = this.parseFullCode(fullCode);
-    return this.marcData[fieldCode]?.field || fieldCode;
+    return this.marcData[fieldCode]?.field || fullCode;
   }
 
   getSubfieldName(fullCode: string): string {
     const { fieldCode, subfieldCode } = this.parseFullCode(fullCode);
-    if (!subfieldCode) return '';
+    if (!subfieldCode) return fullCode;
     return this.marcData[fieldCode]?.[subfieldCode] || `$${subfieldCode}`;
   }
 
