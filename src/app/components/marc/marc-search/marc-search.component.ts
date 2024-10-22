@@ -20,6 +20,10 @@ export class MarcSearchComponent implements OnInit {
   isQuerySaved = false;
   queryName: string = '';
 
+  maxAggCount = 3;
+  showAddAggByNumberBtn = false;
+  showAggEmptyNumberInput = false;
+
   addFieldType: 'df' | 'cf' = 'df';
 
   private idRuleCounter = 0;
@@ -65,9 +69,13 @@ export class MarcSearchComponent implements OnInit {
     if (this.marcSearchService.searchAgg) {
       this.marcSearchService.query.aggregations = [];
       this.marcSearchService.searchAgg = false;
+      this.showAddAggByNumberBtn = true;
+      this.showAggEmptyNumberInput = false;
     } else {
       this.marcSearchService.searchAgg = true;
       this.marcSearchService.query.aggregations.push(new MARCField(this.generateFieldUniqueId(), ''));
+      this.showAddAggByNumberBtn = false;
+      this.showAggEmptyNumberInput = true;
     }
   }
 
@@ -93,7 +101,7 @@ export class MarcSearchComponent implements OnInit {
     const newRule: MARCRule = new MARCRule(
       this.generateRuleUniqueId(),
       'Alespoň jedno',
-      new MARCField(this.generateGroupUniqueId(), 'df_100.a'),
+      new MARCField(this.generateFieldUniqueId(), 'df_100.a'),
       'obsahuje',
       '',
       0,
@@ -118,6 +126,19 @@ export class MarcSearchComponent implements OnInit {
       }
     }
   }
+
+  removeAggClicked(aggId: string) {
+    this.marcSearchService.query.aggregations = this.marcSearchService.query.aggregations.filter(agg => agg.id !== aggId);
+
+    if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
+      this.marcSearchService.query.aggregations.length < this.maxAggCount) {
+      this.addAggregation();
+      this.showAddAggByNumberBtn = true;
+      this.showAggEmptyNumberInput = false;
+    }
+
+  }
+
 
   addGroupClicked() {
     const newGroup: MARCGroup = {
@@ -177,7 +198,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onFieldChange(value: any, ruleId: string) {
+  onFieldChange(value: any, ruleId: string, fieldId: string) {
     const rule = this.findRuleById(ruleId);
 
     if (rule) {
@@ -197,6 +218,10 @@ export class MarcSearchComponent implements OnInit {
       const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
       aggregation.fullCode = dataType + value.item.code + '.' + value.subfield.code;
       aggregation.userSelected = true;
+    }
+    if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
+      this.marcSearchService.query.aggregations.length < this.maxAggCount) {
+      this.addAggregation();
     }
   }
 
@@ -236,7 +261,7 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.query.base = value;
   }
 
-  onFieldInputChange(ruleId: string, event: any) {
+  onFieldInputChange(event: any, ruleId: string, fieldId: string) {
     const rule = this.findRuleById(ruleId);
 
     if (rule) {
@@ -245,7 +270,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onSubfieldInputChange(ruleId: string, event: any) {
+  onSubfieldInputChange(event: any, ruleId: string, fieldId: string) {
     const rule = this.findRuleById(ruleId);
 
     if (rule) {
@@ -263,7 +288,20 @@ export class MarcSearchComponent implements OnInit {
     const value = event.target.value;
     const subfieldPart = aggregation.subfieldCode || '';
     aggregation.fullCode = aggregation.type + '_' + value + '.' + subfieldPart;
+    if (value !== '' && subfieldPart !== '') {
+      aggregation.userSelected = true;
+      if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
+        this.marcSearchService.query.aggregations.length < 3) {
+        this.addAggregation();
+        this.showAddAggByNumberBtn = true;
+        this.showAggEmptyNumberInput = false;
+      }
+    } else {
+      aggregation.userSelected = false;
+    }
+
   }
+
 
   onAggSubfieldInputChange(event: any, aggId: string) {
     let aggregation = this.findAggregationById(aggId);
@@ -275,10 +313,30 @@ export class MarcSearchComponent implements OnInit {
     const fieldPart = aggregation.fieldCode || '';
     aggregation.fullCode = aggregation.type + '_' + fieldPart + '.' + value;
 
+    if (value !== '' && fieldPart !== '') {
+      aggregation.userSelected = true;
+      if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
+        this.marcSearchService.query.aggregations.length < 3) {
+        this.addAggregation();
+        this.showAddAggByNumberBtn = true;
+        this.showAggEmptyNumberInput = false;
+      }
+    } else {
+      aggregation.userSelected = false;
+    }
+
   }
+
+  showEmptyAggInputClicked() {
+    this.showAddAggByNumberBtn = false;
+    this.showAggEmptyNumberInput = true;
+
+  }
+
 
   addAggregation() {
     this.marcSearchService.query.aggregations.push(new MARCField(this.generateFieldUniqueId(), ''));
+
   }
 
   openSaveQueryDialog() {
@@ -322,18 +380,11 @@ export class MarcSearchComponent implements OnInit {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
+    let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.query)
     const queryCopy = {
       name: this.queryName,
       query: {
-        ...this.marcSearchService.query,
-        groups: this.marcSearchService.query.groups.map(group => ({
-          ...group,
-          rules: group.rules.map(rule => ({
-            ...rule,
-            indexFrom: rule.indexFrom, // getter
-            indexTo: rule.indexTo // getter
-          }))
-        }))
+        ...deepCopyQuery
       }
     };
 
@@ -375,13 +426,12 @@ export class MarcSearchComponent implements OnInit {
     const query = savedQueries.find(q => q.id === selectedQuery.id);
 
     if (query) {
-      this.marcSearchService.query = query;
+      this.marcSearchService.query = this.marcSearchService.deepCopyQuery(query);
       this.marcSearchService.showResults = false;
       this.marcSearchService.showAggResults = false;
       this.marcSearchService.showBackToAggResults = false;
       this.marcSearchService.aggResults = [];
       this.marcSearchService.results = [];
-
 
       const maxGroupId = Math.max(
         ...query.groups.map((group: MARCGroup) => Number(group.id.split('-')[1]) || 0),
@@ -389,9 +439,21 @@ export class MarcSearchComponent implements OnInit {
       );
 
       const maxRuleId = Math.max(
-        ...query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => rule.id.split('-')[1] || 0)),
+        ...query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => Number(rule.id.split('-')[-1]) || 0)),
         0
       );
+
+      const maxFieldId = Math.max(
+        ...query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => rule.field.id.split('-')[-1] || 0)),
+        ...query.aggregations.flatMap((field: MARCField) => Number(field.id.split('-')[-1]) || 0),
+        0
+      );
+
+      query.aggregations.forEach((aggregation: MARCField) => {
+        aggregation.userSelected = true;
+      });
+
+      console.log('aggregations ', query.aggregations);
 
       if (query.aggregations.length !== 0) {
         this.marcSearchService.searchAgg = true;
@@ -414,10 +476,18 @@ export class MarcSearchComponent implements OnInit {
 
       this.idGroupCounter = maxGroupId + 1;
       this.idRuleCounter = maxRuleId + 1;
+      this.idFieldCounter = maxFieldId + 1;
+
+      if (this.marcSearchService.query.aggregations.length > 0 && this.marcSearchService.query.aggregations.length < 3 && this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true)) {
+        this.addAggregation();
+        this.showAddAggByNumberBtn = true;
+        this.showAggEmptyNumberInput = false;
+      }
     } else {
       alert('Dotaz nebyl nalezen.');
     }
   }
+
 
 
   addControlRowClicked(groupId: string) {

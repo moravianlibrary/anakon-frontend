@@ -157,228 +157,232 @@ input.invisible {
             }
         }
 
-        .search {
+        .advanced-search {
+            width: max-content;
 
-            .query {
-                display: flex;
-                flex-direction: row;
-                gap: $gap-1;
-                margin-bottom: $gap-1;
+            .search {
 
-                .groups {
+                .query {
                     display: flex;
-                    flex-direction: column;
-                    gap: $gap-2;
+                    flex-direction: row;
+                    gap: $gap-1;
+                    margin-bottom: $gap-1;
 
-                    .group-container {
-                        position: relative;
+                    .groups {
+                        display: flex;
+                        flex-direction: column;
+                        gap: $gap-2;
 
-                        .icon {
-                            position: absolute;
-                            left: 0;
-                            top: 50%;
-                            transform: translate(-50%, -50%);
-                            visibility: hidden;
-                            color: $primary-color-800;
+                        .group-container {
+                            position: relative;
+
+                            .icon {
+                                position: absolute;
+                                left: 0;
+                                top: 50%;
+                                transform: translate(-50%, -50%);
+                                visibility: hidden;
+                                color: $primary-color-800;
+
+                                &:hover {
+                                    color: $primary-color-900;
+                                }
+                            }
 
                             &:hover {
-                                color: $primary-color-900;
-                            }
-                        }
+                                .icon {
+                                    visibility: visible;
+                                }
 
-                        &:hover {
-                            .icon {
-                                visibility: visible;
+                                .group {
+                                    border: $primary-color-200 2px solid;
+                                }
                             }
 
                             .group {
-                                border: $primary-color-200 2px solid;
-                            }
-                        }
-
-                        .group {
-                            display: flex;
-                            flex-direction: row;
-                            border: $primary-color-100 2px solid;
-                            border-radius: $border-radius;
-                            margin: 0 0 0 $gap-2;
-                            transition: all 0.2s;
-
-                            .rows {
                                 display: flex;
-                                flex-direction: column;
-                                margin: $gap-1;
-                                padding: 0 0 $gap-2 0;
-                                gap: $gap-2;
+                                flex-direction: row;
+                                border: $primary-color-100 2px solid;
+                                border-radius: $border-radius;
+                                margin: 0 0 0 $gap-2;
+                                transition: all 0.2s;
 
-                                .row {
-                                    position: relative;
-                                    display: grid;
-                                    grid-template-columns: 180px 110px auto;
-                                    flex-direction: row;
-                                    align-items: center;
+                                .rows {
+                                    display: flex;
+                                    flex-direction: column;
+                                    margin: $gap-1;
+                                    padding: 0 0 $gap-2 0;
                                     gap: $gap-2;
-                                    padding-left: $gap-3;
 
-                                    &.cf {
+                                    .row {
+                                        position: relative;
                                         display: grid;
-                                        grid-template-columns: 87px 73px 50px 48px auto;
+                                        grid-template-columns: 180px 110px auto;
                                         flex-direction: row;
                                         align-items: center;
+                                        gap: $gap-2;
+                                        padding-left: $gap-3;
 
-                                        input.small {
-                                            width: 50px;
-                                            min-width: 50px;
+                                        &.cf {
+                                            display: grid;
+                                            grid-template-columns: 87px 73px 50px 48px auto;
+                                            flex-direction: row;
+                                            align-items: center;
+
+                                            input.small {
+                                                width: 50px;
+                                                min-width: 50px;
+                                            }
+
+                                            .field-number {
+                                                width: 100%;
+
+                                                input {
+                                                    width: 100%;
+                                                }
+                                            }
                                         }
 
                                         .field-number {
-                                            width: 100%;
+                                            display: flex;
+                                            gap: $gap-2;
+                                            align-items: center;
 
                                             input {
-                                                width: 100%;
+                                                height: 32px;
+                                                border-radius: $border-radius;
+                                                border: $text-color-900 1px solid;
+                                                padding: 0 $gap-1;
+                                                outline: none;
+                                                min-width: 70px;
+                                                width: 70px;
+
+                                                &:focus {
+                                                    border: $text-color-900 2px solid;
+                                                }
+                                            }
+
+                                            span {
+                                                width: 8px;
                                             }
                                         }
-                                    }
-
-                                    .field-number {
-                                        display: flex;
-                                        gap: $gap-2;
-                                        align-items: center;
 
                                         input {
                                             height: 32px;
                                             border-radius: $border-radius;
                                             border: $text-color-900 1px solid;
                                             padding: 0 $gap-1;
+                                            min-width: 300px;
                                             outline: none;
-                                            min-width: 70px;
-                                            width: 70px;
 
                                             &:focus {
                                                 border: $text-color-900 2px solid;
                                             }
                                         }
 
-                                        span {
-                                            width: 8px;
+                                        .icon {
+                                            position: absolute;
+                                            left: 0;
+                                            top: 50%;
+                                            transform: translateY(-50%);
+                                            color: white;
+                                            transition: color 0.2s;
                                         }
-                                    }
 
-                                    input {
-                                        height: 32px;
-                                        border-radius: $border-radius;
-                                        border: $text-color-900 1px solid;
-                                        padding: 0 $gap-1;
-                                        min-width: 300px;
-                                        outline: none;
+                                        &:hover .icon {
+                                            color: $text-color-400;
 
-                                        &:focus {
-                                            border: $text-color-900 2px solid;
+                                            &:hover {
+                                                color: $text-color-900;
+                                            }
                                         }
-                                    }
 
-                                    .icon {
-                                        position: absolute;
-                                        left: 0;
-                                        top: 50%;
-                                        transform: translateY(-50%);
-                                        color: white;
-                                        transition: color 0.2s;
-                                    }
+                                        .add-btn {
+                                            display: flex;
+                                            flex-direction: row;
+                                            cursor: pointer;
+                                            align-items: center;
+                                            width: max-content;
+                                            padding: $gap-1 $gap-2;
+                                            border-radius: $border-radius;
 
-                                    &:hover .icon {
-                                        color: $text-color-400;
+                                            .material-symbols-outlined {
+                                                color: $text-color-900;
+                                            }
 
-                                        &:hover {
-                                            color: $text-color-900;
-                                        }
-                                    }
-
-                                    .add-btn {
-                                        display: flex;
-                                        flex-direction: row;
-                                        cursor: pointer;
-                                        align-items: center;
-                                        width: max-content;
-                                        padding: $gap-1 $gap-2;
-                                        border-radius: $border-radius;
-
-                                        .material-symbols-outlined {
-                                            color: $text-color-900;
                                         }
 
                                     }
-
                                 }
-                            }
 
-                            .group-operator {
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                cursor: pointer;
-                                background-color: $primary-color-100;
-                                font-size: $font-size-400;
-                                width: $operator-width;
-                                transition: all 0.2s;
+                                .group-operator {
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    cursor: pointer;
+                                    background-color: $primary-color-100;
+                                    font-size: $font-size-400;
+                                    width: $operator-width;
+                                    transition: all 0.2s;
 
 
-                                &:hover {
-                                    background-color: $primary-color-200;
+                                    &:hover {
+                                        background-color: $primary-color-200;
+                                    }
                                 }
-                            }
 
+                            }
+                        }
+
+
+                    }
+
+                    .query-operator {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        cursor: pointer;
+                        background-color: $primary-color-100;
+                        border-radius: 0 $border-radius $border-radius 0;
+                        font-size: $font-size-400;
+                        width: $operator-width;
+                        transition: all 0.2s;
+
+
+                        &:hover {
+                            background-color: $primary-color-200;
                         }
                     }
-
-
                 }
 
-                .query-operator {
+                .add-group-btn {
                     display: flex;
+                    flex-direction: row;
+                    cursor: pointer;
                     align-items: center;
                     justify-content: center;
-                    cursor: pointer;
-                    background-color: $primary-color-100;
-                    border-radius: 0 $border-radius $border-radius 0;
-                    font-size: $font-size-400;
-                    width: $operator-width;
+                    color: $primary-color-0;
+                    padding: $gap-1;
+                    margin: 0 0 0 $gap-2;
+                    border: $primary-color-100 2px solid;
+                    border-radius: $border-radius;
                     transition: all 0.2s;
 
+                    .material-symbols-outlined {
+                        color: $primary-color-800;
+                    }
+
+                    &.margin-right {
+                        margin-right: calc($operator-width + $gap-1);
+                    }
 
                     &:hover {
-                        background-color: $primary-color-200;
+                        color: $text-color-900;
+                        border: $primary-color-200 2px solid;
                     }
                 }
+
             }
-
-            .add-group-btn {
-                display: flex;
-                flex-direction: row;
-                cursor: pointer;
-                align-items: center;
-                justify-content: center;
-                color: $primary-color-0;
-                padding: $gap-1;
-                margin: 0 0 0 $gap-2;
-                border: $primary-color-100 2px solid;
-                border-radius: $border-radius;
-                transition: all 0.2s;
-
-                .material-symbols-outlined {
-                    color: $primary-color-800;
-                }
-
-                &.margin-right {
-                    margin-right: calc($operator-width + $gap-1);
-                }
-
-                &:hover {
-                    color: $text-color-900;
-                    border: $primary-color-200 2px solid;
-                }
-            }
-
         }
 
         .top-container {
@@ -401,14 +405,26 @@ input.invisible {
             flex-direction: row;
             align-items: center;
             margin: 0 0 $gap-2 $gap-4;
-            gap: $gap-4;
+            gap: $gap-2;
             cursor: pointer;
 
             .aggregations-list {
                 display: flex;
                 flex-direction: row;
                 align-items: center;
-                gap: $gap-4;
+                gap: $gap;
+
+                .dropdown {
+                    width: 180px;
+                }
+
+                .icon {
+                    visibility: hidden;
+
+                    &.visible {
+                        visibility: visible;
+                    }
+                }
             }
 
             span {
@@ -437,6 +453,7 @@ input.invisible {
                 display: flex;
                 gap: $gap-1;
                 align-items: center;
+                width: 180px;
 
                 input {
                     height: 32px;

@@ -142,9 +142,11 @@ export class MARCQuery {
     }
 
     static fromJson(json: any): MARCQuery {
-        const parsedQuery = JSON.parse(json.query);
-        const groups = MARCGroup.fromJsonArray(parsedQuery.query.groups);
-        const aggregations = parsedQuery.query.aggregations
+        console.log(json);
+
+        const parsedQuery = JSON.parse(json?.query);
+        const groups = MARCGroup.fromJsonArray(parsedQuery?.query?.groups);
+        const aggregations = parsedQuery?.query?.aggregations
             ? parsedQuery.query.aggregations.map((aggregation: any) => MARCField.fromJson(aggregation))
             : [];
         return new MARCQuery(

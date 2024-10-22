@@ -1,10 +1,4 @@
-export interface AggregationBucket {
-    key: string;
-    docCount: number;
-    subBuckets?: AggregationBucket[];
-}
-
-export interface AggregationResult {
-    key: string;
-    buckets: AggregationBucket[];
+export interface AggregationTableData {
+    keyValuePairs: { [key: string]: string };
+    count: number;
 }
