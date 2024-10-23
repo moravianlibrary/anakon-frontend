@@ -52,7 +52,7 @@
 
         </div>
     </div>
-    <div class=" container">
+    <div class="container">
         <div class="advanced-search">
             <div class="search">
 
@@ -103,21 +103,20 @@
                                             <span>Alespoň jedno</span>
                                             <span>pole z</span> -->
 
-                                            <app-structured-dropdown *ngIf="!searchByFieldNumber"
-                                                id="hhfield-{{rule.id}}"
+                                            <app-structured-dropdown *ngIf="!searchByFieldNumber" id="{{rule.field.id}}"
                                                 [preTitle]="marcTranslateService.getFieldName(rule.field.fullCode)"
                                                 [title]="marcTranslateService.getSubfieldName(rule.field.fullCode)"
                                                 [items]="marcSearchService.dataFieldValues"
-                                                (selectionChange)="onFieldChange($event, rule.id)" [changeTitle]="true"
-                                                [styleClass]="'secondary-color'">
+                                                (selectionChange)="onFieldChange($event, rule.id, rule.field.id)"
+                                                [changeTitle]="true" [styleClass]="'secondary-color'">
                                             </app-structured-dropdown>
 
                                             <div *ngIf="searchByFieldNumber" class="field-number">
                                                 <input type="text" [(ngModel)]="rule.field.fieldCode"
-                                                    (input)="onFieldInputChange(rule.id, $event)">
+                                                    (input)="onFieldInputChange($event, rule.id, rule.field.id)">
                                                 <span>$</span>
                                                 <input type="text" [(ngModel)]="rule.field.subfieldCode"
-                                                    (input)="onSubfieldInputChange(rule.id, $event)">
+                                                    (input)="onSubfieldInputChange($event, rule.id, rule.field.id )">
                                             </div>
 
 
@@ -190,37 +189,54 @@
                 </div>
             </div>
         </div>
-        <div class="aggregation">
-            <button (click)="toggleAggregation()">
-                <span *ngIf="!marcSearchService.searchAgg" class="material-symbols-outlined">
-                    check_box_outline_blank
-                </span>
-                <span *ngIf="marcSearchService.searchAgg" class="material-symbols-outlined">
-                    check_box
+        <div class="aggregations">
+            <button (click)="toggleAggregation()" class="toggle-btn">
+                <span class="material-symbols-outlined">
+                    {{marcSearchService.searchAgg? 'check_box' : 'check_box_outline_blank'}}
                 </span>
                 <span>zobrazit četnosti</span>
-
             </button>
 
-            <app-structured-dropdown
-                *ngIf="marcSearchService.searchAgg && !searchByFieldNumber && marcSearchService.query.aggregation && marcSearchService.query.aggregation.fullCode"
-                id="field-agg"
-                [preTitle]="marcTranslateService.getFieldName(marcSearchService.query.aggregation.fullCode || '')"
-                [title]="marcTranslateService.getSubfieldName(marcSearchService.query.aggregation.fullCode || '-')"
-                [items]="marcSearchService.dataFieldValues" (selectionChange)="onAggChange($event)" [changeTitle]="true"
-                [styleClass]="'secondary-color'">
-            </app-structured-dropdown>
+            <ng-container *ngFor="let agg of marcSearchService.query.aggregations; let i = index">
+                <div class="aggregations-list">
 
-            <div *ngIf="marcSearchService.searchAgg && searchByFieldNumber && marcSearchService.query.aggregation && marcSearchService.query.aggregation.fullCode"
-                class="field-number">
-                <input type="text" [(ngModel)]="marcSearchService.query.aggregation.fieldCode"
-                    (input)="onAggFieldInputChange($event)">
-                <span>$</span>
-                <input type="text" [(ngModel)]="marcSearchService.query.aggregation.subfieldCode"
-                    (input)="onAggSubfieldInputChange($event)">
-            </div>
+                    <span [class.visible]="agg.userSelected" class="material-symbols-outlined icon"
+                        (click)="removeAggClicked(agg.id)">
+                        close
+                    </span>
 
+                    <app-structured-dropdown [class.dropdown]="agg.userSelected"
+                        *ngIf="marcSearchService.searchAgg && !searchByFieldNumber" id="{{agg.id}}"
+                        [preTitle]="marcTranslateService.getFieldName(agg.userSelected? agg.fullCode : '')"
+                        [title]="marcTranslateService.getSubfieldName(agg.userSelected? agg.fullCode : '+')"
+                        [items]="marcSearchService.dataFieldValues" (selectionChange)="onAggChange($event, agg.id)"
+                        [changeTitle]="true" [styleClass]="'secondary-color'">
+                    </app-structured-dropdown>
+
+                    <div *ngIf="searchByFieldNumber && (showAggEmptyNumberInput || agg.userSelected || (agg.fieldCode !== '' || agg.subfieldCode !== ''))"
+                        class="field-number">
+                        <input type="text" [(ngModel)]="marcSearchService.query.aggregations[i].fieldCode"
+                            (input)="onAggFieldInputChange($event, agg.id)">
+                        <span>$</span>
+                        <input type="text" [(ngModel)]="marcSearchService.query.aggregations[i].subfieldCode"
+                            (input)="onAggSubfieldInputChange($event, agg.id)">
+                    </div>
+
+                    <button
+                        *ngIf="searchByFieldNumber &&  showAddAggByNumberBtn  && marcSearchService.query.aggregations.length === i + 1"
+                        (click)="showEmptyAggInputClicked()" class="btn secondary-color">
+                        <span class="material-symbols-outlined">add</span>
+                    </button>
+                    <!-- <button
+                        *ngIf="marcSearchService.searchAgg && marcSearchService.query.aggregations.length === i + 1 && marcSearchService.query.aggregations[i].userSelected && marcSearchService.query.aggregations.length < 3"
+                        (click)="addAggregation()" class="btn secondary-color">
+                        <span class="material-symbols-outlined">add</span>
+                    </button> -->
+
+                </div>
+            </ng-container>
         </div>
+
         <div class="action-btns">
             <button *ngIf="marcSearchService.showAggResults || marcSearchService.showResults"
                 class="btn big white-color" (click)="openSaveQueryDialog()">

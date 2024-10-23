@@ -98,6 +98,7 @@
                 justify-content: center;
                 padding: $gap-1 $gap-2;
                 color: $text-color-900;
+                gap: $gap;
             }
 
             .icon {
@@ -186,10 +187,6 @@
             cursor: pointer;
 
             &:hover {
-                background-color: $background-color-50;
-            }
-
-            &.active {
                 background-color: $background-color-50;
             }
         }

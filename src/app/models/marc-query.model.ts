@@ -42,7 +42,7 @@ export class MARCRule {
     }
 
     static fromJson(json: any): MARCRule {
-        const field = new MARCField(json.field.fullCode);
+        const field = MARCField.fromJson(json.field);
         return new MARCRule(
             json.id,
             json.quantifier,
@@ -56,12 +56,15 @@ export class MARCRule {
 }
 
 export class MARCField {
+    id: string;
     fullCode: string;
     fieldCode: string;
     subfieldCode: string;
     type: string;
+    userSelected: boolean;
 
-    constructor(fullCode: string) {
+    constructor(id: string, fullCode: string, userSelected = false) {
+        this.id = id;
         this.fullCode = fullCode;
         const regex = /[^_.]+/g;
         const match = fullCode.match(regex);
@@ -75,10 +78,12 @@ export class MARCField {
             this.fieldCode = '';
             this.subfieldCode = '';
         }
+
+        this.userSelected = userSelected;
     }
 
     static fromJson(json: any): MARCField {
-        return new MARCField(json.fullCode);
+        return new MARCField(json.id, json.fullCode);
     }
 }
 
@@ -111,7 +116,7 @@ export class MARCQuery {
     groups: MARCGroup[];
     operator: 'AND' | 'OR' | undefined;
     base: string;
-    aggregation: MARCField | undefined;
+    aggregations: MARCField[];
     saved: boolean;
 
     constructor(
@@ -122,7 +127,7 @@ export class MARCQuery {
         groups: MARCGroup[],
         operator: 'AND' | 'OR' | undefined,
         base: string,
-        aggregation: MARCField | undefined,
+        aggregations: MARCField[],
         saved: boolean
     ) {
         this.id = id;
@@ -132,14 +137,18 @@ export class MARCQuery {
         this.groups = groups;
         this.operator = operator;
         this.base = base;
-        this.aggregation = aggregation;
+        this.aggregations = aggregations;
         this.saved = saved;
     }
 
     static fromJson(json: any): MARCQuery {
-        const parsedQuery = JSON.parse(json.query); // Převod serializovaného dotazu zpět na objekt
-        const groups = MARCGroup.fromJsonArray(parsedQuery.query.groups);
-        const aggregation = parsedQuery.query.aggregation ? MARCField.fromJson(parsedQuery.query.aggregation) : undefined;
+        console.log(json);
+
+        const parsedQuery = JSON.parse(json?.query);
+        const groups = MARCGroup.fromJsonArray(parsedQuery?.query?.groups);
+        const aggregations = parsedQuery?.query?.aggregations
+            ? parsedQuery.query.aggregations.map((aggregation: any) => MARCField.fromJson(aggregation))
+            : [];
         return new MARCQuery(
             json.id,
             json.created,
@@ -148,7 +157,7 @@ export class MARCQuery {
             groups,
             parsedQuery.query.operator,
             parsedQuery.query.base,
-            aggregation,
+            aggregations,
             true
         );
     }

@@ -3,6 +3,7 @@ import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCField } from '../../../models/marc-query.model';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
+import { AggregationTableData } from '../../../models/marc-aggregation-result.model';
 
 @Component({
   selector: 'app-marc-results',
@@ -13,7 +14,9 @@ export class MarcResultsComponent implements AfterViewChecked {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
 
   itemsPerPageList = [
+    '10',
     '50',
+    '100',
     '500',
     '1 000',
     '2 500',
@@ -44,10 +47,10 @@ export class MarcResultsComponent implements AfterViewChecked {
     const fieldData = result._source?.[field.type + '_' + field.fieldCode];
 
     if (Array.isArray(fieldData)) {
-      return fieldData.map((item: any) => item?.[field.subfieldCode] || 'Nenalezeno');
+      return fieldData.map((item: any) => item?.[field.subfieldCode] || 'N/A');
     }
 
-    return [fieldData?.[field.subfieldCode] || 'Nenalezeno'];
+    return [fieldData?.[field.subfieldCode] || 'N/A'];
   }
 
   onPageChange(newIndex: number) {
@@ -59,6 +62,7 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.marcSearchService.itemsPerPage = count;
     this.marcSearchService.search(false).subscribe(() => { });
   }
+
 
   onSortClick(sortField: string) {
     if (this.marcSearchService.sortFieldFullCode === sortField) {
@@ -74,6 +78,20 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.marcSearchService.search(false).subscribe(() => { });
   }
 
+  onAggSortClick(aggField: string) {
+    if (this.marcSearchService.sortAggField === aggField) {
+      if (this.marcSearchService.sortAggOrder === 'asc') {
+        this.marcSearchService.sortAggOrder = 'desc';
+      } else {
+        this.marcSearchService.sortAggOrder = 'asc';
+      }
+    } else {
+      this.marcSearchService.sortAggField = aggField;
+      this.marcSearchService.sortAggOrder = 'asc';
+    }
+    this.marcSearchService.sortAggTable();
+  }
+
   checkTextOverflow(element: HTMLElement): boolean {
     return element.scrollWidth > element.clientWidth;
   }
@@ -81,19 +99,19 @@ export class MarcResultsComponent implements AfterViewChecked {
   prevAggResultClicked() {
     if (this.marcSearchService.currentAggResultIndex > 0) {
       let newIndex = this.marcSearchService.currentAggResultIndex - 1;
-      this.onAggRowClick(this.marcSearchService.aggResults[newIndex].key, newIndex);
+      this.onAggRowClick(this.marcSearchService.aggResults[newIndex], newIndex);
     }
   }
 
   nextAggResultClicked() {
     if (this.marcSearchService.currentAggResultIndex < (this.marcSearchService.aggResults.length - 1)) {
       let newIndex = this.marcSearchService.currentAggResultIndex + 1;
-      this.onAggRowClick(this.marcSearchService.aggResults[newIndex].key, newIndex);
+      this.onAggRowClick(this.marcSearchService.aggResults[newIndex], newIndex);
     }
   }
 
-  onAggRowClick(aggKey: string, index: number) {
-    this.marcSearchService.searchInAgg(aggKey, index).subscribe(() => {
+  onAggRowClick(row: AggregationTableData, index: number) {
+    this.marcSearchService.searchInAgg(row, index).subscribe(() => {
 
     });
   }
@@ -111,6 +129,7 @@ export class MarcResultsComponent implements AfterViewChecked {
     }
     this.marcSearchService.search(false).subscribe(() => { });
   }
+
 
   onPageChangedClicked(index: number) {
     this.marcSearchService.onPageChanged(index).subscribe(() => { });

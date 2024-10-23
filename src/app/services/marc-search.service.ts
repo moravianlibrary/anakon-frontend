@@ -5,6 +5,7 @@ import { ApiService } from './api.service';
 import { BehaviorSubject, Observable, map, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { MARCTranslateService } from './marc-translate.service';
+import { AggregationTableData } from '../models/marc-aggregation-result.model';
 
 @Injectable({
   providedIn: 'root'
@@ -23,11 +24,13 @@ export class MarcSearchService {
   searchFields: MARCField[] = [];
   controlFields: string[] = [];
 
-  aggResults: any[] = [];
-  sortAggField: string = '_count';
+  aggResults: AggregationTableData[] = [];
+  sortAggField: string = 'count';
   sortAggOrder: 'asc' | 'desc' | undefined = 'desc';
-  aggKey: string | undefined = 'Klíč';
+  aggKeys: string[] = [];
   currentAggResultIndex: number = 0;
+  aggRowCount: number = 0;
+  searchInAggValues: string[] = [];
 
   itemsPerPage = 500;
   page = 1;
@@ -49,7 +52,7 @@ export class MarcSearchService {
     groups: [],
     operator: undefined,
     base: 'MZK03',
-    aggregation: undefined,
+    aggregations: [],
     saved: false
   };
 
@@ -61,10 +64,11 @@ export class MarcSearchService {
     groups: [],
     operator: undefined,
     base: 'MZK03',
-    aggregation: undefined,
+    aggregations: [],
     saved: false
   };
-  searchedAggKey: string | undefined = 'Klíč';
+
+  searchedAggKeys: string[] = [];
   searchedNewRule: MARCRule;
   searchedAgg = false;
 
@@ -101,12 +105,12 @@ export class MarcSearchService {
   onPageChanged(page: number): Observable<any> {
     this.page = page;
 
-    if (this.searchedAgg && this.showBackToAggResults) {
-      /// opravit
-      return this.searchInAggAfterPageChanged(this.searchedAggKey || '', 0).pipe(
-        tap(() => {
-        }));
-    }
+    // if (this.searchedAgg && this.showBackToAggResults) {
+    //   /// opravit
+    //   return this.searchInAggAfterPageChanged(this.searchedAggKey || '', 0).pipe(
+    //     tap(() => {
+    //     }));
+    // }
     if (this.searchedAgg && !this.showBackToAggResults) {
       /// opravit
       return this.search(false).pipe(
@@ -200,6 +204,21 @@ export class MarcSearchService {
     this.savedQueriesSubject.next([]);
   }
 
+  calculateRowCount(buckets: any[]): number {
+    let rowCount = 0;
+
+    buckets.forEach(bucket => {
+      if (bucket.buckets && bucket.buckets.length > 0) {
+        // Rekurzivně počítáme počet řádků ve vnořených buckets
+        rowCount += this.calculateRowCount(bucket.buckets);
+      } else {
+        // Pokud jsou vnořené buckety prázdné nebo neexistují, přidáme 1 řádek
+        rowCount += 1;
+      }
+    });
+
+    return rowCount;
+  }
 
   search(searchVisibleQuery = true): Observable<any> {
     this.showResults = false;
@@ -211,11 +230,17 @@ export class MarcSearchService {
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(this.query);
-      this.searchedAggKey = this.query.aggregation?.fullCode;
+      this.searchedAggKeys = this.query.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true).map(agg => agg.fullCode);
       this.searchedAgg = this.searchAgg;
     }
 
-    let requestQuery = searchVisibleQuery ? this.query : this.searchedQuery;
+    let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
+
+    console.log('hehe: ', requestQuery);
+
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+
+    console.log(requestQuery);
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
@@ -226,104 +251,191 @@ export class MarcSearchService {
     });
 
     if (this.searchedAgg) {
-      return this.api.search(requestQuery, this.sortAggField, this.sortAggOrder, undefined, this.itemsPerPage, this.searchFrom()).pipe(
+      console.log(requestQuery);
+
+      let searchedAggKeys = this.searchedAggKeys;
+      console.log(searchedAggKeys);
+
+      return this.api.search(requestQuery, '_count', this.sortAggOrder, true, this.itemsPerPage, this.searchFrom()).pipe(
+        tap(response => {
+          this.isLoading = false;
+
+          if (response.aggregations) {
+            searchedAggKeys.forEach(key => {
+              if (response.aggregations[key]) {
+                const processedRows = this.processAggregation(response.aggregations[key], this.searchedAggKeys);
+                this.aggResults.push(...processedRows);
+              }
+            });
+            this.sortAggField = 'count';
+            this.sortAggOrder = 'desc';
+            this.sortAggTable();
+            this.showAggResults = true;
+          }
+          else {
+            this.results = response.hits.hits;
+            this.resultsCount = response.hits.total.value;
+            this.showResults = true;
+          }
+        })
+      );
+    } else {
+      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
           this.isLoading = false;
           this.results = response.hits.hits;
           this.resultsCount = response.hits.total.value;
           this.showResults = true;
-          if (response.aggregations) {
-            this.aggResults = response.aggregations.fieldCounts.buckets;
-            this.aggKey = this.query.aggregation?.fullCode;
-            this.showAggResults = true;
-            this.aggResultsCount = this.resultsCount;
-          }
-          return;
-        })
-      );
-    } else {
-      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, undefined, this.itemsPerPage, this.searchFrom()).pipe(
-        tap(response => {
-          this.isLoading = false
-          this.results = response.hits.hits;
-          this.resultsCount = response.hits.total.value;
-          this.showResults = true;
-          return;
         })
       );
     }
   }
 
+  private processAggregation(aggregationData: any, aggKeys: string[], depth = 0, parentKeyValues: { [key: string]: string } = {}): AggregationTableData[] {
+    const rows: AggregationTableData[] = [];
 
-  searchInAggAfterPageChanged(aggKey: string, index: number): Observable<any> {
+    aggregationData.buckets.forEach((bucket: any) => {
+      const currentKeyValues = { ...parentKeyValues, [aggKeys[depth]]: bucket.key };
+
+      if (depth < aggKeys.length - 1) {
+        const subBuckets = bucket[aggKeys[depth + 1]];
+        if (subBuckets?.buckets) {
+          rows.push(...this.processAggregation(subBuckets, aggKeys, depth + 1, currentKeyValues));
+        }
+      } else {
+        const row: AggregationTableData = {
+          keyValuePairs: currentKeyValues,
+          count: bucket.doc_count
+        };
+        rows.push(row);
+      }
+    });
+
+    return rows;
+  }
+
+  sortAggTable(): void {
+    if (this.sortAggField === 'count') {
+      this.aggResults.sort((a, b) => {
+        const fieldA = a.count;
+        const fieldB = b.count;
+
+        if (this.sortAggOrder === 'asc') {
+          return fieldA > fieldB ? 1 : fieldA < fieldB ? -1 : 0;
+        } else {
+          return fieldA < fieldB ? 1 : fieldA > fieldB ? -1 : 0;
+        }
+      });
+    }
+    else {
+      this.aggResults.sort((a, b) => {
+        const fieldA = a.keyValuePairs[this.sortAggField];
+        const fieldB = b.keyValuePairs[this.sortAggField];
+
+        if (this.sortAggOrder === 'asc') {
+          return fieldA > fieldB ? 1 : fieldA < fieldB ? -1 : 0;
+        } else {
+          return fieldA < fieldB ? 1 : fieldA > fieldB ? -1 : 0;
+        }
+      });
+    }
+
+  }
+
+
+
+
+
+  // searchInAggAfterPageChanged(aggKey: string, index: number): Observable<any> {
+  //   this.showResults = false;
+  //   this.showAggResults = false;
+  //   this.isLoading = true;
+
+
+  //   const requestQuery = this.deepCopyQuery(this.searchedQuery);
+  //   requestQuery.aggregation = undefined;
+
+  //   return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, this.searchedNewRule, this.itemsPerPage, this.searchFrom()).pipe(
+  //     tap(response => {
+  //       this.isLoading = false
+  //       this.currentAggResultIndex = index;
+  //       this.results = response.hits.hits;
+  //       this.resultsCount = response.hits.total.value;
+  //       this.showResults = true;
+  //       this.showAggResults = false;
+  //       this.showBackToAggResults = true;
+  //       return;
+  //     })
+  //   );
+  // }
+
+
+
+  searchInAgg(row: AggregationTableData, index: number): Observable<any> {
     this.showResults = false;
     this.showAggResults = false;
+    this.searchInAggValues = [];
     this.isLoading = true;
 
-
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
-    requestQuery.aggregation = undefined;
 
-    return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, this.searchedNewRule, this.itemsPerPage, this.searchFrom()).pipe(
+    console.log(requestQuery);
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+
+    console.log(requestQuery);
+
+
+    let aggRules: MARCRule[] = [];
+    for (let agg of requestQuery.aggregations) {
+      if (agg.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
+        this.searchFields.push(agg);
+      }
+
+      if (agg.type !== 'cf') {
+        this.searchInAggValues.push(row.keyValuePairs[agg.fullCode]);
+        if (row.keyValuePairs[agg.fullCode] !== 'N/A') {
+          aggRules.push({
+            id: `agg-rule-${agg.id}`,
+            quantifier: 'Alespoň jedno',
+            field: new MARCField(`agg-field-${agg.id}`, agg.fullCode),
+            comparison: 'je rovno',
+            input: row.keyValuePairs[agg.fullCode],
+            _indexFrom: 0,
+            _indexTo: 0,
+            indexFrom: "0",
+            indexTo: "0"
+          });
+        }
+        else if (row.keyValuePairs[agg.fullCode] === 'N/A') {
+          aggRules.push({
+            id: `agg-rule-${agg.id}`,
+            quantifier: 'Alespoň jedno',
+            field: new MARCField(`agg-field-${agg.id}`, agg.fullCode),
+            comparison: 'neexistuje',
+            input: row.keyValuePairs[agg.fullCode],
+            _indexFrom: 0,
+            _indexTo: 0,
+            indexFrom: "0",
+            indexTo: "0"
+          });
+        }
+
+      }
+    }
+
+    return this.api.search(requestQuery, '_count', this.sortOrder, false, this.itemsPerPage, this.searchFrom(), aggRules).pipe(
       tap(response => {
-        this.isLoading = false
         this.currentAggResultIndex = index;
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
         this.showAggResults = false;
         this.showBackToAggResults = true;
-        return;
+        this.isLoading = false;
       })
     );
   }
 
-
-
-  searchInAgg(aggKey: string, index: number): Observable<any> {
-    this.showResults = false;
-    this.showAggResults = false;
-    this.isLoading = true;
-
-    const requestQuery = this.deepCopyQuery(this.searchedQuery);
-
-    const agg = requestQuery.aggregation;
-
-    if (agg) {
-      if (agg.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
-        this.searchFields.push(agg);
-      }
-      const newRule: MARCRule = new MARCRule(
-        'agg-condition',
-        '',
-        agg,
-        'je rovno',
-        aggKey,
-        0,
-        0
-      );
-
-      this.searchedNewRule = newRule;
-
-      requestQuery.aggregation = undefined;
-
-      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, newRule, this.itemsPerPage, this.searchFrom()).pipe(
-        tap(response => {
-          this.isLoading = false;
-          this.currentAggResultIndex = index;
-          this.results = response.hits.hits;
-          this.resultsCount = response.hits.total.value;
-          this.showResults = true;
-          this.showAggResults = false;
-          this.showBackToAggResults = true;
-          return;
-        })
-      );
-    } else {
-      this.isLoading = false;
-      return of();
-    }
-  }
 
 
   deepCopyQuery(query: MARCQuery): MARCQuery {
@@ -334,7 +446,7 @@ export class MarcSearchService {
         rules: group.rules.map(rule => ({
           id: rule.id,
           quantifier: rule.quantifier,
-          field: new MARCField(rule.field.fullCode),
+          field: new MARCField(rule.id, rule.field.fullCode),
           comparison: rule.comparison,
           input: rule.input,
           _indexFrom: rule._indexFrom,
@@ -343,7 +455,13 @@ export class MarcSearchService {
           indexTo: rule.indexTo
         }))
       })),
-      aggregation: query.aggregation ? new MARCField(query.aggregation.fullCode) : undefined
+      aggregations: query.aggregations ? query.aggregations.map(agg => {
+
+        let newAgg = new MARCField(agg.id, agg.fullCode);
+        newAgg.userSelected = agg.userSelected;
+        return newAgg;
+      }
+      ) : []
     };
   }
 
