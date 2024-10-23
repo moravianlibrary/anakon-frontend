@@ -190,7 +190,7 @@
             </div>
         </div>
         <div class="aggregations">
-            <button (click)="toggleAggregation()">
+            <button (click)="toggleAggregation()" class="toggle-btn">
                 <span class="material-symbols-outlined">
                     {{marcSearchService.searchAgg? 'check_box' : 'check_box_outline_blank'}}
                 </span>
@@ -200,9 +200,8 @@
             <ng-container *ngFor="let agg of marcSearchService.query.aggregations; let i = index">
                 <div class="aggregations-list">
 
-                    <span
-                        [class.visible]="agg.userSelected || (agg.userSelected && searchByFieldNumber && !(!showAggEmptyNumberInput && marcSearchService.query.aggregations.length !== 0 && marcSearchService.query.aggregations.length === i + 1))"
-                        class="material-symbols-outlined icon" (click)="removeAggClicked(agg.id)">
+                    <span [class.visible]="agg.userSelected" class="material-symbols-outlined icon"
+                        (click)="removeAggClicked(agg.id)">
                         close
                     </span>
 
@@ -214,7 +213,7 @@
                         [changeTitle]="true" [styleClass]="'secondary-color'">
                     </app-structured-dropdown>
 
-                    <div *ngIf="searchByFieldNumber && !(!showAggEmptyNumberInput && marcSearchService.query.aggregations.length !== 0 && marcSearchService.query.aggregations.length === i + 1)"
+                    <div *ngIf="searchByFieldNumber && (showAggEmptyNumberInput || agg.userSelected || (agg.fieldCode !== '' || agg.subfieldCode !== ''))"
                         class="field-number">
                         <input type="text" [(ngModel)]="marcSearchService.query.aggregations[i].fieldCode"
                             (input)="onAggFieldInputChange($event, agg.id)">
@@ -224,7 +223,7 @@
                     </div>
 
                     <button
-                        *ngIf=" searchByFieldNumber && marcSearchService.searchAgg && showAddAggByNumberBtn && marcSearchService.query.aggregations.length === i + 1"
+                        *ngIf="searchByFieldNumber &&  showAddAggByNumberBtn  && marcSearchService.query.aggregations.length === i + 1"
                         (click)="showEmptyAggInputClicked()" class="btn secondary-color">
                         <span class="material-symbols-outlined">add</span>
                     </button>

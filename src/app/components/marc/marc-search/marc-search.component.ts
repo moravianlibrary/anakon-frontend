@@ -59,6 +59,20 @@ export class MarcSearchComponent implements OnInit {
 
   toggleSearchByFieldNumber() {
     this.searchByFieldNumber = !this.searchByFieldNumber;
+
+
+    if (this.searchByFieldNumber && this.marcSearchService.query.aggregations.length === this.maxAggCount && this.marcSearchService.query.aggregations.every((agg) => agg.userSelected === true)) {
+      this.showAddAggByNumberBtn = false;
+      this.showAggEmptyNumberInput = false;
+    }
+    else if (this.searchByFieldNumber && this.marcSearchService.query.aggregations.length < this.maxAggCount) {
+      this.showAddAggByNumberBtn = true;
+      this.showAggEmptyNumberInput = false;
+    }
+    else {
+      this.showAddAggByNumberBtn = false;
+      this.showAggEmptyNumberInput = true;
+    }
   }
 
   toggleFormatByFieldNumber() {
@@ -287,8 +301,11 @@ export class MarcSearchComponent implements OnInit {
 
     const value = event.target.value;
     const subfieldPart = aggregation.subfieldCode || '';
-    aggregation.fullCode = aggregation.type + '_' + value + '.' + subfieldPart;
-    if (value !== '' && subfieldPart !== '') {
+    const aggType = aggregation.type !== '' ? aggregation.type : 'df';
+    aggregation.type = aggType;
+    aggregation.fullCode = aggType + '_' + value + '.' + subfieldPart;
+
+    if (value !== '' && value !== undefined && subfieldPart !== '') {
       aggregation.userSelected = true;
       if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
         this.marcSearchService.query.aggregations.length < 3) {
@@ -297,8 +314,13 @@ export class MarcSearchComponent implements OnInit {
         this.showAggEmptyNumberInput = false;
       }
     } else {
+      if ((value === '' || value === undefined) && subfieldPart === '') {
+        this.removeAggClicked(aggId);
+      }
       aggregation.userSelected = false;
     }
+    console.log(aggregation);
+
 
   }
 
@@ -311,9 +333,11 @@ export class MarcSearchComponent implements OnInit {
 
     const value = event.target.value;
     const fieldPart = aggregation.fieldCode || '';
-    aggregation.fullCode = aggregation.type + '_' + fieldPart + '.' + value;
+    const aggType = aggregation.type !== '' ? aggregation.type : 'df';
+    aggregation.type = aggType;
+    aggregation.fullCode = aggType + '_' + fieldPart + '.' + value;
 
-    if (value !== '' && fieldPart !== '') {
+    if (value !== '' && value !== undefined && fieldPart !== '') {
       aggregation.userSelected = true;
       if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
         this.marcSearchService.query.aggregations.length < 3) {
@@ -322,15 +346,20 @@ export class MarcSearchComponent implements OnInit {
         this.showAggEmptyNumberInput = false;
       }
     } else {
+      if ((value === '' || value === undefined) && fieldPart === '') {
+        this.removeAggClicked(aggId);
+      }
       aggregation.userSelected = false;
     }
+
+    console.log(aggregation);
+
 
   }
 
   showEmptyAggInputClicked() {
     this.showAddAggByNumberBtn = false;
     this.showAggEmptyNumberInput = true;
-
   }
 
 
@@ -380,7 +409,13 @@ export class MarcSearchComponent implements OnInit {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
-    let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.query)
+    let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
+
+    console.log('nnnn', deepCopyQuery);
+
+
+    deepCopyQuery.aggregations = deepCopyQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+    console.log(deepCopyQuery);
     const queryCopy = {
       name: this.queryName,
       query: {
@@ -425,6 +460,8 @@ export class MarcSearchComponent implements OnInit {
     const savedQueries = this.marcSearchService.savedQueries;
     const query = savedQueries.find(q => q.id === selectedQuery.id);
 
+    console.log(query);
+
     if (query) {
       this.marcSearchService.query = this.marcSearchService.deepCopyQuery(query);
       this.marcSearchService.showResults = false;
@@ -449,7 +486,7 @@ export class MarcSearchComponent implements OnInit {
         0
       );
 
-      query.aggregations.forEach((aggregation: MARCField) => {
+      this.marcSearchService.query.aggregations.forEach((aggregation: MARCField) => {
         aggregation.userSelected = true;
       });
 

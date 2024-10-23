@@ -230,13 +230,17 @@ export class MarcSearchService {
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(this.query);
-      this.searchedAggKeys = this.query.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '').map(agg => agg.fullCode);
+      this.searchedAggKeys = this.query.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true).map(agg => agg.fullCode);
       this.searchedAgg = this.searchAgg;
     }
 
     let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
 
-    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '');
+    console.log('hehe: ', requestQuery);
+
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+
+    console.log(requestQuery);
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
@@ -375,6 +379,12 @@ export class MarcSearchService {
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
+    console.log(requestQuery);
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+
+    console.log(requestQuery);
+
+
     let aggRules: MARCRule[] = [];
     for (let agg of requestQuery.aggregations) {
       if (agg.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
@@ -445,7 +455,13 @@ export class MarcSearchService {
           indexTo: rule.indexTo
         }))
       })),
-      aggregations: query.aggregations ? query.aggregations.map(agg => new MARCField(agg.id, agg.fullCode)) : []
+      aggregations: query.aggregations ? query.aggregations.map(agg => {
+
+        let newAgg = new MARCField(agg.id, agg.fullCode);
+        newAgg.userSelected = agg.userSelected;
+        return newAgg;
+      }
+      ) : []
     };
   }
 

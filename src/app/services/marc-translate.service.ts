@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MARCSearchDataField, MARCSearchSubfield } from '../models/marc-search.model';
+import { MarcSearchService } from './marc-search.service';
 
 interface MARCDefinition {
   [key: string]: {
@@ -65,7 +66,7 @@ export class MARCTranslateService {
 
   getFieldName(fullCode: string): string {
     const { fieldCode } = this.parseFullCode(fullCode);
-    return this.marcData[fieldCode]?.field || fullCode;
+    return this.marcData[fieldCode]?.field || fieldCode || fullCode;
   }
 
   getSubfieldName(fullCode: string): string {

@@ -406,7 +406,10 @@ input.invisible {
             align-items: center;
             margin: 0 0 $gap-2 $gap-4;
             gap: $gap-2;
-            cursor: pointer;
+
+            .toggle-btn {
+                cursor: pointer;
+            }
 
             .aggregations-list {
                 display: flex;
@@ -420,15 +423,13 @@ input.invisible {
 
                 .icon {
                     visibility: hidden;
+                    cursor: auto;
 
                     &.visible {
                         visibility: visible;
+                        cursor: pointer;
                     }
                 }
-            }
-
-            span {
-                cursor: pointer;
             }
 
             button {

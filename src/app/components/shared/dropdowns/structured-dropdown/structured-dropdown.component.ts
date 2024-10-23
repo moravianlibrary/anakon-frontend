@@ -34,8 +34,6 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
-      // console.log('register', this.id);
-
       if (this.isOpen) {
         this.searchText = '';
         this.filterItems();
