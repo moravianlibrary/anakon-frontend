@@ -11,7 +11,7 @@
     <div class="dropdown-menu" *ngIf="isOpen">
         <ul class="list wide" [class.align-right]="alignRight">
             <li class="item" *ngFor="let item of filteredItems">
-                <div class="field title-field" (click)="selectItem(item, $event)">
+                <div class="field title-field" (click)="selectItem(item, $event)" [class.active]="titleFieldClickable">
                     <span [innerHTML]="(item.name ? item.name : '') | highlight: searchText"></span>
                     <span [innerHTML]="(item.code ? item.code : '') | highlight: searchText " *ngIf="item.code"
                         class="code"></span>

@@ -212,17 +212,9 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onFieldChange(value: any, ruleId: string, fieldId: string) {
-    const rule = this.findRuleById(ruleId);
 
-    if (rule) {
-      rule.field.fieldCode = value.item.code;
-      rule.field.subfieldCode = value.subfield.code;
-      const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
-      rule.field.fullCode = dataType + value.item.code + '.' + value.subfield.code;
 
-    }
-  }
+
 
   onAggChange(value: any, aggId: string) {
     const aggregation = this.findAggregationById(aggId);
@@ -275,6 +267,18 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.query.base = value;
   }
 
+  onFieldChange(value: any, ruleId: string, fieldId: string) {
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.field.fieldCode = value.item.code;
+      rule.field.subfieldCode = value.subfield.code;
+      const dataType = 'df_';
+      rule.field.fullCode = dataType + value.item.code + '.' + value.subfield.code;
+
+    }
+  }
+
   onFieldInputChange(event: any, ruleId: string, fieldId: string) {
     const rule = this.findRuleById(ruleId);
 
@@ -291,6 +295,58 @@ export class MarcSearchComponent implements OnInit {
       const value = event.target.value;
       rule.field.fullCode = rule.field.type + '_' + rule.field.fieldCode + '.' + value;
     }
+  }
+
+  onControlFieldChange(value: any, ruleId: string, fieldId: string) {
+    const rule = this.findRuleById(ruleId);
+
+    console.log(value);
+
+    if (rule) {
+      rule.field.fieldCode = value.item.code;
+      if (value.subfield && value.subfield.code) {
+        const indexes = value.subfield.code.split('-');
+        const indexFrom = Number(indexes[0]).toString();
+        rule.indexFrom = indexFrom;
+
+        if (indexes[2]) {
+          const indexTo = Number(indexes[1]).toString();
+          rule.indexTo = indexTo;
+        } else {
+          rule.indexTo = '0';
+        }
+      }
+      else {
+        rule.indexFrom = '0';
+        rule.indexTo = '0';
+      }
+      const dataType = 'cf_';
+      rule.field.fullCode = dataType + value.item.code + '.' + (value.subfield ? value.subfield.code : '');
+
+    }
+  }
+
+  onControlFieldInputChange(ruleId: string, event: any) {
+    const rule = this.findRuleById(ruleId);
+    const value = event.target.value;
+
+    if (rule) {
+      rule.field.fullCode = rule.field.type + '_' + value + '.' + rule.indexFrom;
+    }
+    console.log(rule);
+
+  }
+
+
+  onControlFieldIndexInputChange(event: any, ruleId: string, fieldId: string) {
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      const value = event.target.value;
+      rule.field.fullCode = rule.field.type + '_' + rule.field.fieldCode + '.' + value;
+    }
+    console.log(rule);
+
   }
 
   onAggFieldInputChange(event: any, aggId: string) {
@@ -546,15 +602,6 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onControlFieldInputChange(ruleId: string, event: any) {
-
-    const rule = this.findRuleById(ruleId);
-    const value = event.target.value;
-
-    if (rule) {
-      rule.field.fullCode = rule.field.type + '_' + value;
-    }
-  }
 
   @HostListener('click', ['$event']) handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;

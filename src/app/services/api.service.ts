@@ -39,7 +39,7 @@ export class ApiService {
         if (rule.field.type === 'cf') {
 
           const adjustedIndexFrom = (Number(rule.indexFrom));
-          const elasticField = `${rule.field.fullCode}.keyword`;
+          const elasticField = `cf_${rule.field.fieldCode}.keyword`;
           condition = {
             regexp: {
               [elasticField]: { value: `.{${adjustedIndexFrom}}${rule.input}.*`, flags: 'NONE' }

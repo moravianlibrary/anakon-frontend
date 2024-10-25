@@ -74,14 +74,79 @@ export class MarcSearchService {
 
   private currentIndex = 0;
 
+  dataFieldValues: MARCSearchDataField[] = [];
+  controlFieldValues: MARCSearchDataField[] = [];
+
+  quantifierValues: string[] = [
+    'Alespoň jedno',
+    'Všechna',
+    'Více než',
+    'Méně než',
+    'Právě'
+  ];
+
+  private dataFieldCodes = [
+    { field: '100', subfields: ['a', 'd', '4', '7'] },
+    { field: '700', subfields: ['a', 'd', '4', '7'] },
+    { field: '245', subfields: ['a', 'b', 'n', 'p'] },
+    { field: '910', subfields: ['a', 'b'] },
+    { field: '856', subfields: ['u', 'y', 'z'] },
+    { field: '260', subfields: ['a', 'b', 'c'] }
+  ];
+
+  private controlFieldCodes = [
+    { field: '001', subfields: [] },
+    { field: '008', subfields: ['00-05', '06', '07-10', '11-14', '15-17', '18-34', '35-37', '38', '39'] }
+  ];
+
+  tableFieldFullCodes: string[] = [
+    'df_856.u',
+    'df_245.a',
+    'cf_001'
+  ];
+
+  comparisonValuesPositive: string[] = [
+    'je rovno',
+    'obsahuje',
+    'začíná na',
+    'končí na',
+    'existuje',
+    'regEx'
+  ];
+
+  comparisonValuesNegative: string[] = [
+    'není rovno',
+    'neobsahuje',
+    'nezačíná na',
+    'nekončí na',
+    'neexistuje',
+    'negRegEx'
+  ];
+
+  bases: string[] = [
+    'MZK01',
+    'MZK03',
+    'MZK04'
+  ];
+
   constructor(private api: ApiService,
     private marcTranslateService: MARCTranslateService) {
     this.generateDataFieldValues();
+    this.generateControlFieldValues();
   }
 
   get savedQueries(): MARCQuery[] {
     return this.savedQueriesSubject.value;
   }
+
+  private generateDataFieldValues(): void {
+    this.dataFieldValues = this.marcTranslateService.generateFieldValues(this.dataFieldCodes);
+  }
+
+  private generateControlFieldValues(): void {
+    this.controlFieldValues = this.marcTranslateService.generateFieldValues(this.controlFieldCodes);
+  }
+
   setResults(results: any[]) {
     this.results = results;
   }
@@ -104,13 +169,6 @@ export class MarcSearchService {
 
   onPageChanged(page: number): Observable<any> {
     this.page = page;
-
-    // if (this.searchedAgg && this.showBackToAggResults) {
-    //   /// opravit
-    //   return this.searchInAggAfterPageChanged(this.searchedAggKey || '', 0).pipe(
-    //     tap(() => {
-    //     }));
-    // }
     if (this.searchedAgg && !this.showBackToAggResults) {
       /// opravit
       return this.search(false).pipe(
@@ -129,59 +187,6 @@ export class MarcSearchService {
       this.currentIndex++;
     }
   }
-
-  quantifierValues: string[] = [
-    'Alespoň jedno',
-    'Všechna',
-    'Více než',
-    'Méně než',
-    'Právě'
-  ];
-
-  private fieldCodes = [
-    { field: '100', subfields: ['a', 'd', '4', '7'] },
-    { field: '700', subfields: ['a', 'd', '4', '7'] },
-    { field: '245', subfields: ['a', 'b', 'n', 'p'] },
-    { field: '910', subfields: ['a', 'b'] },
-    { field: '856', subfields: ['u', 'y', 'z'] },
-    { field: '260', subfields: ['a', 'b', 'c'] },
-  ];
-
-
-  dataFieldValues: MARCSearchDataField[] = [];
-
-  private generateDataFieldValues(): void {
-    this.dataFieldValues = this.marcTranslateService.generateFieldValues(this.fieldCodes);
-  }
-
-
-  tableFieldFullCodes: string[] = [
-    'df_856.u',
-    'df_245.a',
-    'cf_001'
-  ];
-
-  comparisonValuesPositive: string[] = [
-    'je rovno',
-    'obsahuje',
-    'začíná na',
-    'končí na',
-    'existuje',
-    'regEx'];
-  comparisonValuesNegative: string[] = [
-    'není rovno',
-    'neobsahuje',
-    'nezačíná na',
-    'nekončí na',
-    'neexistuje',
-    'negRegEx'
-  ];
-
-  bases: string[] = [
-    'MZK01',
-    'MZK03',
-    'MZK04'
-  ];
 
   backToAggClicked() {
     this.showResults = false;
@@ -236,11 +241,7 @@ export class MarcSearchService {
 
     let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
 
-    console.log('hehe: ', requestQuery);
-
     requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
-
-    console.log(requestQuery);
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
@@ -251,10 +252,8 @@ export class MarcSearchService {
     });
 
     if (this.searchedAgg) {
-      console.log(requestQuery);
 
       let searchedAggKeys = this.searchedAggKeys;
-      console.log(searchedAggKeys);
 
       return this.api.search(requestQuery, '_count', this.sortAggOrder, true, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {

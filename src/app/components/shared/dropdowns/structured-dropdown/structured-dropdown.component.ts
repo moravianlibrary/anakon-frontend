@@ -16,6 +16,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   @Input() changeTitle: boolean = false;
   @Input() alignRight: boolean = false;
   @Input() styleClass: string;
+  @Input() titleFieldClickable: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
 
   @ViewChild('inputField') inputField: ElementRef;
@@ -92,7 +93,19 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
 
   selectItem(item: any, event: Event) {
     event.stopPropagation();
-    return;
+
+    if (!this.titleFieldClickable) {
+      return;
+    }
+    this.selectionChange.emit({ item });
+
+    if (this.changeTitle) {
+      this.preTitle = item.name;
+      this.title = '';
+    }
+    this.dropdownService.closeDropdown(this.id);
+    this.searchText = '';
+    this.filteredItems = this.items;
   }
 
   selectSubfield(item: MARCSearchDataField, subfield: MARCSearchSubfield, event: Event) {

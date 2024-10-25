@@ -96,6 +96,14 @@
                     justify-content: space-between;
                     gap: $gap-4;
                 }
+
+                &.active {
+                    cursor: pointer;
+
+                    &:hover {
+                        background-color: $primary-color-300;
+                    }
+                }
             }
 
 

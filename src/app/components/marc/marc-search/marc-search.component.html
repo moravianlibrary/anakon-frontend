@@ -133,27 +133,43 @@
                                                 type="text" [(ngModel)]="rule.input">
 
                                         </div>
-                                        <div class="row cf" *ngIf="rule.field.type === 'cf'">
+                                        <div class="row cf" *ngIf="rule.field.type === 'cf'"
+                                            [class.search-field-number]="searchByFieldNumber">
                                             <span class="material-symbols-outlined icon"
                                                 (click)="removeRowClicked(group.id, rule.id)">
                                                 close
                                             </span>
                                             <!-- <span>Kontrolní pole </span> -->
 
-                                            <div class="field-number">
+                                            <app-structured-dropdown *ngIf="!searchByFieldNumber" id="{{rule.field.id}}"
+                                                [preTitle]="marcTranslateService.getFieldName(rule.field.fullCode)"
+                                                [title]="marcTranslateService.getSubfieldName(rule.field.fullCode)"
+                                                [items]="marcSearchService.controlFieldValues"
+                                                [titleFieldClickable]="true"
+                                                (selectionChange)="onControlFieldChange($event, rule.id, rule.field.id)"
+                                                [changeTitle]="true" [styleClass]="'secondary-color'">
+                                            </app-structured-dropdown>
+
+
+                                            <div *ngIf="searchByFieldNumber" class="field-number">
                                                 <input type="text" [(ngModel)]="rule.field.fieldCode"
                                                     (input)="onControlFieldInputChange(rule.id, $event)">
+
                                             </div>
+                                            <span *ngIf="searchByFieldNumber">na pozici od </span>
 
-                                            <span>na pozici od </span>
+                                            <input *ngIf="searchByFieldNumber" class="small" type="text"
+                                                [(ngModel)]="rule.indexFrom"
+                                                (input)="onControlFieldIndexInputChange($event, rule.id, rule.field.id )">
 
-                                            <input class="small" type="text" [(ngModel)]="rule.indexFrom">
+
+
 
                                             <!-- <span>do </span>
 
                                             <input class="small" type="text" [(ngModel)]="rule.indexTo"> -->
 
-                                            <span>je rovno </span>
+                                            <span class="text">je rovno </span>
 
                                             <input type="text" [(ngModel)]="rule.input">
 

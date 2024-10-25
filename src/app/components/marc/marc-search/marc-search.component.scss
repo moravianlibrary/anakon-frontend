@@ -225,7 +225,7 @@ input.invisible {
 
                                         &.cf {
                                             display: grid;
-                                            grid-template-columns: 87px 73px 50px 48px auto;
+                                            grid-template-columns: 180px 110px auto;
                                             flex-direction: row;
                                             align-items: center;
 
@@ -241,6 +241,17 @@ input.invisible {
                                                     width: 100%;
                                                 }
                                             }
+
+                                            .text {
+                                                display: flex;
+                                                align-items: center;
+                                                justify-content: center;
+                                                width: 100%;
+                                            }
+
+                                            &.search-field-number {
+                                                grid-template-columns: 87px 73px 50px 48px auto;
+                                            }
                                         }
 
                                         .field-number {
@@ -249,7 +260,7 @@ input.invisible {
                                             align-items: center;
 
                                             input {
-                                                height: 32px;
+                                                height: 36px;
                                                 border-radius: $border-radius;
                                                 border: $text-color-900 1px solid;
                                                 padding: 0 $gap-1;
@@ -268,7 +279,7 @@ input.invisible {
                                         }
 
                                         input {
-                                            height: 32px;
+                                            height: 36px;
                                             border-radius: $border-radius;
                                             border: $text-color-900 1px solid;
                                             padding: 0 $gap-1;
@@ -457,7 +468,7 @@ input.invisible {
                 width: 180px;
 
                 input {
-                    height: 32px;
+                    height: 36px;
                     border-radius: $border-radius;
                     border: $text-color-900 1px solid;
                     padding: 0 $gap-1;
