@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MARCSearchDataField, MARCSearchSubfield } from '../models/marc-search.model';
 import { MARCField, MARCQuery, MARCRule } from '../models/marc-query.model';
 import { ApiService } from './api.service';
-import { BehaviorSubject, Observable, map, of, tap } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { MARCTranslateService } from './marc-translate.service';
 import { AggregationTableData } from '../models/marc-aggregation-result.model';
@@ -21,7 +21,6 @@ export class MarcSearchService {
   isLoading = false;
 
   searchAgg: boolean = false;
-  searchFields: MARCField[] = [];
   controlFields: string[] = [];
 
   aggResults: AggregationTableData[] = [];
@@ -53,7 +52,8 @@ export class MarcSearchService {
     operator: undefined,
     base: 'MZK03',
     aggregations: [],
-    saved: false
+    tableFields: [],
+    modifiedAfterSearch: false
   };
 
   searchedQuery: MARCQuery = {
@@ -65,7 +65,8 @@ export class MarcSearchService {
     operator: undefined,
     base: 'MZK03',
     aggregations: [],
-    saved: false
+    tableFields: [],
+    modifiedAfterSearch: false
   };
 
   searchedAggKeys: string[] = [];
@@ -133,6 +134,8 @@ export class MarcSearchService {
     private marcTranslateService: MARCTranslateService) {
     this.generateDataFieldValues();
     this.generateControlFieldValues();
+    this.query.tableFields = this.tableFieldFullCodes;
+    this.searchedQuery.tableFields = this.tableFieldFullCodes;
   }
 
   get savedQueries(): MARCQuery[] {
@@ -229,27 +232,36 @@ export class MarcSearchService {
     this.showResults = false;
     this.showAggResults = false;
     this.showBackToAggResults = false;
-    this.searchFields = [];
     this.aggResults = [];
     this.isLoading = true;
-
-    if (searchVisibleQuery) {
-      this.searchedQuery = this.deepCopyQuery(this.query);
-      this.searchedAggKeys = this.query.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true).map(agg => agg.fullCode);
-      this.searchedAgg = this.searchAgg;
-    }
 
     let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
 
     requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+    if (requestQuery.aggregations.length === 0) {
+      this.searchedAgg = false;
+    }
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
-        if (rule.field.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(rule.field.fullCode)) && !this.tableFieldFullCodes.includes(rule.field.fullCode)) {
-          this.searchFields.push(rule.field);
+
+        if (rule.field.type !== 'cf' && !requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
+          requestQuery.tableFields.push(rule.field.fullCode);
         }
       });
     });
+
+    requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
+
+
+    if (searchVisibleQuery) {
+      this.searchedQuery = this.deepCopyQuery(requestQuery);
+      this.searchedAggKeys = requestQuery.aggregations.map(agg => agg.fullCode);
+      this.searchedAgg = this.searchAgg;
+      if (requestQuery.aggregations.length === 0) {
+        this.searchedAgg = false;
+      }
+    }
 
     if (this.searchedAgg) {
 
@@ -276,7 +288,8 @@ export class MarcSearchService {
             this.resultsCount = response.hits.total.value;
             this.showResults = true;
           }
-        })
+        }),
+        catchError(error => this.handleError(error))
       );
     } else {
       return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
@@ -285,10 +298,45 @@ export class MarcSearchService {
           this.results = response.hits.hits;
           this.resultsCount = response.hits.total.value;
           this.showResults = true;
-        })
+        }),
+        catchError(error => this.handleError(error))
       );
     }
   }
+
+  private handleError(error: any): Observable<never> {
+    this.isLoading = false;
+
+    switch (error.status) {
+      case 400:
+        console.error("Incorrect input data provided:", error.message);
+        alert("Nesprávná data. Zkontrolujte, prosím, svůj dotaz.");
+        break;
+
+      case 403:
+        console.error("Invalid or missing credentials or permission denied:", error.message);
+        alert("Nedostatečná oprávnění. Ujistěte se, že máte správný přístup.");
+        break;
+
+      case 500:
+        console.error("Internal server error:", error.message);
+        alert("Interní chyba serveru. Zkuste to prosím později.");
+        break;
+
+      case 201:
+        console.log("Response from Elasticsearch:", error.message);
+        alert("Elasticsearch odpověděl, ale vyžádaná data nejsou k dispozici.");
+        break;
+
+      default:
+        console.error("Unknown error occurred:", error.message);
+        alert("Nastala neočekávaná chyba. Kontaktujte podporu.");
+        break;
+    }
+
+    return throwError(() => new Error("Request failed with status: " + error.status));
+  }
+
 
   private processAggregation(aggregationData: any, aggKeys: string[], depth = 0, parentKeyValues: { [key: string]: string } = {}): AggregationTableData[] {
     const rows: AggregationTableData[] = [];
@@ -312,6 +360,17 @@ export class MarcSearchService {
 
     return rows;
   }
+
+  sortTableFields(tableFields: string[]): string[] {
+    const cf001 = tableFields.includes('cf_001') ? ['cf_001'] : [];
+    const df245a = tableFields.includes('df_245.a') ? ['df_245.a'] : [];
+    const df856u = tableFields.includes('df_856.u') ? ['df_856.u'] : [];
+
+    const otherFields = tableFields.filter(field => !['cf_001', 'df_245.a', 'df_856.u'].includes(field));
+
+    return [...cf001, ...df245a, ...otherFields, ...df856u];
+  }
+
 
   sortAggTable(): void {
     if (this.sortAggField === 'count') {
@@ -378,16 +437,20 @@ export class MarcSearchService {
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
-    console.log(requestQuery);
     requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
 
-    console.log(requestQuery);
-
+    requestQuery.groups.forEach(group => {
+      group.rules.forEach(rule => {
+        if (rule.field.type !== 'cf' && !requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
+          requestQuery.tableFields.push(rule.field.fullCode);
+        }
+      });
+    });
 
     let aggRules: MARCRule[] = [];
     for (let agg of requestQuery.aggregations) {
-      if (agg.type !== 'cf' && !this.searchFields.some(field => field.fullCode.includes(agg.fullCode)) && !this.tableFieldFullCodes.includes(agg.fullCode)) {
-        this.searchFields.push(agg);
+      if (agg.type !== 'cf' && !requestQuery.tableFields.includes(agg.fullCode)) {
+        requestQuery.tableFields.push(agg.fullCode);
       }
 
       if (agg.type !== 'cf') {
@@ -431,7 +494,8 @@ export class MarcSearchService {
         this.showAggResults = false;
         this.showBackToAggResults = true;
         this.isLoading = false;
-      })
+      }),
+      catchError(error => this.handleError(error))
     );
   }
 
@@ -445,7 +509,7 @@ export class MarcSearchService {
         rules: group.rules.map(rule => ({
           id: rule.id,
           quantifier: rule.quantifier,
-          field: new MARCField(rule.id, rule.field.fullCode),
+          field: new MARCField(rule.id, rule.field.fullCode, rule.field.userSelected),
           comparison: rule.comparison,
           input: rule.input,
           _indexFrom: rule._indexFrom,
@@ -460,7 +524,8 @@ export class MarcSearchService {
         newAgg.userSelected = agg.userSelected;
         return newAgg;
       }
-      ) : []
+      ) : [],
+      tableFields: [...query.tableFields]
     };
   }
 

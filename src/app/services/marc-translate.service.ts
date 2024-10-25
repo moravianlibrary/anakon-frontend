@@ -14,7 +14,7 @@ interface MARCDefinition {
 export class MARCTranslateService {
   public marcData: MARCDefinition = {
     "001": {
-      "field": "001"
+      "field": "ID"
     },
     "008": {
       "field": "008",
@@ -70,44 +70,12 @@ export class MARCTranslateService {
 
   constructor() { }
 
-  // private parseFullCode(fullCode: string): { fieldType: string, fieldCode: string, subfieldCode?: string } {
-  //   const parts = fullCode.split(/[_\.]/);
-  //   return {
-  //     fieldType: parts[0],
-  //     fieldCode: parts[1],
-  //     subfieldCode: parts[2]
-  //   };
-  // }
-
-  // getFieldName(fullCode: string): string {
-  //   const { fieldType, fieldCode } = this.parseFullCode(fullCode);
-  //   if (fieldType && fieldType === 'df') {
-  //     return this.marcData[fieldCode]?.field || fieldCode || fullCode;
-  //   }
-  //   else if (fieldType && fieldType === 'cf') {
-  //     return this.marcData[fieldCode]?.field || fieldCode || fullCode;
-  //   }
-  //   return fieldCode || fullCode;
-
-  // }
-
-  // getSubfieldName(fullCode: string): string {
-  //   const { fieldType, fieldCode, subfieldCode } = this.parseFullCode(fullCode);
-  //   if (fieldType && fieldType === 'df' && subfieldCode) {
-  //     return this.marcData[fieldCode]?.[subfieldCode] || `$${subfieldCode}`;
-  //   }
-  //   else if (fieldType && fieldType === 'cf' && subfieldCode) {
-  //     return this.marcData[fieldCode]?.[subfieldCode] || subfieldCode;
-  //   }
-  //   return fullCode;
-  // }
-
-  private parseFieldType(fullCode: string): string {
+  parseFieldType(fullCode: string): string {
     const fieldType = fullCode.split('_');
     return fieldType[0];
   }
 
-  private parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
+  parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
     const parts = fullCode.split(/[_\.]/);
     return {
       fieldCode: parts[1],
@@ -143,6 +111,9 @@ export class MARCTranslateService {
   getCombinedName(fullCode: string): string {
     const fieldName = this.getFieldName(fullCode);
     const subfieldName = this.getSubfieldName(fullCode);
+    if (subfieldName.length === 0) {
+      return fieldName;
+    }
     return fieldName + ' ' + subfieldName;
   }
 

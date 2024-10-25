@@ -43,14 +43,56 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.modalOpen = false;
   }
 
-  getFieldValues(result: any, field: MARCField): string[] {
-    const fieldData = result._source?.[field.type + '_' + field.fieldCode];
+  getFieldValues(result: any, fieldFullCode: string): string[] {
+    const fieldType = this.marcTranslateService.parseFieldType(fieldFullCode);
+    const { fieldCode, subfieldCode } = this.marcTranslateService.parseFullCode(fieldFullCode);
+    const fieldData = result._source?.[fieldType + '_' + fieldCode];
 
-    if (Array.isArray(fieldData)) {
-      return fieldData.map((item: any) => item?.[field.subfieldCode] || 'N/A');
+    if (Array.isArray(fieldData) && subfieldCode) {
+      return fieldData.map((item: any) => item?.[subfieldCode] || 'N/A');
+    }
+    if (fieldData) {
+      if (subfieldCode) {
+        return [fieldData?.[subfieldCode]]
+      }
+      return [fieldData];
+
+    }
+    return ['N/A'];
+  }
+
+  onTableDataFieldChange(value: any) {
+    const fieldCode = value.item.code;
+    const subfieldCode = value.subfield.code;
+    const dataType = 'df_';
+    const fullCode = dataType + fieldCode + '.' + subfieldCode;
+    if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
+      this.marcSearchService.searchedQuery.tableFields.push(fullCode);
+      this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
+    }
+  }
+
+  onTableControlFieldChange(value: any) {
+    const fieldCode = value.item.code;
+    if (value.subfield) {
+      const indexes = value.subfield.code.split('-');
+      const indexFrom = Number(indexes[0]).toString();
     }
 
-    return [fieldData?.[field.subfieldCode] || 'N/A'];
+    const dataType = 'cf_';
+
+    const fullCode = dataType + fieldCode;
+    if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
+      this.marcSearchService.searchedQuery.tableFields.push(fullCode);
+      this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
+    }
+
+  }
+
+  removeTableField(field: string) {
+    this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.searchedQuery.tableFields.filter(
+      tableField => tableField !== field
+    );
   }
 
   onPageChange(newIndex: number) {

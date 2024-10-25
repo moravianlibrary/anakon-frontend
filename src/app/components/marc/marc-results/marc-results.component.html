@@ -6,10 +6,20 @@
             </span>
             <span class="text">Zpět na tabulku četností</span>
         </div>
-        <div class="btn secondary-color csv" *ngIf="marcSearchService.showAggResults || marcSearchService.showResults"
-            (click)="downloadTableAsCSV()">
-            <span>Stáhnout CSV</span>
+        <div *ngIf="marcSearchService.showAggResults || marcSearchService.showResults" class="right">
+            <div class="btn secondary-color csv" (click)="downloadTableAsCSV()">
+                <span>Stáhnout CSV</span>
+            </div>
+            <app-structured-dropdown id="add-data-table-field" [title]="'+ datový sloupec'" [alignRight]="true"
+                [items]="marcSearchService.dataFieldValues" (selectionChange)="onTableDataFieldChange($event)"
+                [changeTitle]="false" [styleClass]="'primary-color-light'">
+            </app-structured-dropdown>
+            <app-structured-dropdown id="add-control-table-field" [title]="'+ kontrolní sloupec'" [alignRight]="true"
+                [items]="marcSearchService.controlFieldValues" (selectionChange)="onTableControlFieldChange($event)"
+                [changeTitle]="false" [styleClass]="'primary-color-light'" [titleFieldClickable]="true">
+            </app-structured-dropdown>
         </div>
+
     </div>
     <div class="actions">
         <div *ngIf="marcSearchService.showResults" class="results-count">
@@ -59,26 +69,16 @@
                             {{marcTranslateService.getCombinedName(aggKey) }}
 
                         </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === aggKey && marcSearchService.sortAggOrder === 'asc'">
-                            arrow_drop_up
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === aggKey && marcSearchService.sortAggOrder === 'desc'">
-                            arrow_drop_down
+                        <span class="material-symbols-outlined" *ngIf="marcSearchService.sortAggField === aggKey ">
+                            {{ marcSearchService.sortAggOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
                         </span>
                     </th>
                     <th (click)="onAggSortClick('count')" [class.sort]="marcSearchService.sortAggField === 'count'">
                         <span class="text">
                             Počet
                         </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === 'count' && marcSearchService.sortAggOrder === 'asc'">
-                            arrow_drop_up
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortAggField === 'count' && marcSearchService.sortAggOrder === 'desc'">
-                            arrow_drop_down
+                        <span class="material-symbols-outlined" *ngIf="marcSearchService.sortAggField === 'count'">
+                            {{marcSearchService.sortAggOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
                         </span>
                     </th>
                 </tr>
@@ -102,62 +102,16 @@
         <table class="results-table">
             <thead>
                 <tr>
-                    <th [class.sort]="marcSearchService.sortFieldFullCode === 'cf_001'" (click)="onSortClick('cf_001')">
+                    <th [class.sort]="marcSearchService.sortFieldFullCode === field"
+                        *ngFor="let field of marcSearchService.searchedQuery.tableFields" (click)="onSortClick(field)">
                         <span class="text">
-                            ID
+                            {{ marcTranslateService.getCombinedName(field) }}
                         </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === 'cf_001' && marcSearchService.sortOrder === 'asc'">
-                            arrow_drop_up
+                        <span class="material-symbols-outlined" *ngIf="marcSearchService.sortFieldFullCode === field">
+                            {{ marcSearchService.sortOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
                         </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === 'cf_001' && marcSearchService.sortOrder === 'desc'">
-                            arrow_drop_down
-                        </span>
-                    </th>
-
-                    <th [class.sort]="marcSearchService.sortFieldFullCode === 'df_245.a'"
-                        (click)="onSortClick('df_245.a')">
-                        <span class="text">
-                            Název
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === 'df_245.a' && marcSearchService.sortOrder === 'asc'">
-                            arrow_drop_up
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === 'df_245.a' && marcSearchService.sortOrder === 'desc'">
-                            arrow_drop_down
-                        </span>
-                    </th>
-
-                    <th [class.sort]="marcSearchService.sortFieldFullCode === field.fullCode"
-                        *ngFor="let field of marcSearchService.searchFields" (click)="onSortClick(field.fullCode)">
-                        <span class="text">
-                            {{ marcTranslateService.getCombinedName(field.fullCode) }}
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === field.fullCode && marcSearchService.sortOrder === 'asc'">
-                            arrow_drop_up
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === field.fullCode && marcSearchService.sortOrder === 'desc'">
-                            arrow_drop_down
-                        </span>
-                    </th>
-
-                    <th [class.sort]="marcSearchService.sortFieldFullCode === 'df_856.u'"
-                        (click)="onSortClick('df_856.u')">
-                        <span class="text">
-                            Odkazy
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === 'df_856.u' && marcSearchService.sortOrder === 'asc'">
-                            arrow_drop_up
-                        </span>
-                        <span class="material-symbols-outlined"
-                            *ngIf="marcSearchService.sortFieldFullCode === 'df_856.u' && marcSearchService.sortOrder === 'desc'">
-                            arrow_drop_down
+                        <span class="material-symbols-outlined remove" (click)="removeTableField(field)">
+                            close
                         </span>
                     </th>
                 </tr>
@@ -166,37 +120,23 @@
                 <tr class="table-row"
                     [class.active]="marcSearchService.getCurrentIndex() === (i + marcSearchService.searchFrom()) && modalOpen"
                     *ngFor="let result of marcSearchService.results; let i = index" (click)="openMarcModal(i)">
-                    <td>
-                        <span #textElement
-                            [attr.data-full-text]="checkTextOverflow(textElement) ? result._source?.cf_001 : null"
-                            [class.tooltip]="checkTextOverflow(textElement)">
-                            {{ result._source?.cf_001 || 'N/A' }}
-                        </span>
-                    </td>
 
-                    <td *ngIf="result._source?.['df_245']">
-                        <span #textElement [attr.data-full-text]="checkTextOverflow(textElement) ? title?.a : null"
-                            [class.tooltip]="checkTextOverflow(textElement)"
-                            *ngFor="let title of result._source['df_245']">
-                            {{ title?.a || 'N/A' }}<br>
-                        </span>
-                    </td>
-
-                    <td *ngFor="let field of marcSearchService.searchFields">
-                        <span #textElement
+                    <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
+                        <span *ngIf="field !== 'df_856.u'" #textElement
                             [attr.data-full-text]="checkTextOverflow(textElement) ? getFieldValues(result, field).join(' | ') : null"
                             [class.tooltip]="checkTextOverflow(textElement)">
                             {{ getFieldValues(result, field).join(' | ') }}
                         </span>
+
+                        <ng-container *ngIf="field === 'df_856.u'">
+                            <a class="link" *ngFor="let link of result._source['df_856']; let i = index" [href]="link.u"
+                                target="_blank" [title]="link.u">
+                                {{ '[' + (i + 1) + ']'}}
+                            </a>
+                            <br>
+                        </ng-container>
                     </td>
 
-                    <td>
-                        <a class="link" *ngFor="let link of result._source['df_856']; let i = index" [href]="link.u"
-                            target="_blank" [title]="link.u">
-                            {{ '[' + (i + 1) + ']'}}
-                        </a>
-                        <br>
-                    </td>
                 </tr>
 
             </tbody>

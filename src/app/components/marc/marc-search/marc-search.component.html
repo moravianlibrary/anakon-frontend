@@ -254,7 +254,8 @@
         </div>
 
         <div class="action-btns">
-            <button *ngIf="marcSearchService.showAggResults || marcSearchService.showResults"
+            <button
+                *ngIf="(marcSearchService.showAggResults || marcSearchService.showResults) && !marcSearchService.query.modifiedAfterSearch"
                 class="btn big white-color" (click)="openSaveQueryDialog()">
                 Uložit
             </button>

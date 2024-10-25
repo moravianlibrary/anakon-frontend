@@ -117,7 +117,8 @@ export class MARCQuery {
     operator: 'AND' | 'OR' | undefined;
     base: string;
     aggregations: MARCField[];
-    saved: boolean;
+    tableFields: string[];
+    modifiedAfterSearch: boolean;
 
     constructor(
         id: string,
@@ -128,7 +129,7 @@ export class MARCQuery {
         operator: 'AND' | 'OR' | undefined,
         base: string,
         aggregations: MARCField[],
-        saved: boolean
+        tableFields: string[],
     ) {
         this.id = id;
         this.created = created;
@@ -138,17 +139,16 @@ export class MARCQuery {
         this.operator = operator;
         this.base = base;
         this.aggregations = aggregations;
-        this.saved = saved;
+        this.tableFields = tableFields;
     }
 
     static fromJson(json: any): MARCQuery {
-        console.log(json);
-
         const parsedQuery = JSON.parse(json?.query);
         const groups = MARCGroup.fromJsonArray(parsedQuery?.query?.groups);
         const aggregations = parsedQuery?.query?.aggregations
             ? parsedQuery.query.aggregations.map((aggregation: any) => MARCField.fromJson(aggregation))
             : [];
+        const tableFields = parsedQuery?.query?.tableFields;
         return new MARCQuery(
             json.id,
             json.created,
@@ -158,7 +158,7 @@ export class MARCQuery {
             parsedQuery.query.operator,
             parsedQuery.query.base,
             aggregations,
-            true
+            tableFields
         );
     }
 
