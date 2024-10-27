@@ -18,9 +18,9 @@ export class MARCTranslateService {
     },
     "008": {
       "field": "008",
-      "00-05": "Datum souboru",
-      '06': 'Typ data',
-      '07-10': 'Datum 1',
+      "0-5": "Datum souboru",
+      '6': 'Typ data',
+      '7-10': 'Datum 1',
       '11-14': 'Datum 2',
       '15-17': 'Místo',
       '18-34': 'Specifikace dokumentu',
@@ -97,6 +97,7 @@ export class MARCTranslateService {
       return this.marcData[fieldCode]?.[subfieldCode] || `$${subfieldCode}`;
     }
     else if (fieldType && fieldType === 'cf') {
+
       if (subfieldCode) {
         return this.marcData[fieldCode]?.[subfieldCode] || subfieldCode;
       } else {

@@ -97,7 +97,7 @@ export class MarcSearchService {
 
   private controlFieldCodes = [
     { field: '001', subfields: [] },
-    { field: '008', subfields: ['00-05', '06', '07-10', '11-14', '15-17', '18-34', '35-37', '38', '39'] }
+    { field: '008', subfields: ['0-5', '6', '7-10', '11-14', '15-17', '18-34', '35-37', '38', '39'] }
   ];
 
   tableFieldFullCodes: string[] = [
@@ -235,6 +235,10 @@ export class MarcSearchService {
     this.aggResults = [];
     this.isLoading = true;
 
+    if (searchVisibleQuery) {
+      this.query.modifiedAfterSearch = false;
+    }
+
     let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
 
     requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
@@ -245,7 +249,7 @@ export class MarcSearchService {
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
 
-        if (rule.field.type !== 'cf' && !requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
+        if (!requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
           requestQuery.tableFields.push(rule.field.fullCode);
         }
       });
@@ -434,6 +438,7 @@ export class MarcSearchService {
     this.showAggResults = false;
     this.searchInAggValues = [];
     this.isLoading = true;
+    this.searchedQuery.modifiedAfterSearch = false;
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
@@ -441,7 +446,7 @@ export class MarcSearchService {
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
-        if (rule.field.type !== 'cf' && !requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
+        if (!requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
           requestQuery.tableFields.push(rule.field.fullCode);
         }
       });
@@ -525,7 +530,8 @@ export class MarcSearchService {
         return newAgg;
       }
       ) : [],
-      tableFields: [...query.tableFields]
+      tableFields: [...query.tableFields],
+      modifiedAfterSearch: false
     };
   }
 

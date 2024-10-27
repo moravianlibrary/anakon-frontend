@@ -21,11 +21,19 @@
             </div>
         </div>
 
+        <h1 class="id-title">
+            {{ result?._source?.['cf_001'] }}
+        </h1>
+
+
 
         <div class="view-switcher">
-            <button class="btn" (click)="switchView('json')" [class.active]="currentView === 'json'">JSON</button>
-            <button class="btn" (click)="switchView('marc')" [class.active]="currentView === 'marc'">MARC</button>
-            <button class="btn" (click)="switchView('html')" [class.active]="currentView === 'html'">HTML</button>
+            <button class="switch-btn" (click)="switchView('json')"
+                [class.active]="currentView === 'json'">JSON</button>
+            <button class="switch-btn" (click)="switchView('marc')"
+                [class.active]="currentView === 'marc'">MARC</button>
+            <button class="switch-btn" (click)="switchView('html')"
+                [class.active]="currentView === 'html'">HTML</button>
         </div>
 
 
@@ -108,11 +116,6 @@
                     <a [href]="getVufindLink()" target="_blank">{{ getVufindLink() }}</a>
 
                 </div>
-
-
-
-
-
             </div>
         </div>
     </div>

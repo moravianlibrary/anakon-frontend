@@ -232,29 +232,21 @@
                 background-color: $primary-color-300;
             }
 
+            &.unsortable {
+                background-color: $primary-color-200;
+
+                &:hover {
+                    background-color: $primary-color-200;
+                }
+
+                cursor: auto;
+            }
+
             &:hover {
                 background-color: $primary-color-300;
 
                 .remove {
                     visibility: visible;
-                }
-            }
-
-            &.download {
-                min-width: max-content;
-                width: 34px;
-
-
-
-                .material-symbols-outlined {
-                    font-size: 20px;
-                    width: 20px;
-                    height: 20px;
-                    font-variation-settings:
-                        'FILL' 1,
-                        'wght' 300,
-                        'GRAD' 0,
-                        'opsz' 20
                 }
             }
         }

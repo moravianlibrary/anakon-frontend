@@ -130,6 +130,7 @@ export class MARCQuery {
         base: string,
         aggregations: MARCField[],
         tableFields: string[],
+        modifiedAfterSearch: boolean = false
     ) {
         this.id = id;
         this.created = created;
@@ -140,6 +141,7 @@ export class MARCQuery {
         this.base = base;
         this.aggregations = aggregations;
         this.tableFields = tableFields;
+        this.modifiedAfterSearch = modifiedAfterSearch;
     }
 
     static fromJson(json: any): MARCQuery {

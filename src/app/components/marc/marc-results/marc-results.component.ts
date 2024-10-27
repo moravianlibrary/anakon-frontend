@@ -51,7 +51,27 @@ export class MarcResultsComponent implements AfterViewChecked {
     if (Array.isArray(fieldData) && subfieldCode) {
       return fieldData.map((item: any) => item?.[subfieldCode] || 'N/A');
     }
+
     if (fieldData) {
+      if (fieldType == 'cf') {
+
+        if (subfieldCode) {
+          let indexes = subfieldCode.split('-');
+          let indexFrom = Number(indexes[0]);
+          let indexTo = Number(indexes[1]);
+
+          if (!isNaN(indexFrom) && !isNaN(indexTo) && indexFrom <= indexTo) {
+            return [fieldData.slice(indexFrom, indexTo + 1)];
+          }
+
+          if (!isNaN(indexFrom)) {
+            return [fieldData.slice(indexFrom)];
+          }
+          return [fieldData];
+
+        }
+        return [fieldData]
+      }
       if (subfieldCode) {
         return [fieldData?.[subfieldCode]]
       }
@@ -73,15 +93,25 @@ export class MarcResultsComponent implements AfterViewChecked {
   }
 
   onTableControlFieldChange(value: any) {
-    const fieldCode = value.item.code;
-    if (value.subfield) {
-      const indexes = value.subfield.code.split('-');
-      const indexFrom = Number(indexes[0]).toString();
-    }
 
+    const fieldCode = value.item.code;
     const dataType = 'cf_';
 
-    const fullCode = dataType + fieldCode;
+    let fullCode = dataType + fieldCode;
+    if (value.subfield) {
+      let indexes = value.subfield.code.split('-');
+      let indexFrom = Number(indexes[0]);
+      let indexTo = Number(indexes[1]);
+
+      if (!isNaN(indexFrom) && !isNaN(indexTo) && indexFrom <= indexTo) {
+        fullCode = dataType + fieldCode + '.' + indexFrom.toString() + '-' + indexTo.toString();
+      }
+
+      else if (!isNaN(indexFrom)) {
+        fullCode = dataType + fieldCode + '.' + indexFrom.toString();
+      }
+    }
+
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
@@ -107,6 +137,10 @@ export class MarcResultsComponent implements AfterViewChecked {
 
 
   onSortClick(sortField: string) {
+    const fieldType = this.marcTranslateService.parseFieldType(sortField);
+    if (fieldType === 'cf' && (this.marcTranslateService.parseFullCode(sortField).subfieldCode)) {
+      return;
+    }
     if (this.marcSearchService.sortFieldFullCode === sortField) {
       if (this.marcSearchService.sortOrder === 'asc') {
         this.marcSearchService.sortOrder = 'desc';

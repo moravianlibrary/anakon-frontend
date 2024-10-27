@@ -6,17 +6,19 @@
             </span>
             <span class="text">Zpět na tabulku četností</span>
         </div>
-        <div *ngIf="marcSearchService.showAggResults || marcSearchService.showResults" class="right">
+        <div *ngIf="marcSearchService.showResults" class="right">
             <div class="btn secondary-color csv" (click)="downloadTableAsCSV()">
                 <span>Stáhnout CSV</span>
             </div>
             <app-structured-dropdown id="add-data-table-field" [title]="'+ datový sloupec'" [alignRight]="true"
-                [items]="marcSearchService.dataFieldValues" (selectionChange)="onTableDataFieldChange($event)"
-                [changeTitle]="false" [styleClass]="'primary-color-light'">
+                [items]="marcSearchService.dataFieldValues" [showDropdownDataInput]="true"
+                (selectionChange)="onTableDataFieldChange($event)" [changeTitle]="false"
+                [styleClass]="'primary-color-light'">
             </app-structured-dropdown>
             <app-structured-dropdown id="add-control-table-field" [title]="'+ kontrolní sloupec'" [alignRight]="true"
-                [items]="marcSearchService.controlFieldValues" (selectionChange)="onTableControlFieldChange($event)"
-                [changeTitle]="false" [styleClass]="'primary-color-light'" [titleFieldClickable]="true">
+                [items]="marcSearchService.controlFieldValues" [showDropdownControlInput]="true"
+                (selectionChange)="onTableControlFieldChange($event)" [changeTitle]="false"
+                [styleClass]="'primary-color-light'" [titleFieldClickable]="true">
             </app-structured-dropdown>
         </div>
 
@@ -67,7 +69,6 @@
                         *ngFor="let aggKey of marcSearchService.searchedAggKeys" (click)="onAggSortClick(aggKey)">
                         <span class="text">
                             {{marcTranslateService.getCombinedName(aggKey) }}
-
                         </span>
                         <span class="material-symbols-outlined" *ngIf="marcSearchService.sortAggField === aggKey ">
                             {{ marcSearchService.sortAggOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
@@ -103,6 +104,7 @@
             <thead>
                 <tr>
                     <th [class.sort]="marcSearchService.sortFieldFullCode === field"
+                        [class.unsortable]="marcTranslateService.parseFieldType(field) === 'cf' && (marcTranslateService.parseFullCode(field).subfieldCode)"
                         *ngFor="let field of marcSearchService.searchedQuery.tableFields" (click)="onSortClick(field)">
                         <span class="text">
                             {{ marcTranslateService.getCombinedName(field) }}

@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { MARCSearchDataField, MARCSearchSubfield } from '../../../../models/marc-search.model';
+import { MARCSearchControlField, MARCSearchDataField, MARCSearchSubfield } from '../../../../models/marc-search.model';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 
@@ -17,6 +17,8 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   @Input() alignRight: boolean = false;
   @Input() styleClass: string;
   @Input() titleFieldClickable: boolean = false;
+  @Input() showDropdownDataInput: boolean = false;
+  @Input() showDropdownControlInput: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
 
   @ViewChild('inputField') inputField: ElementRef;
@@ -26,6 +28,12 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   filteredItems: MARCSearchDataField[] = [];
   searchText: string = '';
   private subscription!: Subscription;
+
+  dataFieldInput: string = '';
+  dataSubfieldInput: string = '';
+  controlFieldInput: string = '';
+  controlIndexFromInput: string = '';
+  controlIndexToInput: string = '';
 
   constructor(
     private dropdownService: DropdownService,
@@ -58,7 +66,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
         this.inputField?.nativeElement.focus();
       }, 0);
     } else {
-      this.dropdownService.closeDropdown(this.id);
+      this.closeThisDropdown();
     }
   }
 
@@ -103,9 +111,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
       this.preTitle = item.name;
       this.title = '';
     }
-    this.dropdownService.closeDropdown(this.id);
-    this.searchText = '';
-    this.filteredItems = this.items;
+    this.closeThisDropdown();
   }
 
   selectSubfield(item: MARCSearchDataField, subfield: MARCSearchSubfield, event: Event) {
@@ -117,8 +123,36 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
       this.preTitle = item.name;
       this.title = subfield.name;
     }
+    this.closeThisDropdown();
+  }
+
+  onAddDataClicked(event: Event) {
+    event.stopPropagation();
+    const item = new MARCSearchDataField(this.dataFieldInput, '', []);
+    const subfield = new MARCSearchSubfield(this.dataSubfieldInput, '');
+    this.selectionChange.emit({ item, subfield });
+
+    this.closeThisDropdown();
+  }
+
+  onAddControlClicked(event: Event) {
+    event.stopPropagation();
+
+    const item = new MARCSearchControlField(this.controlFieldInput, '');
+    const subfield = new MARCSearchSubfield(this.controlIndexFromInput + '-' + this.controlIndexToInput, '');
+    this.selectionChange.emit({ item, subfield });
+
+    this.closeThisDropdown();
+  }
+
+  closeThisDropdown() {
     this.dropdownService.closeDropdown(this.id);
     this.searchText = '';
+    this.dataFieldInput = '';
+    this.dataSubfieldInput = '';
+    this.controlFieldInput = '';
+    this.controlIndexFromInput = '';
+    this.controlIndexToInput = '';
     this.filteredItems = this.items;
   }
 
@@ -127,7 +161,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     const clickedInside = this.elementRef.nativeElement.contains(event.target);
 
     if (!clickedInside && this.isOpen && !(event.target as HTMLElement).closest('.dropdown')) {
-      this.dropdownService.closeDropdown(this.id);
+      this.closeThisDropdown();
     }
   }
 
