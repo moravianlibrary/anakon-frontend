@@ -86,7 +86,7 @@ export class MARCTranslateService {
 
   getFieldName(fullCode: string): string {
     const { fieldCode } = this.parseFullCode(fullCode);
-    return this.marcData[fieldCode]?.field || fullCode;
+    return this.marcData[fieldCode]?.field || fieldCode || fullCode;
   }
 
   getSubfieldName(fullCode: string): string {
