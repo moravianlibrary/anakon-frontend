@@ -40,15 +40,14 @@
             <span class="material-symbols-outlined icon" (click)="onDeleteSearchClicked()">
                 refresh
             </span>
+
         </div>
 
         <div class="right">
-            <div class="right">
-                <app-marc-query-dropdown [id]="'saved-queries'" [styleClass]="'white-color'" id="savedQuery"
-                    [title]="'Uložené'" [items]="(marcSearchService.savedQueries$ | async) ?? []" [alignRight]="true"
-                    [showDefaultIcon]="true" (selectionChange)="onSavedQueryClicked($event)">
-                </app-marc-query-dropdown>
-            </div>
+            <app-marc-query-dropdown [id]="'saved-queries'" [styleClass]="'white-color'" id="savedQuery"
+                [title]="'Uložené'" [items]="(marcSearchService.savedQueries$ | async) ?? []" [alignRight]="true"
+                [showDefaultIcon]="true" (selectionChange)="onSavedQueryClicked($event)">
+            </app-marc-query-dropdown>
 
         </div>
     </div>

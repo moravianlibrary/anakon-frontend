@@ -1,0 +1,132 @@
+<div class="container">
+    <div *ngIf="showLoadingDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+
+                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
+                    close
+                </span>
+            </div>
+            <div class="dialog-title extra-margin">
+                <app-loader></app-loader>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="showArchiveConfirmationDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <span (click)="closeAnyDialog()" class="close material-icons">
+                    close
+                </span>
+            </div>
+            <div class="dialog-title">
+                <div class="title">Opravdu chcete smazat šablonu
+                    <span class="title-color">{{" " + selectedTemplate?.label}}
+                        <span class="title">?
+                        </span>
+                    </span>
+                </div>
+            </div>
+            <div class="dialog-btns">
+                <button class="btn white-color" (click)="closeAnyDialog()">
+                    Zrušit
+                </button>
+                <button class="btn warn-btn" (click)="deleteTemplate()">
+                    Smazat
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="info-container">
+        <div class="left">
+            <div class="search">
+                <label for="template-name-input" class="search-icon-label">
+                    <span class="material-symbols-outlined search-icon icon">search</span>
+                </label>
+                <input id="template-name-input" type="text" autocomplete="off" (input)="onTemplateSearchInputChange()"
+                    [(ngModel)]="templateSearchInputTerm" placeholder="Hledat">
+            </div>
+            <h2 *ngIf="templates.length === sortedTemplates.length" class="info-count">
+                {{ "Celkem " + templates.length + " šablon" }}
+            </h2>
+            <h2 *ngIf="templates.length !== sortedTemplates.length" class="info-count">
+                {{ "Zobrazeno " + sortedTemplates.length + " z " + templates.length }}
+            </h2>
+        </div>
+
+        <div class="right">
+            <div class="archived-menu">
+                <!-- <app-dropdown [id]="'activity-btn'" [styleClass]="'secondary-color'" [title]="filterArchived"
+                    [items]="filterArchivedOptions" [alignRight]="true">
+                </app-dropdown> -->
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table class="table">
+            <thead class="sticky-header">
+                <tr>
+                    <th (click)="changeSorting('name')" class="sortable">
+                        <span class="col-name">Název</span>
+                        <span *ngIf="sortingColumn === 'name'" class="material-symbols-outlined">
+                            {{sortingDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'}}
+                        </span>
+                    </th>
+                    <th (click)="changeSorting('created')" class="sortable">
+                        <span class="col-name">Vytvořeno</span>
+                        <span *ngIf="sortingColumn === 'created'" class="material-symbols-outlined">
+                            {{sortingDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'}}
+                        </span>
+                    </th>
+                    <th (click)="changeSorting('lastModified')" class="sortable">
+                        <span class="col-name">Naposledy změněno</span>
+                        <span *ngIf="sortingColumn === 'lastModified'" class="material-symbols-outlined">
+                            {{sortingDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'}}
+                        </span>
+                    </th>
+                    <th>
+                        <span></span>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let template of sortedTemplates">
+                    <td *ngIf="selectedTemplate && selectedTemplate.id === template.id; else defaultTD"
+                        class="data data-input clickable">
+                        <input type="text" [(ngModel)]="editingTemplateName">
+                        <div class="btn primary-color-light" (click)="changeTemplateNameClicked()">
+                            <span class="material-symbols-outlined">
+                                check
+                            </span>
+                        </div>
+                    </td>
+
+                    <ng-template #defaultTD>
+                        <td class="data clickable" (click)="editTemplateNameClicked(template)">
+                            <span [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
+                            <span class="material-symbols-outlined icon">
+                                edit
+                            </span>
+                        </td>
+                    </ng-template>
+                    <td>
+                        <span class="date">{{ template.created | date:'d.M.yyyy' }}</span>
+                        <span class="text-light">{{ template.created | date:'HH:mm:ss' }}</span>
+                    </td>
+                    <td>
+                        <span class="date">{{ template.lastModified | date:'d.M.yyyy' }}</span>
+                        <span class="text-light">{{ template.lastModified | date:'HH:mm:ss' }}</span>
+                    </td>
+                    <td>
+                        <div class="editable center warn" (click)="onDeleteTemplateClicked(template)">
+                            <span class="delete icon visible material-symbols-outlined">
+                                delete
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

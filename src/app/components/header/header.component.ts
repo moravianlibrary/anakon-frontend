@@ -11,6 +11,7 @@ export class HeaderComponent {
 
   dropdownMenuItems = [
     'Správa uživatelů',
+    'Správa šablon',
     'Odhlásit se'
   ];
 
@@ -20,6 +21,9 @@ export class HeaderComponent {
   menuItemClicked(item: string) {
     if (item === 'Správa uživatelů') {
       this.router.navigate(['/', 'users']);
+    }
+    else if (item === 'Správa šablon') {
+      this.router.navigate(['/', 'templates']);
     }
     else if (item === 'Odhlásit se') {
       this.logout();

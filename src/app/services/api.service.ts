@@ -158,6 +158,27 @@ export class ApiService {
     return this.http.post(this.apiAnakonUrl + `/user-queries`, body, { headers: headers });
   }
 
+  updateUserQuery(label: string, template: string, templateId: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+    });
+    const body = {
+      label: label,
+      query: template
+    };
+
+    return this.http.patch(this.apiAnakonUrl + `/user-queries/${templateId}`, body, { headers: headers });
+  }
+
+  deleteUserQuery(templateId: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+    });
+    return this.http.delete(this.apiAnakonUrl + `/user-queries/` + templateId, { headers: headers });
+  }
+
   getSavedQueries(): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',

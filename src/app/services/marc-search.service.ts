@@ -531,7 +531,11 @@ export class MarcSearchService {
       }
       ) : [],
       tableFields: [...query.tableFields],
-      modifiedAfterSearch: false
+      modifiedAfterSearch: false,
+      id: query.id,
+      created: query.created,
+      lastModified: query.lastModified,
+      label: query.label
     };
   }
 

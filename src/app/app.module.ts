@@ -21,6 +21,7 @@ import { LoaderComponent } from './components/shared/loader/loader.component';
 import { StructuredDropdownComponent } from './components/shared/dropdowns/structured-dropdown/structured-dropdown.component';
 import { MarcQueryDropdownComponent } from './components/shared/dropdowns/marc-query-dropdown/marc-query-dropdown.component';
 import { AddFieldDropdownComponent } from './components/shared/dropdowns/add-field-dropdown/add-field-dropdown.component';
+import { MarcTemplatesComponent } from './components/marc/marc-templates/marc-templates.component';
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
@@ -44,7 +45,8 @@ export function initializeApp(authService: AuthService) {
         LoaderComponent,
         StructuredDropdownComponent,
         MarcQueryDropdownComponent,
-        AddFieldDropdownComponent
+        AddFieldDropdownComponent,
+        MarcTemplatesComponent
     ],
     imports: [
         BrowserModule,
