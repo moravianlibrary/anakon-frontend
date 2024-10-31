@@ -1,8 +1,9 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { MARCQuery } from '../../../models/marc-query.model';
 import { ApiService } from '../../../services/api.service';
-import { catchError, of, tap } from 'rxjs';
+import { Subscription, catchError, of, switchMap, tap } from 'rxjs';
 import { MarcSearchService } from '../../../services/marc-search.service';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -11,6 +12,7 @@ import { MarcSearchService } from '../../../services/marc-search.service';
   styleUrl: './marc-templates.component.scss'
 })
 export class MarcTemplatesComponent implements OnInit {
+
 
   templates: MARCQuery[] = [];
   sortedTemplates: MARCQuery[] = [];
@@ -25,13 +27,15 @@ export class MarcTemplatesComponent implements OnInit {
 
   showArchiveConfirmationDialog: boolean = false;
   showLoadingDialog: boolean = false;
+  showChangeNameInput: boolean = false;
 
   // filterArchived: string = "Aktivní";
   // filterArchivedOptions = ["Archivovaní", "Aktivní", "Všichni"];
 
   constructor(
     private api: ApiService,
-    public marcSearchService: MarcSearchService) { }
+    public marcSearchService: MarcSearchService,
+    private router: Router) { }
 
   ngOnInit(): void {
     this.loadTemplates();
@@ -125,7 +129,8 @@ export class MarcTemplatesComponent implements OnInit {
 
   editTemplateNameClicked(template: MARCQuery) {
     this.selectedTemplate = this.marcSearchService.deepCopyQuery(template);
-    this.editingTemplateName = template.label;
+    this.editingTemplateName = this.selectedTemplate.label;
+    this.showChangeNameInput = true;
   }
 
   changeTemplateNameClicked() {
@@ -165,6 +170,7 @@ export class MarcTemplatesComponent implements OnInit {
     this.closeAnyDialog();
     this.selectedTemplate = this.marcSearchService.deepCopyQuery(template);
     this.showArchiveConfirmationDialog = true;
+
   }
 
   deleteTemplate() {
@@ -188,7 +194,14 @@ export class MarcTemplatesComponent implements OnInit {
         })
       ).subscribe();
     }
+  }
 
+  onOpenTemplateClicked(template: MARCQuery) {
+    this.router.navigate(['/', 'marc']).then(() => {
+      this.marcSearchService.getSavedQueries().subscribe(() => {
+        this.marcSearchService.onSavedQuerySelected(template.id);
+      });
+    });
   }
 
   private handleDeleteError(error: any): void {
@@ -289,7 +302,7 @@ export class MarcTemplatesComponent implements OnInit {
   handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
     if (!clickedElement.classList.contains('data') && !clickedElement.closest('.data')) {
-      this.selectedTemplate = undefined;
+      this.showChangeNameInput = false;
     }
   }
 

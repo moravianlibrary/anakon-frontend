@@ -88,11 +88,14 @@
                     <th>
                         <span></span>
                     </th>
+                    <th>
+                        <span></span>
+                    </th>
                 </tr>
             </thead>
             <tbody>
                 <tr *ngFor="let template of sortedTemplates">
-                    <td *ngIf="selectedTemplate && selectedTemplate.id === template.id; else defaultTD"
+                    <td *ngIf="showChangeNameInput && selectedTemplate && selectedTemplate.id === template.id; else defaultTD"
                         class="data data-input clickable">
                         <input type="text" [(ngModel)]="editingTemplateName">
                         <div class="btn primary-color-light" (click)="changeTemplateNameClicked()">
@@ -117,6 +120,13 @@
                     <td>
                         <span class="date">{{ template.lastModified | date:'d.M.yyyy' }}</span>
                         <span class="text-light">{{ template.lastModified | date:'HH:mm:ss' }}</span>
+                    </td>
+                    <td>
+                        <div class="editable center" (click)="onOpenTemplateClicked(template)">
+                            <span class="icon visible material-symbols-outlined">
+                                open_in_new
+                            </span>
+                        </div>
                     </td>
                     <td>
                         <div class="editable center warn" (click)="onDeleteTemplateClicked(template)">

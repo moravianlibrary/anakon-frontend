@@ -469,6 +469,11 @@ table {
     tbody tr {
         height: 41px;
         max-height: 41px;
+        // cursor: pointer;
+
+        // &:hover {
+        //     background-color: $background-color-50;
+        // }
     }
 }
 

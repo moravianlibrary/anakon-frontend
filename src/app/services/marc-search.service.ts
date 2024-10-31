@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { MARCSearchDataField, MARCSearchSubfield } from '../models/marc-search.model';
 import { MARCField, MARCQuery, MARCRule } from '../models/marc-query.model';
 import { ApiService } from './api.service';
@@ -41,7 +41,9 @@ export class MarcSearchService {
 
   private savedQueriesSubject = new BehaviorSubject<MARCQuery[]>([]);
   public savedQueries$: Observable<MARCQuery[]> = this.savedQueriesSubject.asObservable();
+  savedQuerySelected = new EventEmitter<any>();
   private queriesLoaded = false;
+
 
   query: MARCQuery = {
     id: 'new-query',
@@ -136,6 +138,30 @@ export class MarcSearchService {
     this.generateControlFieldValues();
     this.query.tableFields = this.tableFieldFullCodes;
     this.searchedQuery.tableFields = this.tableFieldFullCodes;
+    this.getSavedQueries();
+  }
+
+  resetData(): void {
+    this.query = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      base: 'MZK03',
+      aggregations: [],
+      tableFields: this.tableFieldFullCodes,
+      modifiedAfterSearch: false
+    };
+    this.results = [];
+    this.aggResults = [];
+    this.showResults = false;
+    this.showAggResults = false;
+    this.showBackToAggResults = false;
+    this.searchAgg = false;
+    this.isLoading = false;
+    this.page = 1;
   }
 
   get savedQueries(): MARCQuery[] {
@@ -199,13 +225,25 @@ export class MarcSearchService {
   }
 
 
-  getSavedQueries() {
-    this.api.getSavedQueries().subscribe((response: any) => {
-      const queries = MARCQuery.fromJsonArray(response);
-      this.savedQueriesSubject.next(queries);
-    });
+  getSavedQueries(): Observable<MARCQuery[]> {
+    return this.api.getSavedQueries().pipe(
+      tap((response: any) => {
+        const queries = MARCQuery.fromJsonArray(response);
+        this.savedQueriesSubject.next(queries);
+      })
+    );
   }
 
+  onSavedQuerySelected(queryId: any) {
+    const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
+
+    if (selectedQuery) {
+      const deepCopiedQuery = this.deepCopyQuery(selectedQuery);
+      this.savedQuerySelected.emit(deepCopiedQuery);
+    } else {
+      alert('Dotaz nebyl nalezen.');
+    }
+  }
 
   clearSavedQueries() {
     this.queriesLoaded = false;
@@ -530,7 +568,7 @@ export class MarcSearchService {
         return newAgg;
       }
       ) : [],
-      tableFields: [...query.tableFields],
+      tableFields: query.tableFields ? [...query.tableFields] : [],
       modifiedAfterSearch: false,
       id: query.id,
       created: query.created,
