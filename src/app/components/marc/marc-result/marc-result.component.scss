@@ -19,72 +19,67 @@
     .marc-modal-content {
         display: flex;
         flex-direction: column;
-        padding: $gap-2;
-        overflow-y: auto;
         height: 100%;
+    }
 
-        .marc-modal-top {
-            position: relative;
-            margin-bottom: $gap-2;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: center;
+    .marc-modal-top {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: white;
+        padding: $gap-1;
+        margin-bottom: $gap-1;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
 
-            .close-btn {
-                position: absolute;
-                top: 0;
-                left: 0;
-                cursor: pointer;
+        .close-btn {
+            position: absolute;
+            top: $gap-2;
+            left: $gap-2;
+            cursor: pointer;
+
+            .material-symbols-outlined {
+                height: $font-size-800;
+                width: $font-size-800;
+                font-size: $font-size-800;
             }
+        }
 
+        .id-title {
+            font-size: $font-size-200;
+            font-weight: 400;
+            display: flex;
+            justify-content: center;
+            gap: $gap-1;
 
-            .view-navigation {
-                display: flex;
-                flex-direction: row;
-                align-items: center;
-                justify-content: center;
-                user-select: none;
+            .copy {
+                color: $text-color-200;
+                cursor: pointer;
 
-
-                button {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
+                &:hover {
                     color: $text-color-400;
 
-                    &.active {
-                        color: $text-color-800;
-                        cursor: pointer;
-
-                        :hover {
-                            color: $text-color-1000;
-                        }
-                    }
                 }
             }
         }
     }
 
-    .id-title {
-        font-size: $font-size-400;
-        font-weight: 400;
-
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-
-    }
-
     .view-switcher {
+        position: sticky;
+        top: 48px;
+        z-index: 1;
+        background-color: white;
         margin-bottom: $gap-2;
         display: flex;
-        flex-direction: row;
         gap: $gap-2;
         border-bottom: 1px solid $primary-color-200;
+        margin: $gap-2;
+        padding: 0 $gap-1;
 
         .switch-btn {
-            padding: $gap;
+            padding-bottom: $gap;
             cursor: pointer;
 
             &.active {
@@ -93,10 +88,10 @@
         }
     }
 
-
     .view-content {
-        width: 100%;
+        flex-grow: 1;
         overflow-y: auto;
+        padding: $gap-2;
 
         pre {
             white-space: pre-wrap;
@@ -156,6 +151,40 @@
 
                 strong {
                     margin-right: $gap-1;
+                }
+            }
+        }
+    }
+
+    .view-navigation {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: $gap-2;
+        border-top: 1px solid $primary-color-200;
+
+        button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: $text-color-400;
+
+            .material-symbols-outlined {
+                height: $font-size-800;
+                width: $font-size-800;
+                font-size: $font-size-800;
+            }
+
+            &.active {
+                color: $text-color-800;
+                cursor: pointer;
+
+                :hover {
+                    color: $text-color-1000;
                 }
             }
         }

@@ -12,6 +12,9 @@ export class MarcResultComponent implements OnChanges {
   currentView: 'json' | 'marc' | 'html' = 'html';
   isVisible: boolean = false;
 
+  snackBarVisible: boolean = false;
+  snackBarMessage = '';
+
   @Input() result: any;
   @Input() index: number;
   @Input() resultsCount: number;
@@ -70,6 +73,31 @@ export class MarcResultComponent implements OnChanges {
   getVufindLink() {
     return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
   }
+
+  copyResultId(id: string) {
+    if (id) {
+      navigator.clipboard.writeText(id).then(
+        () => {
+          this.snackBarVisible = true;
+          this.snackBarMessage = 'Zkopírováno: ' + id;
+          setTimeout(() => {
+            this.snackBarVisible = false;
+            this.snackBarMessage = '';
+          }, 2000);
+        },
+        (err) => {
+          this.snackBarVisible = true;
+          this.snackBarMessage = 'Nepodařilo se: ' + err;
+        }
+      );
+    }
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
+  }
+
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {

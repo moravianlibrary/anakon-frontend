@@ -279,6 +279,10 @@
                 font-weight: bold;
             }
 
+            .link {
+                padding: $gap-1;
+            }
+
             span {
                 display: block;
                 text-overflow: ellipsis;

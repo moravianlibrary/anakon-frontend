@@ -28,6 +28,7 @@ export class MarcSearchService {
   sortAggOrder: 'asc' | 'desc' | undefined = 'desc';
   aggKeys: string[] = [];
   currentAggResultIndex: number = 0;
+  currentAggResultRow: AggregationTableData;
   aggRowCount: number = 0;
   searchInAggValues: string[] = [];
 
@@ -204,7 +205,7 @@ export class MarcSearchService {
         tap(() => {
         }));
     }
-    return this.search(false).pipe(
+    return this.searchInAgg(this.currentAggResultRow, this.currentAggResultIndex).pipe(
       tap(() => {
       }));
   }
@@ -469,8 +470,6 @@ export class MarcSearchService {
   //   );
   // }
 
-
-
   searchInAgg(row: AggregationTableData, index: number): Observable<any> {
     this.showResults = false;
     this.showAggResults = false;
@@ -531,6 +530,7 @@ export class MarcSearchService {
     return this.api.search(requestQuery, '_count', this.sortOrder, false, this.itemsPerPage, this.searchFrom(), aggRules).pipe(
       tap(response => {
         this.currentAggResultIndex = index;
+        this.currentAggResultRow = row;
         this.results = response.hits.hits;
         this.resultsCount = response.hits.total.value;
         this.showResults = true;

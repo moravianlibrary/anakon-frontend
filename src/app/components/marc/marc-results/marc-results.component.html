@@ -121,7 +121,7 @@
             <tbody>
                 <tr class="table-row"
                     [class.active]="marcSearchService.getCurrentIndex() === (i + marcSearchService.searchFrom()) && modalOpen"
-                    *ngFor="let result of marcSearchService.results; let i = index" (click)="openMarcModal(i)">
+                    *ngFor="let result of marcSearchService.results; let i = index" (click)="openMarcModal(i, $event)">
 
                     <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                         <span *ngIf="field !== 'df_856.u'" #textElement

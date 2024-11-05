@@ -9,7 +9,10 @@ import { AuthService } from './auth.service';
 })
 export class ApiService {
 
+  apiMarcUrl = 'https://es8.trinera.cloud/anakon_test_4';
   apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
+
+  // apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_4';
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
@@ -139,7 +142,7 @@ export class ApiService {
   search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, size: number, from: number, aggRules: MARCRule[] = []): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
 
     const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, searchAgg, size, from, aggRules);
@@ -149,7 +152,7 @@ export class ApiService {
   saveQuery(label: string, query: string): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
     const body = {
       label: label,
@@ -161,7 +164,7 @@ export class ApiService {
   updateUserQuery(label: string, template: string, templateId: string): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
     const body = {
       label: label,
@@ -174,7 +177,7 @@ export class ApiService {
   deleteUserQuery(templateId: string): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
     return this.http.delete(this.apiAnakonUrl + `/user-queries/` + templateId, { headers: headers });
   }
@@ -182,7 +185,7 @@ export class ApiService {
   getSavedQueries(): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
     return this.http.get(this.apiAnakonUrl + `/user-queries`, { headers: headers });
   }
@@ -244,5 +247,10 @@ export class ApiService {
     }
 
     return condition;
+  }
+
+  getAuth(): string {
+    // return btoa('anakon_read_only:ieki5eiQuomee');
+    return btoa(this.auth.getCredentials());
   }
 }

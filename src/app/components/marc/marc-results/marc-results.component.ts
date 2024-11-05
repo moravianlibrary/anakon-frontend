@@ -34,7 +34,12 @@ export class MarcResultsComponent implements AfterViewChecked {
   ngAfterViewChecked(): void {
     this.cdRef.detectChanges();
   }
-  openMarcModal(index: number) {
+
+  openMarcModal(index: number, event: any) {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'A') {
+      return;
+    }
     this.marcResultComponent.openModal(index + this.marcSearchService.searchFrom());
     this.modalOpen = true;
   }
@@ -132,6 +137,9 @@ export class MarcResultsComponent implements AfterViewChecked {
   changeItemsPerPageClicked(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
     this.marcSearchService.itemsPerPage = count;
+    if (this.marcSearchService.showBackToAggResults) {
+      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
+    }
     this.marcSearchService.search(false).subscribe(() => { });
   }
 
@@ -187,8 +195,8 @@ export class MarcResultsComponent implements AfterViewChecked {
   }
 
   onAggRowClick(row: AggregationTableData, index: number) {
+    this.marcSearchService.page = 1;
     this.marcSearchService.searchInAgg(row, index).subscribe(() => {
-
     });
   }
 

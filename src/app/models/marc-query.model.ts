@@ -1,3 +1,85 @@
+export class MARCQuery {
+    id: string;
+    created: string;
+    lastModified: string;
+    label: string;
+    groups: MARCGroup[];
+    operator: 'AND' | 'OR' | undefined;
+    base: string;
+    aggregations: MARCField[];
+    tableFields: string[];
+    modifiedAfterSearch: boolean;
+
+    constructor(
+        id: string,
+        created: string,
+        lastModified: string,
+        label: string,
+        groups: MARCGroup[],
+        operator: 'AND' | 'OR' | undefined,
+        base: string,
+        aggregations: MARCField[],
+        tableFields: string[],
+        modifiedAfterSearch: boolean = false
+    ) {
+        this.id = id;
+        this.created = created;
+        this.lastModified = lastModified;
+        this.label = label;
+        this.groups = groups;
+        this.operator = operator;
+        this.base = base;
+        this.aggregations = aggregations;
+        this.tableFields = tableFields;
+        this.modifiedAfterSearch = modifiedAfterSearch;
+    }
+
+    static fromJson(json: any): MARCQuery {
+        const parsedQuery = JSON.parse(json?.query);
+        const groups = MARCGroup.fromJsonArray(parsedQuery?.query?.groups);
+        const aggregations = parsedQuery?.query?.aggregations
+            ? parsedQuery.query.aggregations.map((aggregation: any) => MARCField.fromJson(aggregation))
+            : [];
+        const tableFields = parsedQuery?.query?.tableFields;
+        return new MARCQuery(
+            json.id,
+            json.created,
+            json.last_modified,
+            json.label,
+            groups,
+            parsedQuery.query.operator,
+            parsedQuery.query.base,
+            aggregations,
+            tableFields
+        );
+    }
+
+    static fromJsonArray(jsonArray: any[]): MARCQuery[] {
+        return jsonArray.map((jsonItem: any) => MARCQuery.fromJson(jsonItem));
+    }
+}
+
+export class MARCGroup {
+    id: string;
+    rules: MARCRule[];
+    operator: 'AND' | 'OR' | undefined;
+
+    constructor(id: string, rules: MARCRule[], operator: 'AND' | 'OR' | undefined) {
+        this.id = id;
+        this.rules = rules;
+        this.operator = operator;
+    }
+
+    static fromJson(json: any): MARCGroup {
+        const rules = json.rules.map((rule: any) => MARCRule.fromJson(rule));
+        return new MARCGroup(json.id, rules, json.operator);
+    }
+
+    static fromJsonArray(jsonArray: any[]): MARCGroup[] {
+        return jsonArray.map((groupJson: any) => MARCGroup.fromJson(groupJson));
+    }
+}
+
 export class MARCRule {
     id: string;
     quantifier: string;
@@ -87,84 +169,6 @@ export class MARCField {
     }
 }
 
-export class MARCGroup {
-    id: string;
-    rules: MARCRule[];
-    operator: 'AND' | 'OR' | undefined;
 
-    constructor(id: string, rules: MARCRule[], operator: 'AND' | 'OR' | undefined) {
-        this.id = id;
-        this.rules = rules;
-        this.operator = operator;
-    }
 
-    static fromJson(json: any): MARCGroup {
-        const rules = json.rules.map((rule: any) => MARCRule.fromJson(rule));
-        return new MARCGroup(json.id, rules, json.operator);
-    }
 
-    static fromJsonArray(jsonArray: any[]): MARCGroup[] {
-        return jsonArray.map((groupJson: any) => MARCGroup.fromJson(groupJson));
-    }
-}
-
-export class MARCQuery {
-    id: string;
-    created: string;
-    lastModified: string;
-    label: string;
-    groups: MARCGroup[];
-    operator: 'AND' | 'OR' | undefined;
-    base: string;
-    aggregations: MARCField[];
-    tableFields: string[];
-    modifiedAfterSearch: boolean;
-
-    constructor(
-        id: string,
-        created: string,
-        lastModified: string,
-        label: string,
-        groups: MARCGroup[],
-        operator: 'AND' | 'OR' | undefined,
-        base: string,
-        aggregations: MARCField[],
-        tableFields: string[],
-        modifiedAfterSearch: boolean = false
-    ) {
-        this.id = id;
-        this.created = created;
-        this.lastModified = lastModified;
-        this.label = label;
-        this.groups = groups;
-        this.operator = operator;
-        this.base = base;
-        this.aggregations = aggregations;
-        this.tableFields = tableFields;
-        this.modifiedAfterSearch = modifiedAfterSearch;
-    }
-
-    static fromJson(json: any): MARCQuery {
-        const parsedQuery = JSON.parse(json?.query);
-        const groups = MARCGroup.fromJsonArray(parsedQuery?.query?.groups);
-        const aggregations = parsedQuery?.query?.aggregations
-            ? parsedQuery.query.aggregations.map((aggregation: any) => MARCField.fromJson(aggregation))
-            : [];
-        const tableFields = parsedQuery?.query?.tableFields;
-        return new MARCQuery(
-            json.id,
-            json.created,
-            json.last_modified,
-            json.label,
-            groups,
-            parsedQuery.query.operator,
-            parsedQuery.query.base,
-            aggregations,
-            tableFields
-        );
-    }
-
-    static fromJsonArray(jsonArray: any[]): MARCQuery[] {
-        return jsonArray.map((jsonItem: any) => MARCQuery.fromJson(jsonItem));
-    }
-}

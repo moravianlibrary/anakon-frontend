@@ -3,7 +3,7 @@ import { MARCField, MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { ApiService } from '../../../services/api.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
-import { MARCSearchDataField } from '../../../models/marc-search.model';
+import { MARCSearchControlField, MARCSearchDataField } from '../../../models/marc-search.model';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -241,8 +241,8 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     if (aggregation) {
       aggregation.fieldCode = value.item.code;
       aggregation.subfieldCode = value.subfield.code;
-      const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
-      aggregation.fullCode = dataType + value.item.code + '.' + value.subfield.code;
+      const dataType = value.type;
+      aggregation.fullCode = dataType + '_' + value.item.code + '.' + value.subfield.code;
       aggregation.userSelected = true;
     }
     if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
@@ -281,6 +281,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
   onSearchClick() {
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
+    this.marcSearchService.page = 1;
     this.marcSearchService.search().subscribe(() => { });
   }
 
