@@ -9,7 +9,6 @@ import { AuthService } from './auth.service';
 })
 export class ApiService {
 
-  apiMarcUrl = 'https://es8.trinera.cloud/anakon_test_4';
   apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
 
   // apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_4';

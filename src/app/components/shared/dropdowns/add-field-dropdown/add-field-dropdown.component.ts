@@ -1,7 +1,6 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
-import { MARCSearchDataField, MARCSearchSubfield } from '../../../../models/marc-search.model';
 
 @Component({
   selector: 'app-add-field-dropdown',
@@ -23,6 +22,7 @@ export class AddFieldDropdownComponent implements OnInit, OnDestroy {
   isOpen: boolean = false;
   isHovered: boolean = false;
   private subscription!: Subscription;
+  activeIndex: number = 0;
 
   constructor(
     private dropdownService: DropdownService,
@@ -38,7 +38,10 @@ export class AddFieldDropdownComponent implements OnInit, OnDestroy {
     event.stopPropagation();
 
     this.selectionChange.emit(item);
-    this.dropdownService.closeDropdown(this.id);
+    setTimeout(() => {
+      this.dropdownService.closeDropdown(this.id);
+      this.activeIndex = 0;
+    }, 0);
   }
 
   @HostListener('document:click', ['$event'])
@@ -53,8 +56,17 @@ export class AddFieldDropdownComponent implements OnInit, OnDestroy {
   @HostListener('mouseenter', ['$event'])
   onMouseEnter(event: Event) {
     if (this.openOnHover) {
-      this.isOpen = true;
+      this.dropdownService.openDropdown(this.id);
       this.isHovered = true;
+
+      (event.target as HTMLElement).blur();
+
+      setTimeout(() => {
+        const dropdownItems = this.elementRef.nativeElement.querySelectorAll('.item');
+        if (dropdownItems.length > 0) {
+          this.activeIndex = 0;
+        }
+      }, 0);
     }
   }
 
@@ -64,30 +76,42 @@ export class AddFieldDropdownComponent implements OnInit, OnDestroy {
       this.isHovered = false;
       setTimeout(() => {
         if (!this.isHovered) {
-          this.isOpen = false;
+          this.dropdownService.closeDropdown(this.id);
         }
       }, 0);
     }
   }
 
-  @HostListener('document:mouseenter', ['$event'])
-  onDropdownMouseEnter(event: Event) {
-    const hoveredInside = this.elementRef.nativeElement.contains(event.target);
-    if (hoveredInside) {
-      this.isHovered = true;
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if (this.isOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === 'ArrowDown') {
+        this.moveDown();
+        event.preventDefault();
+      } else if (event.key === 'ArrowUp') {
+        this.moveUp();
+        event.preventDefault();
+      } else if (event.key === 'Enter' && this.activeIndex > -1) {
+        this.selectItem(this.items[this.activeIndex], event);
+      }
     }
   }
 
-  @HostListener('document:mouseleave', ['$event'])
-  onDropdownMouseLeave(event: Event) {
-    const leftInside = this.elementRef.nativeElement.contains(event.target);
-    if (leftInside) {
-      this.isHovered = false;
-      setTimeout(() => {
-        if (!this.isHovered) {
-          this.isOpen = false;
-        }
-      }, 0);
+  private moveDown() {
+    if (this.activeIndex < this.items.length - 1) {
+      this.activeIndex++;
+    } else {
+      this.activeIndex = 0;
+    }
+  }
+
+  private moveUp() {
+    if (this.activeIndex > 0) {
+      this.activeIndex--;
+    } else {
+      this.activeIndex = this.items.length - 1;
     }
   }
 

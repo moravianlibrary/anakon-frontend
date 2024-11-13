@@ -49,6 +49,11 @@
                 &:hover {
                     background-color: $background-color-50;
                 }
+
+                &.active {
+                    background-color: $background-color-50;
+                }
+
             }
 
             .field.left-align {

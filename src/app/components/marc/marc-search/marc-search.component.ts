@@ -3,8 +3,9 @@ import { MARCField, MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { ApiService } from '../../../services/api.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
-import { MARCSearchControlField, MARCSearchDataField } from '../../../models/marc-search.model';
 import { Subscription } from 'rxjs';
+import { LocalStorage } from '../../../utils/local-storage.service';
+import { DropdownService } from '../../../services/dropdown.service';
 
 @Component({
   selector: 'app-marc-search',
@@ -35,7 +36,8 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
-    private api: ApiService) {
+    private api: ApiService,
+    private dropdownService: DropdownService) {
   }
 
   ngOnInit(): void {
@@ -50,6 +52,8 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     this.savedQuerySubscription = this.marcSearchService.savedQuerySelected.subscribe(
       (query) => this.processSelectedQuery(query)
     );
+
+    this.searchByFieldNumber = LocalStorage.getBoolProperty('searchByFieldNumber');
   }
 
   private generateFieldUniqueId(): string {
@@ -69,6 +73,8 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
 
   toggleSearchByFieldNumber() {
     this.searchByFieldNumber = !this.searchByFieldNumber;
+    LocalStorage.setBoolProperty('searchByFieldNumber', this.searchByFieldNumber);
+
 
     if (this.searchByFieldNumber && this.marcSearchService.query.aggregations.length === this.maxAggCount && this.marcSearchService.query.aggregations.every((agg) => agg.userSelected === true)) {
       this.showAddAggByNumberBtn = false;
@@ -603,17 +609,16 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
+    this.dropdownService.isAnyDropdownOpen()
     if (this.showSaveQueryDialog) {
       this.saveQuery()
     }
-    else {
+    else if (!this.dropdownService.isAnyDropdownOpen()) {
       this.onSearchClick();
-
     }
   }
 
   ngOnDestroy(): void {
     this.savedQuerySubscription.unsubscribe();
   }
-
 }
