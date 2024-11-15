@@ -133,6 +133,9 @@ export class DropdownComponent implements OnInit, OnDestroy {
   }
 
   private getActiveItems() {
+    if (!this.dualColumns) {
+      return this.items;
+    }
     return this.dualColumns && this.activeColumn === 'negative'
       ? this.negativeItems
       : this.positiveItems;

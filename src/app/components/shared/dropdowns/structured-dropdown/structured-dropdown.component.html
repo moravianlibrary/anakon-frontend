@@ -1,7 +1,6 @@
 <div class="dropdown">
     <input #inputField class="input" *ngIf="isOpen" type="text" [(ngModel)]="searchText" (input)="filterItems()"
-        placeholder="{{ preTitle + ' '  + title}}" />
-
+        placeholder="{{ preTitle + ' ' + title }}" />
 
     <button [ngClass]="styleClass" (click)="toggleDropdown($event)" *ngIf="!isOpen" class="btn">
         <span *ngIf="preTitle !== ''" class="pretitle">{{ preTitle }}</span>
@@ -9,47 +8,24 @@
     </button>
 
     <div class="dropdown-menu" *ngIf="isOpen">
-        <ul class="list wide" [class.align-right]="alignRight">
-            <li class="item input-line" *ngIf="showDropdownDataInput">
-                <input class="input" type="text" [(ngModel)]="dataFieldInput">
-                <span>$</span>
-                <input class="input" type="text" [(ngModel)]="dataSubfieldInput">
-                <div class="btn primary-color-light" (click)="onAddDataClicked($event)">
-                    <span class="material-symbols-outlined">
-                        check
-                    </span>
-                </div>
-            </li>
-            <li class="item input-line" *ngIf="showDropdownControlInput">
-                <input class="input" type="text" [(ngModel)]="controlFieldInput">
-                <span>na pozici od</span>
-                <input class="input" type="text" [(ngModel)]="controlIndexFromInput">
-                <span>do</span>
-                <input class="input" type="text" [(ngModel)]="controlIndexToInput">
-                <div class="btn primary-color-light" (click)="onAddControlClicked($event)">
-                    <span class="material-symbols-outlined">
-                        check
-                    </span>
-                </div>
-            </li>
-            <li class="item" *ngFor="let item of filteredItems">
-                <div class="field title-field" (click)="selectItem(item, $event)" [class.active]="titleFieldClickable">
-                    <span [innerHTML]="(item.name ? item.name : '') | highlight: searchText"></span>
-                    <span [innerHTML]="(item.code ? item.code : '') | highlight: searchText " *ngIf="item.code"
-                        class="code"></span>
+        <ul class="list wide field-list">
+            <li class="item" #fieldItem *ngFor="let item of filteredItems; let i = index" tabindex="0"
+                [class.active]="i === activeFieldIndex">
+                <div class="field title-field" [class.clickable]="titleFieldClickable"
+                    (click)="titleFieldClickable && selectItem(item, $event)">
+                    <span [innerHTML]="item.name | highlight: searchText"></span>
+                    <span [innerHTML]="item.code | highlight: searchText" class="code"></span>
                 </div>
 
-                <ul *ngIf="item.subfields">
-                    <li *ngFor="let subfield of item.subfields">
-                        <div class="hover-item field padding-left" (click)="selectSubfield(item, subfield, $event)">
-                            <span [innerHTML]="subfield.name | highlight: searchText"></span>
-                            <span [innerHTML]="(subfield.code ? subfield.code : '') | highlight: searchText"
-                                class="code"></span>
-                        </div>
+                <ul class="subfield-list" *ngIf="item.subfields">
+                    <li #subfieldItem class="item hover-item" *ngFor="let subfield of item.subfields; let j = index"
+                        tabindex="0" [class.active]="i === activeFieldIndex && j === activeSubfieldIndex"
+                        (click)="selectSubfield(item, subfield, $event)">
+                        <span [innerHTML]="subfield.name | highlight: searchText"></span>
+                        <span [innerHTML]="subfield.code | highlight: searchText" class="code"></span>
                     </li>
                 </ul>
             </li>
         </ul>
-
     </div>
 </div>

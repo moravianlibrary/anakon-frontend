@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
 import { MARCSearchControlField, MARCSearchDataField, MARCSearchSubfield } from '../../../../models/marc-search.model';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
@@ -24,10 +24,15 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   @ViewChild('inputField') inputField: ElementRef;
   @ViewChild('dropdownBtn') dropdownBtn: ElementRef;
 
+  @ViewChildren('fieldItem') fieldItems!: QueryList<ElementRef>;
+  @ViewChildren('subfieldItem') subfieldItems!: QueryList<ElementRef>;
+
   isOpen: boolean = false;
   filteredItems: MARCSearchDataField[] = [];
   searchText: string = '';
   private subscription!: Subscription;
+  activeFieldIndex: number = -1;
+  activeSubfieldIndex: number = -1;
 
   dataFieldInput: string = '';
   dataSubfieldInput: string = '';
@@ -45,6 +50,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
       if (this.isOpen) {
         this.searchText = '';
         this.filterItems();
+        this.resetActiveIndexes();
       }
     });
     this.filteredItems = this.items;
@@ -61,7 +67,6 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
 
     if (!this.isOpen) {
       this.dropdownService.openDropdown(this.id);
-
       setTimeout(() => {
         this.inputField?.nativeElement.focus();
       }, 0);
@@ -154,7 +159,14 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     this.controlIndexFromInput = '';
     this.controlIndexToInput = '';
     this.filteredItems = this.items;
+    this.resetActiveIndexes();
   }
+
+  private resetActiveIndexes() {
+    this.activeFieldIndex = -1;
+    this.activeSubfieldIndex = -1;
+  }
+
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
@@ -164,6 +176,158 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
       this.closeThisDropdown();
     }
   }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if (this.isOpen) {
+      if (event.key === 'ArrowDown') {
+        this.moveDown();
+      } else if (event.key === 'ArrowUp') {
+        this.moveUp();
+      } else if (event.key === 'Enter') {
+        this.selectActiveItem(event);
+      }
+    }
+  }
+
+  private moveDown() {
+    if (this.titleFieldClickable) {
+      if (this.activeFieldIndex === -1) {
+        // Start navigation
+        this.activeFieldIndex = 0;
+        this.activeSubfieldIndex = -1;
+      } else if (this.activeSubfieldIndex < this.filteredItems[this.activeFieldIndex].subfields.length - 1) {
+        // Move within current field's subfields
+        this.activeSubfieldIndex++;
+      } else {
+        // Move to the next field, even if it has no subfields
+        this.activeFieldIndex = (this.activeFieldIndex + 1) % this.filteredItems.length;
+        this.activeSubfieldIndex = -1;
+      }
+    } else {
+      let attempts = 0; // Prevent infinite loop if no fields with subfields exist.
+      const maxAttempts = this.filteredItems.length;
+
+      do {
+        if (this.activeFieldIndex === -1) {
+          // Start navigation
+          this.activeFieldIndex = 0;
+          this.activeSubfieldIndex = 0;
+        } else if (this.activeSubfieldIndex < this.filteredItems[this.activeFieldIndex].subfields.length - 1) {
+          // Move within current field's subfields
+          this.activeSubfieldIndex++;
+          break;
+        } else {
+          // Move to the next field with subfields
+          this.activeFieldIndex = (this.activeFieldIndex + 1) % this.filteredItems.length;
+          this.activeSubfieldIndex = 0;
+        }
+        attempts++;
+      } while (
+        this.filteredItems[this.activeFieldIndex].subfields.length === 0 &&
+        attempts < maxAttempts
+      );
+    }
+
+    this.scrollToActiveItem();
+  }
+
+
+
+
+
+  private moveUp() {
+    if (this.titleFieldClickable) {
+      if (this.activeSubfieldIndex === -1) {
+        // Pokud nejsme v žádném subfieldu, posuňme se na předchozí field
+        if (this.activeFieldIndex === 0) {
+          this.activeFieldIndex = this.filteredItems.length - 1;
+        } else {
+          this.activeFieldIndex--;
+        }
+        this.activeSubfieldIndex = this.filteredItems[this.activeFieldIndex].subfields.length - 1;
+      } else if (this.activeSubfieldIndex > 0) {
+        // Pokud jsme v subfieldu, posuňme se na předchozí subfield
+        this.activeSubfieldIndex--;
+      } else {
+        // Pokud jsme na prvním subfieldu, přesuňme se na předchozí field
+        if (this.activeFieldIndex === 0) {
+          this.activeFieldIndex = this.filteredItems.length - 1;
+        } else {
+          this.activeFieldIndex--;
+        }
+        this.activeSubfieldIndex = -1; // Vracíme se na samotný field
+      }
+    } else {
+      let attempts = 0; // Prevence nekonečného cyklu, pokud neexistují žádné subfields
+      const maxAttempts = this.filteredItems.length;
+
+      do {
+        if (this.activeFieldIndex === -1) {
+          // Začněme od posledního fieldu
+          this.activeFieldIndex = this.filteredItems.length - 1;
+          this.activeSubfieldIndex = this.filteredItems[this.activeFieldIndex].subfields.length - 1;
+        } else if (this.activeSubfieldIndex > 0) {
+          // Pohyb mezi subfields v aktuálním poli
+          this.activeSubfieldIndex--;
+          break;
+        } else {
+          // Přesun na předchozí field
+          this.activeFieldIndex = (this.activeFieldIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
+          this.activeSubfieldIndex = this.filteredItems[this.activeFieldIndex].subfields.length - 1;
+        }
+        attempts++;
+      } while (
+        this.filteredItems[this.activeFieldIndex].subfields.length === 0 &&
+        attempts < maxAttempts
+      );
+    }
+
+    this.scrollToActiveItem();
+  }
+
+
+
+
+
+
+
+  private selectActiveItem(event: Event) {
+    if (this.activeFieldIndex >= 0) {
+      const activeField = this.filteredItems[this.activeFieldIndex];
+      if (this.activeSubfieldIndex === -1) {
+        this.selectItem(activeField, event);
+      } else {
+        const activeSubfield = activeField.subfields[this.activeSubfieldIndex];
+        this.selectSubfield(activeField, activeSubfield, event);
+      }
+    }
+  }
+
+  private scrollToActiveItem() {
+    if (this.activeFieldIndex !== -1 && this.activeSubfieldIndex === -1) {
+      const activeField = this.fieldItems.toArray()[this.activeFieldIndex];
+      if (activeField) {
+        activeField.nativeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      }
+    } else if (this.activeFieldIndex !== -1 && this.activeSubfieldIndex !== -1) {
+      const activeField = this.fieldItems.toArray()[this.activeFieldIndex];
+      if (activeField) {
+        const subfieldList = activeField.nativeElement.querySelectorAll('.subfield-list .item');
+        const activeSubfield = subfieldList[this.activeSubfieldIndex];
+        if (activeSubfield) {
+          activeSubfield.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+          });
+        }
+      }
+    }
+  }
+
 
   ngOnDestroy() {
     if (this.subscription) {

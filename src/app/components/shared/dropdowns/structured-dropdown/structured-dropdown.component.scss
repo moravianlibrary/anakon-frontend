@@ -86,6 +86,11 @@
                 }
             }
 
+            &.field-list .item.active .title-field.clickable {
+                background-color: $primary-color-300;
+
+            }
+
             .title-field {
                 font-weight: 500;
                 padding: $gap-1 $gap-2;
@@ -103,7 +108,7 @@
                     gap: $gap-4;
                 }
 
-                &.active {
+                &.clickable {
                     cursor: pointer;
 
                     &:hover {
@@ -146,6 +151,22 @@
             }
 
         }
+    }
+}
+
+
+
+.subfield-list .item.active {
+    background-color: $background-color-50;
+
+}
+
+.subfield-list {
+    .item {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
     }
 }
 
