@@ -13,6 +13,8 @@ import { AggregationTableData } from '../../../models/marc-aggregation-result.mo
 export class MarcResultsComponent implements AfterViewChecked {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
 
+  tooltipStates: boolean[] = [];
+
   itemsPerPageList = [
     '10',
     '50',
@@ -25,6 +27,11 @@ export class MarcResultsComponent implements AfterViewChecked {
   ];
   modalOpen = false;
 
+  hoveredHeaderIndex: number = -1;
+
+  columnRegexes: { [key: string]: string } = {};
+
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -32,8 +39,30 @@ export class MarcResultsComponent implements AfterViewChecked {
   ) { }
 
   ngAfterViewChecked(): void {
+    this.updateTooltipStates();
     this.cdRef.detectChanges();
   }
+
+  moveFieldLeft(index: number): void {
+    if (index > 0) {
+      const fields = this.marcSearchService.searchedQuery.tableFields;
+
+      [fields[index - 1], fields[index]] = [fields[index], fields[index - 1]];
+
+      this.marcSearchService.searchedQuery.tableFields = [...fields];
+    }
+  }
+
+  moveFieldRight(index: number): void {
+    const fields = this.marcSearchService.searchedQuery.tableFields;
+
+    if (index < fields.length - 1) {
+      [fields[index], fields[index + 1]] = [fields[index + 1], fields[index]];
+
+      this.marcSearchService.searchedQuery.tableFields = [...fields];
+    }
+  }
+
 
   openMarcModal(index: number, event: any) {
     const target = event.target as HTMLElement;
@@ -176,9 +205,16 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.marcSearchService.sortAggTable();
   }
 
+  updateTooltipStates(): void {
+    const elements = Array.from(document.querySelectorAll('.results-table span[data-full-text]'));
+    this.tooltipStates = elements.map(el => this.checkTextOverflow(el as HTMLElement));
+  }
+
   checkTextOverflow(element: HTMLElement): boolean {
+    if (!element) return false;
     return element.scrollWidth > element.clientWidth;
   }
+
 
   prevAggResultClicked() {
     if (this.marcSearchService.currentAggResultIndex > 0) {
@@ -250,6 +286,81 @@ export class MarcResultsComponent implements AfterViewChecked {
     link.click();
 
     document.body.removeChild(link);
+  }
+
+
+  onHeaderHover(index: number): void {
+    this.hoveredHeaderIndex = index;
+  }
+
+  onHeaderLeave(): void {
+    this.hoveredHeaderIndex = -1;
+  }
+
+  splitValues(index: number, fullCode: string): void {
+    this.marcSearchService.splitByFullCode = fullCode;
+  }
+
+
+  mergeValues() {
+    this.marcSearchService.splitByFullCode = '';
+  }
+
+  toggleShowFullUrl(show: boolean): void {
+    this.marcSearchService.showFullUrl = show;
+  }
+
+  private parseRegex(input: string): RegExp {
+    if (!input) {
+      return /.*/;
+    }
+
+    if (input.startsWith('*') && input.endsWith('*')) {
+      return new RegExp(input.slice(1, -1), 'i'); // `i` pro case-insensitive
+    } else if (input.startsWith('*')) {
+      return new RegExp(`${input.slice(1)}$`, 'i');
+    } else if (input.endsWith('*')) {
+      return new RegExp(`^${input.slice(0, -1)}`, 'i');
+    } else {
+      return new RegExp(`^${input}$`, 'i');
+    }
+  }
+
+
+  applyRegexToField(field: string, values: string[]): string[] {
+    const regexString = this.columnRegexes[field];
+    if (!regexString) {
+      return values;
+    }
+
+    const regex = this.parseRegex(regexString);
+    return values.filter(value => regex.test(value)).length > 0
+      ? values.filter(value => regex.test(value))
+      : ['N/A'];
+  }
+
+
+  onRegexChange(field: string): void {
+  }
+
+  getDisplayedRowCount(): number {
+    if (!this.marcSearchService.results.length) {
+      return 0;
+    }
+
+    if (!this.marcSearchService.splitByFullCode) {
+      return this.marcSearchService.results.length;
+    }
+
+    const splitField = this.marcSearchService.splitByFullCode.split('.')[0];
+    let rowCount = 0;
+
+    this.marcSearchService.results.forEach(result => {
+      const fieldValues = result._source[splitField] || [];
+      rowCount += Array.isArray(fieldValues) && fieldValues.length > 0 ? fieldValues.length : 1;
+    });
+
+    return rowCount;
   }
 
 }

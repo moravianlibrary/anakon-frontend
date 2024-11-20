@@ -8,7 +8,29 @@
     </button>
 
     <div class="dropdown-menu" *ngIf="isOpen">
-        <ul class="list wide field-list">
+        <ul class="list wide field-list" [class.align-right]="alignRight">
+            <li class="item input-line" *ngIf="showDropdownDataInput">
+                <input class="input" type="text" [(ngModel)]="dataFieldInput">
+                <span>$</span>
+                <input class="input" type="text" [(ngModel)]="dataSubfieldInput">
+                <div class="btn primary-color-light" (click)="onAddDataClicked($event)">
+                    <span class="material-symbols-outlined">
+                        check
+                    </span>
+                </div>
+            </li>
+            <li class="item input-line" *ngIf="showDropdownControlInput">
+                <input class="input" type="text" [(ngModel)]="controlFieldInput">
+                <span>na pozici od</span>
+                <input class="input" type="text" [(ngModel)]="controlIndexFromInput">
+                <span>do</span>
+                <input class="input" type="text" [(ngModel)]="controlIndexToInput">
+                <div class="btn primary-color-light" (click)="onAddControlClicked($event)">
+                    <span class="material-symbols-outlined">
+                        check
+                    </span>
+                </div>
+            </li>
             <li class="item" #fieldItem *ngFor="let item of filteredItems; let i = index" tabindex="0"
                 [class.active]="i === activeFieldIndex">
                 <div class="field title-field" [class.clickable]="titleFieldClickable"

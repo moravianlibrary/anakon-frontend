@@ -79,28 +79,80 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   filterItems() {
     this.filteredItems = this.items
       .map((field: MARCSearchDataField) => {
-        if (field.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-          field.code.toLowerCase().includes(this.searchText.toLowerCase())) {
+        if (this.searchText.length >= 4) {
+          const fieldCode = this.searchText.slice(0, 3);
+          const subfieldCode = this.searchText.slice(3);
+
+          if (field.code === fieldCode) {
+            const filteredSubfields = field.subfields.filter(subfield =>
+              subfield.code === subfieldCode
+            );
+
+            if (filteredSubfields.length > 0) {
+              return {
+                ...field,
+                subfields: filteredSubfields,
+              };
+            }
+          }
+        }
+
+        if (
+          field.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
+          field.code.toLowerCase().includes(this.searchText.toLowerCase())
+        ) {
           return field;
         }
 
         const filteredSubfields = field.subfields.filter(subfield =>
           subfield.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-          subfield.code.toLowerCase().includes(this.searchText.toLowerCase()
-          )
+          subfield.code.toLowerCase().includes(this.searchText.toLowerCase())
         );
 
         if (filteredSubfields.length > 0) {
           return {
             ...field,
-            subfields: filteredSubfields
+            subfields: filteredSubfields,
           };
         }
 
         return null;
       })
       .filter(field => field !== null) as MARCSearchDataField[];
+
+    this.setActiveIndex();
   }
+
+
+  private setActiveIndex() {
+    this.activeFieldIndex = -1;
+    this.activeSubfieldIndex = -1;
+
+    if (this.searchText.length >= 4) {
+      const fieldCode = this.searchText.slice(0, 3);
+      const subfieldCode = this.searchText.slice(3);
+
+      const matchingField = this.filteredItems.find(field => field.code === fieldCode);
+      if (matchingField) {
+        const matchingSubfieldIndex = matchingField.subfields.findIndex(subfield => subfield.code === subfieldCode);
+
+        if (matchingSubfieldIndex !== -1) {
+          this.activeFieldIndex = this.filteredItems.indexOf(matchingField);
+          this.activeSubfieldIndex = matchingSubfieldIndex;
+          return;
+        }
+      }
+    }
+
+    if (this.searchText.length === 3 && this.titleFieldClickable) {
+      const matchingField = this.filteredItems.find(field => field.code === this.searchText);
+      if (matchingField) {
+        this.activeFieldIndex = this.filteredItems.indexOf(matchingField);
+        this.activeSubfieldIndex = -1;
+      }
+    }
+  }
+
 
 
 
@@ -185,40 +237,44 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
       } else if (event.key === 'ArrowUp') {
         this.moveUp();
       } else if (event.key === 'Enter') {
-        this.selectActiveItem(event);
+        if (this.activeFieldIndex === -1 && this.searchText.length >= 4) {
+          const fieldCode = this.searchText.slice(0, 3);
+          const subfieldCode = this.searchText.slice(3);
+          const item = new MARCSearchDataField(fieldCode, '', []);
+          const subfield = new MARCSearchSubfield(subfieldCode, '');
+          this.selectionChange.emit({ item, subfield });
+          this.closeThisDropdown();
+        } else {
+          this.selectActiveItem(event);
+        }
       }
     }
   }
 
+
   private moveDown() {
     if (this.titleFieldClickable) {
       if (this.activeFieldIndex === -1) {
-        // Start navigation
         this.activeFieldIndex = 0;
         this.activeSubfieldIndex = -1;
       } else if (this.activeSubfieldIndex < this.filteredItems[this.activeFieldIndex].subfields.length - 1) {
-        // Move within current field's subfields
         this.activeSubfieldIndex++;
       } else {
-        // Move to the next field, even if it has no subfields
         this.activeFieldIndex = (this.activeFieldIndex + 1) % this.filteredItems.length;
         this.activeSubfieldIndex = -1;
       }
     } else {
-      let attempts = 0; // Prevent infinite loop if no fields with subfields exist.
+      let attempts = 0;
       const maxAttempts = this.filteredItems.length;
 
       do {
         if (this.activeFieldIndex === -1) {
-          // Start navigation
           this.activeFieldIndex = 0;
           this.activeSubfieldIndex = 0;
         } else if (this.activeSubfieldIndex < this.filteredItems[this.activeFieldIndex].subfields.length - 1) {
-          // Move within current field's subfields
           this.activeSubfieldIndex++;
           break;
         } else {
-          // Move to the next field with subfields
           this.activeFieldIndex = (this.activeFieldIndex + 1) % this.filteredItems.length;
           this.activeSubfieldIndex = 0;
         }
@@ -239,7 +295,6 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   private moveUp() {
     if (this.titleFieldClickable) {
       if (this.activeSubfieldIndex === -1) {
-        // Pokud nejsme v žádném subfieldu, posuňme se na předchozí field
         if (this.activeFieldIndex === 0) {
           this.activeFieldIndex = this.filteredItems.length - 1;
         } else {
@@ -247,32 +302,27 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
         }
         this.activeSubfieldIndex = this.filteredItems[this.activeFieldIndex].subfields.length - 1;
       } else if (this.activeSubfieldIndex > 0) {
-        // Pokud jsme v subfieldu, posuňme se na předchozí subfield
         this.activeSubfieldIndex--;
       } else {
-        // Pokud jsme na prvním subfieldu, přesuňme se na předchozí field
         if (this.activeFieldIndex === 0) {
           this.activeFieldIndex = this.filteredItems.length - 1;
         } else {
           this.activeFieldIndex--;
         }
-        this.activeSubfieldIndex = -1; // Vracíme se na samotný field
+        this.activeSubfieldIndex = -1;
       }
     } else {
-      let attempts = 0; // Prevence nekonečného cyklu, pokud neexistují žádné subfields
+      let attempts = 0;
       const maxAttempts = this.filteredItems.length;
 
       do {
         if (this.activeFieldIndex === -1) {
-          // Začněme od posledního fieldu
           this.activeFieldIndex = this.filteredItems.length - 1;
           this.activeSubfieldIndex = this.filteredItems[this.activeFieldIndex].subfields.length - 1;
         } else if (this.activeSubfieldIndex > 0) {
-          // Pohyb mezi subfields v aktuálním poli
           this.activeSubfieldIndex--;
           break;
         } else {
-          // Přesun na předchozí field
           this.activeFieldIndex = (this.activeFieldIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
           this.activeSubfieldIndex = this.filteredItems[this.activeFieldIndex].subfields.length - 1;
         }
@@ -285,10 +335,6 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
 
     this.scrollToActiveItem();
   }
-
-
-
-
 
 
 

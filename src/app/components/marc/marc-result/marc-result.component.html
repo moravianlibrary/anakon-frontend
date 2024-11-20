@@ -109,13 +109,13 @@
         <div class="view-navigation">
             <button (click)="navigateRecord('previous')" [class.active]="index > 0">
                 <span class="material-symbols-outlined">
-                    chevron_left
+                    arrow_back_ios
                 </span>
             </button>
             <span>{{ index + 1 }}/{{ resultsCount }}</span>
             <button (click)="navigateRecord('next')" [class.active]="index < marcSearchService.resultsCount">
                 <span class="material-symbols-outlined">
-                    chevron_right
+                    arrow_forward_ios
                 </span>
             </button>
         </div>

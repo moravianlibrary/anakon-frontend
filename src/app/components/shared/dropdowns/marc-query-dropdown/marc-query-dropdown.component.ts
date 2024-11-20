@@ -31,8 +31,6 @@ export class MarcQueryDropdownComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
-      console.log(state);
-
       this.isOpen = state;
     });
   }

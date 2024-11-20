@@ -9,9 +9,9 @@ import { AuthService } from './auth.service';
 })
 export class ApiService {
 
-  apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
+  // apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
 
-  // apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_4';
+  apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_4';
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
@@ -145,7 +145,7 @@ export class ApiService {
     });
 
     const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, searchAgg, size, from, aggRules);
-    return this.http.post(this.apiAnakonUrl + '/search', body, { headers: headers });
+    return this.http.post(this.apiAnakonUrl + '/_search', body, { headers: headers });
   }
 
   saveQuery(label: string, query: string): Observable<any> {
@@ -190,13 +190,14 @@ export class ApiService {
   }
 
   private createDfCondition(rule: MARCRule): any {
+    const elasticField = `${rule.field.fullCode}.keyword`;
+    const nestedPath = `${'df_' + rule.field.fieldCode}`;
 
     let condition: any;
-    const elasticField = `${rule.field.fullCode}.keyword`;
 
     switch (rule.comparison) {
       case 'je rovno':
-        condition = { term: { [elasticField]: rule.input } };
+        condition = { match_phrase: { [elasticField]: rule.input } };
         break;
       case 'obsahuje':
         condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
@@ -204,52 +205,38 @@ export class ApiService {
       case 'začíná na':
         condition = { prefix: { [elasticField]: rule.input } };
         break;
-      case 'končí na':
-        condition = { wildcard: { [elasticField]: `*${rule.input}` } };
-        break;
       case 'existuje':
         condition = { exists: { field: elasticField } };
         break;
-      case 'regEx':
-        condition = {
-          regexp: {
-            [elasticField]: { value: rule.input, flags: 'ALL' }
-          }
-        };
-        break;
       case 'není rovno':
-        condition = { bool: { must_not: { term: { [elasticField]: rule.input } } } };
+        condition = { bool: { must_not: { match_phrase: { [elasticField]: rule.input } } } };
         break;
       case 'neobsahuje':
         condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}*` } } } };
         break;
-      case 'nezačíná na':
-        condition = { bool: { must_not: { prefix: { [elasticField]: rule.input } } } };
-        break;
-      case 'nekončí na':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}` } } } };
-        break;
       case 'neexistuje':
         condition = { bool: { must_not: { exists: { field: elasticField } } } };
         break;
-      case 'negRegEx':
-        condition = {
-          bool: {
-            must_not: {
-              regexp: {
-                [elasticField]: { value: rule.input, flags: 'ALL' }
-              }
-            }
-          }
-        };
-        break;
+      default:
+        throw new Error(`Unsupported comparison: ${rule.comparison}`);
     }
 
-    return condition;
+    return {
+      nested: {
+        path: nestedPath,
+        query: {
+          bool: {
+            must: [condition]
+          }
+        }
+      }
+    };
   }
 
+
+
   getAuth(): string {
-    // return btoa('anakon_read_only:ieki5eiQuomee');
-    return btoa(this.auth.getCredentials());
+    return btoa('anakon_read_only:ieki5eiQuomee');
+    // return btoa(this.auth.getCredentials());
   }
 }

@@ -40,11 +40,13 @@ export class MarcSearchService {
   sortFieldFullCode: string = '';
   sortOrder: 'asc' | 'desc' | undefined;
 
+  splitByFullCode: string = '';
+  showFullUrl: boolean = false;
+
   private savedQueriesSubject = new BehaviorSubject<MARCQuery[]>([]);
   public savedQueries$: Observable<MARCQuery[]> = this.savedQueriesSubject.asObservable();
   savedQuerySelected = new EventEmitter<any>();
   private queriesLoaded = false;
-
 
   query: MARCQuery = {
     id: 'new-query',
