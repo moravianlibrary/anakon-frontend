@@ -6,6 +6,7 @@ export class MARCQuery {
     groups: MARCGroup[];
     operator: 'AND' | 'OR' | undefined;
     base: string;
+    library: string;
     aggregations: MARCField[];
     tableFields: string[];
     modifiedAfterSearch: boolean;
@@ -18,6 +19,7 @@ export class MARCQuery {
         groups: MARCGroup[],
         operator: 'AND' | 'OR' | undefined,
         base: string,
+        library: string,
         aggregations: MARCField[],
         tableFields: string[],
         modifiedAfterSearch: boolean = false
@@ -29,6 +31,7 @@ export class MARCQuery {
         this.groups = groups;
         this.operator = operator;
         this.base = base;
+        this.library = library;
         this.aggregations = aggregations;
         this.tableFields = tableFields;
         this.modifiedAfterSearch = modifiedAfterSearch;
@@ -41,6 +44,7 @@ export class MARCQuery {
             ? parsedQuery.query.aggregations.map((aggregation: any) => MARCField.fromJson(aggregation))
             : [];
         const tableFields = parsedQuery?.query?.tableFields;
+        const library = parsedQuery.query.operator ? parsedQuery.query.operator : "MZK";
         return new MARCQuery(
             json.id,
             json.created,
@@ -49,6 +53,7 @@ export class MARCQuery {
             groups,
             parsedQuery.query.operator,
             parsedQuery.query.base,
+            library,
             aggregations,
             tableFields
         );

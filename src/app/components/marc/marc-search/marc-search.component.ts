@@ -247,8 +247,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     if (aggregation) {
       aggregation.fieldCode = value.item.code;
       aggregation.subfieldCode = value.subfield.code;
-      const dataType = value.type;
-      aggregation.fullCode = dataType + '_' + value.item.code + '.' + value.subfield.code;
+      aggregation.fullCode = 'df' + '_' + value.item.code + '.' + value.subfield.code;
       aggregation.userSelected = true;
     }
     if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
@@ -291,6 +290,10 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     this.marcSearchService.search().subscribe(() => { });
   }
 
+  onLibraryChange(value: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.query.library = value;
+  }
   onBaseChange(value: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.query.base = value;
@@ -474,7 +477,8 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'MZK03',
+      base: 'všechny báze',
+      library: 'MZK',
       aggregations: [],
       tableFields: this.marcSearchService.tableFieldFullCodes,
       modifiedAfterSearch: false
@@ -612,9 +616,6 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     this.dropdownService.isAnyDropdownOpen()
     if (this.showSaveQueryDialog) {
       this.saveQuery()
-    }
-    else if (!this.dropdownService.isAnyDropdownOpen()) {
-      this.onSearchClick();
     }
   }
 

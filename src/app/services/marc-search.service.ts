@@ -15,6 +15,10 @@ export class MarcSearchService {
   showResults = false;
   showAggResults = false;
   showBackToAggResults = false;
+  private showResultsSubject = new BehaviorSubject<boolean>(false);
+  showResults$ = this.showResultsSubject.asObservable();
+
+
   results: any[] = [];
   resultsCount: number = 0;
   aggResultsCount: number = 0;
@@ -55,7 +59,8 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'MZK03',
+    base: 'všechny báze',
+    library: 'MZK',
     aggregations: [],
     tableFields: [],
     modifiedAfterSearch: false
@@ -68,7 +73,8 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'MZK03',
+    base: 'všechny báze',
+    library: 'MZK',
     aggregations: [],
     tableFields: [],
     modifiedAfterSearch: false
@@ -130,9 +136,41 @@ export class MarcSearchService {
   ];
 
   bases: string[] = [
-    'MZK01',
     'MZK03',
-    'MZK04'
+    'KAND01',
+    'MKBOHUMIN01',
+    'MKBREC01',
+    'MKCHRUDIM01',
+    'MKDB01',
+    'MKDOBRA01',
+    'MKHAVIROV01',
+    'MKLIT01',
+    'MKNP01',
+    'MKSTRAK01',
+    'MZK01',
+    'MZK04',
+    'RKKA01',
+    'SLAVOJ01',
+    'MKCHOCEN01',
+    'QUEER01'
+  ];
+
+  libraries: string[] = [
+    'mzk',
+    'kand',
+    'mkbohumin',
+    'mkbrec',
+    'mkchrudim',
+    'mkdb',
+    'mkdobra',
+    'mkhavirov',
+    'mklit',
+    'mknp',
+    'mkstrak',
+    'rkka',
+    'slavoj',
+    'mkchocen',
+    'queer'
   ];
 
   constructor(private api: ApiService,
@@ -152,12 +190,13 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'MZK03',
+      base: 'všechny báze',
+      library: 'MZK',
       aggregations: [],
       tableFields: this.tableFieldFullCodes,
       modifiedAfterSearch: false
     };
-    this.results = [];
+    this.setResults([]);
     this.aggResults = [];
     this.showResults = false;
     this.showAggResults = false;
@@ -179,8 +218,14 @@ export class MarcSearchService {
     this.controlFieldValues = this.marcTranslateService.generateFieldValues(this.controlFieldCodes);
   }
 
-  setResults(results: any[]) {
+  setResults(results: any[]): void {
     this.results = results;
+    this.showResultsSubject.next(true);
+  }
+
+  setAggResults(results: any[]): void {
+    this.aggResults = results;
+    this.showResultsSubject.next(true);
   }
 
   getResults() {
@@ -201,7 +246,8 @@ export class MarcSearchService {
 
   onPageChanged(page: number): Observable<any> {
     this.page = page;
-    if (this.searchedAgg && !this.showBackToAggResults) {
+
+    if (!this.searchedAgg) {
       /// opravit
       return this.search(false).pipe(
         tap(() => {
@@ -276,6 +322,7 @@ export class MarcSearchService {
     this.aggResults = [];
     this.isLoading = true;
 
+
     if (searchVisibleQuery) {
       this.query.modifiedAfterSearch = false;
     }
@@ -303,9 +350,12 @@ export class MarcSearchService {
       this.searchedQuery = this.deepCopyQuery(requestQuery);
       this.searchedAggKeys = requestQuery.aggregations.map(agg => agg.fullCode);
       this.searchedAgg = this.searchAgg;
-      if (requestQuery.aggregations.length === 0) {
-        this.searchedAgg = false;
-      }
+    }
+
+
+
+    if (requestQuery.aggregations.length === 0) {
+      this.searchedAgg = false;
     }
 
     if (this.searchedAgg) {
@@ -317,9 +367,10 @@ export class MarcSearchService {
           this.isLoading = false;
 
           if (response.aggregations) {
-            searchedAggKeys.forEach(key => {
-              if (response.aggregations[key]) {
-                const processedRows = this.processAggregation(response.aggregations[key], this.searchedAggKeys);
+            this.searchedAggKeys.forEach(key => {
+              const nestedKey = `${key}_nested`;
+              if (response.aggregations[nestedKey]) {
+                const processedRows = this.processAggregation(response.aggregations, this.searchedAggKeys);
                 this.aggResults.push(...processedRows);
               }
             });
@@ -327,9 +378,11 @@ export class MarcSearchService {
             this.sortAggOrder = 'desc';
             this.sortAggTable();
             this.showAggResults = true;
+            this.showResultsSubject.next(true);
+
           }
           else {
-            this.results = response.hits.hits;
+            this.setResults(response.hits.hits);
             this.resultsCount = response.hits.total.value;
             this.showResults = true;
           }
@@ -340,7 +393,7 @@ export class MarcSearchService {
       return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
           this.isLoading = false;
-          this.results = response.hits.hits;
+          this.setResults(response.hits.hits);
           this.resultsCount = response.hits.total.value;
           this.showResults = true;
         }),
@@ -383,28 +436,37 @@ export class MarcSearchService {
   }
 
 
-  private processAggregation(aggregationData: any, aggKeys: string[], depth = 0, parentKeyValues: { [key: string]: string } = {}): AggregationTableData[] {
+  private processAggregation(
+    aggregationData: any,
+    aggKeys: string[],
+    depth = 0,
+    parentKeyValues: { [key: string]: string } = {}
+  ): AggregationTableData[] {
+
     const rows: AggregationTableData[] = [];
+    const nestedKey = `${aggKeys[depth]}_nested`;
+    const termsKey = `${aggKeys[depth]}_terms`;
 
-    aggregationData.buckets.forEach((bucket: any) => {
-      const currentKeyValues = { ...parentKeyValues, [aggKeys[depth]]: bucket.key };
-
-      if (depth < aggKeys.length - 1) {
-        const subBuckets = bucket[aggKeys[depth + 1]];
-        if (subBuckets?.buckets) {
-          rows.push(...this.processAggregation(subBuckets, aggKeys, depth + 1, currentKeyValues));
+    if (aggregationData[nestedKey]?.[termsKey]?.buckets) {
+      aggregationData[nestedKey][termsKey].buckets.forEach((bucket: any) => {
+        const currentKeyValues = { ...parentKeyValues, [aggKeys[depth]]: bucket.key };
+        if (depth < aggKeys.length - 1) {
+          rows.push(...this.processAggregation(bucket, aggKeys, depth + 1, currentKeyValues));
+        } else {
+          const row: AggregationTableData = {
+            keyValuePairs: currentKeyValues,
+            count: bucket.doc_count
+          };
+          rows.push(row);
         }
-      } else {
-        const row: AggregationTableData = {
-          keyValuePairs: currentKeyValues,
-          count: bucket.doc_count
-        };
-        rows.push(row);
-      }
-    });
+      });
+    }
 
     return rows;
   }
+
+
+
 
   sortTableFields(tableFields: string[]): string[] {
     const cf001 = tableFields.includes('cf_001') ? ['cf_001'] : [];
@@ -533,7 +595,7 @@ export class MarcSearchService {
       tap(response => {
         this.currentAggResultIndex = index;
         this.currentAggResultRow = row;
-        this.results = response.hits.hits;
+        this.setResults(response.hits.hits);
         this.resultsCount = response.hits.total.value;
         this.showResults = true;
         this.showAggResults = false;

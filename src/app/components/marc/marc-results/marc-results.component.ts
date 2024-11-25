@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCField } from '../../../models/marc-query.model';
@@ -12,6 +12,8 @@ import { AggregationTableData } from '../../../models/marc-aggregation-result.mo
 })
 export class MarcResultsComponent implements AfterViewChecked {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
+
+  columnCutStates: { [key: string]: boolean } = {};
 
   tooltipStates: boolean[] = [];
 
@@ -30,6 +32,9 @@ export class MarcResultsComponent implements AfterViewChecked {
   hoveredHeaderIndex: number = -1;
 
   columnRegexes: { [key: string]: string } = {};
+  editingField: string | null = null;
+  writingRegex: string;
+
 
 
   constructor(
@@ -42,6 +47,7 @@ export class MarcResultsComponent implements AfterViewChecked {
     this.updateTooltipStates();
     this.cdRef.detectChanges();
   }
+
 
   moveFieldLeft(index: number): void {
     if (index > 0) {
@@ -336,11 +342,23 @@ export class MarcResultsComponent implements AfterViewChecked {
     const regex = this.parseRegex(regexString);
     return values.filter(value => regex.test(value)).length > 0
       ? values.filter(value => regex.test(value))
-      : ['N/A'];
+      : [];
   }
 
+  toggleEditField(field: string): void {
+    this.editingField = field;
+    this.writingRegex = this.columnRegexes[field] || '';
+  }
 
-  onRegexChange(field: string): void {
+  confirmRegexChange(field: string): void {
+    this.columnRegexes[field] = this.writingRegex;
+    this.editingField = null;
+    console.log(`Regex pro ${field} byl potvrzen: ${this.writingRegex}`);
+  }
+
+  cancelRegexChange(): void {
+    this.writingRegex = '';
+    this.editingField = null;
   }
 
   getDisplayedRowCount(): number {

@@ -11,16 +11,23 @@ export class ApiService {
 
   // apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
 
-  apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_4';
+  apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_5';
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
   private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggRules: MARCRule[] = []): any {
-    const baseCondition = {
-      match: { base: MARCQuery.base }
+    const libraryCondition = {
+      match: { library: MARCQuery.library }
     };
 
-    const mainMust: any = [baseCondition]; // Přidání podmínky na bazi
+    const mainMust: any = [libraryCondition]; // Přidání podmínky na library
+
+    if (MARCQuery.base !== 'všechny báze') {
+      const baseCondition = {
+        match: { base: MARCQuery.base }
+      };
+      mainMust.push(baseCondition);
+    }
 
     if (!searchAgg && aggRules.length > 0) {
       for (let aggRule of aggRules) {
@@ -93,36 +100,71 @@ export class ApiService {
     if (searchAgg) {
       let lastAgg = aggregations;
 
-
       MARCQuery.aggregations.forEach((aggregation: MARCField, index: number) => {
         const elasticField = `${aggregation.fullCode}.keyword`;
-
+        const nestedPath = `df_${aggregation.fieldCode}`;
 
         if (index === 0) {
+          // První úroveň agregace
           const currentAgg = {
-            terms: {
-              field: elasticField,
-              missing: "N/A",
-              size: limit
+            nested: { path: nestedPath },
+            aggs: {
+              [`${aggregation.fullCode}_terms`]: {
+                terms: {
+                  field: elasticField,
+                  missing: "N/A",
+                  size: limit
+                }
+              }
             }
           };
-          aggregations[`${aggregation.fullCode}`] = currentAgg;
-          lastAgg = aggregations[`${aggregation.fullCode}`];
+          aggregations[`${aggregation.fullCode}_nested`] = currentAgg;
+          lastAgg = aggregations[`${aggregation.fullCode}_nested`].aggs;
         } else {
+          // Další úroveň agregace
           const currentAgg = {
-            terms: {
-              field: elasticField,
-              missing: "N/A",
+            nested: { path: nestedPath },
+            aggs: {
+              [`${aggregation.fullCode}_terms`]: {
+                terms: {
+                  field: elasticField,
+                  missing: "N/A"
+                }
+              }
             }
           };
           lastAgg.aggs = lastAgg.aggs || {};
-          lastAgg.aggs[`${aggregation.fullCode}`] = currentAgg;
-          lastAgg = lastAgg.aggs[`${aggregation.fullCode}`];
+          lastAgg.aggs[`${aggregation.fullCode}_nested`] = currentAgg;
+          lastAgg = lastAgg.aggs[`${aggregation.fullCode}_nested`].aggs;
         }
       });
     }
 
+
     const size = searchAgg ? 0 : limit;
+
+    const sort = sortField && sortOrder && !MARCQuery.aggregations.length ? [
+      {
+        [`${sortField}.keyword`]: {
+          order: sortOrder,
+          ...(sortField.startsWith('df_')
+            ? {
+              nested: {
+                path: `df_${sortField.split('.')[0].split('_')[1]}`,
+                filter: {
+                  exists: {
+                    field: sortField
+                  }
+                }
+              }
+            }
+            : {})
+        }
+      }
+    ]
+      : undefined;
+
+
 
     return {
       size: size,
@@ -134,7 +176,7 @@ export class ApiService {
         }
       },
       aggs: Object.keys(aggregations).length ? aggregations : undefined,
-      sort: !MARCQuery.aggregations.length && sortField && sortOrder ? [{ [`${sortField}.keyword`]: sortOrder }] : undefined
+      sort: sort ? sort : undefined
     };
   }
 

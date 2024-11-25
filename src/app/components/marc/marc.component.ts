@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { MarcSearchService } from '../../services/marc-search.service';
 
 @Component({
@@ -7,11 +7,15 @@ import { MarcSearchService } from '../../services/marc-search.service';
   styleUrl: './marc.component.scss'
 })
 export class MarcComponent implements OnInit {
+  @ViewChild('resultsSection') resultsSection: ElementRef;
 
-  constructor(public marcSearchService: MarcSearchService
-  ) { }
+  constructor(public marcSearchService: MarcSearchService) { }
 
   ngOnInit(): void {
     this.marcSearchService.getSavedQueries();
+
+
   }
+
+
 }

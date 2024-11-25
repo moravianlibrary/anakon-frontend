@@ -57,8 +57,12 @@
 
                 <div class="top-container">
                     <div class="left">
-
                         <app-dropdown [styleClass]="'primary-color-light'" id="library"
+                            [title]="marcSearchService.query.library" [items]="marcSearchService.libraries"
+                            (selectionChange)="onLibraryChange($event)">
+                        </app-dropdown>
+
+                        <app-dropdown [styleClass]="'primary-color-light'" id="base"
                             [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
                             (selectionChange)="onBaseChange($event)">
                         </app-dropdown>
@@ -173,9 +177,9 @@
                                         </div>
                                     </ng-container>
                                     <div class="row">
-                                        <app-add-field-dropdown [id]="'add-row-btn'" [icon]="'add'" [showIcon]="true"
-                                            [styleClass]="'secondary-color'" [items]="['datové pole', 'kontrolní pole']"
-                                            [openOnHover]="true"
+                                        <app-add-field-dropdown [id]="'add-row-btn-' + group.id" [icon]="'add'"
+                                            [showIcon]="true" [styleClass]="'secondary-color'"
+                                            [items]="['datové pole', 'kontrolní pole']" [openOnHover]="true"
                                             (selectionChange)="onAddFieldTypeChanged($event, group.id)">
                                         </app-add-field-dropdown>
 

@@ -1,71 +1,82 @@
 <div class="results">
-    <div class="agg-actions">
-        <div *ngIf="marcSearchService.showBackToAggResults" class="back-to-agg-btn" (click)="backToAggClicked()">
-            <span class="material-symbols-outlined">
-                arrow_back
-            </span>
-            <span class="text">Zpět na tabulku četností</span>
-        </div>
-        <div *ngIf="marcSearchService.showResults" class="right">
-            <div class="btn secondary-color csv" (click)="downloadTableAsCSV()">
-                <span>Stáhnout CSV</span>
+    <div class="table-actions"
+        *ngIf="marcSearchService.showResults || marcSearchService.showBackToAggResults || marcSearchService.showAggResults">
+        <div class="row first">
+            <div class="title">
+                Výsledky vyhledávání
             </div>
-            <app-structured-dropdown id="add-data-table-field" [title]="'+ datový sloupec'" [alignRight]="true"
-                [items]="marcSearchService.dataFieldValues" [showDropdownDataInput]="true"
-                (selectionChange)="onTableDataFieldChange($event)" [changeTitle]="false"
-                [styleClass]="'primary-color-light'">
-            </app-structured-dropdown>
-            <app-structured-dropdown id="add-control-table-field" [title]="'+ kontrolní sloupec'" [alignRight]="true"
-                [items]="marcSearchService.controlFieldValues" [showDropdownControlInput]="true"
-                (selectionChange)="onTableControlFieldChange($event)" [changeTitle]="false"
-                [styleClass]="'primary-color-light'" [titleFieldClickable]="true">
-            </app-structured-dropdown>
-        </div>
-
-    </div>
-    <div class="actions">
-        <div class="counts">
-            <div *ngIf="marcSearchService.showResults" class="results-count">
-                <span>{{ (marcSearchService.resultsCount === 0? 0 :
-                    (marcSearchService.searchFrom() + 1)) + " - " +
-                    (marcSearchService.resultsCount < (marcSearchService.searchFrom() + marcSearchService.itemsPerPage)?
-                        marcSearchService.resultsCount : (marcSearchService.searchFrom() +
-                        marcSearchService.itemsPerPage)) + " / " + marcSearchService.resultsCount}}</span>
-            </div>
-            <div *ngIf="marcSearchService.showAggResults" class="results-count">
-                <span>{{ (marcSearchService.aggResults.length === 0? 0 :
-                    (marcSearchService.searchFrom() + 1)) + " - " +
-                    marcSearchService.aggResults.length}}</span>
-            </div>
-            <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
-                class="results-info">
-                <span>{{ getDisplayedRowCount() }}</span>
+            <div *ngIf="marcSearchService.showResults" class="right">
+                <div class="btn white-color csv" (click)="downloadTableAsCSV()">
+                    <span>Stáhnout CSV</span>
+                </div>
+                <app-structured-dropdown id="add-data-table-field" [title]="'+ datový sloupec'" [alignRight]="true"
+                    [items]="marcSearchService.dataFieldValues" [showDropdownDataInput]="true"
+                    (selectionChange)="onTableDataFieldChange($event)" [changeTitle]="false"
+                    [styleClass]="'white-color '">
+                </app-structured-dropdown>
+                <app-structured-dropdown id="add-control-table-field" [title]="'+ kontrolní sloupec'"
+                    [alignRight]="true" [items]="marcSearchService.controlFieldValues" [showDropdownControlInput]="true"
+                    (selectionChange)="onTableControlFieldChange($event)" [changeTitle]="false"
+                    [styleClass]="'white-color '" [titleFieldClickable]="true">
+                </app-structured-dropdown>
             </div>
 
         </div>
+        <div class="row" *ngIf="marcSearchService.showBackToAggResults">
+            <div class="back-to-agg-btn" (click)="backToAggClicked()">
+                <span class="material-symbols-outlined">
+                    arrow_back
+                </span>
+                <span class="text">Zpět na tabulku četností</span>
+            </div>
+        </div>
+        <div class="row">
+            <div class="counts">
+                <div *ngIf="marcSearchService.showResults" class="results-count">
+                    <span>{{ (marcSearchService.resultsCount === 0? 0 :
+                        (marcSearchService.searchFrom() + 1)) + " - " +
+                        (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
+                            marcSearchService.itemsPerPage)? marcSearchService.resultsCount :
+                            (marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) + " / " +
+                            marcSearchService.resultsCount}}</span>
+                </div>
+                <div *ngIf="marcSearchService.showAggResults" class="results-count">
+                    <span>{{ (marcSearchService.aggResults.length === 0? 0 :
+                        (marcSearchService.searchFrom() + 1)) + " - " +
+                        marcSearchService.aggResults.length}}</span>
+                </div>
+                <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
+                    class="results-info">
+                    <span>{{ getDisplayedRowCount() }}</span>
+                </div>
+
+            </div>
 
 
-        <div class="agg" *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
-            <span [class.active]="marcSearchService.currentAggResultIndex > 0" class="material-symbols-outlined icon"
-                (click)="prevAggResultClicked()">
-                arrow_back_ios
-            </span>
-            <div class="key">
-                <span *ngFor="let aggValue of marcSearchService.searchInAggValues">
-                    {{aggValue }}
+            <div class="agg" *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
+                <span [class.active]="marcSearchService.currentAggResultIndex > 0"
+                    class="material-symbols-outlined icon" (click)="prevAggResultClicked()">
+                    arrow_back_ios
+                </span>
+                <div class="key">
+                    <span *ngFor="let aggValue of marcSearchService.searchInAggValues">
+                        {{aggValue }}
+                    </span>
+                </div>
+                <span
+                    [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 1)"
+                    class="material-symbols-outlined icon" (click)="nextAggResultClicked()">
+                    arrow_forward_ios
                 </span>
             </div>
-            <span [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 1)"
-                class="material-symbols-outlined icon" (click)="nextAggResultClicked()">
-                arrow_forward_ios
-            </span>
-        </div>
-        <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults" class="set-results-count">
-            <app-dropdown [id]="'set-results-count'" [styleClass]="'secondary-color'"
-                [title]="marcSearchService.itemsPerPage.toString()" [items]="itemsPerPageList"
-                (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"></app-dropdown>
+            <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults" class="set-results-count">
+                <app-dropdown [id]="'set-results-count'" [styleClass]="'secondary-color'"
+                    [title]="marcSearchService.itemsPerPage.toString()" [items]="itemsPerPageList"
+                    (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"></app-dropdown>
+            </div>
         </div>
     </div>
+
 
 
     <app-loader *ngIf="marcSearchService.isLoading"></app-loader>
@@ -109,59 +120,84 @@
 
     <div *ngIf="marcSearchService.results.length && marcSearchService.showResults">
         <table class="results-table">
-            <thead>
-                <tr class="tools-row">
-                    <th *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
-                        [class.visible]="hoveredHeaderIndex === i">
-                        <div class="tools-container">
-                            <span class="material-symbols-outlined action-icon" (click)="moveFieldLeft(i)"
-                                [class.disabled]="i === 0">
-                                arrow_back_ios
-                            </span>
-                            <input type="text" placeholder="Upravit obsah" [(ngModel)]="columnRegexes[field]"
-                                (ngModelChange)="onRegexChange(field)" />
-                            <span *ngIf="marcSearchService.splitByFullCode === field"
-                                class="material-symbols-outlined action-icon rotate" (click)="mergeValues()">
-                                merge_type
-
-                            </span>
-                            <span *ngIf="marcSearchService.splitByFullCode !== field"
-                                class="material-symbols-outlined action-icon rotate" (click)="splitValues(i, field)">
-                                call_split
-
-                            </span>
-                            <span *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
-                                class="material-symbols-outlined action-icon" (click)="toggleShowFullUrl(true)">
-                                title
-                            </span>
-                            <span *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
-                                class="material-symbols-outlined action-icon" (click)="toggleShowFullUrl(false)">
-                                data_array
-                            </span>
-                            <span class="material-symbols-outlined action-icon" (click)="moveFieldRight(i)"
-                                [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1">
-                                arrow_forward_ios
-                            </span>
-                        </div>
-                    </th>
-                </tr>
-            </thead>
-
-            <thead>
+            <thead class="main-head">
                 <tr>
-                    <th [class.sort]="marcSearchService.sortFieldFullCode === field"
-                        [class.unsortable]="marcTranslateService.parseFieldType(field) === 'cf' && (marcTranslateService.parseFullCode(field).subfieldCode)"
-                        *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
-                        (mouseover)="onHeaderHover(i)" (mouseleave)="onHeaderLeave()" (click)="onSortClick(field)">
-                        <span class="text">
-                            {{ marcTranslateService.getCombinedName(field) }}
-                        </span>
-                        <span class="material-symbols-outlined" *ngIf="marcSearchService.sortFieldFullCode === field">
-                            {{ marcSearchService.sortOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
-                        </span>
-                        <span class="material-symbols-outlined remove" (click)="removeTableField(field)">
-                            close
-                        </span>
+                    <th *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
+                        [class.first]="i === 0"
+                        [class.last]="i === marcSearchService.searchedQuery.tableFields.length - 1"
+                        (mouseover)="onHeaderHover(i)" (mouseleave)="onHeaderLeave()">
+                        <div class="main-header">
+                            <span class="text">
+                                {{ marcTranslateService.getCombinedName(field) }}
+                            </span>
+                            <span *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
+                                class="material-symbols-outlined action-icon rotate">
+                                call_split
+                            </span>
+                            <span class="material-symbols-outlined action-icon"
+                                *ngIf="marcSearchService.sortFieldFullCode === field">
+                                {{ marcSearchService.sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                            </span>
+                            <span *ngIf="columnRegexes[field]" class="material-symbols-outlined action-icon">
+                                edit_square
+                            </span>
+
+                        </div>
+
+                        <div class="tools" [class.visible]="hoveredHeaderIndex === i">
+                            <div *ngIf="editingField === field" class="regex-edit-container">
+                                <input type="text" placeholder="Upravit obsah" [(ngModel)]="writingRegex" />
+                                <button class="btn primary-color-light" (click)="confirmRegexChange(field)">
+                                    <span class="material-symbols-outlined">check</span>
+                                </button>
+                            </div>
+                            <ng-container *ngIf="editingField !== field">
+                                <span class="material-symbols-outlined action-icon" (click)="moveFieldLeft(i)"
+                                    [class.disabled]="i === 0">
+                                    arrow_back_ios
+                                </span>
+                                <span class="material-symbols-outlined action-icon" (click)="toggleEditField(field)">
+                                    edit_square
+                                </span>
+
+                                <span *ngIf="marcSearchService.splitByFullCode === field"
+                                    class="material-symbols-outlined action-icon rotate" (click)="mergeValues()">
+                                    merge_type
+                                </span>
+                                <span *ngIf="marcSearchService.splitByFullCode !== field"
+                                    class="material-symbols-outlined action-icon rotate"
+                                    (click)="splitValues(i, field)">
+                                    call_split
+                                </span>
+                                <span *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
+                                    class="material-symbols-outlined action-icon" (click)="toggleShowFullUrl(true)">
+                                    title
+                                </span>
+                                <span *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
+                                    class="material-symbols-outlined action-icon" (click)="toggleShowFullUrl(false)">
+                                    data_array
+                                </span>
+                                <span class="material-symbols-outlined action-icon"
+                                    *ngIf="marcSearchService.sortFieldFullCode !== field" (click)="onSortClick(field)">
+                                    swap_vert
+                                </span>
+                                <span class="material-symbols-outlined action-icon"
+                                    *ngIf="marcSearchService.sortFieldFullCode === field" (click)="onSortClick(field)">
+                                    {{ marcSearchService.sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
+                                </span>
+                                <span class="material-symbols-outlined remove action-icon"
+                                    (click)="removeTableField(field)">
+                                    close
+                                </span>
+                                <!-- <span class="material-symbols-outlined action-icon"> content_cut </span>
+                            <span class="material-symbols-outlined action-icon"> format_line_spacing </span> -->
+                                <span class="material-symbols-outlined action-icon" (click)="moveFieldRight(i)"
+                                    [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1">
+                                    arrow_forward_ios
+                                </span>
+                            </ng-container>
+
+                        </div>
                     </th>
                 </tr>
             </thead>
@@ -171,7 +207,8 @@
                     <ng-container *ngIf="marcSearchService.splitByFullCode !== ''; else normalRow">
                         <ng-container
                             *ngFor="let splitItem of (result._source[marcSearchService.splitByFullCode.split('.')[0]] || [{}])">
-                            <tr class="table-row" (click)="openMarcModal(i, $event)">
+                            <tr class="table-row" (click)="openMarcModal(i, $event)" [class.even]="(i ) % 2 === 0"
+                                [class.odd]="(i) % 2 !== 0">
                                 <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                                     <ng-container *ngIf="field === marcSearchService.splitByFullCode">
                                         <ng-container
@@ -259,8 +296,8 @@
                     </ng-template>
                 </ng-container>
             </tbody>
-
         </table>
+
 
         <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
             [total]="marcSearchService.resultsCount" (change)="onPageChangedClicked($event)">
