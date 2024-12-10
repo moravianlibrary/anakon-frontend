@@ -23,6 +23,7 @@ export class MarcSearchService {
   resultsCount: number = 0;
   aggResultsCount: number = 0;
   isLoading = false;
+  filteredResults: any[] = [];
 
   searchAgg: boolean = false;
   controlFields: string[] = [];
@@ -36,7 +37,7 @@ export class MarcSearchService {
   aggRowCount: number = 0;
   searchInAggValues: string[] = [];
 
-  itemsPerPage = 500;
+  itemsPerPage = 10;
   page = 1;
 
   jsonData: any;

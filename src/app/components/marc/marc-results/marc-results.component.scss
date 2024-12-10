@@ -195,7 +195,7 @@
             cursor: pointer;
 
             &:hover {
-                background-color: $background-color-50;
+                background-color: $primary-color-0;
             }
         }
     }
@@ -270,15 +270,15 @@
             cursor: pointer;
 
             &.even {
-                background-color: $background-color-25;
+                background-color: $background-color-50;
             }
 
             &:hover {
-                background-color: $background-color-50;
+                background-color: $primary-color-0;
             }
 
             &.active {
-                background-color: $background-color-50;
+                background-color: $primary-color-0;
             }
 
 
@@ -303,16 +303,23 @@
                 &.tooltip:hover::after {
                     content: attr(data-full-text);
                     position: absolute;
-                    z-index: 100;
-                    left: 0;
-                    bottom: 100%;
+                    top: calc(100% + 4px);
+                    left: 50%;
+                    transform: translateX(-50%);
+                    z-index: 1000;
+                    background-color: $background-color-25;
+                    color: $text-color-900;
+                    padding: $gap-1;
+                    border: 1px solid $background-color-100;
+                    border-radius: 4px;
                     white-space: pre-wrap;
                     word-wrap: break-word;
-                    background-color: $background-color-50;
-                    padding: $gap;
-                    border: 1px solid $background-color-100;
-                    max-width: 300px;
-                    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.2);
+                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                    width: 100%;
+                    max-width: 100%;
+                    visibility: visible;
+                    opacity: 1;
+                    transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
                 }
             }
 
@@ -323,45 +330,6 @@
             padding: $gap-1;
             overflow-x: auto;
         }
-    }
-}
-
-.results-table td span.tooltip {
-    position: relative;
-    display: inline-block;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-
-    /* Tooltip při hoveru */
-    &:hover::after {
-        content: attr(data-full-text);
-        /* Obsah tooltipu */
-        position: absolute;
-        top: calc(100% + 4px);
-        /* Zobrazí tooltip pod buňkou */
-        left: 50%;
-        /* Horizontální zarovnání na střed */
-        transform: translateX(-50%);
-        z-index: 10;
-        background-color: $background-color-50;
-        color: $text-color-900;
-        padding: $gap-1;
-        border: 1px solid $background-color-100;
-        border-radius: 4px;
-        white-space: pre-wrap;
-        word-wrap: break-word;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        max-width: 300px;
-        visibility: visible;
-        opacity: 1;
-        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
-    }
-
-    /* Tooltip skrytý ve výchozím stavu */
-    &::after {
-        visibility: hidden;
-        opacity: 0;
     }
 }
 

@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCField } from '../../../models/marc-query.model';
@@ -10,12 +10,10 @@ import { AggregationTableData } from '../../../models/marc-aggregation-result.mo
   templateUrl: './marc-results.component.html',
   styleUrl: './marc-results.component.scss'
 })
-export class MarcResultsComponent implements AfterViewChecked {
+export class MarcResultsComponent implements AfterViewChecked, OnInit {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
 
   columnCutStates: { [key: string]: boolean } = {};
-
-  tooltipStates: boolean[] = [];
 
   itemsPerPageList = [
     '10',
@@ -35,8 +33,6 @@ export class MarcResultsComponent implements AfterViewChecked {
   editingField: string | null = null;
   writingRegex: string;
 
-
-
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -44,10 +40,17 @@ export class MarcResultsComponent implements AfterViewChecked {
   ) { }
 
   ngAfterViewChecked(): void {
-    this.updateTooltipStates();
     this.cdRef.detectChanges();
   }
 
+  ngOnInit(): void {
+    this.prepareFilteredResults();
+    this.marcSearchService.showResults$.subscribe((show) => {
+      if (show) {
+        this.prepareFilteredResults();
+      }
+    })
+  }
 
   moveFieldLeft(index: number): void {
     if (index > 0) {
@@ -130,6 +133,7 @@ export class MarcResultsComponent implements AfterViewChecked {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
     }
+    this.prepareFilteredResults();
   }
 
   onTableControlFieldChange(value: any) {
@@ -156,6 +160,7 @@ export class MarcResultsComponent implements AfterViewChecked {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
     }
+    this.prepareFilteredResults();
 
   }
 
@@ -209,11 +214,6 @@ export class MarcResultsComponent implements AfterViewChecked {
       this.marcSearchService.sortAggOrder = 'asc';
     }
     this.marcSearchService.sortAggTable();
-  }
-
-  updateTooltipStates(): void {
-    const elements = Array.from(document.querySelectorAll('.results-table span[data-full-text]'));
-    this.tooltipStates = elements.map(el => this.checkTextOverflow(el as HTMLElement));
   }
 
   checkTextOverflow(element: HTMLElement): boolean {
@@ -305,11 +305,14 @@ export class MarcResultsComponent implements AfterViewChecked {
 
   splitValues(index: number, fullCode: string): void {
     this.marcSearchService.splitByFullCode = fullCode;
+    this.prepareFilteredResults();
   }
 
 
   mergeValues() {
     this.marcSearchService.splitByFullCode = '';
+    this.prepareFilteredResults();
+
   }
 
   toggleShowFullUrl(show: boolean): void {
@@ -333,17 +336,107 @@ export class MarcResultsComponent implements AfterViewChecked {
   }
 
 
-  applyRegexToField(field: string, values: string[]): string[] {
-    const regexString = this.columnRegexes[field];
-    if (!regexString) {
-      return values;
-    }
+  // applyRegexToField(field: string, values: string[]): string[] {
+  //   const regexString = this.columnRegexes[field];
+  //   if (!regexString) {
+  //     return values;
+  //   }
 
-    const regex = this.parseRegex(regexString);
-    return values.filter(value => regex.test(value)).length > 0
-      ? values.filter(value => regex.test(value))
-      : [];
+  //   const regex = this.parseRegex(regexString);
+
+  //   const filteredValues = values.filter(value => regex.test(value));
+  //   return filteredValues.length > 0 ? filteredValues : [];
+  // }
+
+  //here
+  prepareFilteredResults(): void {
+    this.marcSearchService.filteredResults = [];
+
+    const splitField = this.marcSearchService.splitByFullCode?.split('.')[0];
+    const splitSubfield = this.marcSearchService.splitByFullCode?.split('.')[1];
+
+    console.log(this.marcSearchService.results);
+
+    this.marcSearchService.results.forEach((result, originalIndex) => {
+      let filteredFields: { [key: string]: any[] } = {};
+
+      // 1. Filtrace podle regexů
+      this.marcSearchService.searchedQuery.tableFields.forEach(tableField => {
+        const [field, subfield] = tableField.split('.');
+        const regexString = this.columnRegexes[tableField];
+        let fieldValues = result._source?.[field];
+
+        if (!Array.isArray(fieldValues)) {
+          fieldValues = fieldValues ? [fieldValues] : [];
+        }
+
+        if (!filteredFields[field]) {
+          filteredFields[field] = fieldValues;
+        }
+
+        if (regexString) {
+          const regex = this.parseRegex(regexString);
+          filteredFields[field] = filteredFields[field].filter((item: any) => {
+            const valueToFilter = subfield ? item?.[subfield] || '' : item || '';
+            return regex.test(valueToFilter);
+          });
+        }
+      });
+
+      // 2. Splitování hodnot
+      if (splitField) {
+        const splitValues = filteredFields[splitField] || [];
+        if (splitValues.length > 0) {
+          splitValues.forEach((splitItem: any) => {
+            const splitRow: any = { index: originalIndex };
+
+            this.marcSearchService.searchedQuery.tableFields.forEach(field => {
+              const [fieldMain, fieldSub] = field.split('.');
+              if (fieldMain === splitField) {
+                splitRow[field] = fieldSub ? splitItem?.[fieldSub] || '' : splitItem || '';
+              } else {
+                const values = filteredFields[fieldMain] || [];
+                splitRow[field] = values.map((item: any) => fieldSub ? item?.[fieldSub] || '' : item || '').join(' | ');
+              }
+            });
+
+            this.marcSearchService.filteredResults.push(splitRow);
+          });
+        } else {
+          const emptyRow: any = { index: originalIndex };
+          this.marcSearchService.searchedQuery.tableFields.forEach(tableField => {
+            const [field, subfield] = tableField.split('.');
+            if (field === splitField) {
+              emptyRow[tableField] = '';
+            } else {
+              let values = filteredFields[field] || [];
+
+              emptyRow[tableField] = values.map((item: any) => subfield ? item?.[subfield] || '' : item || '').join(' | ');
+            }
+          });
+
+          this.marcSearchService.filteredResults.push(emptyRow);
+        }
+      } else {
+        // Bez splitování
+        const newRow: any = { index: originalIndex };
+        this.marcSearchService.searchedQuery.tableFields.forEach(field => {
+          const [fieldMain, fieldSub] = field.split('.');
+          const values = filteredFields[fieldMain] || [];
+          newRow[field] = values.map((item: any) => fieldSub ? item?.[fieldSub] || '' : item || '').join(' | ');
+        });
+
+        if (Object.values(newRow).some(value => value !== '')) {
+          this.marcSearchService.filteredResults.push(newRow);
+        }
+      }
+    });
+
+    console.log('Filtered Results:', this.marcSearchService.filteredResults);
   }
+
+
+
 
   toggleEditField(field: string): void {
     this.editingField = field;
@@ -353,12 +446,15 @@ export class MarcResultsComponent implements AfterViewChecked {
   confirmRegexChange(field: string): void {
     this.columnRegexes[field] = this.writingRegex;
     this.editingField = null;
+    this.prepareFilteredResults();
     console.log(`Regex pro ${field} byl potvrzen: ${this.writingRegex}`);
   }
 
   cancelRegexChange(): void {
     this.writingRegex = '';
     this.editingField = null;
+    this.prepareFilteredResults();
+
   }
 
   getDisplayedRowCount(): number {

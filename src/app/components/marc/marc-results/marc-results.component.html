@@ -47,7 +47,7 @@
                 </div>
                 <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
                     class="results-info">
-                    <span>{{ getDisplayedRowCount() }}</span>
+                    <span>{{ marcSearchService.filteredResults.length }}</span>
                 </div>
 
             </div>
@@ -203,6 +203,33 @@
             </thead>
 
             <tbody>
+                <tr *ngFor="let result of marcSearchService.filteredResults" class="table-row"
+                    [class.even]="(result.index  % 2 === 0) && marcSearchService.splitByFullCode"
+                    [class.odd]="(result.index % 2 !== 0) && marcSearchService.splitByFullCode"
+                    (click)="openMarcModal(result.index, $event)">
+                    <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
+                        <span #textElement1 *ngIf="field !== 'df_856.u'"
+                            [attr.data-full-text]="checkTextOverflow(textElement1)  ? result[field] : null"
+                            [class.tooltip]="checkTextOverflow(textElement1) ">
+                            {{ result[field] || '' }}
+                        </span>
+                        <ng-container *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl">
+                            <a class="link" [href]="result[field]" target="_blank" [title]="result[field]"
+                                *ngIf="result[field]">
+                                [1]
+                            </a>
+                        </ng-container>
+                        <ng-container *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl">
+                            <a class="link" [href]="result[field]" target="_blank" [title]="result[field]"
+                                *ngIf="result[field]">
+                                {{result[field]}}
+                            </a>
+                        </ng-container>
+                    </td>
+                </tr>
+            </tbody>
+
+            <!-- <tbody>
                 <ng-container *ngFor="let result of marcSearchService.results; let i = index">
                     <ng-container *ngIf="marcSearchService.splitByFullCode !== ''; else normalRow">
                         <ng-container
@@ -230,9 +257,9 @@
                                             *ngIf="field.startsWith(marcSearchService.splitByFullCode.split('.')[0])">
                                             <span
                                                 *ngIf="field !== 'df_856.u' || (field === 'df_856.u' && marcSearchService.showFullUrl)"
-                                                #textElement
-                                                [attr.data-full-text]="tooltipStates[i] ? applyRegexToField(field, [splitItem[field.split('.')[1]] || 'N/A']).join(' | ') : null"
-                                                [class.tooltip]="tooltipStates[i]">
+                                                #textElement1
+                                                [attr.data-full-text]="checkTextOverflow(textElement1)  ? applyRegexToField(field, [splitItem[field.split('.')[1]] || 'N/A']).join(' | ') : null"
+                                                [class.tooltip]="checkTextOverflow(textElement1) ">
                                                 {{ applyRegexToField(field, [splitItem[field.split('.')[1]] ||
                                                 'N/A']).join(' | ') }}
                                             </span>
@@ -250,9 +277,9 @@
                                             *ngIf="!field.startsWith(marcSearchService.splitByFullCode.split('.')[0])">
                                             <span
                                                 *ngIf="field !== 'df_856.u' || (field === 'df_856.u' && marcSearchService.showFullUrl)"
-                                                #textElement
-                                                [attr.data-full-text]="tooltipStates[i] ? applyRegexToField(field, getFieldValues(result, field)).join(' | ') : null"
-                                                [class.tooltip]="tooltipStates[i]">
+                                                #textElement2
+                                                [attr.data-full-text]="checkTextOverflow(textElement2)  ? applyRegexToField(field, getFieldValues(result, field)).join(' | ') : null"
+                                                [class.tooltip]="checkTextOverflow(textElement2) ">
                                                 {{ applyRegexToField(field, getFieldValues(result, field)).join(' | ')
                                                 }}
                                             </span>
@@ -278,9 +305,9 @@
                             <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                                 <span
                                     *ngIf="field !== 'df_856.u' || (field === 'df_856.u' && marcSearchService.showFullUrl)"
-                                    #textElement
-                                    [attr.data-full-text]="tooltipStates[i] ? applyRegexToField(field, getFieldValues(result, field)).join(' | ')  : null"
-                                    [class.tooltip]="tooltipStates[i]">
+                                    #textElement3
+                                    [attr.data-full-text]="checkTextOverflow(textElement3) ? applyRegexToField(field, getFieldValues(result, field)).join(' | ')  : null"
+                                    [class.tooltip]="checkTextOverflow(textElement3)">
                                     {{ applyRegexToField(field, getFieldValues(result, field)).join(' | ') }}
                                 </span>
 
@@ -295,7 +322,7 @@
                         </tr>
                     </ng-template>
                 </ng-container>
-            </tbody>
+            </tbody> -->
         </table>
 
 

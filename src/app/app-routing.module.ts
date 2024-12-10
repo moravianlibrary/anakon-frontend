@@ -10,6 +10,7 @@ import { MarcTemplatesComponent } from "./components/marc/marc-templates/marc-te
 const routes: Routes = [
     { path: '', component: MarcComponent, canActivate: [AuthGuard] },
     { path: 'marc', component: MarcComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius', component: MarcComponent, canActivate: [AuthGuard] },
     { path: 'templates', component: MarcTemplatesComponent, canActivate: [AuthGuard] },
     { path: 'users', component: UsersComponent, canActivate: [AuthAdminGuard] },
     { path: 'login', component: LoginComponent }
