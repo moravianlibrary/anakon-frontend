@@ -1,14 +1,14 @@
 <div class="container">
     <div class="filters">
-        <app-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterItems" [alignRight]="true"
+        <app-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterItems"
             (selectionChange)="rootModelMenuItemClicked($event)" [styleClass]="'white-color-border'"
             [title]="'root.model'" [showDefaultIcon]="true">
         </app-dropdown>
-        <app-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterItems" [alignRight]="true"
+        <app-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterItems"
             (selectionChange)="modelMenuItemClicked($event)" [styleClass]="'white-color-border'" [title]="'model'"
             [showDefaultIcon]="true">
         </app-dropdown>
-        <app-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterItems" [alignRight]="true"
+        <app-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterItems"
             (selectionChange)="licenceMenuItemClicked($event)" [styleClass]="'white-color-border'" [title]="'licence'"
             [showDefaultIcon]="true">
         </app-dropdown>
@@ -20,7 +20,7 @@
         <thead>
             <tr>
                 <th>Knihovna</th>
-                <th>Počet stran</th>
+                <th>Počet</th>
             </tr>
         </thead>
         <tbody>
@@ -29,7 +29,10 @@
                     <img [src]="library.logo" alt="{{ library.name }} logo" />
                     <span>{{ library.name }}</span>
                 </td>
-                <td>{{ library.pageCount }}</td>
+                <td>
+                    <div *ngIf="library.loading" class="loader"></div>
+                    <div *ngIf="!library.loading">{{ library.pageCount }}</div>
+                </td>
             </tr>
         </tbody>
     </table>

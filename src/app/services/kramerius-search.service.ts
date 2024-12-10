@@ -11,65 +11,91 @@ export class KrameriusSearchService {
 
   constructor(private http: HttpClient) { }
 
-  /**
-   * Načte knihovny s verzí 7.0.39.
-   * @returns Observable seznam knihoven.
-   */
+
   getLibraries(): Observable<any[]> {
     return this.http.get<any[]>(this.registrURL).pipe(
       map((libraries) =>
         libraries.filter(
           (library) =>
-            library.version === '7.0.39' && library.new_client_url // Omezíme jen na knihovny s URL
+            library.version === '7.0.39'
         )
       )
     );
   }
 
-  /**
-   * Načte počet stran z konkrétního Solr endpointu knihovny.
-   * @param url URL Solr API knihovny.
-   * @returns Observable počet stran.
-   */
+
   getPageCount(url: string): Observable<number> {
     const params = new HttpParams()
       .set('q', '*:*')
       .set('fq', 'model:page')
-      .set('rows', '0'); // Žádáme jen počet, ne data
+      .set('rows', '0');
 
-    return this.http.get<any>(`${url}/search`, { params }).pipe(
+    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
       map((response) => response.response.numFound || 0),
       catchError(() => {
         console.error(`Chyba při načítání dat z ${url}`);
-        return [0]; // Pokud se načtení nezdaří, vrátíme 0
+        return [0];
       })
     );
   }
 
-  /**
-   * Načte knihovny s doplněnými počty stran.
-   * @returns Observable seznam knihoven s daty.
-   */
-  getLibrariesWithPageCounts(): Observable<any[]> {
-    return this.getLibraries().pipe(
-      switchMap((libraries) => {
-        const observables = libraries.map((library) =>
-          this.getPageCount(library.new_client_url).pipe(
-            map((pageCount) => ({
-              ...library,
-              pageCount, // Přidáme počet stran
-            }))
-          )
-        );
+  search(url: string, filters: { [key: string]: string }): Observable<number> {
+    const params = new HttpParams({ fromObject: { ...filters, rows: '0' } });
 
-        // Použijeme forkJoin k provedení všech volání
-        return forkJoin(observables);
+    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
+      map((response) => response.response.numFound || 0),
+      catchError(() => {
+        console.error(`Chyba při načítání dat z ${url}`);
+        return of(0);
+      })
+    );
+  }
+
+  getFilters(url: string): Observable<any> {
+    const params = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', '0')
+      .set('facet', 'true')
+      .set('facet.mincount', '1')
+      .append('facet.field', 'root.model')
+      .append('facet.field', 'model')
+      .append('facet.field', 'licenses');
+
+    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
+      map((response) => {
+        console.log(response);
+
+        const facetFields = response.facet_counts?.facet_fields || {};
+        return {
+          rootModel: this.parseFacet(facetFields['root.model']),
+          model: this.parseFacet(facetFields['model']),
+          licenses: this.parseFacet(facetFields['licenses']),
+        };
       }),
       catchError(() => {
-        console.error('Chyba při načítání knihoven');
-        return of([]); // Pokud se načtení nezdaří, vrátíme prázdný seznam
+        console.error(`Chyba při načítání filtrů z ${url}`);
+        return of({ rootModel: [], model: [], licenses: [] });
       })
     );
   }
+
+
+  private parseFacet(facetData: any[]): string[] {
+    if (!facetData || !Array.isArray(facetData)) {
+      return [];
+    }
+
+    const result: string[] = [];
+    for (let i = 0; i < facetData.length; i += 2) {
+      result.push(facetData[i]);
+    }
+
+    return result;
+  }
+
+
+
+
+
 
 }
