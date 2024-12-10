@@ -1,0 +1,36 @@
+<div class="container">
+    <div class="filters">
+        <app-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterItems" [alignRight]="true"
+            (selectionChange)="rootModelMenuItemClicked($event)" [styleClass]="'white-color-border'"
+            [title]="'root.model'" [showDefaultIcon]="true">
+        </app-dropdown>
+        <app-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterItems" [alignRight]="true"
+            (selectionChange)="modelMenuItemClicked($event)" [styleClass]="'white-color-border'" [title]="'model'"
+            [showDefaultIcon]="true">
+        </app-dropdown>
+        <app-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterItems" [alignRight]="true"
+            (selectionChange)="licenceMenuItemClicked($event)" [styleClass]="'white-color-border'" [title]="'licence'"
+            [showDefaultIcon]="true">
+        </app-dropdown>
+        <button class="btn white-color-border">
+            Roky
+        </button>
+    </div>
+    <table class="library-table">
+        <thead>
+            <tr>
+                <th>Knihovna</th>
+                <th>Počet stran</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let library of libraries" class="table-row">
+                <td class="row-head">
+                    <img [src]="library.logo" alt="{{ library.name }} logo" />
+                    <span>{{ library.name }}</span>
+                </td>
+                <td>{{ library.pageCount }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

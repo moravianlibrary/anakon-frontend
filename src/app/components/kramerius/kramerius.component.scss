@@ -1,0 +1,59 @@
+@import './../../../variables';
+
+.container {
+    display: flex;
+    flex-direction: column;
+
+    .filters {
+        display: flex;
+        flex-direction: row;
+        padding: $gap-2;
+        gap: $gap-1;
+    }
+}
+
+.library-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+        background-color: $primary-color-200;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        cursor: pointer;
+        transition: background-color 0.2s;
+
+
+        &:hover {
+            background-color: $primary-color-300;
+
+        }
+
+    }
+
+    th,
+    td {
+        padding: $gap-1;
+        text-align: left;
+    }
+
+    .table-row {
+        border-bottom: 1px solid $background-color-100;
+
+        .row-head {
+            img {
+                width: 25px;
+                height: auto;
+                margin-right: 8px;
+                vertical-align: middle;
+            }
+        }
+    }
+
+    td {
+        max-width: 200px;
+
+
+    }
+}
