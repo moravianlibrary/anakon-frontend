@@ -62,8 +62,8 @@
                             (selectionChange)="onLibraryChange($event)">
                         </app-dropdown>
 
-                        <app-dropdown [styleClass]="'primary-color-light'" id="base"
-                            [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
+                        <app-dropdown *ngIf="marcSearchService.bases.length > 1" [styleClass]="'primary-color-light'"
+                            id="base" [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
                             (selectionChange)="onBaseChange($event)">
                         </app-dropdown>
 

@@ -336,26 +336,11 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  // applyRegexToField(field: string, values: string[]): string[] {
-  //   const regexString = this.columnRegexes[field];
-  //   if (!regexString) {
-  //     return values;
-  //   }
-
-  //   const regex = this.parseRegex(regexString);
-
-  //   const filteredValues = values.filter(value => regex.test(value));
-  //   return filteredValues.length > 0 ? filteredValues : [];
-  // }
-
-  //here
   prepareFilteredResults(): void {
     this.marcSearchService.filteredResults = [];
 
     const splitField = this.marcSearchService.splitByFullCode?.split('.')[0];
     const splitSubfield = this.marcSearchService.splitByFullCode?.split('.')[1];
-
-    console.log(this.marcSearchService.results);
 
     this.marcSearchService.results.forEach((result, originalIndex) => {
       let filteredFields: { [key: string]: any[] } = {};
@@ -432,7 +417,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       }
     });
 
-    console.log('Filtered Results:', this.marcSearchService.filteredResults);
+    // console.log('Filtered Results:', this.marcSearchService.filteredResults);
   }
 
 

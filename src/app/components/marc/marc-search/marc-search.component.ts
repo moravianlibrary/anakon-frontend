@@ -48,6 +48,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     }
 
     this.marcSearchService.getSavedQueries().subscribe();
+    this.marcSearchService.loadLibrariesWithBases();
 
     this.savedQuerySubscription = this.marcSearchService.savedQuerySelected.subscribe(
       (query) => this.processSelectedQuery(query)
@@ -115,11 +116,12 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
   }
 
   addRowClicked(groupId: string) {
+    const fieldId = this.generateFieldUniqueId();
     this.marcSearchService.query.modifiedAfterSearch = true;
     const newRule: MARCRule = new MARCRule(
       this.generateRuleUniqueId(),
       'Alespoň jedno',
-      new MARCField(this.generateFieldUniqueId(), 'df_100.a', true),
+      new MARCField(fieldId, 'df_100.a', true),
       'obsahuje',
       '',
       0,
@@ -133,14 +135,22 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
         group.operator = 'AND';
       }
     }
+    if (!this.searchByFieldNumber) {
+      setTimeout(() => {
+        this.dropdownService.openDropdown(fieldId);
+      }, 0);
+    }
+
   }
 
   addControlRowClicked(groupId: string) {
+    const fieldId = this.generateFieldUniqueId();
+
     this.marcSearchService.query.modifiedAfterSearch = true;
     const newRule: MARCRule = new MARCRule(
       this.generateRuleUniqueId(),
       '',
-      new MARCField(this.generateFieldUniqueId(), 'cf_001', true),
+      new MARCField(fieldId, 'cf_001', true),
       'je rovno',
       '',
       0,
@@ -153,6 +163,12 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
         group.operator = 'AND';
       }
     }
+    if (!this.searchByFieldNumber) {
+      setTimeout(() => {
+        this.dropdownService.openDropdown(fieldId);
+      }, 0);
+    }
+
   }
 
   removeRowClicked(groupId: string, ruleId: string) {
@@ -292,11 +308,11 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
 
   onLibraryChange(value: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.query.library = value;
+    this.marcSearchService.onLibraryChange(value);
   }
   onBaseChange(value: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.query.base = value;
+    this.marcSearchService.onBaseChange(value);
   }
 
   onFieldChange(value: any, ruleId: string, fieldId: string) {
@@ -477,7 +493,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'všechny báze',
+      base: '_all',
       library: 'MZK',
       aggregations: [],
       tableFields: this.marcSearchService.tableFieldFullCodes,

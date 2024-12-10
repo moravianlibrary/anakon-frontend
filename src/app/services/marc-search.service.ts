@@ -6,6 +6,7 @@ import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } fro
 import { HttpClient } from '@angular/common/http';
 import { MARCTranslateService } from './marc-translate.service';
 import { AggregationTableData } from '../models/marc-aggregation-result.model';
+import { LocalStorage } from '../utils/local-storage.service';
 
 @Injectable({
   providedIn: 'root'
@@ -60,8 +61,8 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'všechny báze',
-    library: 'MZK',
+    base: '_all',
+    library: 'mzk',
     aggregations: [],
     tableFields: [],
     modifiedAfterSearch: false
@@ -74,8 +75,8 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'všechny báze',
-    library: 'MZK',
+    base: '_all',
+    library: 'mzk',
     aggregations: [],
     tableFields: [],
     modifiedAfterSearch: false
@@ -136,43 +137,9 @@ export class MarcSearchService {
     'negRegEx'
   ];
 
-  bases: string[] = [
-    'MZK03',
-    'KAND01',
-    'MKBOHUMIN01',
-    'MKBREC01',
-    'MKCHRUDIM01',
-    'MKDB01',
-    'MKDOBRA01',
-    'MKHAVIROV01',
-    'MKLIT01',
-    'MKNP01',
-    'MKSTRAK01',
-    'MZK01',
-    'MZK04',
-    'RKKA01',
-    'SLAVOJ01',
-    'MKCHOCEN01',
-    'QUEER01'
-  ];
-
-  libraries: string[] = [
-    'mzk',
-    'kand',
-    'mkbohumin',
-    'mkbrec',
-    'mkchrudim',
-    'mkdb',
-    'mkdobra',
-    'mkhavirov',
-    'mklit',
-    'mknp',
-    'mkstrak',
-    'rkka',
-    'slavoj',
-    'mkchocen',
-    'queer'
-  ];
+  librariesWithBases: { [library: string]: string[] } = {};
+  libraries: string[] = [];
+  bases: string[] = [];
 
   constructor(private api: ApiService,
     private marcTranslateService: MARCTranslateService) {
@@ -191,7 +158,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'všechny báze',
+      base: '_all',
       library: 'MZK',
       aggregations: [],
       tableFields: this.tableFieldFullCodes,
@@ -210,6 +177,64 @@ export class MarcSearchService {
   get savedQueries(): MARCQuery[] {
     return this.savedQueriesSubject.value;
   }
+
+  loadLibrariesWithBases(): void {
+    this.api.getLibrariesWithBasesViaAggregation().pipe(
+      tap(librariesWithBases => {
+        this.librariesWithBases = librariesWithBases;
+        this.libraries = Object.keys(librariesWithBases);
+
+        this.libraries.forEach(library => {
+          if (this.librariesWithBases[library].length > 2) {
+            this.librariesWithBases[library].unshift('_all');
+          }
+        });
+
+        const savedLibrary = LocalStorage.getStringProperty('selectedLibrary');
+        const savedBase = LocalStorage.getStringProperty('selectedBase');
+
+        this.query.library = savedLibrary && this.libraries.includes(savedLibrary) ? savedLibrary : this.libraries[0];
+        this.bases = this.librariesWithBases[this.query.library] || [];
+
+        if (this.bases.length > 1) {
+          this.query.base = savedBase && this.bases.includes(savedBase) ? savedBase : this.bases[0];
+        } else if (this.bases.length === 1) {
+          this.query.base = this.bases[0];
+        } else {
+          this.query.base = '_all';
+        }
+      }),
+      catchError(error => {
+        console.error('Chyba při načítání knihoven a bází:', error);
+        return of({});
+      })
+    ).subscribe();
+  }
+
+
+  onLibraryChange(library: string): void {
+    this.query.library = library;
+    this.bases = this.librariesWithBases[library] || [];
+
+    LocalStorage.setStringProperty('selectedLibrary', library);
+
+    if (this.bases.length > 1) {
+      this.query.base = this.bases[0];
+      LocalStorage.setStringProperty('selectedBase', this.query.base);
+    } else if (this.bases.length === 1) {
+      this.query.base = this.bases[0];
+    } else {
+      this.query.base = '_all';
+    }
+  }
+
+
+  onBaseChange(base: string): void {
+    this.query.base = base;
+    LocalStorage.setStringProperty('selectedBase', base);
+  }
+
+
 
   private generateDataFieldValues(): void {
     this.dataFieldValues = this.marcTranslateService.generateFieldValues(this.dataFieldCodes);

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCRule, MARCField } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
 
@@ -22,7 +22,7 @@ export class ApiService {
 
     const mainMust: any = [libraryCondition]; // Přidání podmínky na library
 
-    if (MARCQuery.base !== 'všechny báze') {
+    if (MARCQuery.base !== '_all' && MARCQuery.base !== '') {
       const baseCondition = {
         match: { base: MARCQuery.base }
       };
@@ -281,4 +281,47 @@ export class ApiService {
     return btoa('anakon_read_only:ieki5eiQuomee');
     // return btoa(this.auth.getCredentials());
   }
+
+  getLibrariesWithBasesViaAggregation(): Observable<{ [library: string]: string[] }> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size: 0,
+      aggs: {
+        libraries: {
+          terms: {
+            field: 'library.keyword',
+            size: 100
+          },
+          aggs: {
+            bases: {
+              terms: {
+                field: 'base.keyword',
+                size: 100
+              }
+            }
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(`${this.apiAnakonUrl}/_search`, body, { headers }).pipe(
+      map(response => {
+        const librariesWithBases: { [library: string]: string[] } = {};
+        response.aggregations.libraries.buckets.forEach((libraryBucket: any) => {
+          librariesWithBases[libraryBucket.key] = libraryBucket.bases.buckets.map((baseBucket: any) => baseBucket.key);
+        });
+        return librariesWithBases;
+      }),
+      catchError(error => {
+        console.error('Chyba při načítání knihoven a bází z agregace:', error);
+        return of({});
+      })
+    );
+  }
+
+
 }
