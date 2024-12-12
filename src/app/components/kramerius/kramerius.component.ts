@@ -8,27 +8,30 @@ import { KrameriusSearchService } from '../../services/kramerius-search.service'
 })
 export class KrameriusComponent implements OnInit {
 
-  libraries: any[] = [];
+
   versionToFilter = '7.0.39';
 
   rootModelFilterItems: string[] = [];
   modelFilterItems: string[] = [];
   licenceFilterItems: string[] = [];
 
-  constructor(private krameriusService: KrameriusSearchService) { }
+
+  constructor(public krameriusService: KrameriusSearchService) { }
 
   ngOnInit(): void {
     this.krameriusService.getLibraries().subscribe((data) => {
-      this.libraries = data.map((library) => ({
+      this.krameriusService.libraries = data.map((library) => ({
         ...library,
         pageCount: null,
+        aggregations: {},
         loading: true,
       }));
 
-      this.libraries.forEach((library) => this.loadLibraryData(library));
-      this.libraries.forEach((library) => this.loadLibraryFilters(library));
+      this.krameriusService.libraries.forEach((library) => this.loadLibraryData(library));
+      this.krameriusService.libraries.forEach((library) => this.loadLibraryFilters(library));
 
     });
+
   }
 
 
@@ -41,17 +44,20 @@ export class KrameriusComponent implements OnInit {
     });
   }
 
-  loadLibraryData(library: any) {
+  loadLibraryData(library: any): void {
     const filters = {
-      q: '*:*',
-      fq: '*:*'
+      'root.model': this.krameriusService.fRootModels,
+      'model': this.krameriusService.fModels,
+      'licenses': this.krameriusService.fLicenses,
     };
 
-    this.krameriusService.search(library.url, filters).subscribe((count) => {
-      library.pageCount = count;
+    this.krameriusService.searchLibrary(library.url, filters, this.krameriusService.additionalFilters).subscribe((result) => {
+      library.pageCount = result.totalCount;
+      library.aggregations = result.aggregations;
       library.loading = false;
     });
   }
+
 
   updateFilterItems(filters: any): void {
     const rootModels = filters['rootModel'] || [];
@@ -63,12 +69,45 @@ export class KrameriusComponent implements OnInit {
     this.licenceFilterItems = Array.from(new Set([...this.licenceFilterItems, ...licenses]));
   }
 
-  rootModelMenuItemClicked(event: string) {
+  rootModelMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter(filter, this.krameriusService.fRootModels);
   }
 
-  modelMenuItemClicked(event: string) {
+  modelMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter(filter, this.krameriusService.fModels);
   }
 
-  licenceMenuItemClicked(event: string) {
+  licenseMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter(filter, this.krameriusService.fLicenses);
   }
+
+  onDateRangeChanged(event: { from: number | null; to: number | null; }) {
+    this.krameriusService.dateRangeChanged(event)
+  }
+
+  addColumnsClicked(filterName: string): void {
+    let filterValues: string[] = [];
+    switch (filterName) {
+      case 'root.model':
+        filterValues = this.rootModelFilterItems;
+        break;
+      case 'model':
+        filterValues = this.modelFilterItems;
+        break;
+      case 'licence':
+        filterName = 'licenses';
+        filterValues = this.licenceFilterItems;
+        break;
+      case 'globální licence':
+        filterName = 'licenses';
+        filterValues = ['dnnto', 'onsite', 'public'];
+        break;
+      default:
+        console.error(`Unknown filter name: ${filterName}`);
+        return;
+    }
+    this.krameriusService.addColumns(filterName, filterValues);
+  }
+
+
 }

@@ -24,6 +24,8 @@ import { AddFieldDropdownComponent } from './components/shared/dropdowns/add-fie
 import { MarcTemplatesComponent } from './components/marc/marc-templates/marc-templates.component';
 import { SnackBarComponent } from './components/shared/snack-bar/snack-bar.component';
 import { KrameriusComponent } from './components/kramerius/kramerius.component';
+import { FilterDropdownComponent } from './components/shared/dropdowns/filter-dropdown/filter-dropdown.component';
+import { DateDropdownComponent } from './components/shared/dropdowns/date-dropdown/date-dropdown.component';
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
@@ -50,7 +52,9 @@ export function initializeApp(authService: AuthService) {
         AddFieldDropdownComponent,
         MarcTemplatesComponent,
         SnackBarComponent,
-        KrameriusComponent
+        KrameriusComponent,
+        FilterDropdownComponent,
+        DateDropdownComponent
     ],
     imports: [
         BrowserModule,

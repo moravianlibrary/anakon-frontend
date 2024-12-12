@@ -1,39 +1,59 @@
 <div class="container">
     <div class="filters">
-        <app-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterItems"
-            (selectionChange)="rootModelMenuItemClicked($event)" [styleClass]="'white-color-border'"
-            [title]="'root.model'" [showDefaultIcon]="true">
+        <app-filter-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterItems"
+            [activeFilters]="krameriusService.fRootModels" (selectionChange)="rootModelMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'root.model'" [showDefaultIcon]="true">
+        </app-filter-dropdown>
+        <app-filter-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterItems"
+            [activeFilters]="krameriusService.fModels" (selectionChange)="modelMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'model'" [showDefaultIcon]="true">
+        </app-filter-dropdown>
+        <app-filter-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterItems"
+            [activeFilters]="krameriusService.fLicenses" (selectionChange)="licenseMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'licence'" [showDefaultIcon]="true">
+        </app-filter-dropdown>
+        <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" (dateRangeChange)="onDateRangeChanged($event)">
+        </app-date-dropdown>
+    </div>
+    <div class="table-edit">
+        <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'primary-color'"
+            [showDefaultIcon]="true" [items]="['root.model', 'model', 'licence', 'globální licence']"
+            [alignRight]="true" (selectionChange)="addColumnsClicked($event)">
         </app-dropdown>
-        <app-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterItems"
-            (selectionChange)="modelMenuItemClicked($event)" [styleClass]="'white-color-border'" [title]="'model'"
-            [showDefaultIcon]="true">
-        </app-dropdown>
-        <app-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterItems"
-            (selectionChange)="licenceMenuItemClicked($event)" [styleClass]="'white-color-border'" [title]="'licence'"
-            [showDefaultIcon]="true">
-        </app-dropdown>
-        <button class="btn white-color-border">
-            Roky
-        </button>
     </div>
     <table class="library-table">
         <thead>
             <tr>
                 <th>Knihovna</th>
                 <th>Počet</th>
+                <ng-container *ngFor="let filters of krameriusService.additionalFilters | keyvalue">
+                    <th *ngFor="let column of filters.value">
+                        {{ column }}
+                    </th>
+                </ng-container>
+
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let library of libraries" class="table-row">
+            <tr *ngFor="let library of krameriusService.libraries" class="table-row">
                 <td class="row-head">
                     <img [src]="library.logo" alt="{{ library.name }} logo" />
                     <span>{{ library.name }}</span>
                 </td>
                 <td>
-                    <div *ngIf="library.loading" class="loader"></div>
+                    <app-loader *ngIf="library.loading" class="loader"></app-loader>
                     <div *ngIf="!library.loading">{{ library.pageCount }}</div>
                 </td>
+                <ng-container *ngFor="let filters of krameriusService.additionalFilters | keyvalue">
+                    <td *ngFor="let column of filters.value">
+                        <div *ngIf="!library.loading">
+                            {{ library.aggregations?.[filters.key]?.[column] || 0 }}
+                        </div>
+                    </td>
+                </ng-container>
+
             </tr>
         </tbody>
     </table>
+
 </div>

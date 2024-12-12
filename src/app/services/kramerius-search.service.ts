@@ -7,7 +7,18 @@ import { catchError, map, switchMap } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class KrameriusSearchService {
+
   registrURL: string = 'https://api.registr.digitalniknihovna.cz/api/libraries';
+
+  libraries: any[] = [];
+
+  fRootModels: string[] = [];
+  fModels: string[] = [];
+  fLicenses: string[] = [];
+  fYearFrom: string | null = null;
+  fYearTo: string | null = null;
+
+  additionalFilters: { [key: string]: string[] } = {};
 
   constructor(private http: HttpClient) { }
 
@@ -24,31 +35,91 @@ export class KrameriusSearchService {
   }
 
 
-  getPageCount(url: string): Observable<number> {
-    const params = new HttpParams()
+  searchLibrary(
+    url: string,
+    filters: { [key: string]: string[] },
+    additionalFilters: { [key: string]: string[] }
+  ): Observable<{ totalCount: number, aggregations: { [key: string]: { [value: string]: number } } }> {
+    const fqFilters = [
+      ...(filters['root.model'] || []).map(filter => `root.model:${filter}`),
+      ...(filters['model'] || []).map(filter => `model:${filter}`),
+      ...(filters['licenses'] || []).map(filter => `licenses:${filter}`),
+    ];
+
+    if (this.fYearFrom !== null || this.fYearTo !== null) {
+      const yearFilterParts = [];
+      if (this.fYearFrom !== null) {
+        yearFilterParts.push(`date_range_end.year:[${this.fYearFrom} TO *]`);
+      }
+      if (this.fYearTo !== null) {
+        yearFilterParts.push(`date_range_start.year:[* TO ${this.fYearTo}]`);
+      }
+      fqFilters.push(`(${yearFilterParts.join(' AND ')})`);
+    }
+
+    let params = new HttpParams()
       .set('q', '*:*')
-      .set('fq', 'model:page')
-      .set('rows', '0');
+      .set('rows', '0')
+      .set('facet', 'true')
+      .set('facet.mincount', '1');
+
+    Object.keys(additionalFilters).forEach(key => {
+      params = params.append('facet.field', key);
+    });
+
+    fqFilters.forEach(filter => {
+      params = params.append('fq', filter);
+    });
 
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
-      map((response) => response.response.numFound || 0),
+      map(response => {
+        const totalCount = response.response.numFound || 0;
+
+        const aggregations: { [key: string]: { [value: string]: number } } = {};
+        const facetFields = response.facet_counts?.facet_fields || {};
+
+        Object.keys(additionalFilters).forEach(key => {
+          const facetData = facetFields[key] || [];
+          aggregations[key] = this.parseFacetWithCounts(facetData);
+        });
+
+        return { totalCount, aggregations };
+      }),
       catchError(() => {
         console.error(`Chyba při načítání dat z ${url}`);
-        return [0];
+        return of({ totalCount: 0, aggregations: {} });
       })
     );
   }
 
-  search(url: string, filters: { [key: string]: string }): Observable<number> {
-    const params = new HttpParams({ fromObject: { ...filters, rows: '0' } });
+  private parseFacetWithCounts(facetData: any[]): { [value: string]: number } {
+    if (!facetData || !Array.isArray(facetData)) {
+      return {};
+    }
 
-    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
-      map((response) => response.response.numFound || 0),
-      catchError(() => {
-        console.error(`Chyba při načítání dat z ${url}`);
-        return of(0);
-      })
-    );
+    const result: { [value: string]: number } = {};
+    for (let i = 0; i < facetData.length; i += 2) {
+      result[facetData[i]] = facetData[i + 1] || 0;
+    }
+
+    return result;
+  }
+
+
+  updateLibrariesSearch(): void {
+    this.libraries.forEach(library => {
+      const filters = {
+        'root.model': this.fRootModels,
+        'model': this.fModels,
+        'licenses': this.fLicenses,
+      };
+      library.loading = true;
+      this.searchLibrary(library.url, filters, this.additionalFilters).subscribe((result) => {
+        library.pageCount = result.totalCount;
+        library.aggregations = result.aggregations;
+        library.loading = false;
+      });
+    });
   }
 
   getFilters(url: string): Observable<any> {
@@ -63,7 +134,6 @@ export class KrameriusSearchService {
 
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
       map((response) => {
-        console.log(response);
 
         const facetFields = response.facet_counts?.facet_fields || {};
         return {
@@ -93,7 +163,39 @@ export class KrameriusSearchService {
     return result;
   }
 
+  toggleFilter(filter: string, filterList: string[]): void {
+    const index = filterList.indexOf(filter);
+    if (index === -1) {
+      filterList.push(filter);
+    } else {
+      filterList.splice(index, 1);
+    }
+    this.updateLibrariesSearch();
+  }
 
+  dateRangeChanged(event: { from: number | null; to: number | null; }): void {
+    this.fYearFrom = event.from !== null ? event.from.toString() : null;
+    this.fYearTo = event.to !== null ? event.to.toString() : null;
+    this.updateLibrariesSearch();
+  }
+
+  addColumns(filterName: string, filterValues: string[]): void {
+    if (!this.additionalFilters) {
+      this.additionalFilters = {};
+    }
+
+    if (this.additionalFilters[filterName]) {
+      filterValues.forEach(value => {
+        if (!this.additionalFilters[filterName].includes(value)) {
+          this.additionalFilters[filterName].push(value);
+        }
+      });
+    } else {
+      this.additionalFilters[filterName] = [...filterValues];
+    }
+
+    this.updateLibrariesSearch();
+  }
 
 
 
