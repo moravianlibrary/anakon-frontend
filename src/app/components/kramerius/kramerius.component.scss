@@ -9,6 +9,24 @@
         flex-direction: row;
         padding: $gap-2;
         gap: $gap-1;
+
+        .user-filter {
+            display: flex;
+            flex-direction: row;
+            border: solid 1px $background-color-200;
+            border-radius: $border-radius;
+
+            &:focus-within {
+                border: solid 1px $text-color-900;
+            }
+
+            input {
+                height: 100%;
+                border: none;
+                outline: none;
+
+            }
+        }
     }
 
     .table-edit {
@@ -31,11 +49,20 @@
         z-index: 1;
         cursor: pointer;
         transition: background-color 0.2s;
+        vertical-align: middle;
 
+        .remove {
+            vertical-align: middle;
+            float: right;
+            visibility: hidden;
+        }
 
         &:hover {
             background-color: $primary-color-300;
 
+            .remove {
+                visibility: visible;
+            }
         }
 
     }
@@ -79,4 +106,32 @@
     100% {
         transform: rotate(360deg);
     }
+}
+
+.user-filters {
+    margin-top: 10px;
+}
+
+.custom-filters-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.custom-filter-item {
+    background-color: #f0f0f0;
+    border: 1px solid #ddd;
+    padding: 5px 10px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.remove-btn {
+    background: none;
+    border: none;
+    margin-left: 5px;
+    cursor: pointer;
+    color: red;
 }

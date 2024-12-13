@@ -15,6 +15,8 @@ export class KrameriusComponent implements OnInit {
   modelFilterItems: string[] = [];
   licenceFilterItems: string[] = [];
 
+  customFilterInput: string = '';
+  userFilters: string[] = [];
 
   constructor(public krameriusService: KrameriusSearchService) { }
 
@@ -107,6 +109,29 @@ export class KrameriusComponent implements OnInit {
         return;
     }
     this.krameriusService.addColumns(filterName, filterValues);
+  }
+
+  addCustomFilter(): void {
+    if (this.customFilterInput.trim()) {
+      this.userFilters.push(this.customFilterInput.trim());
+      this.krameriusService.addUserFilter(this.customFilterInput.trim());
+      this.customFilterInput = '';
+    }
+  }
+
+  removeCustomFilter(index: number): void {
+    const removedFilter = this.userFilters.splice(index, 1)[0];
+    this.krameriusService.removeUserFilter(removedFilter);
+  }
+
+  removeColumnClicked(column: string): void {
+    Object.keys(this.krameriusService.additionalFilters).forEach((key) => {
+      const index = this.krameriusService.additionalFilters[key].indexOf(column);
+
+      if (index > -1) {
+        this.krameriusService.additionalFilters[key].splice(index, 1);
+      }
+    });
   }
 
 

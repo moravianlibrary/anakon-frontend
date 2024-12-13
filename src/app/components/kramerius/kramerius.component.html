@@ -14,6 +14,23 @@
         </app-filter-dropdown>
         <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" (dateRangeChange)="onDateRangeChanged($event)">
         </app-date-dropdown>
+        <div class="user-filter">
+            <input type="text" placeholder="model:page" [(ngModel)]="customFilterInput"
+                (keyup.enter)="addCustomFilter()" />
+            <button class="btn primary-color-light" (click)="addCustomFilter()">
+                <span class="material-symbols-outlined">
+                    add
+                </span>
+            </button>
+        </div>
+    </div>
+    <div class="custom-filters-list">
+        <span *ngFor="let filter of userFilters; let i = index" class="custom-filter-item">
+            {{ filter }}
+            <span class="material-symbols-outlined">
+                close
+            </span>
+        </span>
     </div>
     <div class="table-edit">
         <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'primary-color'"
@@ -25,10 +42,22 @@
         <thead>
             <tr>
                 <th>Knihovna</th>
-                <th>Počet</th>
+                <th>
+                    <span>
+                        Počet
+                    </span>
+                    <!-- <span class="material-symbols-outlined remove">
+                        close
+                    </span> -->
+                </th>
                 <ng-container *ngFor="let filters of krameriusService.additionalFilters | keyvalue">
                     <th *ngFor="let column of filters.value">
-                        {{ column }}
+                        <span>
+                            {{ column }}
+                        </span>
+                        <span class="material-symbols-outlined remove" (click)="removeColumnClicked(column)">
+                            close
+                        </span>
                     </th>
                 </ng-container>
 

@@ -19,6 +19,9 @@ export class KrameriusSearchService {
   fYearTo: string | null = null;
 
   additionalFilters: { [key: string]: string[] } = {};
+  userFilters: string[] = [];
+
+
 
   constructor(private http: HttpClient) { }
 
@@ -44,6 +47,7 @@ export class KrameriusSearchService {
       ...(filters['root.model'] || []).map(filter => `root.model:${filter}`),
       ...(filters['model'] || []).map(filter => `model:${filter}`),
       ...(filters['licenses'] || []).map(filter => `licenses:${filter}`),
+      ...this.userFilters
     ];
 
     if (this.fYearFrom !== null || this.fYearTo !== null) {
@@ -198,6 +202,17 @@ export class KrameriusSearchService {
   }
 
 
+  addUserFilter(filter: string): void {
+    this.userFilters.push(filter);
+    this.updateLibrariesSearch();
+  }
 
+  removeUserFilter(filter: string): void {
+    const index = this.userFilters.indexOf(filter);
+    if (index > -1) {
+      this.userFilters.splice(index, 1);
+    }
+    this.updateLibrariesSearch();
+  }
 
 }
