@@ -26,6 +26,7 @@ import { SnackBarComponent } from './components/shared/snack-bar/snack-bar.compo
 import { KrameriusComponent } from './components/kramerius/kramerius.component';
 import { FilterDropdownComponent } from './components/shared/dropdowns/filter-dropdown/filter-dropdown.component';
 import { DateDropdownComponent } from './components/shared/dropdowns/date-dropdown/date-dropdown.component';
+import { FormatNumberPipe } from "./pipes/format-number.pipe";
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
@@ -54,7 +55,8 @@ export function initializeApp(authService: AuthService) {
         SnackBarComponent,
         KrameriusComponent,
         FilterDropdownComponent,
-        DateDropdownComponent
+        DateDropdownComponent,
+        FormatNumberPipe
     ],
     imports: [
         BrowserModule,

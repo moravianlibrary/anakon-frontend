@@ -15,6 +15,7 @@ export class DateDropdownComponent implements OnInit, OnDestroy {
   @Input() showDefaultIcon: boolean = true;
   @Input() alignRight: boolean = false;
   @Input() styleClass: string = '';
+  @Input() buttonStyleClass: string = '';
   @Output() dateRangeChange = new EventEmitter<{ from: number | null, to: number | null }>();
 
   isOpen: boolean = false;

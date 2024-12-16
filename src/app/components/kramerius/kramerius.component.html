@@ -12,7 +12,8 @@
             [activeFilters]="krameriusService.fLicenses" (selectionChange)="licenseMenuItemClicked($event)"
             [styleClass]="'white-color-border'" [title]="'licence'" [showDefaultIcon]="true">
         </app-filter-dropdown>
-        <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" (dateRangeChange)="onDateRangeChanged($event)">
+        <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
+            (dateRangeChange)="onDateRangeChanged($event)">
         </app-date-dropdown>
         <div class="user-filter">
             <input type="text" placeholder="model:page" [(ngModel)]="customFilterInput"
@@ -41,28 +42,35 @@
     <table class="library-table">
         <thead>
             <tr>
-                <th>Knihovna</th>
-                <th>
-                    <span>
-                        Počet
+                <th (click)="sortByColumn('libraryName', '')">
+                    <span>Knihovna</span>
+                    <span [class.visible]="sortColumn === 'libraryName'" class="material-symbols-outlined icon">
+                        {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
                     </span>
-                    <!-- <span class="material-symbols-outlined remove">
-                        close
-                    </span> -->
+                </th>
+                <th (click)="sortByColumn('pageCount', '')" class="number-column">
+                    <span>Celkem</span>
+                    <span [class.visible]="sortColumn === 'pageCount'" class="material-symbols-outlined icon">
+                        {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
+                    </span>
                 </th>
                 <ng-container *ngFor="let filters of krameriusService.additionalFilters | keyvalue">
-                    <th *ngFor="let column of filters.value">
+                    <th *ngFor="let column of filters.value" (click)="sortByColumn(column, filters.key)"
+                        class="number-column">
+                        <span class="material-symbols-outlined remove icon" (click)="removeColumnClicked(column)">
+                            close
+                        </span>
+                        <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
+                            {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
+                        </span>
                         <span>
                             {{ column }}
                         </span>
-                        <span class="material-symbols-outlined remove" (click)="removeColumnClicked(column)">
-                            close
-                        </span>
                     </th>
                 </ng-container>
-
             </tr>
         </thead>
+
         <tbody>
             <tr *ngFor="let library of krameriusService.libraries" class="table-row">
                 <td class="row-head">
@@ -71,12 +79,12 @@
                 </td>
                 <td>
                     <app-loader *ngIf="library.loading" class="loader"></app-loader>
-                    <div *ngIf="!library.loading">{{ library.pageCount }}</div>
+                    <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
                 </td>
                 <ng-container *ngFor="let filters of krameriusService.additionalFilters | keyvalue">
                     <td *ngFor="let column of filters.value">
-                        <div *ngIf="!library.loading">
-                            {{ library.aggregations?.[filters.key]?.[column] || 0 }}
+                        <div class="monospace" *ngIf="!library.loading">
+                            {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}
                         </div>
                     </td>
                 </ng-container>

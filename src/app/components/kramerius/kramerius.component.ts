@@ -18,9 +18,17 @@ export class KrameriusComponent implements OnInit {
   customFilterInput: string = '';
   userFilters: string[] = [];
 
+  sortColumn: string = 'pageCount';
+  sortDirection: 'asc' | 'desc' = 'desc';
+  sortColumnKey: string = '';
+
+
   constructor(public krameriusService: KrameriusSearchService) { }
 
   ngOnInit(): void {
+    this.krameriusService.allDataLoaded$.subscribe(() => {
+      this.sortTableData();
+    });
     this.krameriusService.getLibraries().subscribe((data) => {
       this.krameriusService.libraries = data.map((library) => ({
         ...library,
@@ -29,13 +37,11 @@ export class KrameriusComponent implements OnInit {
         loading: true,
       }));
 
-      this.krameriusService.libraries.forEach((library) => this.loadLibraryData(library));
       this.krameriusService.libraries.forEach((library) => this.loadLibraryFilters(library));
+      this.krameriusService.updateLibrariesSearch();
 
     });
-
   }
-
 
   loadLibraryFilters(library: any): void {
     this.krameriusService.getFilters(library.url).subscribe((filters) => {
@@ -46,21 +52,6 @@ export class KrameriusComponent implements OnInit {
     });
   }
 
-  loadLibraryData(library: any): void {
-    const filters = {
-      'root.model': this.krameriusService.fRootModels,
-      'model': this.krameriusService.fModels,
-      'licenses': this.krameriusService.fLicenses,
-    };
-
-    this.krameriusService.searchLibrary(library.url, filters, this.krameriusService.additionalFilters).subscribe((result) => {
-      library.pageCount = result.totalCount;
-      library.aggregations = result.aggregations;
-      library.loading = false;
-    });
-  }
-
-
   updateFilterItems(filters: any): void {
     const rootModels = filters['rootModel'] || [];
     const models = filters['model'] || [];
@@ -70,6 +61,7 @@ export class KrameriusComponent implements OnInit {
     this.modelFilterItems = Array.from(new Set([...this.modelFilterItems, ...models]));
     this.licenceFilterItems = Array.from(new Set([...this.licenceFilterItems, ...licenses]));
   }
+
 
   rootModelMenuItemClicked(filter: string) {
     this.krameriusService.toggleFilter(filter, this.krameriusService.fRootModels);
@@ -134,5 +126,51 @@ export class KrameriusComponent implements OnInit {
     });
   }
 
+  sortByColumn(column: string, columnKey: string): void {
+    if (this.sortColumn === column) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortColumn = column;
+      this.sortDirection = 'desc';
+    }
+
+    this.sortColumnKey = columnKey;
+
+    this.sortTableData();
+  }
+
+  sortTableData(): void {
+    if (!this.sortColumn || !this.sortDirection) return;
+
+    this.krameriusService.libraries.sort((a, b) => {
+
+      if (this.sortColumn === 'libraryName') {
+        const valueA = a.name;
+        const valueB = b.name;
+        return this.sortDirection === 'asc' ? valueA.localeCompare(valueB) : valueB.localeCompare(valueA);
+      }
+      else {
+        if (this.sortColumn === 'pageCount') {
+          const valueA = Number(a[this.sortColumn]);
+          const valueB = Number(b[this.sortColumn]);
+
+          if (valueA !== undefined && valueB !== undefined) {
+            return this.sortDirection === 'asc'
+              ? valueA - valueB
+              : valueB - valueA;
+          }
+          return 0;
+        }
+        else {
+          const valueA = Number(a.aggregations[this.sortColumnKey][this.sortColumn] || 0);
+          const valueB = Number(b.aggregations[this.sortColumnKey][this.sortColumn] || 0);
+
+          return this.sortDirection === 'asc'
+            ? valueA - valueB
+            : valueB - valueA;
+        }
+      }
+    });
+  }
 
 }

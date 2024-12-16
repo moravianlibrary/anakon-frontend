@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, Subject, forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
 @Injectable({
@@ -21,10 +21,19 @@ export class KrameriusSearchService {
   additionalFilters: { [key: string]: string[] } = {};
   userFilters: string[] = [];
 
+  private allDataLoadedSubject = new Subject<void>();
 
+  allDataLoaded$ = this.allDataLoadedSubject.asObservable();
 
   constructor(private http: HttpClient) { }
 
+  checkIfAllDataLoaded() {
+    const allLoaded = this.libraries.every((library) => !library.loading);
+
+    if (allLoaded) {
+      this.allDataLoadedSubject.next();
+    }
+  }
 
   getLibraries(): Observable<any[]> {
     return this.http.get<any[]>(this.registrURL).pipe(
@@ -83,6 +92,7 @@ export class KrameriusSearchService {
         const facetFields = response.facet_counts?.facet_fields || {};
 
         Object.keys(additionalFilters).forEach(key => {
+
           const facetData = facetFields[key] || [];
           aggregations[key] = this.parseFacetWithCounts(facetData);
         });
@@ -122,6 +132,8 @@ export class KrameriusSearchService {
         library.pageCount = result.totalCount;
         library.aggregations = result.aggregations;
         library.loading = false;
+
+        this.checkIfAllDataLoaded();
       });
     });
   }

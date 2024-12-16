@@ -51,10 +51,22 @@
         transition: background-color 0.2s;
         vertical-align: middle;
 
-        .remove {
+        &.number-column {
+            text-align: end;
+        }
+
+        .icon {
             vertical-align: middle;
-            float: right;
             visibility: hidden;
+
+            &.visible {
+                visibility: visible;
+            }
+        }
+
+        .remove {
+            visibility: hidden;
+            float: left;
         }
 
         &:hover {
@@ -134,4 +146,9 @@
     margin-left: 5px;
     cursor: pointer;
     color: red;
+}
+
+.monospace {
+    font-family: monospace;
+    text-align: end;
 }
