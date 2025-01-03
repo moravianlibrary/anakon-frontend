@@ -1,19 +1,21 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
+import { ActiveFilter } from '../../../../models/kramerius-active-filter.model';
 
 @Component({
   selector: 'app-filter-dropdown',
   templateUrl: './filter-dropdown.component.html',
-  styleUrl: './filter-dropdown.component.scss'
+  styleUrls: ['./filter-dropdown.component.scss']
 })
 export class FilterDropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
   @Input() title: string = '';
+  @Input() filterName: string = '';
   @Input() icon: string = '';
   @Input() showIcon: boolean = false;
   @Input() items: string[] = [];
-  @Input() activeFilters: string[] = [];
+  @Input() activeFilters: ActiveFilter[] = [];
   @Input() showDefaultIcon: boolean = false;
   @Input() alignRight: boolean = false;
   @Input() styleClass: string = '';
@@ -49,7 +51,7 @@ export class FilterDropdownComponent implements OnInit, OnDestroy {
   }
 
   isActiveFilter(item: string): boolean {
-    return this.activeFilters.includes(item);
+    return this.activeFilters.some(filter => filter.filterName === this.filterName && filter.filterValue === item);
   }
 
   @HostListener('document:click', ['$event'])

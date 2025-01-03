@@ -1,0 +1,34 @@
+<div class="results-container">
+    <div class="library-name">
+        <img [src]="krameriusService.resultsLibrary.logo" alt="{{ krameriusService.resultsLibrary.name }} logo" />
+        <span>
+            {{krameriusService.resultsLibrary.name}}
+        </span>
+    </div>
+
+    <app-loader *ngIf="loading" class="loader"></app-loader>
+
+    <table class="results-table" *ngIf="!loading">
+        <thead>
+            <tr>
+                <th>pid</th>
+                <th>root.title</th>
+                <th>title.search</th>
+                <th>date.str</th>
+                <th>model</th>
+                <th>url</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let result of results">
+                <td>{{ result.pid }}</td>
+                <td>{{ result.rootTitle }}</td>
+                <td>{{ result.titleSearch }}</td>
+                <td>{{ result.dateStr }}</td>
+                <td>{{ result.model }}</td>
+                <td><a [href]="result.url" target="_blank">Odkaz</a></td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>

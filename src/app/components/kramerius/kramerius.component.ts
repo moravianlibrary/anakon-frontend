@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { KrameriusSearchService } from '../../services/kramerius-search.service';
+import { LocalStorage } from '../../utils/local-storage.service';
 
 @Component({
   selector: 'app-kramerius',
@@ -8,20 +9,20 @@ import { KrameriusSearchService } from '../../services/kramerius-search.service'
 })
 export class KrameriusComponent implements OnInit {
 
-
   versionToFilter = '7.0.39';
 
-  rootModelFilterItems: string[] = [];
-  modelFilterItems: string[] = [];
-  licenceFilterItems: string[] = [];
+  rootModelFilterValues: string[] = [];
+  modelFilterValues: string[] = [];
+  licenceFilterValues: string[] = [];
 
   customFilterInput: string = '';
-  userFilters: string[] = [];
 
   sortColumn: string = 'pageCount';
   sortDirection: 'asc' | 'desc' = 'desc';
   sortColumnKey: string = '';
 
+  showLibrariesDialog: boolean = false;
+  libraryDialogLibrariesCopy: any[] = [];
 
   constructor(public krameriusService: KrameriusSearchService) { }
 
@@ -29,18 +30,31 @@ export class KrameriusComponent implements OnInit {
     this.krameriusService.allDataLoaded$.subscribe(() => {
       this.sortTableData();
     });
-    this.krameriusService.getLibraries().subscribe((data) => {
-      this.krameriusService.libraries = data.map((library) => ({
+    this.krameriusService.getLibraries().subscribe((libraries) => {
+      this.krameriusService.allLoadedLibraries = libraries.map((library) => ({
         ...library,
         pageCount: null,
         aggregations: {},
         loading: true,
       }));
 
+      this.loadLibrariesFromLocalStorage();
+
       this.krameriusService.libraries.forEach((library) => this.loadLibraryFilters(library));
       this.krameriusService.updateLibrariesSearch();
-
     });
+  }
+
+  loadLibrariesFromLocalStorage(): void {
+    const chosenLibraryCodes = LocalStorage.getStringProperty('chosenLibraryCodes');
+    if (chosenLibraryCodes) {
+      const libraryCodes = chosenLibraryCodes.split(',');
+      this.krameriusService.libraries = this.krameriusService.allLoadedLibraries.filter(library =>
+        libraryCodes.includes(library.code)
+      );
+    } else {
+      this.krameriusService.libraries = [...this.krameriusService.allLoadedLibraries];
+    }
   }
 
   loadLibraryFilters(library: any): void {
@@ -57,40 +71,39 @@ export class KrameriusComponent implements OnInit {
     const models = filters['model'] || [];
     const licenses = filters['licenses'] || [];
 
-    this.rootModelFilterItems = Array.from(new Set([...this.rootModelFilterItems, ...rootModels]));
-    this.modelFilterItems = Array.from(new Set([...this.modelFilterItems, ...models]));
-    this.licenceFilterItems = Array.from(new Set([...this.licenceFilterItems, ...licenses]));
+    this.rootModelFilterValues = Array.from(new Set([...this.rootModelFilterValues, ...rootModels]));
+    this.modelFilterValues = Array.from(new Set([...this.modelFilterValues, ...models]));
+    this.licenceFilterValues = Array.from(new Set([...this.licenceFilterValues, ...licenses]));
   }
 
-
   rootModelMenuItemClicked(filter: string) {
-    this.krameriusService.toggleFilter(filter, this.krameriusService.fRootModels);
+    this.krameriusService.toggleFilter('root.model', filter);
   }
 
   modelMenuItemClicked(filter: string) {
-    this.krameriusService.toggleFilter(filter, this.krameriusService.fModels);
+    this.krameriusService.toggleFilter('model', filter);
   }
 
   licenseMenuItemClicked(filter: string) {
-    this.krameriusService.toggleFilter(filter, this.krameriusService.fLicenses);
+    this.krameriusService.toggleFilter('licenses', filter);
   }
 
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
-    this.krameriusService.dateRangeChanged(event)
+    this.krameriusService.dateRangeChanged(event, 'year');
   }
 
   addColumnsClicked(filterName: string): void {
     let filterValues: string[] = [];
     switch (filterName) {
       case 'root.model':
-        filterValues = this.rootModelFilterItems;
+        filterValues = this.rootModelFilterValues;
         break;
       case 'model':
-        filterValues = this.modelFilterItems;
+        filterValues = this.modelFilterValues;
         break;
-      case 'licence':
-        filterName = 'licenses';
-        filterValues = this.licenceFilterItems;
+      case 'licenses.facet':
+        filterName = 'licenses.facet';
+        filterValues = this.licenceFilterValues;
         break;
       case 'globální licence':
         filterName = 'licenses';
@@ -100,28 +113,37 @@ export class KrameriusComponent implements OnInit {
         console.error(`Unknown filter name: ${filterName}`);
         return;
     }
+    console.log(filterName);
+
+    console.log(filterValues);
+
     this.krameriusService.addColumns(filterName, filterValues);
   }
 
   addCustomFilter(): void {
     if (this.customFilterInput.trim()) {
-      this.userFilters.push(this.customFilterInput.trim());
-      this.krameriusService.addUserFilter(this.customFilterInput.trim());
+      const [filterName, filterValue] = this.customFilterInput.split(':');
+      if (filterName && filterValue) {
+        this.krameriusService.toggleFilter(filterName.trim(), filterValue.trim());
+      }
       this.customFilterInput = '';
     }
   }
 
-  removeCustomFilter(index: number): void {
-    const removedFilter = this.userFilters.splice(index, 1)[0];
-    this.krameriusService.removeUserFilter(removedFilter);
+  removeFilter(filterName: string, filterValue: string): void {
+    this.krameriusService.toggleFilter(filterName, filterValue);
+  }
+
+  removeAllFilters() {
+    this.krameriusService.removeAllFilters();
   }
 
   removeColumnClicked(column: string): void {
-    Object.keys(this.krameriusService.additionalFilters).forEach((key) => {
-      const index = this.krameriusService.additionalFilters[key].indexOf(column);
+    Object.keys(this.krameriusService.additionalColumns).forEach((key) => {
+      const index = this.krameriusService.additionalColumns[key].indexOf(column);
 
       if (index > -1) {
-        this.krameriusService.additionalFilters[key].splice(index, 1);
+        this.krameriusService.additionalColumns[key].splice(index, 1);
       }
     });
   }
@@ -143,7 +165,6 @@ export class KrameriusComponent implements OnInit {
     if (!this.sortColumn || !this.sortDirection) return;
 
     this.krameriusService.libraries.sort((a, b) => {
-
       if (this.sortColumn === 'libraryName') {
         const valueA = a.name;
         const valueB = b.name;
@@ -173,4 +194,60 @@ export class KrameriusComponent implements OnInit {
     });
   }
 
+  tableNumberClicked(library: string, filterName: string, filterValue: string) {
+    this.krameriusService.resultsLibrary = library;
+    this.krameriusService.resultsAdditionalFilter = { filterName: filterName, filterValue: filterValue };
+    this.krameriusService.notifyLibraryResultsChange();
+  }
+
+  get showLibraryResults(): boolean {
+    let result = false;
+    this.krameriusService.showLibraryResults$.subscribe((value) => {
+      result = value;
+    }).unsubscribe();
+    return result;
+  }
+
+  isChosenLibrary(library: any) {
+    return this.libraryDialogLibrariesCopy.some((l) => library.code === l.code);
+  }
+
+  toggleDialogLibrary(library: any) {
+    const index = this.libraryDialogLibrariesCopy.findIndex((l: any) => l.code === library.code);
+
+    if (index === -1) {
+      this.libraryDialogLibrariesCopy.push(library);
+    }
+    else {
+      this.libraryDialogLibrariesCopy.splice(index, 1);
+    }
+  }
+
+  showLibrariesDialogClicked() {
+    this.libraryDialogLibrariesCopy = [...this.krameriusService.libraries];
+    this.showLibrariesDialog = true;
+  }
+
+  closeAnyDialog() {
+    this.showLibrariesDialog = false;
+  }
+
+  saveLibraryDialogSelection(): void {
+    this.krameriusService.libraries = [...this.libraryDialogLibrariesCopy];
+
+    const chosenLibraryCodes = this.krameriusService.libraries.map(library => library.code).join(',');
+    LocalStorage.setStringProperty('chosenLibraryCodes', chosenLibraryCodes);
+    this.closeAnyDialog();
+
+    this.krameriusService.libraries.forEach((library) => this.loadLibraryFilters(library));
+    this.krameriusService.updateLibrariesSearch();
+  }
+
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const clickedElement = event.target as HTMLElement;
+    if (clickedElement.classList.contains('dialog-background')) {
+      this.closeAnyDialog();
+    }
+  }
 }

@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, Subject, forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { ActiveFilter } from '../models/kramerius-active-filter.model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,23 +10,31 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 export class KrameriusSearchService {
 
   registrURL: string = 'https://api.registr.digitalniknihovna.cz/api/libraries';
-
+  allLoadedLibraries: any[] = [];
   libraries: any[] = [];
 
-  fRootModels: string[] = [];
-  fModels: string[] = [];
-  fLicenses: string[] = [];
   fYearFrom: string | null = null;
   fYearTo: string | null = null;
 
-  additionalFilters: { [key: string]: string[] } = {};
-  userFilters: string[] = [];
+  additionalColumns: { [key: string]: string[] } = {};
+  activeFilters: ActiveFilter[] = [];
 
   private allDataLoadedSubject = new Subject<void>();
-
   allDataLoaded$ = this.allDataLoadedSubject.asObservable();
 
+  recordsTableData: { [key: string]: string }[] = [];
+  recordsTableColumns: string[] = [];
+
+  private showLibraryResultsSubject = new BehaviorSubject<boolean>(false);
+  showLibraryResults$ = this.showLibraryResultsSubject.asObservable();
+  resultsLibrary: any;
+  resultsAdditionalFilter: ActiveFilter;
+
   constructor(private http: HttpClient) { }
+
+  notifyLibraryResultsChange() {
+    this.showLibraryResultsSubject.next(true);
+  }
 
   checkIfAllDataLoaded() {
     const allLoaded = this.libraries.every((library) => !library.loading);
@@ -40,24 +49,17 @@ export class KrameriusSearchService {
       map((libraries) =>
         libraries.filter(
           (library) =>
-            library.version === '7.0.39'
+            library.version && library.version.split('.')[0] === '7'
         )
       )
     );
   }
 
-
   searchLibrary(
     url: string,
-    filters: { [key: string]: string[] },
-    additionalFilters: { [key: string]: string[] }
+    additionalColumns: { [key: string]: string[] }
   ): Observable<{ totalCount: number, aggregations: { [key: string]: { [value: string]: number } } }> {
-    const fqFilters = [
-      ...(filters['root.model'] || []).map(filter => `root.model:${filter}`),
-      ...(filters['model'] || []).map(filter => `model:${filter}`),
-      ...(filters['licenses'] || []).map(filter => `licenses:${filter}`),
-      ...this.userFilters
-    ];
+    const fqFilters = this.activeFilters.map(filter => `${filter.filterName}:${filter.filterValue}`);
 
     if (this.fYearFrom !== null || this.fYearTo !== null) {
       const yearFilterParts = [];
@@ -76,7 +78,7 @@ export class KrameriusSearchService {
       .set('facet', 'true')
       .set('facet.mincount', '1');
 
-    Object.keys(additionalFilters).forEach(key => {
+    Object.keys(additionalColumns).forEach(key => {
       params = params.append('facet.field', key);
     });
 
@@ -91,8 +93,7 @@ export class KrameriusSearchService {
         const aggregations: { [key: string]: { [value: string]: number } } = {};
         const facetFields = response.facet_counts?.facet_fields || {};
 
-        Object.keys(additionalFilters).forEach(key => {
-
+        Object.keys(additionalColumns).forEach(key => {
           const facetData = facetFields[key] || [];
           aggregations[key] = this.parseFacetWithCounts(facetData);
         });
@@ -102,6 +103,22 @@ export class KrameriusSearchService {
       catchError(() => {
         console.error(`Chyba při načítání dat z ${url}`);
         return of({ totalCount: 0, aggregations: {} });
+      })
+    );
+  }
+
+  searchLibraryResults(libraryUrl: string, filters: string[]): Observable<any> {
+    let params = new HttpParams().set('q', '*:*').set('rows', '50'); // Nastavení počtu výsledků
+
+    filters.forEach(filter => {
+      params = params.append('fq', filter);
+    });
+
+    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
+      map(response => response.response),
+      catchError((error) => {
+        console.error('Chyba při vyhledávání výsledků:', error);
+        return of({ docs: [] });
       })
     );
   }
@@ -119,16 +136,10 @@ export class KrameriusSearchService {
     return result;
   }
 
-
   updateLibrariesSearch(): void {
     this.libraries.forEach(library => {
-      const filters = {
-        'root.model': this.fRootModels,
-        'model': this.fModels,
-        'licenses': this.fLicenses,
-      };
       library.loading = true;
-      this.searchLibrary(library.url, filters, this.additionalFilters).subscribe((result) => {
+      this.searchLibrary(library.url, this.additionalColumns).subscribe((result) => {
         library.pageCount = result.totalCount;
         library.aggregations = result.aggregations;
         library.loading = false;
@@ -146,16 +157,15 @@ export class KrameriusSearchService {
       .set('facet.mincount', '1')
       .append('facet.field', 'root.model')
       .append('facet.field', 'model')
-      .append('facet.field', 'licenses');
+      .append('facet.field', 'licenses.facet');
 
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
       map((response) => {
-
         const facetFields = response.facet_counts?.facet_fields || {};
         return {
           rootModel: this.parseFacet(facetFields['root.model']),
           model: this.parseFacet(facetFields['model']),
-          licenses: this.parseFacet(facetFields['licenses']),
+          licenses: this.parseFacet(facetFields['licenses.facet']),
         };
       }),
       catchError(() => {
@@ -164,7 +174,6 @@ export class KrameriusSearchService {
       })
     );
   }
-
 
   private parseFacet(facetData: any[]): string[] {
     if (!facetData || !Array.isArray(facetData)) {
@@ -179,52 +188,58 @@ export class KrameriusSearchService {
     return result;
   }
 
-  toggleFilter(filter: string, filterList: string[]): void {
-    const index = filterList.indexOf(filter);
+  toggleFilter(filterName: string, filterValue: string): void {
+    const index = this.activeFilters.findIndex(
+      filter => filter.filterName === filterName && filter.filterValue === filterValue
+    );
+
     if (index === -1) {
-      filterList.push(filter);
+      this.activeFilters.push({ filterName, filterValue });
     } else {
-      filterList.splice(index, 1);
+      this.activeFilters.splice(index, 1);
     }
+
     this.updateLibrariesSearch();
   }
 
-  dateRangeChanged(event: { from: number | null; to: number | null; }): void {
+  removeAllFilters() {
+    this.activeFilters = [];
+    this.updateLibrariesSearch();
+  }
+
+  dateRangeChanged(event: { from: number | null; to: number | null; }, activeFilter: string): void {
     this.fYearFrom = event.from !== null ? event.from.toString() : null;
     this.fYearTo = event.to !== null ? event.to.toString() : null;
+
+    const index = this.activeFilters.findIndex(filter => filter.filterName === activeFilter);
+    if (event.from !== null || event.to !== null) {
+      if (index === -1) {
+        this.activeFilters.push({ filterName: activeFilter, filterValue: `${event.from || '*'} TO ${event.to || '*'}` });
+      } else {
+        this.activeFilters[index].filterValue = `${event.from || '*'} TO ${event.to || '*'}`;
+      }
+    } else if (index > -1) {
+      this.activeFilters.splice(index, 1);
+    }
+
     this.updateLibrariesSearch();
   }
 
   addColumns(filterName: string, filterValues: string[]): void {
-    if (!this.additionalFilters) {
-      this.additionalFilters = {};
+    if (!this.additionalColumns) {
+      this.additionalColumns = {};
     }
 
-    if (this.additionalFilters[filterName]) {
+    if (this.additionalColumns[filterName]) {
       filterValues.forEach(value => {
-        if (!this.additionalFilters[filterName].includes(value)) {
-          this.additionalFilters[filterName].push(value);
+        if (!this.additionalColumns[filterName].includes(value)) {
+          this.additionalColumns[filterName].push(value);
         }
       });
     } else {
-      this.additionalFilters[filterName] = [...filterValues];
+      this.additionalColumns[filterName] = [...filterValues];
     }
 
     this.updateLibrariesSearch();
   }
-
-
-  addUserFilter(filter: string): void {
-    this.userFilters.push(filter);
-    this.updateLibrariesSearch();
-  }
-
-  removeUserFilter(filter: string): void {
-    const index = this.userFilters.indexOf(filter);
-    if (index > -1) {
-      this.userFilters.splice(index, 1);
-    }
-    this.updateLibrariesSearch();
-  }
-
 }

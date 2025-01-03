@@ -1,16 +1,50 @@
 <div class="container">
+    <div *ngIf="showLibrariesDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title">Knihovny</div>
+
+                </div>
+                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
+                    close
+                </span>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-line" *ngFor="let library of krameriusService.allLoadedLibraries"
+                    (click)="toggleDialogLibrary(library)">
+                    <span class="material-symbols-outlined">
+                        {{ isChosenLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
+                    </span>
+                    <img [src]="library.logo" alt="{{ library.name }} logo" />
+                    <span>{{ library.name }}</span>
+                    <span class="library-code">{{ library.code }}</span>
+                </div>
+
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn primary-color-light" (click)="saveLibraryDialogSelection()">
+                    Uložit
+                </button>
+            </div>
+        </div>
+    </div>
     <div class="filters">
-        <app-filter-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterItems"
-            [activeFilters]="krameriusService.fRootModels" (selectionChange)="rootModelMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'root.model'" [showDefaultIcon]="true">
+        <app-filter-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="rootModelMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'root.model'" [filterName]="'root.model'"
+            [showDefaultIcon]="true">
         </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterItems"
-            [activeFilters]="krameriusService.fModels" (selectionChange)="modelMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'model'" [showDefaultIcon]="true">
+        <app-filter-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="modelMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'model'" [filterName]="'model'" [showDefaultIcon]="true">
         </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterItems"
-            [activeFilters]="krameriusService.fLicenses" (selectionChange)="licenseMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'licence'" [showDefaultIcon]="true">
+        <app-filter-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licenseMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'licenses.facet'" [filterName]="'licenses.facet'"
+            [showDefaultIcon]="true">
         </app-filter-dropdown>
         <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
             (dateRangeChange)="onDateRangeChanged($event)">
@@ -25,17 +59,25 @@
             </button>
         </div>
     </div>
-    <div class="custom-filters-list">
-        <span *ngFor="let filter of userFilters; let i = index" class="custom-filter-item">
-            {{ filter }}
-            <span class="material-symbols-outlined">
+    <div class="filtered-list">
+        <span *ngFor="let filter of krameriusService.activeFilters; let i = index" class="filtered-item">
+            {{ filter.filterName + ': ' + filter.filterValue}}
+            <span class="material-symbols-outlined remove"
+                (click)="removeFilter(filter.filterName, filter.filterValue)">
                 close
             </span>
         </span>
+        <span *ngIf="krameriusService.activeFilters.length !== 0" class="filtered-item remove-all"
+            (click)="removeAllFilters()">
+            {{ "Odstanit vše"}}
+        </span>
     </div>
     <div class="table-edit">
-        <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'primary-color'"
-            [showDefaultIcon]="true" [items]="['root.model', 'model', 'licence', 'globální licence']"
+        <button class="btn white-color-border" (click)="showLibrariesDialogClicked()">
+            <span>upravit řádky</span>
+        </button>
+        <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'white-color-border'"
+            [showDefaultIcon]="true" [items]="['root.model', 'model', 'licenses.facet', 'globální licence']"
             [alignRight]="true" (selectionChange)="addColumnsClicked($event)">
         </app-dropdown>
     </div>
@@ -54,7 +96,7 @@
                         {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
                     </span>
                 </th>
-                <ng-container *ngFor="let filters of krameriusService.additionalFilters | keyvalue">
+                <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
                     <th *ngFor="let column of filters.value" (click)="sortByColumn(column, filters.key)"
                         class="number-column">
                         <span class="material-symbols-outlined remove icon" (click)="removeColumnClicked(column)">
@@ -77,12 +119,15 @@
                     <img [src]="library.logo" alt="{{ library.name }} logo" />
                     <span>{{ library.name }}</span>
                 </td>
-                <td>
+                <td class="cell" (click)="tableNumberClicked(library, 'Celkem', '')"
+                    [class.active]="krameriusService.resultsAdditionalFilter && 'Celkem' === krameriusService.resultsAdditionalFilter.filterName && library.url === krameriusService.resultsLibrary.url">
                     <app-loader *ngIf="library.loading" class="loader"></app-loader>
                     <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
                 </td>
-                <ng-container *ngFor="let filters of krameriusService.additionalFilters | keyvalue">
-                    <td *ngFor="let column of filters.value">
+                <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
+                    <td class="cell"
+                        [class.active]="krameriusService.resultsAdditionalFilter && column === krameriusService.resultsAdditionalFilter.filterValue && library.url === krameriusService.resultsLibrary.url"
+                        *ngFor="let column of filters.value" (click)="tableNumberClicked(library, filters.key, column)">
                         <div class="monospace" *ngIf="!library.loading">
                             {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}
                         </div>
@@ -92,5 +137,8 @@
             </tr>
         </tbody>
     </table>
+
+
+    <app-kramerius-results *ngIf="showLibraryResults"></app-kramerius-results>
 
 </div>
