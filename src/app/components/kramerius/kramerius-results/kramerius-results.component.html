@@ -20,7 +20,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let result of results">
+            <tr class="table-row" *ngFor="let result of results" (click)="openKrameriusModal(result.index, $event)">
                 <td>{{ result.pid }}</td>
                 <td>{{ result.rootTitle }}</td>
                 <td>{{ result.titleSearch }}</td>
@@ -30,5 +30,10 @@
             </tr>
         </tbody>
     </table>
+
+    <app-kramerius-result #krameriusResultComponent [result]="krameriusService.getCurrentRecord()"
+        [index]="krameriusService.getCurrentIndex()" [resultsCount]="krameriusService.resultsCount"
+        (changePageClicked)="onPageChange($event)" (modalClosed)="closeKrameriusModal()">
+    </app-kramerius-result>
 
 </div>

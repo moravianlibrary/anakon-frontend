@@ -11,6 +11,25 @@
                 </span>
             </div>
 
+            <div class="dialog-actions">
+                <button class="btn white-color-background" (click)="selectAllDialogLibrary()">
+                    <span class="material-symbols-outlined">
+                        {{ 'check_box' }}
+                    </span>
+                    <span>
+                        vybrat vše
+                    </span>
+                </button>
+
+                <button class="btn white-color-background" (click)="unselectAllDialogLibrary()">
+                    <span class="material-symbols-outlined">
+                        {{ 'check_box_outline_blank' }}
+                    </span>
+                    <span>
+                        odebrat vše
+                    </span>
+                </button>
+            </div>
             <div class="dialog-content">
                 <div class="dialog-line" *ngFor="let library of krameriusService.allLoadedLibraries"
                     (click)="toggleDialogLibrary(library)">
@@ -41,11 +60,31 @@
             [activeFilters]="krameriusService.activeFilters" (selectionChange)="modelMenuItemClicked($event)"
             [styleClass]="'white-color-border'" [title]="'model'" [filterName]="'model'" [showDefaultIcon]="true">
         </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-licence'" [items]="licenceFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licenseMenuItemClicked($event)"
+        <app-filter-dropdown class="filter" [id]="'kr-licensesFacets'" [items]="licensesFacetFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesFacetMenuItemClicked($event)"
             [styleClass]="'white-color-border'" [title]="'licenses.facet'" [filterName]="'licenses.facet'"
             [showDefaultIcon]="true">
         </app-filter-dropdown>
+        <app-filter-dropdown class="filter" [id]="'kr-licenses'" [items]="licensesFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'licenses'" [filterName]="'licenses'" [showDefaultIcon]="true">
+        </app-filter-dropdown>
+        <app-filter-dropdown class="filter" [id]="'kr-licenses-of-ancestors'" [items]="licensesContainsFilterValues"
+            [activeFilters]="krameriusService.activeFilters"
+            (selectionChange)="licensesOfAncestorsMenuItemClicked($event)" [styleClass]="'white-color-border'"
+            [title]="'licenses_of_ancestors'" [filterName]="'licenses_of_ancestors'" [showDefaultIcon]="true">
+        </app-filter-dropdown>
+        <app-filter-dropdown class="filter" [id]="'kr-licenses-contains'" [items]="licensesContainsFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesContainsMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'contains_licenses'" [filterName]="'contains_licenses'"
+            [showDefaultIcon]="true">
+        </app-filter-dropdown>
+        <app-filter-dropdown class="filter" [id]="'kr-ds-img-full-mime'" [items]="dsImgFullMimeFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="dsImgFullMimeMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'ds.img_full.mime'" [filterName]="'ds.img_full.mime'"
+            [showDefaultIcon]="true">
+        </app-filter-dropdown>
+
         <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
             (dateRangeChange)="onDateRangeChanged($event)">
         </app-date-dropdown>
@@ -67,8 +106,14 @@
                 close
             </span>
         </span>
-        <span *ngIf="krameriusService.activeFilters.length !== 0" class="filtered-item remove-all"
-            (click)="removeAllFilters()">
+        <span *ngFor="let filter of krameriusService.activeCustomFilters; let i = index" class="filtered-item">
+            {{ filter}}
+            <span class="material-symbols-outlined remove" (click)="removeCustomFilter(filter)">
+                close
+            </span>
+        </span>
+        <span *ngIf="krameriusService.activeFilters.length !== 0 || krameriusService.activeCustomFilters.length !== 0"
+            class="filtered-item remove-all" (click)="removeAllFilters()">
             {{ "Odstanit vše"}}
         </span>
     </div>
@@ -76,8 +121,14 @@
         <button class="btn white-color-border" (click)="showLibrariesDialogClicked()">
             <span>upravit řádky</span>
         </button>
+        <app-dropdown [id]="'kr-table-remove-column'" [title]="'odebrat sloupce'" [styleClass]="'white-color-border'"
+            [showDefaultIcon]="true"
+            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime']"
+            [alignRight]="true" (selectionChange)="removeColumnsClicked($event)">
+        </app-dropdown>
         <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'white-color-border'"
-            [showDefaultIcon]="true" [items]="['root.model', 'model', 'licenses.facet', 'globální licence']"
+            [showDefaultIcon]="true"
+            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime']"
             [alignRight]="true" (selectionChange)="addColumnsClicked($event)">
         </app-dropdown>
     </div>

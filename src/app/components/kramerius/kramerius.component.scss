@@ -30,7 +30,7 @@
             width: max-content;
             max-width: 600px;
             height: max-content;
-            padding: $gap-2;
+
 
 
             .dialog-header {
@@ -39,7 +39,7 @@
                 justify-content: space-between;
                 width: 100%;
                 border-radius: 10px 10px 0 0;
-                padding-bottom: $gap-1;
+                padding: $gap-2;
                 border-bottom: 1px solid $background-color-50;
 
 
@@ -69,12 +69,24 @@
                 }
             }
 
+            .dialog-actions {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-1;
+                margin: $gap-1 0;
+
+                .btn {
+                    gap: $gap;
+                    margin: $gap;
+                }
+            }
 
             .dialog-content {
                 display: flex;
                 flex-direction: column;
                 width: 100%;
                 margin: $gap-1 0;
+                padding: 0 $gap-2;
 
                 .dialog-line {
                     display: grid;
@@ -109,6 +121,7 @@
                 justify-content: flex-end;
                 align-items: center;
                 gap: $gap-1;
+                padding: $gap-2;
             }
 
 

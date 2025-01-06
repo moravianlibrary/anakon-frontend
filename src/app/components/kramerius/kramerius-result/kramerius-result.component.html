@@ -1,0 +1,52 @@
+<div class="kramerius-modal" [class.visible]="isVisible">
+    <div class="kramerius-modal-content">
+        <div class="kramerius-modal-top">
+            <button class="close-btn" (click)="closeModal()">
+                <span class="material-symbols-outlined">
+                    close
+                </span>
+            </button>
+            <h1 class="id-title">
+                {{ result?._source?.['cf_001'] }}
+
+                <span class="material-symbols-outlined copy" (click)="copyResultId(result?._source?.['cf_001'])">
+                    content_copy
+                </span>
+            </h1>
+        </div>
+
+        <div class="view-switcher">
+            <button class="switch-btn" (click)="switchView('mods')"
+                [class.active]="currentView === 'mods'">MODS</button>
+            <button class="switch-btn" (click)="switchView('solr')"
+                [class.active]="currentView === 'solr'">SOLR</button>
+        </div>
+
+        <div class="view-content">
+            <div *ngIf="currentView === 'mods'">
+                <pre>{{ getCurrentRecord() | json }}</pre>
+            </div>
+
+            <div *ngIf="currentView === 'solr'">
+
+            </div>
+
+
+        </div>
+
+        <div class="view-navigation">
+            <button (click)="navigateRecord('previous')" [class.active]="index > 0">
+                <span class="material-symbols-outlined">
+                    arrow_back_ios
+                </span>
+            </button>
+            <span>{{ index + 1 }}/{{ resultsCount }}</span>
+            <button (click)="navigateRecord('next')" [class.active]="index < krameriusSearchService.resultsCount">
+                <span class="material-symbols-outlined">
+                    arrow_forward_ios
+                </span>
+            </button>
+        </div>
+    </div>
+    <app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
+</div>

@@ -28,6 +28,7 @@ import { FilterDropdownComponent } from './components/shared/dropdowns/filter-dr
 import { DateDropdownComponent } from './components/shared/dropdowns/date-dropdown/date-dropdown.component';
 import { FormatNumberPipe } from "./pipes/format-number.pipe";
 import { KrameriusResultsComponent } from './components/kramerius/kramerius-results/kramerius-results.component';
+import { KrameriusResultComponent } from './components/kramerius/kramerius-result/kramerius-result.component';
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
@@ -58,7 +59,8 @@ export function initializeApp(authService: AuthService) {
         FilterDropdownComponent,
         DateDropdownComponent,
         FormatNumberPipe,
-        KrameriusResultsComponent
+        KrameriusResultsComponent,
+        KrameriusResultComponent
     ],
     imports: [
         BrowserModule,

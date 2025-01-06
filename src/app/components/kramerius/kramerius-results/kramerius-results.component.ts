@@ -1,6 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { ActiveFilter } from '../../../models/kramerius-active-filter.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
+import { KrameriusResultComponent } from '../kramerius-result/kramerius-result.component';
 
 
 @Component({
@@ -9,12 +10,17 @@ import { KrameriusSearchService } from '../../../services/kramerius-search.servi
   styleUrls: ['./kramerius-results.component.scss']
 })
 export class KrameriusResultsComponent implements OnInit {
+
+  @ViewChild('krameriusResultComponent', { static: false }) krameriusResultComponent: KrameriusResultComponent;
+
   libraryUrl!: string;
   additionalFilter!: ActiveFilter;
   activeFilters: ActiveFilter[] = [];
 
   results: any[] = [];
   loading: boolean = false;
+
+  modalOpen = false;
 
   constructor(public krameriusService: KrameriusSearchService) { }
 
@@ -68,6 +74,22 @@ export class KrameriusResultsComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
 
+  openKrameriusModal(index: number, event: any) {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'A') {
+      return;
+    }
+    this.krameriusResultComponent.openModal(index + this.krameriusService.searchFrom());
+    this.modalOpen = true;
+  }
+
+  closeKrameriusModal() {
+    this.modalOpen = false;
+  }
+
+  onPageChange(newIndex: number) {
+    this.krameriusResultComponent.setCurrentIndex(newIndex);
   }
 }

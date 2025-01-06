@@ -71,6 +71,10 @@
     .table-row {
         border-bottom: 1px solid $background-color-100;
 
+        &:hover {
+            background-color: $background-color-25;
+        }
+
         .row-head {
             img {
                 width: 25px;

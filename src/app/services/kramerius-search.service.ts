@@ -18,6 +18,7 @@ export class KrameriusSearchService {
 
   additionalColumns: { [key: string]: string[] } = {};
   activeFilters: ActiveFilter[] = [];
+  activeCustomFilters: string[] = [];
 
   private allDataLoadedSubject = new Subject<void>();
   allDataLoaded$ = this.allDataLoadedSubject.asObservable();
@@ -29,6 +30,10 @@ export class KrameriusSearchService {
   showLibraryResults$ = this.showLibraryResultsSubject.asObservable();
   resultsLibrary: any;
   resultsAdditionalFilter: ActiveFilter;
+
+  page: number = 0;
+  itemsPerPage: number = 50;
+  resultsCount: number = 50;
 
   constructor(private http: HttpClient) { }
 
@@ -42,6 +47,26 @@ export class KrameriusSearchService {
     if (allLoaded) {
       this.allDataLoadedSubject.next();
     }
+  }
+
+  searchFrom() {
+    return 0;
+  }
+
+  onPageChanged(pageNumber: number) {
+    return of();
+  }
+
+  getCurrentRecord() {
+    return;
+  }
+
+  getCurrentIndex() {
+    return 1;
+  }
+
+  setCurrentIndex(index: number) {
+
   }
 
   getLibraries(): Observable<any[]> {
@@ -59,7 +84,7 @@ export class KrameriusSearchService {
     url: string,
     additionalColumns: { [key: string]: string[] }
   ): Observable<{ totalCount: number, aggregations: { [key: string]: { [value: string]: number } } }> {
-    const fqFilters = this.activeFilters.map(filter => `${filter.filterName}:${filter.filterValue}`);
+    const fqFilters = this.activeFilters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
 
     if (this.fYearFrom !== null || this.fYearTo !== null) {
       const yearFilterParts = [];
@@ -108,7 +133,7 @@ export class KrameriusSearchService {
   }
 
   searchLibraryResults(libraryUrl: string, filters: string[]): Observable<any> {
-    let params = new HttpParams().set('q', '*:*').set('rows', '50'); // Nastavení počtu výsledků
+    let params = new HttpParams().set('q', '*:*').set('rows', this.itemsPerPage);
 
     filters.forEach(filter => {
       params = params.append('fq', filter);
@@ -157,7 +182,11 @@ export class KrameriusSearchService {
       .set('facet.mincount', '1')
       .append('facet.field', 'root.model')
       .append('facet.field', 'model')
-      .append('facet.field', 'licenses.facet');
+      .append('facet.field', 'licenses.facet')
+      .append('facet.field', 'licenses')
+      .append('facet.field', 'contains_licenses')
+      .append('facet.field', 'licenses_of_ancestors')
+      .append('facet.field', 'ds.img_full.mime');
 
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
       map((response) => {
@@ -165,12 +194,16 @@ export class KrameriusSearchService {
         return {
           rootModel: this.parseFacet(facetFields['root.model']),
           model: this.parseFacet(facetFields['model']),
-          licenses: this.parseFacet(facetFields['licenses.facet']),
+          licensesFacet: this.parseFacet(facetFields['licenses.facet']),
+          licenses: this.parseFacet(facetFields['licenses']),
+          licensesContains: this.parseFacet(facetFields['contains_licenses']),
+          licensesOfAncestor: this.parseFacet(facetFields['licenses_of_ancestors']),
+          dsImgFullMime: this.parseFacet(facetFields['ds.img_full.mime'])
         };
       }),
       catchError(() => {
         console.error(`Chyba při načítání filtrů z ${url}`);
-        return of({ rootModel: [], model: [], licenses: [] });
+        return of({ rootModel: [], model: [], licensesFacet: [], licenses: [], licensesContains: [], licensesOfAncestor: [], dsImgFullMime: [] });
       })
     );
   }
@@ -202,8 +235,22 @@ export class KrameriusSearchService {
     this.updateLibrariesSearch();
   }
 
+  toggleCustomFilter(customFilter: string): void {
+    const index = this.activeCustomFilters.findIndex(
+      filter => filter === customFilter
+    );
+    if (index === -1) {
+      this.activeCustomFilters.push(customFilter);
+    }
+    else {
+      this.activeCustomFilters.splice(index, 1);
+    }
+    this.updateLibrariesSearch();
+  }
+
   removeAllFilters() {
     this.activeFilters = [];
+    this.activeCustomFilters = [];
     this.updateLibrariesSearch();
   }
 
@@ -242,4 +289,21 @@ export class KrameriusSearchService {
 
     this.updateLibrariesSearch();
   }
+
+  removeColumns(filterName: string, filterValues: string[]): void {
+    if (!this.additionalColumns || !this.additionalColumns[filterName]) {
+      return;
+    }
+
+    this.additionalColumns[filterName] = this.additionalColumns[filterName].filter(
+      value => !filterValues.includes(value)
+    );
+
+    if (this.additionalColumns[filterName].length === 0) {
+      delete this.additionalColumns[filterName];
+    }
+
+    this.updateLibrariesSearch();
+  }
+
 }

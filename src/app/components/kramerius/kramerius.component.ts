@@ -13,7 +13,13 @@ export class KrameriusComponent implements OnInit {
 
   rootModelFilterValues: string[] = [];
   modelFilterValues: string[] = [];
-  licenceFilterValues: string[] = [];
+  licensesFacetFilterValues: string[] = [];
+  licensesFilterValues: string[] = [];
+  licensesOfAncestorsFilterValues: string[] = [];
+  licensesContainsFilterValues: string[] = [];
+  dsImgFullMimeFilterValues: string[] = [];
+
+
 
   customFilterInput: string = '';
 
@@ -69,11 +75,20 @@ export class KrameriusComponent implements OnInit {
   updateFilterItems(filters: any): void {
     const rootModels = filters['rootModel'] || [];
     const models = filters['model'] || [];
+    const licensesFacet = filters['licensesFacet'] || [];
     const licenses = filters['licenses'] || [];
+    const licensesOfAncestor = filters['licensesOfAncestor'] || [];
+    const licensesContains = filters['licensesContains'] || [];
+    const dsImgFullMime = filters['dsImgFullMime'] || [];
 
     this.rootModelFilterValues = Array.from(new Set([...this.rootModelFilterValues, ...rootModels]));
     this.modelFilterValues = Array.from(new Set([...this.modelFilterValues, ...models]));
-    this.licenceFilterValues = Array.from(new Set([...this.licenceFilterValues, ...licenses]));
+    this.licensesFacetFilterValues = Array.from(new Set([...this.licensesFacetFilterValues, ...licensesFacet]));
+    this.licensesFilterValues = Array.from(new Set([...this.licensesFilterValues, ...licenses]));
+    this.licensesOfAncestorsFilterValues = Array.from(new Set([...this.licensesOfAncestorsFilterValues, ...licensesOfAncestor]));
+    this.licensesContainsFilterValues = Array.from(new Set([...this.licensesContainsFilterValues, ...licensesContains]));
+    this.dsImgFullMimeFilterValues = Array.from(new Set([...this.dsImgFullMimeFilterValues, ...dsImgFullMime]));
+
   }
 
   rootModelMenuItemClicked(filter: string) {
@@ -84,12 +99,68 @@ export class KrameriusComponent implements OnInit {
     this.krameriusService.toggleFilter('model', filter);
   }
 
-  licenseMenuItemClicked(filter: string) {
+  licensesFacetMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter('licenses.facet', filter);
+  }
+
+  licensesMenuItemClicked(filter: string) {
     this.krameriusService.toggleFilter('licenses', filter);
+  }
+
+  licensesOfAncestorsMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter('licenses_of_ancestors', filter);
+  }
+
+  licensesContainsMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter('contains_licenses', filter);
+  }
+
+  dsImgFullMimeMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter('ds.img_full.mime', filter);
   }
 
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
     this.krameriusService.dateRangeChanged(event, 'year');
+  }
+
+  removeColumnsClicked(filterName: string): void {
+    let filterValues: string[] = [];
+    switch (filterName) {
+      case 'root.model':
+        filterValues = this.rootModelFilterValues;
+        break;
+      case 'model':
+        filterValues = this.modelFilterValues;
+        break;
+      case 'licenses.facet':
+        filterName = 'licenses.facet';
+        filterValues = this.licensesFacetFilterValues;
+        break;
+      case 'licenses':
+        filterName = 'licenses';
+        filterValues = this.licensesFilterValues;
+        break;
+      case 'licenses_of_ancestors':
+        filterName = 'licenses_of_ancestors';
+        filterValues = this.licensesOfAncestorsFilterValues;
+        break;
+      case 'contains_licenses':
+        filterName = 'contains_licenses';
+        filterValues = this.licensesContainsFilterValues;
+        break;
+      case 'globální licence':
+        filterName = 'licenses.facet';
+        filterValues = ['dnnto', 'onsite', 'public'];
+        break;
+      case 'ds.img_full.mime':
+        filterName = 'ds.img_full.mime';
+        filterValues = this.dsImgFullMimeFilterValues;
+        break;
+      default:
+        console.error(`Unknown filter name: ${filterName}`);
+        return;
+    }
+    this.krameriusService.removeColumns(filterName, filterValues);
   }
 
   addColumnsClicked(filterName: string): void {
@@ -103,35 +174,51 @@ export class KrameriusComponent implements OnInit {
         break;
       case 'licenses.facet':
         filterName = 'licenses.facet';
-        filterValues = this.licenceFilterValues;
+        filterValues = this.licensesFacetFilterValues;
+        break;
+      case 'licenses':
+        filterName = 'licenses';
+        filterValues = this.licensesFilterValues;
+        break;
+      case 'licenses_of_ancestors':
+        filterName = 'licenses_of_ancestors';
+        filterValues = this.licensesOfAncestorsFilterValues;
+        break;
+      case 'contains_licenses':
+        filterName = 'contains_licenses';
+        filterValues = this.licensesContainsFilterValues;
         break;
       case 'globální licence':
-        filterName = 'licenses';
+        filterName = 'licenses.facet';
         filterValues = ['dnnto', 'onsite', 'public'];
+        break;
+      case 'ds.img_full.mime':
+        filterName = 'ds.img_full.mime';
+        filterValues = this.dsImgFullMimeFilterValues;
         break;
       default:
         console.error(`Unknown filter name: ${filterName}`);
         return;
     }
-    console.log(filterName);
-
-    console.log(filterValues);
-
     this.krameriusService.addColumns(filterName, filterValues);
   }
 
   addCustomFilter(): void {
     if (this.customFilterInput.trim()) {
-      const [filterName, filterValue] = this.customFilterInput.split(':');
-      if (filterName && filterValue) {
-        this.krameriusService.toggleFilter(filterName.trim(), filterValue.trim());
-      }
+
+      this.krameriusService.toggleCustomFilter(this.customFilterInput);
+
       this.customFilterInput = '';
     }
   }
 
   removeFilter(filterName: string, filterValue: string): void {
     this.krameriusService.toggleFilter(filterName, filterValue);
+  }
+
+  removeCustomFilter(filter: string): void {
+    this.krameriusService.toggleCustomFilter(filter);
+
   }
 
   removeAllFilters() {
@@ -221,6 +308,14 @@ export class KrameriusComponent implements OnInit {
     else {
       this.libraryDialogLibrariesCopy.splice(index, 1);
     }
+  }
+
+  selectAllDialogLibrary() {
+    this.libraryDialogLibrariesCopy = [...this.krameriusService.allLoadedLibraries];
+  }
+
+  unselectAllDialogLibrary() {
+    this.libraryDialogLibrariesCopy = [];
   }
 
   showLibrariesDialogClicked() {
