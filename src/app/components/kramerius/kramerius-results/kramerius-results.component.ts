@@ -17,7 +17,7 @@ export class KrameriusResultsComponent implements OnInit {
   additionalFilter!: ActiveFilter;
   activeFilters: ActiveFilter[] = [];
 
-  results: any[] = [];
+
   loading: boolean = false;
 
   modalOpen = false;
@@ -46,16 +46,13 @@ export class KrameriusResultsComponent implements OnInit {
       filters = [...this.activeFilters];
     }
 
-    const formattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`);
+    let formattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.krameriusService.activeCustomFilters);
 
     this.krameriusService.searchLibraryResults(this.libraryUrl, formattedFilters).subscribe({
       next: (response: any) => {
-        this.results = response.docs.map((doc: any) => {
+        this.krameriusService.results = response.docs.map((doc: any) => {
           const baseUrl = `https://dk.kramerius.org/${this.krameriusService.resultsLibrary.code}/`;
-          const url =
-            doc.model === 'page'
-              ? `${baseUrl}view/${doc['root.pid']}?page=${doc['pid']}`
-              : `${baseUrl}uuid/${doc['root.pid']}`;
+          const url = `${baseUrl}uuid/${doc['pid']}`;
 
           return {
             pid: doc.pid,
@@ -67,6 +64,8 @@ export class KrameriusResultsComponent implements OnInit {
           };
         });
 
+        this.krameriusService.solrResults = response.docs;
+
         this.loading = false;
       },
       error: () => {
@@ -76,20 +75,18 @@ export class KrameriusResultsComponent implements OnInit {
     });
   }
 
-  openKrameriusModal(index: number, event: any) {
-    const target = event.target as HTMLElement;
-    if (target.tagName === 'A') {
-      return;
-    }
-    this.krameriusResultComponent.openModal(index + this.krameriusService.searchFrom());
+  openKrameriusModal(index: number): void {
+    this.krameriusService.setCurrentIndex(index);
+    this.krameriusResultComponent.openModal();
     this.modalOpen = true;
   }
+
 
   closeKrameriusModal() {
     this.modalOpen = false;
   }
 
   onPageChange(newIndex: number) {
-    this.krameriusResultComponent.setCurrentIndex(newIndex);
+    this.krameriusService.setCurrentIndex(newIndex);
   }
 }

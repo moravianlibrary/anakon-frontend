@@ -1,115 +1,112 @@
-import { Component, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 
 @Component({
   selector: 'app-kramerius-result',
   templateUrl: './kramerius-result.component.html',
-  styleUrl: './kramerius-result.component.scss'
+  styleUrls: ['./kramerius-result.component.scss']
 })
-export class KrameriusResultComponent implements OnChanges {
-
-  currentView: 'solr' | 'mods' = 'mods';
+export class KrameriusResultComponent {
+  currentView: string = 'mods';
   isVisible: boolean = false;
-
-  snackBarVisible: boolean = false;
-  snackBarMessage = '';
-
-  @Input() result: any;
-  @Input() index: number;
-  @Input() resultsCount: number;
-  marcResult: any[] = [];
+  loading: boolean = false;
+  metadataError: string | null = null;
+  metadata: any;
 
   @Output() changePageClicked = new EventEmitter<number>();
-  @Output() modalClosed = new EventEmitter<any>();
-
+  @Output() modalClosed = new EventEmitter<void>();
   constructor(public krameriusSearchService: KrameriusSearchService) { }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['result'] && this.result) {
-      // this.marcResult = MARCData.fromJsonArray(this.result._source);
-    }
-  }
-
-  openModal(index: number) {
+  openModal(): void {
     this.isVisible = true;
-    this.changePageClicked.emit(index);
+    this.loadMetadata(this.currentView);
   }
 
-  closeModal() {
+  closeModal(): void {
     this.isVisible = false;
-    this.modalClosed.emit();
   }
 
-  switchView(view: 'solr' | 'mods') {
+  switchView(view: string): void {
     this.currentView = view;
+    this.loadMetadata(view);
   }
 
-  navigateRecord(direction: 'previous' | 'next') {
-    if (direction === 'previous' && this.index > 0) {
-      if (this.index > this.krameriusSearchService.searchFrom()) {
-        this.changePageClicked.emit(this.index - 1);
-      } else {
-        this.krameriusSearchService.onPageChanged(this.krameriusSearchService.page - 1).subscribe(() => {
-          this.changePageClicked.emit(this.index - 1);
-        })
-      }
-    } else if (direction === 'next' && this.index < this.resultsCount - 1) {
-      if (this.index < this.krameriusSearchService.searchFrom() + this.krameriusSearchService.itemsPerPage - 1) {
-        this.changePageClicked.emit(this.index + 1);
-      } else {
-        this.krameriusSearchService.onPageChanged(this.krameriusSearchService.page + 1).subscribe(() => {
-          this.changePageClicked.emit(this.index + 1);
-        })
-      }
+  loadMetadata(type: string): void {
+    const currentResult = this.krameriusSearchService.getCurrentResult();
+    if (!currentResult) {
+      this.metadataError = 'Žádný výsledek není vybrán.';
+      return;
+    }
+
+    const pid = currentResult.pid;
+    const baseUrl = this.krameriusSearchService.resultsLibrary.url;
+
+    this.loading = true;
+    this.metadataError = null;
+
+    this.krameriusSearchService.getMetadata(pid, type, baseUrl).subscribe({
+      next: (data) => {
+        if (data) {
+          this.metadata = data;
+          this.krameriusSearchService.saveMetadata(pid, type, data);
+        }
+        else {
+          this.metadataError = `Objekt ${(this.krameriusSearchService.getCurrentResult()['model']).toUpperCase()} neobsahuje ${type.toUpperCase()}.`
+        }
+        this.loading = false;
+      },
+      error: () => {
+        this.metadataError = `Nepodařilo se načíst ${type} pro PID ${pid}.`;
+        this.loading = false;
+      },
+    });
+  }
+
+  navigateRecord(direction: 'previous' | 'next'): void {
+    const currentIndex = this.krameriusSearchService.currentIndex;
+    if (direction === 'previous' && currentIndex > 0) {
+      this.krameriusSearchService.setCurrentIndex(currentIndex - 1);
+      this.loadMetadata(this.currentView);
+
+    } else if (
+      direction === 'next' &&
+      currentIndex < this.krameriusSearchService.results.length - 1
+    ) {
+      this.krameriusSearchService.setCurrentIndex(currentIndex + 1);
+      this.loadMetadata(this.currentView);
 
     }
   }
 
-  getCurrentRecord() {
-    return this.result;
-  }
-
-  setCurrentIndex(index: number) {
-    this.index = index;
-  }
-
-  getVufindLink() {
-    return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
-  }
-
-  copyResultId(id: string) {
+  copyResultId(id: string): void {
     if (id) {
       navigator.clipboard.writeText(id).then(
-        () => {
-          this.snackBarVisible = true;
-          this.snackBarMessage = 'Zkopírováno: ' + id;
-          setTimeout(() => {
-            this.snackBarVisible = false;
-            this.snackBarMessage = '';
-          }, 2000);
-        },
-        (err) => {
-          this.snackBarVisible = true;
-          this.snackBarMessage = 'Nepodařilo se: ' + err;
-        }
+        () => alert('PID zkopírováno do schránky'),
+        () => alert('Nepodařilo se zkopírovat PID')
       );
     }
   }
 
-  closeSnackBar() {
-    this.snackBarVisible = false;
-    this.snackBarMessage = '';
+  formatXml(xml: string): string {
+    if (xml !== undefined) {
+      const formatted = xml
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br/>')
+        .replace(/ /g, '&nbsp;');
+      return `<pre>${formatted}</pre>`;
+    }
+    return '';
   }
 
-
   @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent) {
+  handleKeyboardEvent(event: KeyboardEvent): void {
     if (this.isVisible) {
       if (event.key === 'ArrowLeft') {
         this.navigateRecord('previous');
       } else if (event.key === 'ArrowRight') {
         this.navigateRecord('next');
-      } else if (event.key === 'Escape' || event.key === 'Esc') {
+      } else if (event.key === 'Escape') {
         this.closeModal();
       }
     }

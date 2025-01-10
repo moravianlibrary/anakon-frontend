@@ -1,52 +1,51 @@
 <div class="kramerius-modal" [class.visible]="isVisible">
-    <div class="kramerius-modal-content">
-        <div class="kramerius-modal-top">
-            <button class="close-btn" (click)="closeModal()">
-                <span class="material-symbols-outlined">
-                    close
-                </span>
-            </button>
-            <h1 class="id-title">
-                {{ result?._source?.['cf_001'] }}
 
-                <span class="material-symbols-outlined copy" (click)="copyResultId(result?._source?.['cf_001'])">
-                    content_copy
-                </span>
-            </h1>
-        </div>
+    <div class="kramerius-modal-top">
+        <button class="close-btn" (click)="closeModal()">
+            <span class="material-symbols-outlined">
+                close
+            </span>
+        </button>
+        <h1 class="id-title">
+            {{ krameriusSearchService.getCurrentResult()?.pid }}
+            <span class="material-symbols-outlined copy"
+                (click)="copyResultId(krameriusSearchService.getCurrentResult().pid)">
+                content_copy
+            </span>
+        </h1>
+    </div>
 
-        <div class="view-switcher">
-            <button class="switch-btn" (click)="switchView('mods')"
-                [class.active]="currentView === 'mods'">MODS</button>
-            <button class="switch-btn" (click)="switchView('solr')"
-                [class.active]="currentView === 'solr'">SOLR</button>
-        </div>
+    <div class="view-switcher">
+        <button *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
+            (click)="switchView(view)" [class.active]="currentView === view">
+            {{ view | uppercase }}
+        </button>
+    </div>
 
-        <div class="view-content">
-            <div *ngIf="currentView === 'mods'">
-                <pre>{{ getCurrentRecord() | json }}</pre>
-            </div>
+    <div class="view-content">
+        <app-loader *ngIf="loading" class="loader"></app-loader>
+        <div *ngIf="metadataError">{{ metadataError }}</div>
 
-            <div *ngIf="currentView === 'solr'">
-
-            </div>
-
-
-        </div>
-
-        <div class="view-navigation">
-            <button (click)="navigateRecord('previous')" [class.active]="index > 0">
-                <span class="material-symbols-outlined">
-                    arrow_back_ios
-                </span>
-            </button>
-            <span>{{ index + 1 }}/{{ resultsCount }}</span>
-            <button (click)="navigateRecord('next')" [class.active]="index < krameriusSearchService.resultsCount">
-                <span class="material-symbols-outlined">
-                    arrow_forward_ios
-                </span>
-            </button>
+        <div *ngIf="!loading && !metadataError">
+            <div *ngIf="currentView === 'ocr'"> {{ metadata }}</div>
+            <code *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="formatXml(metadata)"></code>
+            <pre *ngIf="currentView === 'solr' || currentView === 'info'">{{ metadata | json }}</pre>
+            <img class="img-view" *ngIf="currentView === 'image'" src="{{metadata}}" alt="">
         </div>
     </div>
-    <app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
+    <div class="view-navigation">
+        <button (click)="navigateRecord('previous')" [class.active]="krameriusSearchService.currentIndex > 0">
+            <span class="material-symbols-outlined">
+                arrow_back_ios
+            </span>
+        </button>
+        <span>{{ krameriusSearchService.currentIndex + 1 }}/{{ krameriusSearchService.resultsCount }}</span>
+        <button (click)="navigateRecord('next')"
+            [class.active]="krameriusSearchService.currentIndex < krameriusSearchService.resultsCount">
+            <span class="material-symbols-outlined">
+                arrow_forward_ios
+            </span>
+        </button>
+    </div>
+
 </div>

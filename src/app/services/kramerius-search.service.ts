@@ -9,6 +9,13 @@ import { ActiveFilter } from '../models/kramerius-active-filter.model';
 })
 export class KrameriusSearchService {
 
+  altoUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:8b2cdd20-79cc-11e4-964c-5ef3fc9bb22f/ocr/alto';
+  ocrUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:8b2cdd20-79cc-11e4-964c-5ef3fc9bb22f/ocr/text';
+  modsUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:c6216600-8b8a-11ef-9295-5ef3fc9bb22f/metadata/mods';
+  solrUrl: string = 'https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/search?q=pid:%22uuid:c5e486ca-501b-41f7-a16f-4219446fc208%22';
+  infoUrl: string = 'https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/items/knav/uuid:dc6b009a-e1b4-4917-9778-9ae74ae4bcff/info';
+  imageUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:8b2cdd20-79cc-11e4-964c-5ef3fc9bb22f/image';
+
   registrURL: string = 'https://api.registr.digitalniknihovna.cz/api/libraries';
   allLoadedLibraries: any[] = [];
   libraries: any[] = [];
@@ -30,10 +37,15 @@ export class KrameriusSearchService {
   showLibraryResults$ = this.showLibraryResultsSubject.asObservable();
   resultsLibrary: any;
   resultsAdditionalFilter: ActiveFilter;
+  private metadataCache: { [pid: string]: { [type: string]: any } } = {};
+  results: any[] = [];
+  solrResults: any[] = [];
+
 
   page: number = 0;
   itemsPerPage: number = 50;
   resultsCount: number = 50;
+  currentIndex: number = 0;
 
   constructor(private http: HttpClient) { }
 
@@ -54,19 +66,82 @@ export class KrameriusSearchService {
   }
 
   onPageChanged(pageNumber: number) {
+    this.page = pageNumber;
     return of();
   }
 
-  getCurrentRecord() {
-    return;
+  getResults(): any[] {
+    return this.results;
   }
 
-  getCurrentIndex() {
-    return 1;
+  setResults(results: any[]): void {
+    this.results = results;
+    this.currentIndex = 0;
   }
 
-  setCurrentIndex(index: number) {
+  setCurrentIndex(index: number): void {
+    if (index >= 0 && index < this.results.length) {
+      this.currentIndex = index;
+    }
+  }
 
+  getCurrentResult(): any {
+    return this.results[this.currentIndex] || null;
+  }
+
+  getMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
+    if (this.metadataCache[pid]?.[type]) {
+      return of(this.metadataCache[pid][type]);
+    }
+
+    if (type === 'solr') {
+      return of(this.solrResults[this.currentIndex]);
+    }
+
+    if (type === 'image') {
+      return of(`${baseUrl}/search/api/client/v7.0/items/${pid}/image`);
+    }
+
+    const urlMap: any = {
+      mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
+      solr: `${baseUrl}/search?q=pid:"${pid}"`,
+      ocr: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/text`,
+      alto: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/alto`,
+      info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
+      potomci: `${baseUrl}/items/${pid}/children`,
+    };
+
+    const responseTypeMap: any = {
+      mods: 'text',
+      solr: 'json',
+      ocr: 'text',
+      alto: 'text',
+      info: 'json',
+      potomci: 'json',
+    };
+
+    const url = urlMap[type];
+    if (!url) {
+      return of(null);
+    }
+
+    return this.http.get(url, { responseType: 'text' }).pipe(
+      map((response) => {
+        this.saveMetadata(pid, type, response);
+        return response;
+      }),
+      catchError((error) => {
+        this.saveMetadata(pid, type, null);
+        return of(null);
+      })
+    );
+  }
+
+  saveMetadata(pid: string, type: string, data: any): void {
+    if (!this.metadataCache[pid]) {
+      this.metadataCache[pid] = {};
+    }
+    this.metadataCache[pid][type] = data;
   }
 
   getLibraries(): Observable<any[]> {
