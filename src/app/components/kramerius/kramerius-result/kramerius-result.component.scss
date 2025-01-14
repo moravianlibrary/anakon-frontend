@@ -75,19 +75,30 @@
         background-color: white;
         margin-bottom: $gap-2;
         display: flex;
-        gap: $gap-2;
         border-bottom: 1px solid $primary-color-200;
+        justify-content: space-between;
         margin: $gap-2;
         padding: 0 $gap-1;
 
-        .switch-btn {
-            padding-bottom: $gap;
-            cursor: pointer;
+        .switch-btns {
+            display: flex;
+            gap: $gap-2;
 
-            &.active {
-                border-bottom: 2px solid $primary-color-400;
+            .switch-btn {
+                padding-bottom: $gap;
+                cursor: pointer;
+
+                &.active {
+                    border-bottom: 2px solid $primary-color-400;
+                }
             }
         }
+
+        .parent-btn {
+            border: none;
+            gap: $gap;
+        }
+
     }
 
     .view-content {

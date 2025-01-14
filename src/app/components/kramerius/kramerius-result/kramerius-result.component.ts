@@ -29,6 +29,13 @@ export class KrameriusResultComponent {
     this.loadMetadata(this.currentView);
   }
 
+  openParentModal() {
+    this.krameriusSearchService.searchResult(this.krameriusSearchService.getCurrentResult()['own_parent.pid']).subscribe((result) => {
+      this.krameriusSearchService.result = result.docs[0];
+      this.loadMetadata(this.currentView);
+    });
+  }
+
   closeModal(): void {
     this.isVisible = false;
   }

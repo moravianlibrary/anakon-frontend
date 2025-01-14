@@ -159,6 +159,15 @@
         justify-content: end;
         padding: $gap-2;
         gap: $gap-1;
+
+        .toggle {
+            gap: $gap;
+            border: none;
+
+            &.hide-zero {
+                background-color: $primary-color-100;
+            }
+        }
     }
 }
 

@@ -19,8 +19,6 @@ export class KrameriusComponent implements OnInit {
   licensesContainsFilterValues: string[] = [];
   dsImgFullMimeFilterValues: string[] = [];
 
-
-
   customFilterInput: string = '';
 
   sortColumn: string = 'pageCount';
@@ -30,11 +28,16 @@ export class KrameriusComponent implements OnInit {
   showLibrariesDialog: boolean = false;
   libraryDialogLibrariesCopy: any[] = [];
 
+  hiddenColumns: string[] = [];
+  hideZeroColumns: boolean = false;
+
+
   constructor(public krameriusService: KrameriusSearchService) { }
 
   ngOnInit(): void {
     this.krameriusService.allDataLoaded$.subscribe(() => {
       this.sortTableData();
+      this.toggleHideZeroColumns(this.hideZeroColumns);
     });
     this.krameriusService.getLibraries().subscribe((libraries) => {
       this.krameriusService.allLoadedLibraries = libraries.map((library) => ({
@@ -246,6 +249,35 @@ export class KrameriusComponent implements OnInit {
     this.sortColumnKey = columnKey;
 
     this.sortTableData();
+  }
+
+  toggleHideZeroColumns(hide: boolean): void {
+    this.hideZeroColumns = hide;
+    if (!this.hideZeroColumns) {
+      this.hiddenColumns = [];
+    }
+
+    else {
+      const columnsToHide: string[] = [];
+      const additionalColumnsKeys = Object.keys(this.krameriusService.additionalColumns);
+
+      additionalColumnsKeys.forEach((key) => {
+        this.krameriusService.additionalColumns[key].forEach((column) => {
+          const isAllZero = this.krameriusService.libraries.every(
+            (library) => (library.aggregations?.[key]?.[column] || 0) === 0
+          );
+          if (isAllZero) {
+            columnsToHide.push(column);
+          }
+        });
+      });
+
+      this.hiddenColumns = columnsToHide;
+    }
+  }
+
+  isColumnHidden(column: string): boolean {
+    return this.hiddenColumns.includes(column);
   }
 
   sortTableData(): void {

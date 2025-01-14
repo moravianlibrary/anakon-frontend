@@ -16,10 +16,23 @@
     </div>
 
     <div class="view-switcher">
-        <button class="switch-btn" *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
-            (click)="switchView(view)" [class.active]="currentView === view">
-            {{ view | uppercase }}
+        <div class="switch-btns">
+            <button class="switch-btn" *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
+                (click)="switchView(view)" [class.active]="currentView === view">
+                {{ view | uppercase }}
+            </button>
+        </div>
+        <button class="btn parent-btn" *ngIf="krameriusSearchService.getCurrentResult() && 
+        krameriusSearchService.getCurrentResult()['pid'] !== krameriusSearchService.getCurrentResult()['root.pid']"
+            (click)="openParentModal()">
+            <span class="material-symbols-outlined">
+                arrow_upward
+            </span>
+            <span>
+                přejít na rodiče
+            </span>
         </button>
+
     </div>
 
     <div class="view-content">

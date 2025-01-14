@@ -118,6 +118,18 @@
         </span>
     </div>
     <div class="table-edit">
+        <button class="toggle btn" [class.hide-zero]="hideZeroColumns"
+            (click)="toggleHideZeroColumns(!hideZeroColumns)">
+            <span *ngIf="!hideZeroColumns" class="material-symbols-outlined">
+                visibility
+            </span>
+            <span *ngIf="hideZeroColumns" class="material-symbols-outlined">
+                visibility_off
+            </span>
+            <span>
+                nulové sloupce
+            </span>
+        </button>
         <button class="btn white-color-border" (click)="showLibrariesDialogClicked()">
             <span>upravit řádky</span>
         </button>
@@ -148,18 +160,21 @@
                     </span>
                 </th>
                 <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
-                    <th *ngFor="let column of filters.value" (click)="sortByColumn(column, filters.key)"
-                        class="number-column">
-                        <span class="material-symbols-outlined remove icon" (click)="removeColumnClicked(column)">
-                            close
-                        </span>
-                        <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
-                            {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
-                        </span>
-                        <span>
-                            {{ column }}
-                        </span>
-                    </th>
+                    <ng-container *ngFor="let column of filters.value">
+                        <th *ngIf="!isColumnHidden(column)" (click)="sortByColumn(column, filters.key)"
+                            class="number-column">
+                            <span class="material-symbols-outlined remove icon" (click)="removeColumnClicked(column)">
+                                close
+                            </span>
+                            <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
+                                {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
+                            </span>
+                            <span>
+                                {{ column }}
+                            </span>
+                        </th>
+                    </ng-container>
+
                 </ng-container>
             </tr>
         </thead>
@@ -176,13 +191,16 @@
                     <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
                 </td>
                 <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
-                    <td class="cell"
-                        [class.active]="krameriusService.resultsAdditionalFilter && column === krameriusService.resultsAdditionalFilter.filterValue && library.url === krameriusService.resultsLibrary.url"
-                        *ngFor="let column of filters.value" (click)="tableNumberClicked(library, filters.key, column)">
-                        <div class="monospace" *ngIf="!library.loading">
-                            {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}
-                        </div>
-                    </td>
+                    <ng-container *ngFor="let column of filters.value">
+                        <td *ngIf="!isColumnHidden(column)" class="cell"
+                            [class.active]="krameriusService.resultsAdditionalFilter && column === krameriusService.resultsAdditionalFilter.filterValue && library.url === krameriusService.resultsLibrary.url"
+                            (click)="tableNumberClicked(library, filters.key, column)">
+                            <div class="monospace" *ngIf="!library.loading">
+                                {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}
+                            </div>
+                        </td>
+                    </ng-container>
+
                 </ng-container>
 
             </tr>

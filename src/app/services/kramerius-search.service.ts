@@ -37,6 +37,7 @@ export class KrameriusSearchService {
   showLibraryResults$ = this.showLibraryResultsSubject.asObservable();
   resultsLibrary: any;
   resultsAdditionalFilter: ActiveFilter;
+  libraryUrl!: string;
   private metadataCache: { [pid: string]: { [type: string]: any } } = {};
   results: any[] = [];
   result: any;
@@ -78,13 +79,13 @@ export class KrameriusSearchService {
   setResults(results: any[]): void {
     this.results = results;
     this.currentIndex = 0;
-    this.result = results[this.currentIndex];
+    this.result = this.solrResults[this.currentIndex];
   }
 
   setCurrentIndex(index: number): void {
     if (index >= 0 && index < this.results.length) {
       this.currentIndex = index;
-      this.result = this.results[this.currentIndex];
+      this.result = this.solrResults[this.currentIndex];
     }
   }
 
@@ -257,6 +258,29 @@ export class KrameriusSearchService {
       })
     );
   }
+
+  searchResult(pid: string): Observable<any> {
+    if (!this.resultsLibrary || !this.resultsLibrary.url) {
+      console.error('Library URL není definováno');
+      return of({ docs: [] });
+    }
+
+    const libraryUrl = this.resultsLibrary.url;
+
+    const params = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', '2')
+      .set('fq', `pid:"${pid}"`);
+
+    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
+      map((response) => response.response),
+      catchError((error) => {
+        console.error(`Chyba při získávání výsledků pro PID ${pid}:`, error);
+        return of({ docs: [] });
+      })
+    );
+  }
+
 
   private parseFacetWithCounts(facetData: any[]): { [value: string]: number } {
     if (!facetData || !Array.isArray(facetData)) {
