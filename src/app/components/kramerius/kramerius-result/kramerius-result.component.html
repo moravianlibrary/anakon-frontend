@@ -16,7 +16,7 @@
     </div>
 
     <div class="view-switcher">
-        <button *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
+        <button class="switch-btn" *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
             (click)="switchView(view)" [class.active]="currentView === view">
             {{ view | uppercase }}
         </button>
@@ -31,6 +31,30 @@
             <code *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="formatXml(metadata)"></code>
             <pre *ngIf="currentView === 'solr' || currentView === 'info'">{{ metadata | json }}</pre>
             <img class="img-view" *ngIf="currentView === 'image'" src="{{metadata}}" alt="">
+            <div *ngIf="currentView === 'potomci'">
+                <table class="children-table">
+                    <thead>
+                        <tr>
+                            <th>PID</th>
+                            <th>Root Title</th>
+                            <th>Title Search</th>
+                            <th>Date</th>
+                            <th>Model</th>
+                            <th>URL</th>
+                        </tr>
+                    </thead>
+                    <tbody class="table-rows">
+                        <tr *ngFor="let child of metadata" class="table-row" (click)="openFamilyModal(child.pid)">
+                            <td>{{ child.pid }}</td>
+                            <td>{{ child['rootTitle'] }}</td>
+                            <td>{{ child['titleSearch'] }}</td>
+                            <td>{{ child['dateStr'] }}</td>
+                            <td>{{ child.model }}</td>
+                            <td><a [href]="child.url" target="_blank">Odkaz</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
     <div class="view-navigation">

@@ -70,6 +70,8 @@
 
     .table-row {
         border-bottom: 1px solid $background-color-100;
+        cursor: pointer;
+
 
         &:hover {
             background-color: $background-color-25;

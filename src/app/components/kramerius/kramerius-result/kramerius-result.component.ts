@@ -15,10 +15,17 @@ export class KrameriusResultComponent {
 
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<void>();
+
   constructor(public krameriusSearchService: KrameriusSearchService) { }
 
   openModal(): void {
     this.isVisible = true;
+    this.loadMetadata(this.currentView);
+  }
+
+  openFamilyModal(pid: string) {
+    this.isVisible = true;
+    this.krameriusSearchService.setFamilyResult(pid);
     this.loadMetadata(this.currentView);
   }
 
@@ -48,7 +55,6 @@ export class KrameriusResultComponent {
       next: (data) => {
         if (data) {
           this.metadata = data;
-          this.krameriusSearchService.saveMetadata(pid, type, data);
         }
         else {
           this.metadataError = `Objekt ${(this.krameriusSearchService.getCurrentResult()['model']).toUpperCase()} neobsahuje ${type.toUpperCase()}.`

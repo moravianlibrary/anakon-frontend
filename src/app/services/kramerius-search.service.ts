@@ -39,8 +39,9 @@ export class KrameriusSearchService {
   resultsAdditionalFilter: ActiveFilter;
   private metadataCache: { [pid: string]: { [type: string]: any } } = {};
   results: any[] = [];
+  result: any;
   solrResults: any[] = [];
-
+  solrFamilyResults: any[] = [];
 
   page: number = 0;
   itemsPerPage: number = 50;
@@ -77,29 +78,38 @@ export class KrameriusSearchService {
   setResults(results: any[]): void {
     this.results = results;
     this.currentIndex = 0;
+    this.result = results[this.currentIndex];
   }
 
   setCurrentIndex(index: number): void {
     if (index >= 0 && index < this.results.length) {
       this.currentIndex = index;
+      this.result = this.results[this.currentIndex];
     }
+  }
+
+  setFamilyResult(pid: string) {
+    const newResultIndex = this.solrFamilyResults.findIndex((result: any) => result.pid === pid);
+    this.result = this.solrFamilyResults[newResultIndex];
   }
 
   getCurrentResult(): any {
-    return this.results[this.currentIndex] || null;
+    return this.result;
   }
 
   getMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
-    if (this.metadataCache[pid]?.[type]) {
-      return of(this.metadataCache[pid][type]);
-    }
+    if (type !== 'potomci') {
+      if (this.metadataCache[pid]?.[type]) {
+        return of(this.metadataCache[pid][type]);
+      }
 
-    if (type === 'solr') {
-      return of(this.solrResults[this.currentIndex]);
-    }
+      if (type === 'solr') {
+        return of(this.result);
+      }
 
-    if (type === 'image') {
-      return of(`${baseUrl}/search/api/client/v7.0/items/${pid}/image`);
+      if (type === 'image') {
+        return of(`${baseUrl}/search/api/client/v7.0/items/${pid}/image`);
+      }
     }
 
     const urlMap: any = {
@@ -108,7 +118,7 @@ export class KrameriusSearchService {
       ocr: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/text`,
       alto: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/alto`,
       info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
-      potomci: `${baseUrl}/items/${pid}/children`,
+      potomci: `${baseUrl}/search/api/client/v7.0/search?q=own_parent.pid:"${pid}"&rows=500`
     };
 
     const responseTypeMap: any = {
@@ -125,10 +135,35 @@ export class KrameriusSearchService {
       return of(null);
     }
 
-    return this.http.get(url, { responseType: 'text' }).pipe(
-      map((response) => {
-        this.saveMetadata(pid, type, response);
-        return response;
+    const responseType = responseTypeMap[type];
+    if (!responseType) {
+      return of(null);
+    }
+
+    return this.http.get(url, { responseType: responseType }).pipe(
+      map((response: any) => {
+        let responseModified: any;
+        if (type === 'potomci') {
+          this.solrFamilyResults = response.response.docs;
+          responseModified = response.response.docs.map((doc: any) => {
+            const baseUrl = `https://dk.kramerius.org/${this.resultsLibrary.code}/`;
+            const url = `${baseUrl}uuid/${doc['pid']}`;
+
+            return {
+              pid: doc.pid,
+              rootTitle: doc['root.title'],
+              titleSearch: doc['title.search'],
+              dateStr: doc['date.str'],
+              model: doc.model,
+              url
+            }
+          });
+        }
+        else {
+          responseModified = response;
+        }
+        this.saveMetadata(pid, type, responseModified);
+        return responseModified;
       }),
       catchError((error) => {
         this.saveMetadata(pid, type, null);
