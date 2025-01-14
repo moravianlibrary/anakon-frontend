@@ -21,7 +21,7 @@
         </thead>
         <tbody>
             <tr class="table-row" *ngFor="let result of krameriusService.results; let i = index"
-                (click)="openKrameriusModal(i)">
+                (click)="openKrameriusModal(i, $event)">
                 <td>{{ result.pid }}</td>
                 <td>{{ result.rootTitle }}</td>
                 <td>{{ result.titleSearch }}</td>

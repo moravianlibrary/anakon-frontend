@@ -75,7 +75,11 @@ export class KrameriusResultsComponent implements OnInit {
     });
   }
 
-  openKrameriusModal(index: number): void {
+  openKrameriusModal(index: number, event: any): void {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'A') {
+      return;
+    }
     this.krameriusService.setCurrentIndex(index);
     this.krameriusResultComponent.openModal();
     this.modalOpen = true;

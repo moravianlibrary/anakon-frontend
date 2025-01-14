@@ -51,6 +51,10 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
         this.searchText = '';
         this.filterItems();
         this.resetActiveIndexes();
+        setTimeout(() => {
+          this.inputField?.nativeElement.focus();
+        }, 0);
+
       }
     });
     this.filteredItems = this.items;

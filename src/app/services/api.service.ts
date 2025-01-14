@@ -9,9 +9,10 @@ import { AuthService } from './auth.service';
 })
 export class ApiService {
 
-  // apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
+  apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
+  es8Url = `https://es8.trinera.cloud/anakon_test_5`;
 
-  apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_5';
+  // apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_5';
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
@@ -187,7 +188,7 @@ export class ApiService {
     });
 
     const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, searchAgg, size, from, aggRules);
-    return this.http.post(this.apiAnakonUrl + '/_search', body, { headers: headers });
+    return this.http.post(this.apiAnakonUrl + '/search', body, { headers: headers });
   }
 
   saveQuery(label: string, query: string): Observable<any> {
@@ -278,8 +279,8 @@ export class ApiService {
 
 
   getAuth(): string {
-    return btoa('anakon_read_only:ieki5eiQuomee');
-    // return btoa(this.auth.getCredentials());
+    // return btoa('anakon_read_only:ieki5eiQuomee');
+    return btoa(this.auth.getCredentials());
   }
 
   getLibrariesWithBasesViaAggregation(): Observable<{ [library: string]: string[] }> {
@@ -308,7 +309,7 @@ export class ApiService {
       }
     };
 
-    return this.http.post<any>(`${this.apiAnakonUrl}/_search`, body, { headers }).pipe(
+    return this.http.post<any>(`${this.apiAnakonUrl}/search`, body, { headers }).pipe(
       map(response => {
         const librariesWithBases: { [library: string]: string[] } = {};
         response.aggregations.libraries.buckets.forEach((libraryBucket: any) => {
