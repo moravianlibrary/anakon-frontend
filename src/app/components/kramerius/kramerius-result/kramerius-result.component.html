@@ -6,6 +6,10 @@
                 close
             </span>
         </button>
+        <span class="material-symbols-outlined icon" [class.visible]="viewedResultsPids && viewedResultsPids.length > 1"
+            (click)="backToPrevResultClicked()">
+            arrow_back_ios
+        </span>
         <h1 class="id-title">
             {{ krameriusSearchService.getCurrentResult()?.pid }}
             <span class="material-symbols-outlined copy"
@@ -13,6 +17,21 @@
                 content_copy
             </span>
         </h1>
+    </div>
+
+    <div class="kramerius-modal-top-data">
+        <span>
+            {{ krameriusSearchService.getCurrentResult()?.['root.title'] }}
+        </span>
+        <span>
+            {{ krameriusSearchService.getCurrentResult()?.['title.search'] }}
+        </span>
+        <span>
+            {{ krameriusSearchService.getCurrentResult()?.['date.str'] }}
+        </span>
+        <span>
+            {{ krameriusSearchService.getCurrentResult()?.model }}
+        </span>
     </div>
 
     <div class="view-switcher">
@@ -37,12 +56,13 @@
 
     <div class="view-content">
         <app-loader *ngIf="loading" class="loader"></app-loader>
-        <div *ngIf="metadataError">{{ metadataError }}</div>
+        <div class="metadata-error" *ngIf="metadataError">{{ metadataError }}</div>
 
         <div *ngIf="!loading && !metadataError">
             <div *ngIf="currentView === 'ocr'"> {{ metadata }}</div>
-            <code *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="formatXml(metadata)"></code>
-            <pre *ngIf="currentView === 'solr' || currentView === 'info'">{{ metadata | json }}</pre>
+            <div *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="metadata"></div>
+            <div *ngIf="currentView === 'solr' || currentView === 'info'" [innerHTML]="metadata"></div>
+
             <img class="img-view" *ngIf="currentView === 'image'" src="{{metadata}}" alt="">
             <div *ngIf="currentView === 'potomci'">
                 <table class="children-table">

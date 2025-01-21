@@ -417,8 +417,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       }
     });
 
-    // console.log('Filtered Results:', this.marcSearchService.filteredResults);
+    console.log('Filtered Results:', this.marcSearchService.filteredResults);
   }
+
+  formatLink(link: string): string {
+    return link.replace(/\//g, '/\u200B');
+  }
+
 
 
 

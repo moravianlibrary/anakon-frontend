@@ -323,6 +323,16 @@
                 }
             }
 
+            .link-container {
+                display: block;
+                margin-bottom: $gap-1;
+            }
+
+            .link {
+                word-break: break-word;
+            }
+
+
         }
 
         pre {
@@ -366,7 +376,7 @@
 
 .tools {
     position: absolute;
-    top: calc(-50% - 4px);
+    top: calc(-50% - 3px);
     left: 50%;
     transform: translate(-50%, -50%);
     display: none;

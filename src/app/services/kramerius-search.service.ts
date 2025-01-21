@@ -1,24 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ActiveFilter } from '../models/kramerius-active-filter.model';
+import { KrameriusLibrary } from '../models/kramerius-library.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class KrameriusSearchService {
 
-  altoUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:8b2cdd20-79cc-11e4-964c-5ef3fc9bb22f/ocr/alto';
-  ocrUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:8b2cdd20-79cc-11e4-964c-5ef3fc9bb22f/ocr/text';
-  modsUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:c6216600-8b8a-11ef-9295-5ef3fc9bb22f/metadata/mods';
-  solrUrl: string = 'https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/search?q=pid:%22uuid:c5e486ca-501b-41f7-a16f-4219446fc208%22';
-  infoUrl: string = 'https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/items/knav/uuid:dc6b009a-e1b4-4917-9778-9ae74ae4bcff/info';
-  imageUrl: string = 'https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:8b2cdd20-79cc-11e4-964c-5ef3fc9bb22f/image';
-
   registrURL: string = 'https://api.registr.digitalniknihovna.cz/api/libraries';
-  allLoadedLibraries: any[] = [];
-  libraries: any[] = [];
+  allLoadedLibraries: KrameriusLibrary[] = [];
+  chosenLibrariesData: KrameriusLibrary[] = [];
 
   fYearFrom: string | null = null;
   fYearTo: string | null = null;
@@ -56,7 +50,7 @@ export class KrameriusSearchService {
   }
 
   checkIfAllDataLoaded() {
-    const allLoaded = this.libraries.every((library) => !library.loading);
+    const allLoaded = this.chosenLibrariesData.every((library) => !library.loading);
 
     if (allLoaded) {
       this.allDataLoadedSubject.next();
@@ -74,6 +68,10 @@ export class KrameriusSearchService {
 
   getResults(): any[] {
     return this.results;
+  }
+
+  findResultIndex(pid: string) {
+    return this.solrResults.findIndex((result: any) => result.pid === pid);
   }
 
   setResults(results: any[]): void {
@@ -99,6 +97,9 @@ export class KrameriusSearchService {
   }
 
   getMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
+
+    console.log(this.chosenLibrariesData);
+
     if (type !== 'potomci') {
       if (this.metadataCache[pid]?.[type]) {
         return of(this.metadataCache[pid][type]);
@@ -168,7 +169,7 @@ export class KrameriusSearchService {
       }),
       catchError((error) => {
         this.saveMetadata(pid, type, null);
-        return of(null);
+        return throwError(() => error);
       })
     );
   }
@@ -296,7 +297,7 @@ export class KrameriusSearchService {
   }
 
   updateLibrariesSearch(): void {
-    this.libraries.forEach(library => {
+    this.chosenLibrariesData.forEach(library => {
       library.loading = true;
       this.searchLibrary(library.url, this.additionalColumns).subscribe((result) => {
         library.pageCount = result.totalCount;
@@ -320,7 +321,8 @@ export class KrameriusSearchService {
       .append('facet.field', 'licenses')
       .append('facet.field', 'contains_licenses')
       .append('facet.field', 'licenses_of_ancestors')
-      .append('facet.field', 'ds.img_full.mime');
+      .append('facet.field', 'ds.img_full.mime')
+      .append('facet.field', 'accessibility');
 
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
       map((response) => {
@@ -332,12 +334,13 @@ export class KrameriusSearchService {
           licenses: this.parseFacet(facetFields['licenses']),
           licensesContains: this.parseFacet(facetFields['contains_licenses']),
           licensesOfAncestor: this.parseFacet(facetFields['licenses_of_ancestors']),
-          dsImgFullMime: this.parseFacet(facetFields['ds.img_full.mime'])
+          dsImgFullMime: this.parseFacet(facetFields['ds.img_full.mime']),
+          accessibility: this.parseFacet(facetFields['accessibility'])
         };
       }),
       catchError(() => {
         console.error(`Chyba při načítání filtrů z ${url}`);
-        return of({ rootModel: [], model: [], licensesFacet: [], licenses: [], licensesContains: [], licensesOfAncestor: [], dsImgFullMime: [] });
+        return of({ rootModel: [], model: [], licensesFacet: [], licenses: [], licensesContains: [], licensesOfAncestor: [], dsImgFullMime: [], accessibility: [] });
       })
     );
   }

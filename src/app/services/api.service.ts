@@ -248,8 +248,18 @@ export class ApiService {
       case 'začíná na':
         condition = { prefix: { [elasticField]: rule.input } };
         break;
+      case 'končí na':
+        condition = { wildcard: { [elasticField]: `*${rule.input}` } };
+        break;
       case 'existuje':
         condition = { exists: { field: elasticField } };
+        break;
+      case 'regEx':
+        condition = {
+          regexp: {
+            [elasticField]: { value: rule.input, flags: 'ALL' }
+          }
+        };
         break;
       case 'není rovno':
         condition = { bool: { must_not: { match_phrase: { [elasticField]: rule.input } } } };
@@ -257,8 +267,25 @@ export class ApiService {
       case 'neobsahuje':
         condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}*` } } } };
         break;
+      case 'nezačíná na':
+        condition = { bool: { must_not: { prefix: { [elasticField]: rule.input } } } };
+        break;
+      case 'nekončí na':
+        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}` } } } };
+        break;
       case 'neexistuje':
         condition = { bool: { must_not: { exists: { field: elasticField } } } };
+        break;
+      case 'negRegEx':
+        condition = {
+          bool: {
+            must_not: {
+              regexp: {
+                [elasticField]: { value: rule.input, flags: 'ALL' }
+              }
+            }
+          }
+        };
         break;
       default:
         throw new Error(`Unsupported comparison: ${rule.comparison}`);

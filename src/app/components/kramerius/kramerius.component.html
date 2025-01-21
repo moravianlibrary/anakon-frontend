@@ -84,6 +84,11 @@
             [styleClass]="'white-color-border'" [title]="'ds.img_full.mime'" [filterName]="'ds.img_full.mime'"
             [showDefaultIcon]="true">
         </app-filter-dropdown>
+        <app-filter-dropdown class="filter" [id]="'kr-accessibility'" [items]="accessibilityFilterValues"
+            [activeFilters]="krameriusService.activeFilters" (selectionChange)="accessibilityMenuItemClicked($event)"
+            [styleClass]="'white-color-border'" [title]="'accessibility'" [filterName]="'accessibility'"
+            [showDefaultIcon]="true">
+        </app-filter-dropdown>
 
         <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
             (dateRangeChange)="onDateRangeChanged($event)">
@@ -135,12 +140,12 @@
         </button>
         <app-dropdown [id]="'kr-table-remove-column'" [title]="'odebrat sloupce'" [styleClass]="'white-color-border'"
             [showDefaultIcon]="true"
-            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime']"
+            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
             [alignRight]="true" (selectionChange)="removeColumnsClicked($event)">
         </app-dropdown>
         <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'white-color-border'"
             [showDefaultIcon]="true"
-            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime']"
+            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
             [alignRight]="true" (selectionChange)="addColumnsClicked($event)">
         </app-dropdown>
     </div>
@@ -180,7 +185,7 @@
         </thead>
 
         <tbody>
-            <tr *ngFor="let library of krameriusService.libraries" class="table-row">
+            <tr *ngFor="let library of krameriusService.chosenLibrariesData" class="table-row">
                 <td class="row-head">
                     <img [src]="library.logo" alt="{{ library.name }} logo" />
                     <span>{{ library.name }}</span>
