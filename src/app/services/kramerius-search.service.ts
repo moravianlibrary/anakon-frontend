@@ -14,171 +14,38 @@ export class KrameriusSearchService {
   allLoadedLibraries: KrameriusLibrary[] = [];
   chosenLibrariesData: KrameriusLibrary[] = [];
 
-  fYearFrom: string | null = null;
-  fYearTo: string | null = null;
+  private allLibrariesDataLoadedSubject = new Subject<void>();
+  allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
 
   additionalColumns: { [key: string]: string[] } = {};
   activeFilters: ActiveFilter[] = [];
   activeCustomFilters: string[] = [];
 
-  private allDataLoadedSubject = new Subject<void>();
-  allDataLoaded$ = this.allDataLoadedSubject.asObservable();
+  fYearFrom: string | null = null;
+  fYearTo: string | null = null;
 
-  recordsTableData: { [key: string]: string }[] = [];
-  recordsTableColumns: string[] = [];
+  private showRecordsTableSubject = new BehaviorSubject<boolean>(false);
+  showRecordsTable$ = this.showRecordsTableSubject.asObservable();
+  chosenLibrary: any;
+  recordsTableAdditionalFilter: ActiveFilter;
 
-  private showLibraryResultsSubject = new BehaviorSubject<boolean>(false);
-  showLibraryResults$ = this.showLibraryResultsSubject.asObservable();
-  resultsLibrary: any;
-  resultsAdditionalFilter: ActiveFilter;
-  libraryUrl!: string;
   private metadataCache: { [pid: string]: { [type: string]: any } } = {};
-  results: any[] = [];
-  result: any;
+  solrDataForTable: any[] = [];
   solrResults: any[] = [];
   solrFamilyResults: any[] = [];
 
   page: number = 0;
   itemsPerPage: number = 50;
   resultsCount: number = 50;
-  currentIndex: number = 0;
+
+  currentRecordIndex: number = 0;
+  currentSolrRecord: any;
+  currentRecordPid: string = '';
 
   constructor(private http: HttpClient) { }
 
-  notifyLibraryResultsChange() {
-    this.showLibraryResultsSubject.next(true);
-  }
-
-  checkIfAllDataLoaded() {
-    const allLoaded = this.chosenLibrariesData.every((library) => !library.loading);
-
-    if (allLoaded) {
-      this.allDataLoadedSubject.next();
-    }
-  }
-
-  searchFrom() {
-    return 0;
-  }
-
-  onPageChanged(pageNumber: number) {
-    this.page = pageNumber;
-    return of();
-  }
-
-  getResults(): any[] {
-    return this.results;
-  }
-
-  findResultIndex(pid: string) {
-    return this.solrResults.findIndex((result: any) => result.pid === pid);
-  }
-
-  setResults(results: any[]): void {
-    this.results = results;
-    this.currentIndex = 0;
-    this.result = this.solrResults[this.currentIndex];
-  }
-
-  setCurrentIndex(index: number): void {
-    if (index >= 0 && index < this.results.length) {
-      this.currentIndex = index;
-      this.result = this.solrResults[this.currentIndex];
-    }
-  }
-
-  setFamilyResult(pid: string) {
-    const newResultIndex = this.solrFamilyResults.findIndex((result: any) => result.pid === pid);
-    this.result = this.solrFamilyResults[newResultIndex];
-  }
-
-  getCurrentResult(): any {
-    return this.result;
-  }
-
-  getMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
-
-    console.log(this.chosenLibrariesData);
-
-    if (type !== 'potomci') {
-      if (this.metadataCache[pid]?.[type]) {
-        return of(this.metadataCache[pid][type]);
-      }
-
-      if (type === 'solr') {
-        return of(this.result);
-      }
-
-      if (type === 'image') {
-        return of(`${baseUrl}/search/api/client/v7.0/items/${pid}/image`);
-      }
-    }
-
-    const urlMap: any = {
-      mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
-      solr: `${baseUrl}/search?q=pid:"${pid}"`,
-      ocr: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/text`,
-      alto: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/alto`,
-      info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
-      potomci: `${baseUrl}/search/api/client/v7.0/search?q=own_parent.pid:"${pid}"&rows=500`
-    };
-
-    const responseTypeMap: any = {
-      mods: 'text',
-      solr: 'json',
-      ocr: 'text',
-      alto: 'text',
-      info: 'json',
-      potomci: 'json',
-    };
-
-    const url = urlMap[type];
-    if (!url) {
-      return of(null);
-    }
-
-    const responseType = responseTypeMap[type];
-    if (!responseType) {
-      return of(null);
-    }
-
-    return this.http.get(url, { responseType: responseType }).pipe(
-      map((response: any) => {
-        let responseModified: any;
-        if (type === 'potomci') {
-          this.solrFamilyResults = response.response.docs;
-          responseModified = response.response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.resultsLibrary.code}/`;
-            const url = `${baseUrl}uuid/${doc['pid']}`;
-
-            return {
-              pid: doc.pid,
-              rootTitle: doc['root.title'],
-              titleSearch: doc['title.search'],
-              dateStr: doc['date.str'],
-              model: doc.model,
-              url
-            }
-          });
-        }
-        else {
-          responseModified = response;
-        }
-        this.saveMetadata(pid, type, responseModified);
-        return responseModified;
-      }),
-      catchError((error) => {
-        this.saveMetadata(pid, type, null);
-        return throwError(() => error);
-      })
-    );
-  }
-
-  saveMetadata(pid: string, type: string, data: any): void {
-    if (!this.metadataCache[pid]) {
-      this.metadataCache[pid] = {};
-    }
-    this.metadataCache[pid][type] = data;
+  notifyRecordsTableChange() {
+    this.showRecordsTableSubject.next(true);
   }
 
   getLibraries(): Observable<any[]> {
@@ -192,121 +59,110 @@ export class KrameriusSearchService {
     );
   }
 
-  searchLibrary(
-    url: string,
-    additionalColumns: { [key: string]: string[] }
-  ): Observable<{ totalCount: number, aggregations: { [key: string]: { [value: string]: number } } }> {
-    const fqFilters = this.activeFilters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
-
-    if (this.fYearFrom !== null || this.fYearTo !== null) {
-      const yearFilterParts = [];
-      if (this.fYearFrom !== null) {
-        yearFilterParts.push(`date_range_end.year:[${this.fYearFrom} TO *]`);
-      }
-      if (this.fYearTo !== null) {
-        yearFilterParts.push(`date_range_start.year:[* TO ${this.fYearTo}]`);
-      }
-      fqFilters.push(`(${yearFilterParts.join(' AND ')})`);
-    }
-
-    let params = new HttpParams()
-      .set('q', '*:*')
-      .set('rows', '0')
-      .set('facet', 'true')
-      .set('facet.mincount', '1');
-
-    Object.keys(additionalColumns).forEach(key => {
-      params = params.append('facet.field', key);
-    });
-
-    fqFilters.forEach(filter => {
-      params = params.append('fq', filter);
-    });
-
-    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
-      map(response => {
-        const totalCount = response.response.numFound || 0;
-
-        const aggregations: { [key: string]: { [value: string]: number } } = {};
-        const facetFields = response.facet_counts?.facet_fields || {};
-
-        Object.keys(additionalColumns).forEach(key => {
-          const facetData = facetFields[key] || [];
-          aggregations[key] = this.parseFacetWithCounts(facetData);
-        });
-
-        return { totalCount, aggregations };
-      }),
-      catchError(() => {
-        console.error(`Chyba při načítání dat z ${url}`);
-        return of({ totalCount: 0, aggregations: {} });
-      })
-    );
-  }
-
-  searchLibraryResults(libraryUrl: string, filters: string[]): Observable<any> {
-    let params = new HttpParams().set('q', '*:*').set('rows', this.itemsPerPage);
-
-    filters.forEach(filter => {
-      params = params.append('fq', filter);
-    });
-
-    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
-      map(response => response.response),
-      catchError((error) => {
-        console.error('Chyba při vyhledávání výsledků:', error);
-        return of({ docs: [] });
-      })
-    );
-  }
-
-  searchResult(pid: string): Observable<any> {
-    if (!this.resultsLibrary || !this.resultsLibrary.url) {
-      console.error('Library URL není definováno');
-      return of({ docs: [] });
-    }
-
-    const libraryUrl = this.resultsLibrary.url;
-
-    const params = new HttpParams()
-      .set('q', '*:*')
-      .set('rows', '2')
-      .set('fq', `pid:"${pid}"`);
-
-    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
-      map((response) => response.response),
-      catchError((error) => {
-        console.error(`Chyba při získávání výsledků pro PID ${pid}:`, error);
-        return of({ docs: [] });
-      })
-    );
-  }
-
-
-  private parseFacetWithCounts(facetData: any[]): { [value: string]: number } {
-    if (!facetData || !Array.isArray(facetData)) {
-      return {};
-    }
-
-    const result: { [value: string]: number } = {};
-    for (let i = 0; i < facetData.length; i += 2) {
-      result[facetData[i]] = facetData[i + 1] || 0;
-    }
-
-    return result;
-  }
-
-  updateLibrariesSearch(): void {
+  updateLibrariesDataSearch(): void {
     this.chosenLibrariesData.forEach(library => {
       library.loading = true;
-      this.searchLibrary(library.url, this.additionalColumns).subscribe((result) => {
+      this.searchLibraryData(library.url, this.additionalColumns).subscribe((result) => {
         library.pageCount = result.totalCount;
         library.aggregations = result.aggregations;
         library.loading = false;
 
-        this.checkIfAllDataLoaded();
+        this.checkIfAllLibrariesDataLoaded();
       });
     });
+  }
+
+  checkIfAllLibrariesDataLoaded() {
+    const allLoaded = this.chosenLibrariesData.every((library) => !library.loading);
+
+    if (allLoaded) {
+      this.allLibrariesDataLoadedSubject.next();
+    }
+  }
+
+  toggleFilter(filterName: string, filterValue: string): void {
+    const index = this.activeFilters.findIndex(
+      filter => filter.filterName === filterName && filter.filterValue === filterValue
+    );
+
+    if (index === -1) {
+      this.activeFilters.push({ filterName, filterValue });
+    } else {
+      this.activeFilters.splice(index, 1);
+    }
+
+    this.updateLibrariesDataSearch();
+  }
+
+  toggleCustomFilter(customFilter: string): void {
+    const index = this.activeCustomFilters.findIndex(
+      filter => filter === customFilter
+    );
+    if (index === -1) {
+      this.activeCustomFilters.push(customFilter);
+    }
+    else {
+      this.activeCustomFilters.splice(index, 1);
+    }
+    this.updateLibrariesDataSearch();
+  }
+
+  removeAllFilters() {
+    this.activeFilters = [];
+    this.activeCustomFilters = [];
+    this.updateLibrariesDataSearch();
+  }
+
+  dateRangeChanged(event: { from: number | null; to: number | null; }, activeFilter: string): void {
+    this.fYearFrom = event.from !== null ? event.from.toString() : null;
+    this.fYearTo = event.to !== null ? event.to.toString() : null;
+
+    const index = this.activeFilters.findIndex(filter => filter.filterName === activeFilter);
+    if (event.from !== null || event.to !== null) {
+      if (index === -1) {
+        this.activeFilters.push({ filterName: activeFilter, filterValue: `${event.from || '*'} TO ${event.to || '*'}` });
+      } else {
+        this.activeFilters[index].filterValue = `${event.from || '*'} TO ${event.to || '*'}`;
+      }
+    } else if (index > -1) {
+      this.activeFilters.splice(index, 1);
+    }
+
+    this.updateLibrariesDataSearch();
+  }
+
+  addColumns(filterName: string, filterValues: string[]): void {
+    if (!this.additionalColumns) {
+      this.additionalColumns = {};
+    }
+
+    if (this.additionalColumns[filterName]) {
+      filterValues.forEach(value => {
+        if (!this.additionalColumns[filterName].includes(value)) {
+          this.additionalColumns[filterName].push(value);
+        }
+      });
+    } else {
+      this.additionalColumns[filterName] = [...filterValues];
+    }
+
+    this.updateLibrariesDataSearch();
+  }
+
+  removeColumns(filterName: string, filterValues: string[]): void {
+    if (!this.additionalColumns || !this.additionalColumns[filterName]) {
+      return;
+    }
+
+    this.additionalColumns[filterName] = this.additionalColumns[filterName].filter(
+      value => !filterValues.includes(value)
+    );
+
+    if (this.additionalColumns[filterName].length === 0) {
+      delete this.additionalColumns[filterName];
+    }
+
+    this.updateLibrariesDataSearch();
   }
 
   getFilters(url: string): Observable<any> {
@@ -358,89 +214,234 @@ export class KrameriusSearchService {
     return result;
   }
 
-  toggleFilter(filterName: string, filterValue: string): void {
-    const index = this.activeFilters.findIndex(
-      filter => filter.filterName === filterName && filter.filterValue === filterValue
-    );
+  searchLibraryData(
+    url: string,
+    additionalColumns: { [key: string]: string[] }
+  ): Observable<{ totalCount: number, aggregations: { [key: string]: { [value: string]: number } } }> {
+    const fqFilters = this.activeFilters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
 
-    if (index === -1) {
-      this.activeFilters.push({ filterName, filterValue });
-    } else {
-      this.activeFilters.splice(index, 1);
-    }
-
-    this.updateLibrariesSearch();
-  }
-
-  toggleCustomFilter(customFilter: string): void {
-    const index = this.activeCustomFilters.findIndex(
-      filter => filter === customFilter
-    );
-    if (index === -1) {
-      this.activeCustomFilters.push(customFilter);
-    }
-    else {
-      this.activeCustomFilters.splice(index, 1);
-    }
-    this.updateLibrariesSearch();
-  }
-
-  removeAllFilters() {
-    this.activeFilters = [];
-    this.activeCustomFilters = [];
-    this.updateLibrariesSearch();
-  }
-
-  dateRangeChanged(event: { from: number | null; to: number | null; }, activeFilter: string): void {
-    this.fYearFrom = event.from !== null ? event.from.toString() : null;
-    this.fYearTo = event.to !== null ? event.to.toString() : null;
-
-    const index = this.activeFilters.findIndex(filter => filter.filterName === activeFilter);
-    if (event.from !== null || event.to !== null) {
-      if (index === -1) {
-        this.activeFilters.push({ filterName: activeFilter, filterValue: `${event.from || '*'} TO ${event.to || '*'}` });
-      } else {
-        this.activeFilters[index].filterValue = `${event.from || '*'} TO ${event.to || '*'}`;
+    if (this.fYearFrom !== null || this.fYearTo !== null) {
+      const yearFilterParts = [];
+      if (this.fYearFrom !== null) {
+        yearFilterParts.push(`date_range_end.year:[${this.fYearFrom} TO *]`);
       }
-    } else if (index > -1) {
-      this.activeFilters.splice(index, 1);
+      if (this.fYearTo !== null) {
+        yearFilterParts.push(`date_range_start.year:[* TO ${this.fYearTo}]`);
+      }
+      fqFilters.push(`(${yearFilterParts.join(' AND ')})`);
     }
 
-    this.updateLibrariesSearch();
-  }
+    let params = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', '0')
+      .set('facet', 'true')
+      .set('facet.mincount', '1');
 
-  addColumns(filterName: string, filterValues: string[]): void {
-    if (!this.additionalColumns) {
-      this.additionalColumns = {};
-    }
+    Object.keys(additionalColumns).forEach(key => {
+      params = params.append('facet.field', key);
+    });
 
-    if (this.additionalColumns[filterName]) {
-      filterValues.forEach(value => {
-        if (!this.additionalColumns[filterName].includes(value)) {
-          this.additionalColumns[filterName].push(value);
-        }
-      });
-    } else {
-      this.additionalColumns[filterName] = [...filterValues];
-    }
+    fqFilters.forEach(filter => {
+      params = params.append('fq', filter);
+    });
 
-    this.updateLibrariesSearch();
-  }
+    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
+      map(response => {
+        const totalCount = response.response.numFound || 0;
+        const aggregations: { [key: string]: { [value: string]: number } } = {};
+        const facetFields = response.facet_counts?.facet_fields || {};
 
-  removeColumns(filterName: string, filterValues: string[]): void {
-    if (!this.additionalColumns || !this.additionalColumns[filterName]) {
-      return;
-    }
+        Object.keys(additionalColumns).forEach(key => {
+          const facetData = facetFields[key] || [];
+          aggregations[key] = this.parseFacetWithCounts(facetData);
+        });
 
-    this.additionalColumns[filterName] = this.additionalColumns[filterName].filter(
-      value => !filterValues.includes(value)
+        return { totalCount, aggregations };
+      }),
+      catchError(() => {
+        console.error(`Chyba při načítání dat z ${url}`);
+        return of({ totalCount: 0, aggregations: {} });
+      })
     );
+  }
 
-    if (this.additionalColumns[filterName].length === 0) {
-      delete this.additionalColumns[filterName];
+  private parseFacetWithCounts(facetData: any[]): { [value: string]: number } {
+    if (!facetData || !Array.isArray(facetData)) {
+      return {};
     }
 
-    this.updateLibrariesSearch();
+    const result: { [value: string]: number } = {};
+    for (let i = 0; i < facetData.length; i += 2) {
+      result[facetData[i]] = facetData[i + 1] || 0;
+    }
+
+    return result;
+  }
+
+  searchTableRecords(libraryUrl: string, filters: string[]): Observable<any> {
+    let params = new HttpParams().set('q', '*:*').set('rows', this.itemsPerPage);
+
+    filters.forEach(filter => {
+      params = params.append('fq', filter);
+    });
+
+    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
+      map(response => response.response),
+      catchError((error) => {
+        console.error('Chyba při vyhledávání výsledků:', error);
+        return of({ docs: [] });
+      })
+    );
+  }
+
+  getRecordMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
+
+    console.log(this.chosenLibrariesData);
+
+    if (type !== 'potomci') {
+      if (this.metadataCache[pid]?.[type]) {
+        return of(this.metadataCache[pid][type]);
+      }
+
+      if (type === 'solr') {
+        return of(this.currentSolrRecord);
+      }
+
+      if (type === 'image') {
+        return of(`${baseUrl}/search/api/client/v7.0/items/${pid}/image`);
+      }
+    }
+
+    const urlMap: any = {
+      mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
+      solr: `${baseUrl}/search?q=pid:"${pid}"`,
+      ocr: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/text`,
+      alto: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/alto`,
+      info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
+      potomci: `${baseUrl}/search/api/client/v7.0/search?q=own_parent.pid:"${pid}"&rows=500`
+    };
+
+    const responseTypeMap: any = {
+      mods: 'text',
+      solr: 'json',
+      ocr: 'text',
+      alto: 'text',
+      info: 'json',
+      potomci: 'json',
+    };
+
+    const url = urlMap[type];
+    const responseType = responseTypeMap[type];
+    if (!responseType || !url) {
+      return of(null);
+    }
+
+    return this.http.get(url, { responseType: responseType }).pipe(
+      map((response: any) => {
+        let responseModified: any;
+        if (type === 'potomci') {
+          this.solrFamilyResults = response.response.docs;
+          responseModified = response.response.docs.map((doc: any) => {
+            const baseUrl = `https://dk.kramerius.org/${this.chosenLibrary.code}/`;
+            const url = `${baseUrl}uuid/${doc['pid']}`;
+
+            return {
+              pid: doc.pid,
+              rootTitle: doc['root.title'],
+              titleSearch: doc['title.search'],
+              dateStr: doc['date.str'],
+              model: doc.model,
+              url
+            }
+          });
+        }
+        else {
+          responseModified = response;
+        }
+        this.saveRecordMetadata(pid, type, responseModified);
+        return responseModified;
+      }),
+      catchError((error) => {
+        this.saveRecordMetadata(pid, type, null);
+        return throwError(() => error);
+      })
+    );
+  }
+
+  saveRecordMetadata(pid: string, type: string, data: any): void {
+    if (!this.metadataCache[pid]) {
+      this.metadataCache[pid] = {};
+    }
+    this.metadataCache[pid][type] = data;
+  }
+
+  getRecordByPid(pid: string): Observable<any> {
+    if (!this.chosenLibrary || !this.chosenLibrary.url) {
+      console.error('Library URL není definováno');
+      return of({ docs: [] });
+    }
+
+    const libraryUrl = this.chosenLibrary.url;
+
+    const params = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', '2')
+      .set('fq', `pid:"${pid}"`);
+
+    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
+      map((response) => response.response),
+      catchError((error) => {
+        console.error(`Chyba při získávání výsledků pro PID ${pid}:`, error);
+        return of({ docs: [] });
+      })
+    );
+  }
+
+  searchFrom() {
+    return 0;
+  }
+
+
+  onPageChanged(pageNumber: number) {
+    this.page = pageNumber;
+    return of();
+  }
+
+  getResults(): any[] {
+    return this.solrDataForTable;
+  }
+
+  findResultIndex(pid: string) {
+    return this.solrResults.findIndex((result: any) => result.pid === pid);
+  }
+
+  setResults(results: any[]): void {
+    this.solrDataForTable = results;
+    this.currentRecordIndex = 0;
+    this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
+  }
+
+  changeCurrentRecordByIndex(index: number): void {
+    if (index >= 0 && index < this.solrDataForTable.length) {
+      this.currentRecordIndex = index;
+      this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
+    }
+  }
+
+  // changeCurrentRecordByPid(pid: string): void {
+  //   if (index >= 0 && index < this.solrDataForTable.length) {
+  //     this.currentRecordIndex = index;
+  //     this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
+  //   }
+  // }
+
+  setFamilyResult(pid: string) {
+    const newResultIndex = this.solrFamilyResults.findIndex((result: any) => result.pid === pid);
+    this.currentSolrRecord = this.solrFamilyResults[newResultIndex];
+  }
+
+  getCurrentResult(): any {
+    return this.currentSolrRecord;
   }
 
 }

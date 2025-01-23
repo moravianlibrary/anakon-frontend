@@ -13,10 +13,9 @@ export class KrameriusResultsComponent implements OnInit {
 
   @ViewChild('krameriusResultComponent', { static: false }) krameriusResultComponent: KrameriusResultComponent;
 
-  libraryUrl!: string;
+  chosenLibraryUrl!: string;
   additionalFilter!: ActiveFilter;
   activeFilters: ActiveFilter[] = [];
-
 
   loading: boolean = false;
 
@@ -25,19 +24,18 @@ export class KrameriusResultsComponent implements OnInit {
   constructor(public krameriusService: KrameriusSearchService) { }
 
   ngOnInit(): void {
-    this.krameriusService.showLibraryResults$.subscribe(() => {
-      this.libraryUrl = this.krameriusService.resultsLibrary.url;
-      this.additionalFilter = this.krameriusService.resultsAdditionalFilter;
+    this.krameriusService.showRecordsTable$.subscribe(() => {
+      this.chosenLibraryUrl = this.krameriusService.chosenLibrary.url;
+      this.additionalFilter = this.krameriusService.recordsTableAdditionalFilter;
       this.activeFilters = this.krameriusService.activeFilters;
       this.loadResults();
     });
   }
 
   loadResults(): void {
+
     this.loading = true;
-
     let filters: ActiveFilter[] = [];
-
 
     if (this.additionalFilter.filterName !== 'Celkem') {
       filters = [...this.activeFilters, this.additionalFilter];
@@ -48,10 +46,10 @@ export class KrameriusResultsComponent implements OnInit {
 
     let formattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.krameriusService.activeCustomFilters);
 
-    this.krameriusService.searchLibraryResults(this.libraryUrl, formattedFilters).subscribe({
+    this.krameriusService.searchTableRecords(this.chosenLibraryUrl, formattedFilters).subscribe({
       next: (response: any) => {
-        this.krameriusService.results = response.docs.map((doc: any) => {
-          const baseUrl = `https://dk.kramerius.org/${this.krameriusService.resultsLibrary.code}/`;
+        this.krameriusService.solrDataForTable = response.docs.map((doc: any) => {
+          const baseUrl = `https://dk.kramerius.org/${this.krameriusService.chosenLibrary.code}/`;
           const url = `${baseUrl}uuid/${doc['pid']}`;
 
           return {
@@ -60,7 +58,8 @@ export class KrameriusResultsComponent implements OnInit {
             titleSearch: doc['title.search'],
             dateStr: doc['date.str'],
             model: doc.model,
-            url
+            url,
+            doc
           };
         });
 
@@ -80,7 +79,7 @@ export class KrameriusResultsComponent implements OnInit {
     if (target.tagName === 'A') {
       return;
     }
-    this.krameriusService.setCurrentIndex(index);
+    this.krameriusService.changeCurrentRecordByIndex(index);
     this.krameriusResultComponent.openModal();
     this.modalOpen = true;
   }
@@ -91,6 +90,6 @@ export class KrameriusResultsComponent implements OnInit {
   }
 
   onPageChange(newIndex: number) {
-    this.krameriusService.setCurrentIndex(newIndex);
+    this.krameriusService.changeCurrentRecordByIndex(newIndex);
   }
 }

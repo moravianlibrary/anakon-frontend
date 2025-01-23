@@ -191,14 +191,14 @@
                     <span>{{ library.name }}</span>
                 </td>
                 <td class="cell" (click)="tableNumberClicked(library, 'Celkem', '')"
-                    [class.active]="krameriusService.resultsAdditionalFilter && 'Celkem' === krameriusService.resultsAdditionalFilter.filterName && library.url === krameriusService.resultsLibrary.url">
+                    [class.active]="krameriusService.recordsTableAdditionalFilter && 'Celkem' === krameriusService.recordsTableAdditionalFilter.filterName && library.url === krameriusService.chosenLibrary.url">
                     <app-loader *ngIf="library.loading" class="loader"></app-loader>
                     <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
                 </td>
                 <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
                     <ng-container *ngFor="let column of filters.value">
                         <td *ngIf="!isColumnHidden(column)" class="cell"
-                            [class.active]="krameriusService.resultsAdditionalFilter && column === krameriusService.resultsAdditionalFilter.filterValue && library.url === krameriusService.resultsLibrary.url"
+                            [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.url === krameriusService.chosenLibrary.url"
                             (click)="tableNumberClicked(library, filters.key, column)">
                             <div class="monospace" *ngIf="!library.loading">
                                 {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}

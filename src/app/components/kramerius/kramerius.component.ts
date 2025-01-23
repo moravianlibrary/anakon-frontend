@@ -37,7 +37,7 @@ export class KrameriusComponent implements OnInit {
   constructor(public krameriusService: KrameriusSearchService) { }
 
   ngOnInit(): void {
-    this.krameriusService.allDataLoaded$.subscribe(() => {
+    this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
       this.sortTableData();
       this.toggleHideZeroColumns(this.hideZeroColumns);
     });
@@ -52,7 +52,7 @@ export class KrameriusComponent implements OnInit {
       this.loadLibrariesFromLocalStorage();
 
       this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
-      this.krameriusService.updateLibrariesSearch();
+      this.krameriusService.updateLibrariesDataSearch();
     });
   }
 
@@ -330,14 +330,14 @@ export class KrameriusComponent implements OnInit {
   }
 
   tableNumberClicked(library: KrameriusLibrary, filterName: string, filterValue: string) {
-    this.krameriusService.resultsLibrary = library;
-    this.krameriusService.resultsAdditionalFilter = { filterName: filterName, filterValue: filterValue };
-    this.krameriusService.notifyLibraryResultsChange();
+    this.krameriusService.chosenLibrary = library;
+    this.krameriusService.recordsTableAdditionalFilter = { filterName: filterName, filterValue: filterValue };
+    this.krameriusService.notifyRecordsTableChange();
   }
 
   get showLibraryResults(): boolean {
     let result = false;
-    this.krameriusService.showLibraryResults$.subscribe((value) => {
+    this.krameriusService.showRecordsTable$.subscribe((value) => {
       result = value;
     }).unsubscribe();
     return result;
@@ -383,7 +383,7 @@ export class KrameriusComponent implements OnInit {
     this.closeAnyDialog();
 
     this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
-    this.krameriusService.updateLibrariesSearch();
+    this.krameriusService.updateLibrariesDataSearch();
   }
 
   @HostListener('click', ['$event'])

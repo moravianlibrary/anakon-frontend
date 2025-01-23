@@ -6,7 +6,8 @@
                 close
             </span>
         </button>
-        <span class="material-symbols-outlined icon" [class.visible]="viewedResultsPids && viewedResultsPids.length > 1"
+        <span class="material-symbols-outlined icon"
+            [class.visible]="viewedResultsPidsAndStates && viewedResultsPidsAndStates.length > 1"
             (click)="backToPrevResultClicked()">
             arrow_back_ios
         </span>
@@ -91,14 +92,14 @@
         </div>
     </div>
     <div class="view-navigation">
-        <button (click)="navigateRecord('previous')" [class.active]="krameriusSearchService.currentIndex > 0">
+        <button (click)="navigateRecord('previous')" [class.active]="krameriusSearchService.currentRecordIndex > 0">
             <span class="material-symbols-outlined">
                 arrow_back_ios
             </span>
         </button>
-        <span>{{ krameriusSearchService.currentIndex + 1 }}/{{ krameriusSearchService.resultsCount }}</span>
+        <span>{{ krameriusSearchService.currentRecordIndex + 1 }}/{{ krameriusSearchService.resultsCount }}</span>
         <button (click)="navigateRecord('next')"
-            [class.active]="krameriusSearchService.currentIndex < krameriusSearchService.resultsCount">
+            [class.active]="krameriusSearchService.currentRecordIndex < krameriusSearchService.resultsCount">
             <span class="material-symbols-outlined">
                 arrow_forward_ios
             </span>

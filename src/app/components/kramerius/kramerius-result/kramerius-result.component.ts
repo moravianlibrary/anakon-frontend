@@ -5,6 +5,7 @@ import hljs from 'highlight.js/lib/core';
 import xml from 'highlight.js/lib/languages/xml';
 import json from 'highlight.js/lib/languages/json';
 import { DomSanitizer } from '@angular/platform-browser';
+import { KrameriusViewState } from '../../../models/kramerius-view-state.model';
 
 hljs.registerLanguage('xml', xml);
 hljs.registerLanguage('json', json);
@@ -23,7 +24,7 @@ export class KrameriusResultComponent {
   metadataError: string | null = null;
   metadata: any;
 
-  viewedResultsPids: string[] = [];
+  viewedResultsPidsAndStates: KrameriusViewState[] = [];
 
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<void>();
@@ -38,18 +39,20 @@ export class KrameriusResultComponent {
   openFamilyModal(pid: string) {
     this.isVisible = true;
     this.krameriusSearchService.setFamilyResult(pid);
+    this.loading = true;
     this.loadMetadata(this.currentView);
   }
 
   openParentModal() {
-    this.krameriusSearchService.searchResult(this.krameriusSearchService.getCurrentResult()['own_parent.pid']).subscribe((result) => {
-      this.krameriusSearchService.result = result.docs[0];
+    this.loading = true;
+    this.krameriusSearchService.getRecordByPid(this.krameriusSearchService.getCurrentResult()['own_parent.pid']).subscribe((result) => {
+      this.krameriusSearchService.currentSolrRecord = result.docs[0];
       this.loadMetadata(this.currentView);
     });
   }
 
   closeModal(): void {
-    this.viewedResultsPids = [];
+    this.viewedResultsPidsAndStates = [];
     this.isVisible = false;
   }
 
@@ -74,12 +77,12 @@ export class KrameriusResultComponent {
       pid = pidInput
     }
 
-    const baseUrl = this.krameriusSearchService.resultsLibrary.url;
+    const baseUrl = this.krameriusSearchService.chosenLibrary.url;
 
     this.loading = true;
     this.metadataError = null;
 
-    this.krameriusSearchService.getMetadata(pid, type, baseUrl).subscribe({
+    this.krameriusSearchService.getRecordMetadata(pid, type, baseUrl).subscribe({
       next: (data) => {
         if (data) {
           let formattedData = data;
@@ -97,13 +100,13 @@ export class KrameriusResultComponent {
             formattedData = this.sanitizer.bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedJson}</code></pre>`);
           }
           const resultIndex = this.krameriusSearchService.findResultIndex(pid);
-          if (resultIndex !== -1 && resultIndex !== this.krameriusSearchService.currentIndex) {
-            this.krameriusSearchService.setCurrentIndex(resultIndex);
+          if (resultIndex !== -1 && resultIndex !== this.krameriusSearchService.currentRecordIndex) {
+            this.krameriusSearchService.changeCurrentRecordByIndex(resultIndex);
           }
           this.metadata = formattedData;
 
-          if (!this.viewedResultsPids || this.viewedResultsPids.length === 0 || this.viewedResultsPids[this.viewedResultsPids.length - 1] !== pid) {
-            this.viewedResultsPids.push(pid);
+          if (!this.viewedResultsPidsAndStates || this.viewedResultsPidsAndStates.length === 0 || this.viewedResultsPidsAndStates[this.viewedResultsPidsAndStates.length - 1].pid !== pid) {
+            this.viewedResultsPidsAndStates.push(KrameriusViewState.create(pid, this.currentView));
           }
         }
 
@@ -130,30 +133,59 @@ export class KrameriusResultComponent {
   }
 
   navigateRecord(direction: 'previous' | 'next'): void {
-    const currentIndex = this.krameriusSearchService.currentIndex;
+    const currentIndex = this.krameriusSearchService.currentRecordIndex;
     if (direction === 'previous' && currentIndex > 0) {
-      this.krameriusSearchService.setCurrentIndex(currentIndex - 1);
+      this.krameriusSearchService.changeCurrentRecordByIndex(currentIndex - 1);
       this.loadMetadata(this.currentView);
 
     } else if (
       direction === 'next' &&
-      currentIndex < this.krameriusSearchService.results.length - 1
+      currentIndex < this.krameriusSearchService.solrDataForTable.length - 1
     ) {
-      this.krameriusSearchService.setCurrentIndex(currentIndex + 1);
+      this.krameriusSearchService.changeCurrentRecordByIndex(currentIndex + 1);
       this.loadMetadata(this.currentView);
 
     }
   }
 
+  // navigateRecord(direction: 'previous' | 'next') {
+  //   const currentIndex = this.krameriusSearchService.currentRecordIndex;
+  //   if (direction === 'previous' && currentIndex > 0) {
+  //     if (currentIndex > this.krameriusSearchService.searchFrom()) {
+  //       this.krameriusSearchService.setCurrentIndex(currentIndex - 1);
+
+  //       this.krameriusSearchService.recordIndexChangedSubject.next(currentIndex - 1);
+  //     } else {
+  //       this.krameriusSearchService.onPageChanged(this.krameriusSearchService.page - 1).subscribe(() => {
+  //         this.changePageClicked.emit(currentIndex - 1);
+  //       })
+  //     }
+  //   } else if (direction === 'next' && currentIndex < this.krameriusSearchService.resultsCount - 1) {
+  //     if (currentIndex < this.krameriusSearchService.searchFrom() + this.krameriusSearchService.itemsPerPage - 1) {
+  //       this.changePageClicked.emit(currentIndex + 1);
+  //     } else {
+  //       this.krameriusSearchService.onPageChanged(this.krameriusSearchService.page + 1).subscribe(() => {
+  //         this.changePageClicked.emit(currentIndex + 1);
+  //       })
+  //     }
+
+  //   }
+  // }
+
   backToPrevResultClicked() {
-    const currentPid = this.viewedResultsPids.pop();
-    const pid = this.viewedResultsPids.pop();
-    console.log(pid);
-    console.log(this.viewedResultsPids);
+    this.loading = true;
+    const currentPid = this.viewedResultsPidsAndStates.pop();
+    const result = this.viewedResultsPidsAndStates.pop();
 
+    this.krameriusSearchService.getRecordByPid(result?.pid || '').subscribe((response) => {
+      const baseUrl = `https://dk.kramerius.org/${this.krameriusSearchService.chosenLibrary.code}/`;
+      const url = `${baseUrl}uuid/${response['pid']}`;
+      this.krameriusSearchService.currentSolrRecord = response.docs[0];
+      this.krameriusSearchService.currentRecordPid = result?.pid || '';
+      this.currentView = result?.view || ''
+      this.loadMetadata(this.currentView, result?.pid || '');
 
-
-    this.loadMetadata(this.currentView, pid);
+    });
   }
 
   copyResultId(id: string): void {
