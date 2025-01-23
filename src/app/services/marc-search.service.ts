@@ -141,8 +141,10 @@ export class MarcSearchService {
   libraries: string[] = [];
   bases: string[] = [];
 
-  constructor(private api: ApiService,
-    private marcTranslateService: MARCTranslateService) {
+  constructor(
+    private api: ApiService,
+    private marcTranslateService: MARCTranslateService
+  ) {
     this.generateDataFieldValues();
     this.generateControlFieldValues();
     this.query.tableFields = this.tableFieldFullCodes;
@@ -368,17 +370,19 @@ export class MarcSearchService {
         }
       });
     });
+    this.searchedQuery.tableFields.forEach((tableField) => {
+      if (!requestQuery.tableFields.includes(tableField)) {
+        requestQuery.tableFields.push(tableField);
+      }
+    })
 
     requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
-
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(requestQuery);
       this.searchedAggKeys = requestQuery.aggregations.map(agg => agg.fullCode);
       this.searchedAgg = this.searchAgg;
     }
-
-
 
     if (requestQuery.aggregations.length === 0) {
       this.searchedAgg = false;
@@ -393,10 +397,10 @@ export class MarcSearchService {
           this.isLoading = false;
 
           if (response.aggregations) {
-            this.searchedAggKeys.forEach(key => {
+            searchedAggKeys.forEach(key => {
               const nestedKey = `${key}_nested`;
               if (response.aggregations[nestedKey]) {
-                const processedRows = this.processAggregation(response.aggregations, this.searchedAggKeys);
+                const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
                 this.aggResults.push(...processedRows);
               }
             });
@@ -427,6 +431,7 @@ export class MarcSearchService {
       );
     }
   }
+
 
   private handleError(error: any): Observable<never> {
     this.isLoading = false;

@@ -389,6 +389,7 @@
     gap: $gap-1;
     border: 1px solid $background-color-50;
     z-index: 100;
+    box-shadow: 3px -3px 10px rgba(0, 0, 0, 0.1);
 
     &.visible {
         display: flex;

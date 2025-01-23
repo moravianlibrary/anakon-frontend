@@ -4,6 +4,7 @@ import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCField } from '../../../models/marc-query.model';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { AggregationTableData } from '../../../models/marc-aggregation-result.model';
+import { ApiService } from '../../../services/api.service';
 
 @Component({
   selector: 'app-marc-results',
@@ -33,10 +34,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   editingField: string | null = null;
   writingRegex: string;
 
+  snackbarVisible = false;
+  snackbarMessage = '';
+  snackbarStatus: 'info' | 'success' | 'error' = 'info';
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
-    private cdRef: ChangeDetectorRef
+    private cdRef: ChangeDetectorRef,
+    private api: ApiService
   ) { }
 
   ngAfterViewChecked(): void {
@@ -261,6 +267,70 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.onPageChanged(index).subscribe(() => { });
   }
 
+  downloadDataAsCSV(size: number) {
+    this.showSnackbar('Stahování dat...', 'info');
+
+    this.api.search(
+      this.marcSearchService.searchedQuery,
+      this.marcSearchService.sortFieldFullCode,
+      this.marcSearchService.sortOrder,
+      false,
+      size,
+      0
+    ).subscribe({
+      next: (response) => {
+        this.showSnackbar('Zpracovávám data...', 'info');
+        const hits = response.hits.hits;
+        const tableFields = this.marcSearchService.searchedQuery.tableFields;
+
+        const csvData = hits.map((hit: any) => {
+          return tableFields.map((field: string) => {
+            if (field.includes('.')) {
+              const [objectKey, valueKey] = field.split('.');
+              const list = hit._source[objectKey];
+
+              if (Array.isArray(list)) {
+                const values = list
+                  .map((item: any) => (item[valueKey] ? item[valueKey] : ''))
+                  .filter((val: string) => val);
+                return `"${values.join(' | ')}"`;
+              }
+
+              return '""';
+            } else {
+              const value = hit._source[field];
+              return `"${value ? value.toString().replace(/"/g, '""') : ''}"`;
+            }
+          });
+        });
+
+        const csvHeader = tableFields.map(field => `"${field}"`).join(',');
+
+        const csvContent = [
+          csvHeader,
+          ...csvData.map((row: string[]) => row.join(','))
+        ].join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'data.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.showSnackbar('Dokončeno!', 'success');
+      },
+      error: (error) => {
+        console.log(error);
+
+        this.showSnackbar('Chyba při stahování dat. ' + error.error.error.reason, 'error');
+      }
+    });
+
+  }
+
+
   downloadTableAsCSV() {
     const rows = [];
 
@@ -292,6 +362,17 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     link.click();
 
     document.body.removeChild(link);
+  }
+
+  showSnackbar(message: string, status: 'info' | 'success' | 'error') {
+    this.snackbarMessage = message;
+    this.snackbarStatus = status;
+    this.snackbarVisible = true;
+
+    if (this.snackbarStatus === 'success') {
+      setTimeout(() => this.snackbarVisible = false, 2000);
+
+    }
   }
 
 

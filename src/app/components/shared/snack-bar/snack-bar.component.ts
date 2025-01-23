@@ -9,6 +9,7 @@ export class SnackBarComponent {
 
   @Input() isVisible = false;
   @Input() message: string = '';
+  @Input() status: 'info' | 'success' | 'error' = 'info';
   @Output() close = new EventEmitter<void>();
 
   closeSnackbar() {

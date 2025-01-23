@@ -1,3 +1,6 @@
+<app-snack-bar [isVisible]="snackbarVisible" [message]="snackbarMessage" [status]="snackbarStatus"
+    (close)="snackbarVisible = false">
+</app-snack-bar>
 <div class="results">
     <div class="table-actions"
         *ngIf="marcSearchService.showResults || marcSearchService.showBackToAggResults || marcSearchService.showAggResults">
@@ -6,8 +9,12 @@
                 Výsledky vyhledávání
             </div>
             <div *ngIf="marcSearchService.showResults" class="right">
+                <app-number-input-dropdown [id]="'marc-csv-number-download'" [title]="'Stáhnout data jako CSV'"
+                    [buttonStyleClass]="'primary-color-light'" [styleClass]="'white-color '" [alignRight]="true"
+                    (selectionChange)="downloadDataAsCSV($event)">
+                </app-number-input-dropdown>
                 <div class="btn white-color csv" (click)="downloadTableAsCSV()">
-                    <span>Stáhnout CSV</span>
+                    <span>Stáhnout tabulku jako CSV</span>
                 </div>
                 <app-structured-dropdown id="add-data-table-field" [title]="'+ datový sloupec'" [alignRight]="true"
                     [items]="marcSearchService.dataFieldValues" [showDropdownDataInput]="true"

@@ -1,4 +1,4 @@
-<div class="snack-bar" *ngIf="isVisible">
+<div class="snack-bar" [ngClass]="status" *ngIf="isVisible">
     <span>{{ message }}</span>
     <button (click)="closeSnackbar()">
         <span class="material-symbols-outlined">close</span>
