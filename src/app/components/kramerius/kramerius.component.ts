@@ -33,7 +33,6 @@ export class KrameriusComponent implements OnInit {
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
 
-
   constructor(public krameriusService: KrameriusSearchService) { }
 
   ngOnInit(): void {

@@ -100,47 +100,55 @@ export class ApiService {
 
     if (searchAgg) {
       let lastAgg = aggregations;
+      let lastNestedPath = '';
 
       MARCQuery.aggregations.forEach((aggregation: MARCField, index: number) => {
         const elasticField = `${aggregation.fullCode}.keyword`;
         const nestedPath = `df_${aggregation.fieldCode}`;
 
+        const currentAgg = {
+          terms: {
+            field: elasticField
+          }
+        };
+
         if (index === 0) {
-          // První úroveň agregace
-          const currentAgg = {
-            nested: { path: nestedPath },
-            aggs: {
-              [`${aggregation.fullCode}_terms`]: {
-                terms: {
-                  field: elasticField,
-                  missing: "N/A",
-                  size: limit
-                }
-              }
+          const firstAgg = {
+            terms: {
+              field: elasticField,
+              size: limit
             }
           };
-          aggregations[`${aggregation.fullCode}_nested`] = currentAgg;
-          lastAgg = aggregations[`${aggregation.fullCode}_nested`].aggs;
+          // První úroveň agregace musí být nested
+          lastAgg[nestedPath + "_nested"] = {
+            nested: { path: nestedPath },
+            aggs: {
+              [aggregation.fullCode]: firstAgg
+            }
+          };
+          lastAgg = lastAgg[nestedPath + "_nested"].aggs[aggregation.fullCode];
+          lastNestedPath = nestedPath;
         } else {
-          // Další úroveň agregace
-          const currentAgg = {
-            nested: { path: nestedPath },
-            aggs: {
-              [`${aggregation.fullCode}_terms`]: {
-                terms: {
-                  field: elasticField,
-                  missing: "N/A"
-                }
+          if (nestedPath === lastNestedPath) {
+            // Pokud je to stejné nested pole, přidáme pouze terms
+            lastAgg.aggs = lastAgg.aggs || {};
+            lastAgg.aggs[aggregation.fullCode] = currentAgg;
+            lastAgg = lastAgg.aggs[aggregation.fullCode];
+          } else {
+            // Pokud je to jiné nested pole, vytvoříme nový nested blok
+            lastAgg.aggs = lastAgg.aggs || {};
+            lastAgg.aggs[nestedPath + "_nested"] = {
+              nested: { path: nestedPath },
+              aggs: {
+                [aggregation.fullCode]: currentAgg
               }
-            }
-          };
-          lastAgg.aggs = lastAgg.aggs || {};
-          lastAgg.aggs[`${aggregation.fullCode}_nested`] = currentAgg;
-          lastAgg = lastAgg.aggs[`${aggregation.fullCode}_nested`].aggs;
+            };
+            lastAgg = lastAgg.aggs[nestedPath + "_nested"].aggs[aggregation.fullCode];
+            lastNestedPath = nestedPath;
+          }
         }
       });
     }
-
 
     const size = searchAgg ? 0 : limit;
 
@@ -165,8 +173,6 @@ export class ApiService {
     ]
       : undefined;
 
-
-
     return {
       size: size,
       track_total_hits: true,
@@ -186,6 +192,43 @@ export class ApiService {
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + this.getAuth()
     });
+
+    // const testQuery = {
+    //   "size": 0,
+    //   "query": {
+    //     "bool": {
+    //       "must": [
+    //         { "match": { "library": "mzk" } }
+    //       ]
+    //     }
+    //   },
+    //   "aggs": {
+    //     "df_700_nested": {
+    //       "nested": { "path": "df_700" },
+    //       "aggs": {
+    //         "df_700.a": {
+    //           "terms": { "field": "df_700.a.keyword", "size": 10 },
+    //           "aggs": {
+    //             "df_700.4": {
+    //               "terms": { "field": "df_700.4.keyword", "size": 10 },
+    //               "aggs": {
+    //                 "df_100_nested": {
+    //                   "nested": { "path": "df_100" },
+    //                   "aggs": {
+    //                     "df_100.4": {
+    //                       "terms": { "field": "df_100.4.keyword", "size": 10 }
+    //                     }
+    //                   }
+    //                 }
+    //               }
+
+    //             }
+    //           }
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
 
     const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, searchAgg, size, from, aggRules);
     return this.http.post(this.apiAnakonUrl + '/search', body, { headers: headers });
@@ -233,23 +276,31 @@ export class ApiService {
   }
 
   private createDfCondition(rule: MARCRule): any {
-    const elasticField = `${rule.field.fullCode}.keyword`;
+    let elasticField = `${rule.field.fullCode}.keyword`;
+    let ruleInput = rule.input;
+    if (rule.field.subfieldCode === 'ind_1' || rule.field.subfieldCode === 'ind_2') {
+      ruleInput = '_' + ruleInput;
+    }
+    console.log(rule.field.subfieldCode);
+    console.log(ruleInput);
+
+
     const nestedPath = `${'df_' + rule.field.fieldCode}`;
 
     let condition: any;
 
     switch (rule.comparison) {
       case 'je rovno':
-        condition = { match_phrase: { [elasticField]: rule.input } };
+        condition = { match_phrase: { [elasticField]: ruleInput } };
         break;
       case 'obsahuje':
-        condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
+        condition = { wildcard: { [elasticField]: `*${ruleInput}*` } };
         break;
       case 'začíná na':
-        condition = { prefix: { [elasticField]: rule.input } };
+        condition = { prefix: { [elasticField]: ruleInput } };
         break;
       case 'končí na':
-        condition = { wildcard: { [elasticField]: `*${rule.input}` } };
+        condition = { wildcard: { [elasticField]: `*${ruleInput}` } };
         break;
       case 'existuje':
         condition = { exists: { field: elasticField } };
@@ -257,21 +308,21 @@ export class ApiService {
       case 'regEx':
         condition = {
           regexp: {
-            [elasticField]: { value: rule.input, flags: 'ALL' }
+            [elasticField]: { value: ruleInput, flags: 'ALL' }
           }
         };
         break;
       case 'není rovno':
-        condition = { bool: { must_not: { match_phrase: { [elasticField]: rule.input } } } };
+        condition = { bool: { must_not: { match_phrase: { [elasticField]: ruleInput } } } };
         break;
       case 'neobsahuje':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}*` } } } };
+        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}*` } } } };
         break;
       case 'nezačíná na':
-        condition = { bool: { must_not: { prefix: { [elasticField]: rule.input } } } };
+        condition = { bool: { must_not: { prefix: { [elasticField]: ruleInput } } } };
         break;
       case 'nekončí na':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}` } } } };
+        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}` } } } };
         break;
       case 'neexistuje':
         condition = { bool: { must_not: { exists: { field: elasticField } } } };
@@ -281,7 +332,7 @@ export class ApiService {
           bool: {
             must_not: {
               regexp: {
-                [elasticField]: { value: rule.input, flags: 'ALL' }
+                [elasticField]: { value: ruleInput, flags: 'ALL' }
               }
             }
           }

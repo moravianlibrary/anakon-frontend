@@ -1,24 +1,6 @@
-export interface MARCSearchField {
-    code: string;
-    name: string;
-    subfields?: MARCSearchSubfield[];
-    type: 'df' | 'cf';
+import { determineFieldType } from "../utils/marc-utils";
 
-}
-
-export class MARCSearchControlField implements MARCSearchField {
-    code: string;
-    name: string;
-    type: 'df' | 'cf';
-
-    constructor(code: string, name: string) {
-        this.code = code;
-        this.name = name;
-        this.type = 'cf';
-    }
-}
-
-export class MARCSearchDataField implements MARCSearchField {
+export class MARCSearchField {
     code: string;
     name: string;
     type: 'df' | 'cf';
@@ -27,10 +9,11 @@ export class MARCSearchDataField implements MARCSearchField {
     constructor(code: string, name: string, subfields: MARCSearchSubfield[]) {
         this.code = code;
         this.name = name;
-        this.type = 'df';
+        this.type = determineFieldType(code);
         this.subfields = subfields;
     }
 }
+
 
 export class MARCSearchSubfield {
     code: string;

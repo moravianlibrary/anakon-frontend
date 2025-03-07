@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
-import { MARCSearchDataField, MARCSearchSubfield } from '../../../../models/marc-search.model';
+import { MARCSearchField, MARCSearchSubfield } from '../../../../models/marc-search.model';
 import { MARCQuery } from '../../../../models/marc-query.model';
 
 @Component({
@@ -67,7 +67,7 @@ export class MarcQueryDropdownComponent implements OnInit, OnDestroy {
     this.dropdownService.closeDropdown(this.id);
   }
 
-  selectSubfield(item: MARCSearchDataField, subfield: MARCSearchSubfield, event: Event) {
+  selectSubfield(item: MARCSearchField, subfield: MARCSearchSubfield, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit({ item, subfield });

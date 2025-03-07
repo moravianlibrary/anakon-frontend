@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
-import { MARCSearchControlField, MARCSearchDataField, MARCSearchSubfield } from '../../../../models/marc-search.model';
+import { MARCSearchField, MARCSearchSubfield } from '../../../../models/marc-search.model';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 
@@ -10,13 +10,14 @@ import { DropdownService } from '../../../../services/dropdown.service';
 })
 export class StructuredDropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
-  @Input() preTitle: string = '';
-  @Input() title: string = '';
-  @Input() items: MARCSearchDataField[] = [];
+  @Input() greyTitle: string = '';
+  @Input() blackTitle: string = '';
+  @Input() items: MARCSearchField[] = [];
   @Input() changeTitle: boolean = false;
   @Input() alignRight: boolean = false;
   @Input() styleClass: string;
   @Input() titleFieldClickable: boolean = false;
+  @Input() showGreyTitle: boolean = false;
   @Input() showDropdownDataInput: boolean = false;
   @Input() showDropdownControlInput: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
@@ -28,7 +29,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   @ViewChildren('subfieldItem') subfieldItems!: QueryList<ElementRef>;
 
   isOpen: boolean = false;
-  filteredItems: MARCSearchDataField[] = [];
+  filteredItems: MARCSearchField[] = [];
   searchText: string = '';
   private subscription!: Subscription;
   activeFieldIndex: number = -1;
@@ -82,7 +83,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
 
   filterItems() {
     this.filteredItems = this.items
-      .map((field: MARCSearchDataField) => {
+      .map((field: MARCSearchField) => {
         if (this.searchText.length >= 4) {
           const fieldCode = this.searchText.slice(0, 3);
           const subfieldCode = this.searchText.slice(3);
@@ -122,7 +123,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
 
         return null;
       })
-      .filter(field => field !== null) as MARCSearchDataField[];
+      .filter(field => field !== null) as MARCSearchField[];
 
     this.setActiveIndex();
   }
@@ -157,9 +158,6 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-
-
-
   selectItem(item: any, event: Event) {
     event.stopPropagation();
 
@@ -169,27 +167,38 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     this.selectionChange.emit({ item });
 
     if (this.changeTitle) {
-      this.preTitle = item.name;
-      this.title = '';
+      if (this.showGreyTitle) {
+        this.greyTitle = item.name;
+        this.blackTitle = '';
+      }
+      else {
+        this.blackTitle = item.name;
+      }
     }
     this.closeThisDropdown();
   }
 
-  selectSubfield(item: MARCSearchDataField, subfield: MARCSearchSubfield, event: Event) {
+  selectSubfield(item: MARCSearchField, subfield: MARCSearchSubfield, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit({ item, subfield });
 
     if (this.changeTitle) {
-      this.preTitle = item.name;
-      this.title = subfield.name;
+      if (this.showGreyTitle) {
+        this.greyTitle = item.name;
+        this.blackTitle = subfield.name;
+      }
+      else {
+        this.blackTitle = item.name;
+      }
+      this.greyTitle = item.name;
     }
     this.closeThisDropdown();
   }
 
   onAddDataClicked(event: Event) {
     event.stopPropagation();
-    const item = new MARCSearchDataField(this.dataFieldInput, '', []);
+    const item = new MARCSearchField(this.dataFieldInput, '', []);
     const subfield = new MARCSearchSubfield(this.dataSubfieldInput, '');
     this.selectionChange.emit({ item, subfield });
 
@@ -199,7 +208,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
   onAddControlClicked(event: Event) {
     event.stopPropagation();
 
-    const item = new MARCSearchControlField(this.controlFieldInput, '');
+    const item = new MARCSearchField(this.controlFieldInput, '', []);
     const subfield = new MARCSearchSubfield(this.controlIndexFromInput + '-' + this.controlIndexToInput, '');
     this.selectionChange.emit({ item, subfield });
 
@@ -241,10 +250,10 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
       } else if (event.key === 'ArrowUp') {
         this.moveUp();
       } else if (event.key === 'Enter') {
-        if (this.activeFieldIndex === -1 && this.searchText.length >= 4) {
+        if (this.activeFieldIndex === -1 && this.searchText.length >= 3) {
           const fieldCode = this.searchText.slice(0, 3);
           const subfieldCode = this.searchText.slice(3);
-          const item = new MARCSearchDataField(fieldCode, '', []);
+          const item = new MARCSearchField(fieldCode, '', []);
           const subfield = new MARCSearchSubfield(subfieldCode, '');
           this.selectionChange.emit({ item, subfield });
           this.closeThisDropdown();
@@ -291,9 +300,6 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
 
     this.scrollToActiveItem();
   }
-
-
-
 
 
   private moveUp() {

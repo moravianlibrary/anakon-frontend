@@ -1,36 +1,18 @@
 <div class="dropdown">
-    <input #inputField class="input" *ngIf="isOpen" type="text" [(ngModel)]="searchText" (input)="filterItems()"
-        placeholder="{{ preTitle + ' ' + title }}" />
+    <input #inputField class="input" *ngIf="isOpen" type="text" [(ngModel)]="searchText" (input)="filterItems()" />
 
     <button [ngClass]="styleClass" (click)="toggleDropdown($event)" *ngIf="!isOpen" class="btn">
-        <span *ngIf="preTitle !== ''" class="pretitle">{{ preTitle }}</span>
-        {{ title }}
+        <span *ngIf="greyTitle !== '' && showGreyTitle" class="pretitle">{{ greyTitle }}</span>
+        <span *ngIf="blackTitle === ''" class="material-symbols-outlined">add</span>
+        <span *ngIf="blackTitle !== ''">{{blackTitle}}</span>
     </button>
 
     <div class="dropdown-menu" *ngIf="isOpen">
         <ul class="list wide field-list" [class.align-right]="alignRight">
-            <li class="item input-line" *ngIf="showDropdownDataInput">
-                <input class="input" type="text" [(ngModel)]="dataFieldInput">
-                <span>$</span>
-                <input class="input" type="text" [(ngModel)]="dataSubfieldInput">
-                <div class="btn primary-color-light" (click)="onAddDataClicked($event)">
-                    <span class="material-symbols-outlined">
-                        check
-                    </span>
-                </div>
-            </li>
-            <li class="item input-line" *ngIf="showDropdownControlInput">
-                <input class="input" type="text" [(ngModel)]="controlFieldInput">
-                <span>na pozici od</span>
-                <input class="input" type="text" [(ngModel)]="controlIndexFromInput">
-                <span>do</span>
-                <input class="input" type="text" [(ngModel)]="controlIndexToInput">
-                <div class="btn primary-color-light" (click)="onAddControlClicked($event)">
-                    <span class="material-symbols-outlined">
-                        check
-                    </span>
-                </div>
-            </li>
+            <div *ngIf="filteredItems.length === 0" class="no-results-message">
+
+                <span><span class="bold">Enter</span> přidá zadaný kód</span>
+            </div>
             <li class="item" #fieldItem *ngFor="let item of filteredItems; let i = index" tabindex="0"
                 [class.active]="i === activeFieldIndex">
                 <div class="field title-field" [class.clickable]="titleFieldClickable"

@@ -58,26 +58,29 @@
                 <div class="top-container">
                     <div class="left">
                         <app-dropdown [styleClass]="'primary-color-light'" id="library"
-                            [title]="marcSearchService.query.library" [items]="marcSearchService.libraries"
-                            (selectionChange)="onLibraryChange($event)">
+                            [title]="marcSearchService.query.library.toUpperCase()"
+                            [items]="marcSearchService.libraries" (selectionChange)="onLibraryChange($event)"
+                            [showDefaultIcon]="true">
                         </app-dropdown>
 
                         <app-dropdown *ngIf="marcSearchService.bases.length > 1" [styleClass]="'primary-color-light'"
-                            id="base" [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
-                            (selectionChange)="onBaseChange($event)">
+                            id="base" [title]="marcSearchService.query.base.toUpperCase()"
+                            [items]="marcSearchService.bases" (selectionChange)="onBaseChange($event)"
+                            [showDefaultIcon]="true">
                         </app-dropdown>
 
                     </div>
-                    <div class="check-field" (click)="toggleSearchByFieldNumber()">
-                        <span *ngIf="!searchByFieldNumber" class="material-symbols-outlined">
-                            check_box_outline_blank
-                        </span>
-                        <span *ngIf="searchByFieldNumber" class="material-symbols-outlined">
-                            check_box
-                        </span>
-                        <div class="text">
-                            číselné zadávání polí
-                        </div>
+                    <div class="switch-view">
+                        <button class="switch-btn-left" [class.active]="!marcSearchService.showCodes"
+                            (click)="changeView('name')">
+                            název
+                        </button>
+                        <span>|</span>
+
+                        <button class="switch-btn-right" [class.active]="marcSearchService.showCodes"
+                            (click)="changeView('code')">
+                            kód
+                        </button>
                     </div>
                 </div>
                 <div class="query">
@@ -91,98 +94,65 @@
                             <div class="group">
                                 <div class="rows">
                                     <ng-container *ngFor="let rule of group.rules">
-                                        <div class="row" *ngIf="rule.field.type === 'df'">
-
-                                            <span class="material-symbols-outlined icon"
+                                        <div class="row">
+                                            <span class="material-symbols-outlined delete"
                                                 (click)="removeRowClicked(group.id, rule.id)">
                                                 close
                                             </span>
-
-                                            <!-- <app-dropdown id="quantifier-{{rule.id}}" [title]="rule.quantifier"
-                                            [items]="marcSearchService.quantifierValues"
-                                            (selectionChange)="onQuantifierChange($event, rule.id)">
-                                        </app-dropdown> -->
-                                            <!-- 
-                                            <span>Alespoň jedno</span>
-                                            <span>pole z</span> -->
-
-                                            <app-structured-dropdown *ngIf="!searchByFieldNumber" id="{{rule.field.id}}"
-                                                [preTitle]="marcTranslateService.getFieldName(rule.field.fullCode)"
-                                                [title]="marcTranslateService.getSubfieldName(rule.field.fullCode)"
-                                                [items]="marcSearchService.dataFieldValues"
-                                                (selectionChange)="onFieldChange($event, rule.id, rule.field.id)"
-                                                [changeTitle]="true" [styleClass]="'secondary-color'">
-                                            </app-structured-dropdown>
-
-                                            <div *ngIf="searchByFieldNumber" class="field-number">
-                                                <input type="text" [(ngModel)]="rule.field.fieldCode"
-                                                    (input)="onFieldInputChange($event, rule.id, rule.field.id)">
-                                                <span>$</span>
-                                                <input type="text" [(ngModel)]="rule.field.subfieldCode"
-                                                    (input)="onSubfieldInputChange($event, rule.id, rule.field.id )">
+                                            <div class="btn secondary-color add-row-in-row-btn">
+                                                <span class="material-symbols-outlined add-row-in-row"
+                                                    (click)="addRowInRowClicked(group.id, rule.id)">
+                                                    add
+                                                </span>
                                             </div>
 
+                                            <app-structured-dropdown id="{{rule.field.id}}" [showGreyTitle]="false"
+                                                [blackTitle]="marcTranslateService.getFieldName(rule.field.fullCode, marcSearchService.showCodes)"
+                                                [items]="marcSearchService.allFieldValues" [titleFieldClickable]="true"
+                                                (selectionChange)="onFieldChange($event, rule.id, rule.field.id)"
+                                                [changeTitle]="true" [styleClass]="'secondary-color'"
+                                                class="row-dropdown">
+                                            </app-structured-dropdown>
 
-                                            <app-dropdown id="comparison-{{rule.id}}" [title]="rule.comparison"
+                                            <app-subfield-dropdown [class.visible]=" rule.field.fieldUserSelected"
+                                                id="{{rule.field.id}}-subfield"
+                                                [title]="marcTranslateService.getSubfieldName(rule.field.fullCode, marcSearchService.showCodes)"
+                                                [items]="marcSearchService.getSubfieldsOptionsForField(rule.field.type, rule.field.fieldCode)"
+                                                (selectionChange)="onSubfieldChange($event, rule.id, rule.field.id)"
+                                                [changeTitle]="true" [styleClass]="'secondary-color'"
+                                                class="row-dropdown hidden">
+                                            </app-subfield-dropdown>
+
+                                            <app-dropdown
+                                                *ngIf="rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df'"
+                                                id="comparison-{{rule.id}}" [title]="rule.comparison"
                                                 [positiveItems]="marcSearchService.comparisonValuesPositive"
                                                 [negativeItems]="marcSearchService.comparisonValuesNegative"
                                                 [dualColumns]="true" [changeTitle]="true"
                                                 (selectionChange)="onComparisonChange($event, rule.id)"
-                                                [styleClass]="'secondary-color'">
+                                                [styleClass]="'secondary-color'" class="row-dropdown">
                                             </app-dropdown>
 
+                                            <span class="text"
+                                                *ngIf="rule.field.fieldUserSelected && rule.field.type === 'cf'">je
+                                                rovno </span>
+
                                             <input
+                                                [class.visible]="rule.field.fieldUserSelected && (rule.field.subfieldUserSelected || rule.field.type === 'cf')"
                                                 [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje'"
-                                                type="text" [(ngModel)]="rule.input">
+                                                type="text" [(ngModel)]="rule.input" class="hidden">
+
 
                                         </div>
-                                        <div class="row cf" *ngIf="rule.field.type === 'cf'"
-                                            [class.search-field-number]="searchByFieldNumber">
-                                            <span class="material-symbols-outlined icon"
-                                                (click)="removeRowClicked(group.id, rule.id)">
-                                                close
-                                            </span>
-                                            <!-- <span>Kontrolní pole </span> -->
 
-                                            <app-structured-dropdown *ngIf="!searchByFieldNumber" id="{{rule.field.id}}"
-                                                [preTitle]="marcTranslateService.getFieldName(rule.field.fullCode)"
-                                                [title]="marcTranslateService.getSubfieldName(rule.field.fullCode)"
-                                                [items]="marcSearchService.controlFieldValues"
-                                                [titleFieldClickable]="true"
-                                                (selectionChange)="onControlFieldChange($event, rule.id, rule.field.id)"
-                                                [changeTitle]="true" [styleClass]="'secondary-color'">
-                                            </app-structured-dropdown>
-
-
-                                            <div *ngIf="searchByFieldNumber" class="field-number">
-                                                <input type="text" [(ngModel)]="rule.field.fieldCode"
-                                                    (input)="onControlFieldInputChange(rule.id, $event)">
-
-                                            </div>
-                                            <span *ngIf="searchByFieldNumber">na pozici od </span>
-
-                                            <input *ngIf="searchByFieldNumber" class="small" type="text"
-                                                [(ngModel)]="rule.indexFrom"
-                                                (input)="onControlFieldIndexInputChange($event, rule.id, rule.field.id )">
-
-
-                                            <!-- <span>do </span>
-
-                                            <input class="small" type="text" [(ngModel)]="rule.indexTo"> -->
-
-                                            <span class="text">je rovno </span>
-
-                                            <input type="text" [(ngModel)]="rule.input">
-
-                                        </div>
                                     </ng-container>
                                     <div class="row">
-                                        <app-add-field-dropdown [id]="'add-row-btn-' + group.id" [icon]="'add'"
-                                            [showIcon]="true" [styleClass]="'secondary-color'"
-                                            [items]="['datové pole', 'kontrolní pole']" [openOnHover]="true"
-                                            (selectionChange)="onAddFieldTypeChanged($event, group.id)">
-                                        </app-add-field-dropdown>
 
+                                        <div class="btn secondary-color add-row-btn" (click)="addRuleClicked(group.id)">
+                                            <span class="material-symbols-outlined add-row">
+                                                add
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                                 <div *ngIf="group.operator !== undefined" (click)="onOperatorChange(group.id)"
@@ -217,38 +187,18 @@
             <ng-container *ngFor="let agg of marcSearchService.query.aggregations; let i = index">
                 <div class="aggregations-list">
 
-                    <span [class.visible]="agg.userSelected" class="material-symbols-outlined icon"
+                    <span [class.visible]="agg.fieldUserSelected" class="material-symbols-outlined icon"
                         (click)="removeAggClicked(agg.id)">
                         close
                     </span>
 
-                    <app-structured-dropdown [class.dropdown]="agg.userSelected"
-                        *ngIf="marcSearchService.searchAgg && !searchByFieldNumber" id="{{agg.id}}"
-                        [preTitle]="marcTranslateService.getFieldName(agg.userSelected? agg.fullCode : '')"
-                        [title]="marcTranslateService.getSubfieldName(agg.userSelected? agg.fullCode : '+')"
+                    <app-structured-dropdown [class.dropdown]="agg.fieldUserSelected" [showGreyTitle]="true"
+                        *ngIf="marcSearchService.searchAgg" id="{{agg.id}}"
+                        [greyTitle]="marcTranslateService.getFieldName(agg.fieldUserSelected? agg.fullCode : '', marcSearchService.showCodes)"
+                        [blackTitle]="marcTranslateService.getSubfieldName(agg.fieldUserSelected? agg.fullCode : '+', marcSearchService.showCodes)"
                         [items]="marcSearchService.dataFieldValues" (selectionChange)="onAggChange($event, agg.id)"
                         [changeTitle]="true" [styleClass]="'secondary-color'">
                     </app-structured-dropdown>
-
-                    <div *ngIf="searchByFieldNumber && (showAggEmptyNumberInput || agg.userSelected || (agg.fieldCode !== '' || agg.subfieldCode !== ''))"
-                        class="field-number">
-                        <input type="text" [(ngModel)]="marcSearchService.query.aggregations[i].fieldCode"
-                            (input)="onAggFieldInputChange($event, agg.id)">
-                        <span>$</span>
-                        <input type="text" [(ngModel)]="marcSearchService.query.aggregations[i].subfieldCode"
-                            (input)="onAggSubfieldInputChange($event, agg.id)">
-                    </div>
-
-                    <button
-                        *ngIf="searchByFieldNumber &&  showAddAggByNumberBtn  && marcSearchService.query.aggregations.length === i + 1"
-                        (click)="showEmptyAggInputClicked()" class="btn secondary-color">
-                        <span class="material-symbols-outlined">add</span>
-                    </button>
-                    <!-- <button
-                        *ngIf="marcSearchService.searchAgg && marcSearchService.query.aggregations.length === i + 1 && marcSearchService.query.aggregations[i].userSelected && marcSearchService.query.aggregations.length < 3"
-                        (click)="addAggregation()" class="btn secondary-color">
-                        <span class="material-symbols-outlined">add</span>
-                    </button> -->
 
                 </div>
             </ng-container>

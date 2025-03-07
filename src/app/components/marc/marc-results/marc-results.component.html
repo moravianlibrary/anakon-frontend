@@ -16,15 +16,9 @@
                 <div class="btn white-color csv" (click)="downloadTableAsCSV()">
                     <span>Stáhnout tabulku jako CSV</span>
                 </div>
-                <app-structured-dropdown id="add-data-table-field" [title]="'+ datový sloupec'" [alignRight]="true"
-                    [items]="marcSearchService.dataFieldValues" [showDropdownDataInput]="true"
-                    (selectionChange)="onTableDataFieldChange($event)" [changeTitle]="false"
-                    [styleClass]="'white-color '">
-                </app-structured-dropdown>
-                <app-structured-dropdown id="add-control-table-field" [title]="'+ kontrolní sloupec'"
-                    [alignRight]="true" [items]="marcSearchService.controlFieldValues" [showDropdownControlInput]="true"
-                    (selectionChange)="onTableControlFieldChange($event)" [changeTitle]="false"
-                    [styleClass]="'white-color '" [titleFieldClickable]="true">
+                <app-structured-dropdown id="add-table-column-field" [blackTitle]="'+ přidat sloupec'"
+                    [alignRight]="true" [items]="marcSearchService.allFieldValues" [showDropdownDataInput]="false"
+                    (selectionChange)="onTableFieldChange($event)" [changeTitle]="false" [styleClass]="'white-color '">
                 </app-structured-dropdown>
             </div>
 
@@ -94,7 +88,7 @@
                     <th [class.sort]="marcSearchService.sortAggField === aggKey"
                         *ngFor="let aggKey of marcSearchService.searchedAggKeys" (click)="onAggSortClick(aggKey)">
                         <span class="text">
-                            {{marcTranslateService.getCombinedName(aggKey) }}
+                            {{marcTranslateService.getCombinedName(aggKey, marcSearchService.showCodes) }}
                         </span>
                         <span class="material-symbols-outlined" *ngIf="marcSearchService.sortAggField === aggKey ">
                             {{ marcSearchService.sortAggOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
@@ -135,7 +129,7 @@
                         (mouseover)="onHeaderHover(i)" (mouseleave)="onHeaderLeave()">
                         <div class="main-header">
                             <span class="text">
-                                {{ marcTranslateService.getCombinedName(field) }}
+                                {{ marcTranslateService.getCombinedName(field, marcSearchService.showCodes) }}
                             </span>
                             <span *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
                                 class="material-symbols-outlined action-icon rotate">
@@ -218,7 +212,7 @@
                         <span #textElement1 *ngIf="field !== 'df_856.u'"
                             [attr.data-full-text]="checkTextOverflow(textElement1)  ? result[field] : null"
                             [class.tooltip]="checkTextOverflow(textElement1) ">
-                            {{ result[field] || '' }}
+                            {{ getFormattedFieldValue(field, result) }}
                         </span>
                         <ng-container *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl && result[field]">
                             <a *ngFor="let link of (result[field].split('|')); let i = index" class="link" [href]="link"

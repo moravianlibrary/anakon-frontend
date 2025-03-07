@@ -1,5 +1,5 @@
 import { EventEmitter, Injectable } from '@angular/core';
-import { MARCSearchDataField, MARCSearchSubfield } from '../models/marc-search.model';
+import { MARCSearchField, MARCSearchSubfield } from '../models/marc-search.model';
 import { MARCField, MARCQuery, MARCRule } from '../models/marc-query.model';
 import { ApiService } from './api.service';
 import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } from 'rxjs';
@@ -19,6 +19,7 @@ export class MarcSearchService {
   private showResultsSubject = new BehaviorSubject<boolean>(false);
   showResults$ = this.showResultsSubject.asObservable();
 
+  showCodes: boolean = false;
 
   results: any[] = [];
   resultsCount: number = 0;
@@ -88,8 +89,9 @@ export class MarcSearchService {
 
   private currentIndex = 0;
 
-  dataFieldValues: MARCSearchDataField[] = [];
-  controlFieldValues: MARCSearchDataField[] = [];
+  dataFieldValues: MARCSearchField[] = [];
+  controlFieldValues: MARCSearchField[] = [];
+  allFieldValues: MARCSearchField[] = [];
 
   quantifierValues: string[] = [
     'Alespoň jedno',
@@ -99,16 +101,13 @@ export class MarcSearchService {
     'Právě'
   ];
 
-  private dataFieldCodes = [
+  private fieldCodes = [
     { field: '100', subfields: ['a', 'd', '4', '7'] },
     { field: '700', subfields: ['a', 'd', '4', '7'] },
     { field: '245', subfields: ['a', 'b', 'n', 'p'] },
     { field: '910', subfields: ['a', 'b'] },
     { field: '856', subfields: ['u', 'y', 'z'] },
-    { field: '260', subfields: ['a', 'b', 'c'] }
-  ];
-
-  private controlFieldCodes = [
+    { field: '260', subfields: ['a', 'b', 'c'] },
     { field: '001', subfields: [] },
     { field: '008', subfields: ['0-5', '6', '7-10', '11-14', '15-17', '18-34', '35-37', '38', '39'] }
   ];
@@ -145,8 +144,7 @@ export class MarcSearchService {
     private api: ApiService,
     private marcTranslateService: MARCTranslateService
   ) {
-    this.generateDataFieldValues();
-    this.generateControlFieldValues();
+    this.generateFieldValues();
     this.query.tableFields = this.tableFieldFullCodes;
     this.searchedQuery.tableFields = this.tableFieldFullCodes;
     this.getSavedQueries();
@@ -179,6 +177,30 @@ export class MarcSearchService {
   get savedQueries(): MARCQuery[] {
     return this.savedQueriesSubject.value;
   }
+
+  getSubfieldsOptionsForField(fieldType: 'cf' | 'df' | undefined, fieldCode: string): MARCSearchSubfield[] {
+    if (fieldType === undefined) {
+      return [];
+    }
+    const field = this.allFieldValues.find(f => f.code === fieldCode && f.type === fieldType);
+
+    if (!field) {
+      return [];
+    }
+
+    const subfields: MARCSearchSubfield[] = field.subfields.map(subfield =>
+      new MARCSearchSubfield(subfield.code, subfield.name)
+    );
+
+    if (fieldType === 'df') {
+      subfields.push(new MARCSearchSubfield('ind_1', 'indikátor 1'));
+      subfields.push(new MARCSearchSubfield('ind_2', 'indikátor 2'));
+    }
+
+
+    return subfields;
+  }
+
 
   loadLibrariesWithBases(): void {
     this.api.getLibrariesWithBasesViaAggregation().pipe(
@@ -236,14 +258,10 @@ export class MarcSearchService {
     LocalStorage.setStringProperty('selectedBase', base);
   }
 
+  private generateFieldValues(): void {
 
-
-  private generateDataFieldValues(): void {
-    this.dataFieldValues = this.marcTranslateService.generateFieldValues(this.dataFieldCodes);
-  }
-
-  private generateControlFieldValues(): void {
-    this.controlFieldValues = this.marcTranslateService.generateFieldValues(this.controlFieldCodes);
+    this.allFieldValues = this.marcTranslateService.generateFieldValues(this.fieldCodes);
+    this.dataFieldValues = this.allFieldValues.filter((fieldValue) => fieldValue.type !== 'cf');
   }
 
   setResults(results: any[]): void {
@@ -357,15 +375,15 @@ export class MarcSearchService {
 
     let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
 
-    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.fieldUserSelected === true);
     if (requestQuery.aggregations.length === 0) {
       this.searchedAgg = false;
     }
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
-
-        if (!requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
+        if (!(rule.field.type === 'df' && (rule.field.subfieldCode === undefined || rule.field.subfieldCode === '')) &&
+          !requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.fieldUserSelected) {
           requestQuery.tableFields.push(rule.field.fullCode);
         }
       });
@@ -397,13 +415,8 @@ export class MarcSearchService {
           this.isLoading = false;
 
           if (response.aggregations) {
-            searchedAggKeys.forEach(key => {
-              const nestedKey = `${key}_nested`;
-              if (response.aggregations[nestedKey]) {
-                const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
-                this.aggResults.push(...processedRows);
-              }
-            });
+            const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
+            this.aggResults = processedRows;
             this.sortAggField = 'count';
             this.sortAggOrder = 'desc';
             this.sortAggTable();
@@ -473,30 +486,38 @@ export class MarcSearchService {
     depth = 0,
     parentKeyValues: { [key: string]: string } = {}
   ): AggregationTableData[] {
-
     const rows: AggregationTableData[] = [];
-    const nestedKey = `${aggKeys[depth]}_nested`;
-    const termsKey = `${aggKeys[depth]}_terms`;
+    const currentKey = aggKeys[depth];
 
-    if (aggregationData[nestedKey]?.[termsKey]?.buckets) {
-      aggregationData[nestedKey][termsKey].buckets.forEach((bucket: any) => {
-        const currentKeyValues = { ...parentKeyValues, [aggKeys[depth]]: bucket.key };
+    if (!aggregationData) return rows;
+
+    // Dynamicky najdeme správnou úroveň
+    let aggSource = aggregationData;
+    let nestedKey = currentKey.split('.')[0] + '_nested';
+
+    if (aggSource[nestedKey]) {
+      aggSource = aggSource[nestedKey]; // Pokud existuje, posuneme se do něj
+    }
+
+    if (aggSource[currentKey]?.buckets) {
+      aggSource[currentKey].buckets.forEach((bucket: any) => {
+        const currentKeyValues = { ...parentKeyValues, [currentKey]: bucket.key };
+
         if (depth < aggKeys.length - 1) {
+          // Rekurzivní volání pro další úroveň
           rows.push(...this.processAggregation(bucket, aggKeys, depth + 1, currentKeyValues));
         } else {
-          const row: AggregationTableData = {
+          // Poslední úroveň → přidáme do tabulky
+          rows.push({
             keyValuePairs: currentKeyValues,
             count: bucket.doc_count
-          };
-          rows.push(row);
+          });
         }
       });
     }
 
     return rows;
   }
-
-
 
 
   sortTableFields(tableFields: string[]): string[] {
@@ -574,11 +595,11 @@ export class MarcSearchService {
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
-    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.fieldUserSelected === true);
 
     requestQuery.groups.forEach(group => {
       group.rules.forEach(rule => {
-        if (!requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.userSelected) {
+        if (!requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.fieldUserSelected) {
           requestQuery.tableFields.push(rule.field.fullCode);
         }
       });
@@ -647,7 +668,7 @@ export class MarcSearchService {
         rules: group.rules.map(rule => ({
           id: rule.id,
           quantifier: rule.quantifier,
-          field: new MARCField(rule.id, rule.field.fullCode, rule.field.userSelected),
+          field: new MARCField(rule.id, rule.field.fullCode, rule.field.fieldUserSelected),
           comparison: rule.comparison,
           input: rule.input,
           _indexFrom: rule._indexFrom,
@@ -659,7 +680,7 @@ export class MarcSearchService {
       aggregations: query.aggregations ? query.aggregations.map(agg => {
 
         let newAgg = new MARCField(agg.id, agg.fullCode);
-        newAgg.userSelected = agg.userSelected;
+        newAgg.fieldUserSelected = agg.fieldUserSelected;
         return newAgg;
       }
       ) : [],

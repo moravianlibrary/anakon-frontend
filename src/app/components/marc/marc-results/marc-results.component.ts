@@ -5,6 +5,7 @@ import { MARCField } from '../../../models/marc-query.model';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { AggregationTableData } from '../../../models/marc-aggregation-result.model';
 import { ApiService } from '../../../services/api.service';
+import { determineFieldType } from '../../../utils/marc-utils';
 
 @Component({
   selector: 'app-marc-results',
@@ -21,10 +22,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     '50',
     '100',
     '500',
-    '1 000',
-    '2 500',
-    '5 000',
-    '10 000'
+    '1 000'
   ];
   modalOpen = false;
 
@@ -92,6 +90,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.modalOpen = false;
   }
 
+  getFormattedFieldValue(field: string, result: any): string {
+    if (field.endsWith('.ind_1') || field.endsWith('.ind_2')) {
+      return result[field] ? result[field].replace(/^_/, '') : '';
+    }
+    return result[field] || '';
+  }
+
   getFieldValues(result: any, fieldFullCode: string): string[] {
     const fieldType = this.marcTranslateService.parseFieldType(fieldFullCode);
     const { fieldCode, subfieldCode } = this.marcTranslateService.parseFullCode(fieldFullCode);
@@ -130,6 +135,18 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return ['N/A'];
   }
 
+  onTableFieldChange(value: any) {
+    const fieldCode = value.item.code;
+    const fieldType = determineFieldType(fieldCode);
+    console.log(value);
+
+    if (fieldType === 'df') {
+      this.onTableDataFieldChange(value);
+    }
+    else {
+      this.onTableControlFieldChange(value);
+    }
+  }
   onTableDataFieldChange(value: any) {
     const fieldCode = value.item.code;
     const subfieldCode = value.subfield.code;
@@ -148,7 +165,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const dataType = 'cf_';
 
     let fullCode = dataType + fieldCode;
-    if (value.subfield) {
+    if (value.subfield && value.subfield.code && value.subfield.code !== '') {
       let indexes = value.subfield.code.split('-');
       let indexFrom = Number(indexes[0]);
       let indexTo = Number(indexes[1]);

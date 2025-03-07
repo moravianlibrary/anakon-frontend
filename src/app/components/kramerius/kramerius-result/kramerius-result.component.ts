@@ -112,19 +112,24 @@ export class KrameriusResultComponent {
 
         else {
           this.metadataError = `Objekt ${(this.krameriusSearchService.getCurrentResult()['model']).toUpperCase()} neobsahuje ${type.toUpperCase()}.`
+          if (!this.viewedResultsPidsAndStates || this.viewedResultsPidsAndStates.length === 0 || this.viewedResultsPidsAndStates[this.viewedResultsPidsAndStates.length - 1].pid !== pid) {
+            this.viewedResultsPidsAndStates.push(KrameriusViewState.create(pid, this.currentView));
+          }
         }
 
         this.loading = false;
       },
       error: (error) => {
-        console.log(error);
-
         if (error.status === 403) {
           this.metadataError = `Přístup odepřen.`;
         } else if (error.status === 404) {
           this.metadataError = `Objekt ${(this.krameriusSearchService.getCurrentResult()['model']).toUpperCase()} neobsahuje ${type.toUpperCase()}.`;
         } else {
           this.metadataError = `Objekt ${(this.krameriusSearchService.getCurrentResult()['model']).toUpperCase()} neobsahuje ${type.toUpperCase()}.`;
+        }
+
+        if (!this.viewedResultsPidsAndStates || this.viewedResultsPidsAndStates.length === 0 || this.viewedResultsPidsAndStates[this.viewedResultsPidsAndStates.length - 1].pid !== pid) {
+          this.viewedResultsPidsAndStates.push(KrameriusViewState.create(pid, this.currentView));
         }
 
         this.loading = false;

@@ -147,26 +147,33 @@ export class MARCField {
     fullCode: string;
     fieldCode: string;
     subfieldCode: string;
-    type: string;
-    userSelected: boolean;
+    type: 'cf' | 'df' | undefined;
+    fieldUserSelected: boolean;
+    subfieldUserSelected: boolean;
 
-    constructor(id: string, fullCode: string, userSelected = false) {
+    constructor(id: string, fullCode: string, fieldUserSelected = false, subfielUserSelected = false) {
         this.id = id;
         this.fullCode = fullCode;
         const regex = /[^_.]+/g;
         const match = fullCode.match(regex);
 
         if (match) {
-            this.type = match[0];
-            this.fieldCode = match[1];
+            const typeCandidate = match[0];
+            if (typeCandidate === 'cf' || typeCandidate === 'df') {
+                this.type = typeCandidate;
+            } else {
+                this.type = undefined;
+            }
+            this.fieldCode = match[1] || '';
             this.subfieldCode = match[2] || '';
         } else {
-            this.type = '';
+            this.type = undefined;
             this.fieldCode = '';
             this.subfieldCode = '';
         }
 
-        this.userSelected = userSelected;
+        this.fieldUserSelected = fieldUserSelected;
+        this.subfieldUserSelected = subfielUserSelected;
     }
 
     static fromJson(json: any): MARCField {

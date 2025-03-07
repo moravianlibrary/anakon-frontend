@@ -7,6 +7,16 @@ input.invisible {
     visibility: hidden;
 }
 
+.hidden {
+    visibility: hidden;
+    display: none;
+
+    &.visible {
+        visibility: visible;
+        display: block;
+    }
+}
+
 .dialog-background {
     position: absolute;
     top: 0;
@@ -218,12 +228,55 @@ input.invisible {
 
                                     .row {
                                         position: relative;
-                                        display: grid;
-                                        grid-template-columns: 180px 110px auto;
+                                        display: flex;
                                         flex-direction: row;
                                         align-items: center;
                                         gap: $gap-2;
-                                        padding-left: $gap-3;
+                                        width: 962px;
+
+                                        .text {
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: center;
+                                            width: 180px;
+                                        }
+
+                                        .add-row-in-row-btn {
+                                            display: none;
+
+                                            .add-row-in-row {
+                                                color: $text-color-900;
+
+                                            }
+                                        }
+
+                                        .btn {
+                                            padding: $gap-1 $gap;
+
+
+
+
+                                            &.add-row-btn {
+                                                margin-left: calc($gap-2 + 16px);
+                                                width: calc(180px);
+
+
+                                                .add-row {
+                                                    color: $text-color-900;
+                                                    display: flex;
+                                                    align-items: center;
+                                                    justify-content: center;
+
+                                                }
+                                            }
+
+
+                                        }
+
+                                        .row-dropdown {
+                                            min-width: 180px;
+                                        }
+
 
                                         &.cf {
                                             display: grid;
@@ -248,7 +301,7 @@ input.invisible {
                                                 display: flex;
                                                 align-items: center;
                                                 justify-content: center;
-                                                width: 100%;
+                                                width: 180px;
                                             }
 
                                             &.search-field-number {
@@ -294,10 +347,6 @@ input.invisible {
                                         }
 
                                         .icon {
-                                            position: absolute;
-                                            left: 0;
-                                            top: 50%;
-                                            transform: translateY(-50%);
                                             color: white;
                                             transition: color 0.2s;
                                         }
@@ -401,7 +450,7 @@ input.invisible {
         .top-container {
             display: flex;
             flex-direction: row;
-            align-items: center;
+            align-items: flex-end;
             justify-content: space-between;
             margin: 0 0 $gap-2 $gap-2;
 
@@ -410,6 +459,39 @@ input.invisible {
                 flex-direction: row;
                 align-items: center;
                 gap: $gap-1;
+            }
+
+            .switch-view {
+                display: flex;
+                flex-direction: row;
+
+
+                button {
+                    border: none;
+                    cursor: pointer;
+                    background: none;
+                    font-size: $font-size-200;
+                    color: $text-color-850;
+
+                    &:hover {
+                        color: $text-color-900;
+                    }
+
+                    &.active {
+                        color: $text-color-900;
+                        font-weight: 600;
+                    }
+                }
+
+                .switch-btn-left {
+                    padding-right: $gap-1;
+                }
+
+                .switch-btn-right {
+                    padding-left: $gap-1;
+                }
+
+
             }
         }
 
