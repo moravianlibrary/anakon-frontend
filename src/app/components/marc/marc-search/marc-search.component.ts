@@ -27,8 +27,6 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
   showAddAggByNumberBtn = false;
   showAggEmptyNumberInput = false;
 
-  addFieldType: 'df' | 'cf' = 'df';
-
   private idRuleCounter = 0;
   private idGroupCounter = 0;
   private idFieldCounter = 0;
@@ -365,6 +363,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     }
   }
 
+
   onControlFieldInputChange(ruleId: string, event: any) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
@@ -376,6 +375,14 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     }
   }
 
+  onRuleInputChange(event: any, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.input = event;
+    }
+  }
 
   onControlFieldIndexInputChange(event: any, ruleId: string, fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;

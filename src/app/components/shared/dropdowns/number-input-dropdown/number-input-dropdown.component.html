@@ -8,8 +8,12 @@
     <div class="dropdown-menu" *ngIf="isOpen">
         <div class="number-input">
             <div class="input-group">
+                <label for="offset">Záznamy od indexu</label>
+                <input type="number" id="offset" [(ngModel)]="offsetInput" min="1" />
+            </div>
+            <div class="input-group">
                 <label for="numberOfPages">Počet záznamů</label>
-                <input type="number" id="numberOfPages" [(ngModel)]="numberInput" placeholder="100" />
+                <input type="number" id="numberOfPages" [(ngModel)]="numberInput" placeholder="100" min="0" />
             </div>
             <button [ngClass]="buttonStyleClass" class="apply-btn btn" (click)="applyNumber()">Potvrdit</button>
         </div>

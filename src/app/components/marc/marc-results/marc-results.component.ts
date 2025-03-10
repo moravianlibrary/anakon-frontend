@@ -284,7 +284,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.onPageChanged(index).subscribe(() => { });
   }
 
-  downloadDataAsCSV(size: number) {
+  downloadDataAsCSV(event: any) {
     this.showSnackbar('Stahování dat...', 'info');
 
     this.api.search(
@@ -292,8 +292,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.sortFieldFullCode,
       this.marcSearchService.sortOrder,
       false,
-      size,
-      0
+      event.count,
+      event.offset
     ).subscribe({
       next: (response) => {
         this.showSnackbar('Zpracovávám data...', 'info');

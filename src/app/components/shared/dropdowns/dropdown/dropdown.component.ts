@@ -40,6 +40,13 @@ export class DropdownComponent implements OnInit, OnDestroy {
     });
   }
 
+  overwriteAll(text: string) {
+    if (text === '_all') {
+      return 'vše';
+    }
+    return text;
+  }
+
   toggleDropdown(event: Event) {
     event.stopPropagation();
 

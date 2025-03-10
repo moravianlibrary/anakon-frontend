@@ -1,7 +1,7 @@
 <div class="dropdown">
     <button [ngClass]="styleClass" (click)="toggleDropdown($event)" class="btn">
         <span *ngIf="showIcon" class="material-symbols-outlined">{{ icon }}</span>
-        {{ title }}
+        {{ overwriteAll(title) }}
         <span *ngIf="showDefaultIcon" class="material-symbols-outlined">keyboard_arrow_down</span>
     </button>
 
@@ -9,7 +9,7 @@
         <ul class="list" [class.align-right]="alignRight" *ngIf="!dualColumns">
             <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex">
                 <div class="field hover-item" (click)="selectItem(item, $event)">
-                    <span>{{ item }}</span>
+                    <span>{{ overwriteAll(item) }}</span>
                 </div>
             </li>
         </ul>

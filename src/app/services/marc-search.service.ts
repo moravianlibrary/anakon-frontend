@@ -93,9 +93,22 @@ export class MarcSearchService {
   controlFieldValues: MARCSearchField[] = [];
   allFieldValues: MARCSearchField[] = [];
 
+  indicatorValues: string[] = [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ]
+
   quantifierValues: string[] = [
     'Alespoň jedno',
-    'Všechna',
+    '_allchna',
     'Více než',
     'Méně než',
     'Právě'

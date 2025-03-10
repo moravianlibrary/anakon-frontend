@@ -23,6 +23,7 @@ export class NumberInputDropdownComponent implements OnInit, OnDestroy {
   private subscription!: Subscription;
 
   numberInput: number | null = null;
+  offsetInput: number = 1;
 
   constructor(
     private dropdownService: DropdownService,
@@ -46,7 +47,8 @@ export class NumberInputDropdownComponent implements OnInit, OnDestroy {
   }
 
   applyNumber() {
-    this.selectionChange.emit(this.numberInput);
+
+    this.selectionChange.emit({ offset: this.offsetInput - 1, count: this.numberInput });
     this.dropdownService.closeDropdown(this.id);
   }
 

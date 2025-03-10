@@ -64,9 +64,8 @@
                         </app-dropdown>
 
                         <app-dropdown *ngIf="marcSearchService.bases.length > 1" [styleClass]="'primary-color-light'"
-                            id="base" [title]="marcSearchService.query.base.toUpperCase()"
-                            [items]="marcSearchService.bases" (selectionChange)="onBaseChange($event)"
-                            [showDefaultIcon]="true">
+                            id="base" [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
+                            (selectionChange)="onBaseChange($event)" [showDefaultIcon]="true">
                         </app-dropdown>
 
                     </div>
@@ -124,7 +123,7 @@
                                             </app-subfield-dropdown>
 
                                             <app-dropdown
-                                                *ngIf="rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df'"
+                                                *ngIf="rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && !rule.field.subfieldCode.startsWith('ind')"
                                                 id="comparison-{{rule.id}}" [title]="rule.comparison"
                                                 [positiveItems]="marcSearchService.comparisonValuesPositive"
                                                 [negativeItems]="marcSearchService.comparisonValuesNegative"
@@ -134,15 +133,21 @@
                                             </app-dropdown>
 
                                             <span class="text"
-                                                *ngIf="rule.field.fieldUserSelected && rule.field.type === 'cf'">je
+                                                *ngIf="(rule.field.fieldUserSelected && rule.field.type === 'cf') || (rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind'))">je
                                                 rovno </span>
 
                                             <input
-                                                [class.visible]="rule.field.fieldUserSelected && (rule.field.subfieldUserSelected || rule.field.type === 'cf')"
-                                                [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje'"
+                                                [class.visible]="rule.field.fieldUserSelected && (rule.field.subfieldUserSelected || rule.field.type === 'cf') && !(rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind'))"
+                                                [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || (rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind'))"
                                                 type="text" [(ngModel)]="rule.input" class="hidden">
 
-
+                                            <app-dropdown
+                                                *ngIf="rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind')"
+                                                [styleClass]="'secondary-color'" id="indicator-{{rule.id}}"
+                                                [title]="rule.input" [items]="marcSearchService.indicatorValues"
+                                                (selectionChange)="onRuleInputChange($event, rule.id)"
+                                                [showDefaultIcon]="true">
+                                            </app-dropdown>
                                         </div>
 
                                     </ng-container>
