@@ -296,7 +296,6 @@ export class KrameriusSearchService {
 
   getRecordMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
 
-    console.log(this.chosenLibrariesData);
 
     if (type !== 'potomci') {
       if (this.metadataCache[pid]?.[type]) {

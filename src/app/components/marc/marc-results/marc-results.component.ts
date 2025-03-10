@@ -21,8 +21,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     '10',
     '50',
     '100',
-    '500',
-    '1 000'
+    '200'
   ];
   modalOpen = false;
 
@@ -203,7 +202,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     if (this.marcSearchService.showBackToAggResults) {
       this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
     }
-    this.marcSearchService.search(false).subscribe(() => { });
+    this.marcSearchService.search(false).subscribe(() => {
+      console.log('searched');
+
+    });
   }
 
 
@@ -435,6 +437,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
 
   prepareFilteredResults(): void {
+    console.log('preparing');
+
     this.marcSearchService.filteredResults = [];
 
     const splitField = this.marcSearchService.splitByFullCode?.split('.')[0];
@@ -521,9 +525,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   formatLink(link: string): string {
     return link.replace(/\//g, '/\u200B');
   }
-
-
-
 
 
   toggleEditField(field: string): void {

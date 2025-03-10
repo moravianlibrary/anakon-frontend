@@ -48,7 +48,6 @@ export class FilterDropdownComponent implements OnInit, OnDestroy {
   toggleFilter(item: string, event: Event) {
     event.stopPropagation();
     this.selectionChange.emit(item);
-    console.log(this.activeFilters);
 
   }
 

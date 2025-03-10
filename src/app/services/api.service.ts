@@ -281,9 +281,6 @@ export class ApiService {
     if (rule.field.subfieldCode === 'ind_1' || rule.field.subfieldCode === 'ind_2') {
       ruleInput = '_' + ruleInput;
     }
-    console.log(rule.field.subfieldCode);
-    console.log(ruleInput);
-
 
     const nestedPath = `${'df_' + rule.field.fieldCode}`;
 

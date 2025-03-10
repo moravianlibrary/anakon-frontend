@@ -6,15 +6,14 @@ import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { Subscription } from 'rxjs';
 import { LocalStorage } from '../../../utils/local-storage.service';
 import { DropdownService } from '../../../services/dropdown.service';
-import { determineFieldType } from '../../../utils/marc-utils';
-import { MARCSearchSubfield } from '../../../models/marc-search.model';
 
 @Component({
   selector: 'app-marc-search',
   templateUrl: './marc-search.component.html',
-  styleUrls: ['./marc-search.component.scss']
+  styleUrl: './marc-search.component.scss'
 })
 export class MarcSearchComponent implements OnInit, OnDestroy {
+
   @ViewChild('dialogInput') inputElement!: ElementRef;
 
   private savedQuerySubscription: Subscription;
@@ -203,7 +202,6 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
   onAggChange(value: any, aggId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const aggregation = this.findAggregationById(aggId);
-    console.log(aggregation);
 
     if (aggregation) {
       aggregation.fieldCode = value.item.code;
@@ -265,10 +263,6 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
-    console.log(value);
-    console.log(rule);
-
-
     if (rule) {
       if (value.subfield === undefined) {
         rule.field.fieldCode = value.item.code;
@@ -310,8 +304,6 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
 
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
-
-    console.log(subfieldValue);
 
     if (rule) {
       rule.field.subfieldCode = subfieldValue.subfield.code;

@@ -1,8 +1,5 @@
 @import './../../../../variables';
 
-
-$operator-width: 80px;
-
 input.invisible {
     visibility: hidden;
 }
@@ -141,6 +138,7 @@ input.invisible {
     .container {
         min-width: 700px;
         width: max-content;
+        $operator-width: 80px;
 
         .search {
             display: flex;

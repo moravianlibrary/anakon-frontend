@@ -72,7 +72,6 @@ export function initializeApp(authService: AuthService) {
         HttpClientModule,
         FormsModule,
         BrowserAnimationsModule
-
     ],
     providers: [
 

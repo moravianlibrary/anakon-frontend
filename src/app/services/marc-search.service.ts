@@ -681,7 +681,7 @@ export class MarcSearchService {
         rules: group.rules.map(rule => ({
           id: rule.id,
           quantifier: rule.quantifier,
-          field: new MARCField(rule.id, rule.field.fullCode, rule.field.fieldUserSelected),
+          field: new MARCField(rule.id, rule.field.fullCode, true, true),
           comparison: rule.comparison,
           input: rule.input,
           _indexFrom: rule._indexFrom,

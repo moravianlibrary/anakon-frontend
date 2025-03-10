@@ -200,6 +200,11 @@
         }
     }
 
+    .table-container {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
     .results-table {
         width: 100%;
         border-collapse: collapse;

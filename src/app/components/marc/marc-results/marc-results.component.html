@@ -78,8 +78,6 @@
         </div>
     </div>
 
-
-
     <app-loader *ngIf="marcSearchService.isLoading"></app-loader>
     <div *ngIf="marcSearchService.showAggResults">
         <table class="agg-table results-table">
@@ -107,7 +105,8 @@
             <tbody>
                 <ng-container *ngFor="let row of marcSearchService.aggResults; let i = index">
                     <tr class="table-row" (click)="onAggRowClick(row,  i + marcSearchService.searchFrom())">
-                        <td *ngFor="let key of marcSearchService.searchedAggKeys">{{ row.keyValuePairs[key] || 'NaN' }}
+                        <td *ngFor="let key of marcSearchService.searchedAggKeys">{{ row.keyValuePairs[key] || 'NaN'
+                            }}
                         </td>
                         <td>{{ row.count }}</td>
                     </tr>
@@ -116,7 +115,6 @@
 
 
         </table>
-
     </div>
 
     <div *ngIf="marcSearchService.results.length && marcSearchService.showResults">
@@ -327,12 +325,11 @@
                 </ng-container>
             </tbody> -->
         </table>
-
-
         <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
             [total]="marcSearchService.resultsCount" (change)="onPageChangedClicked($event)">
         </app-paginator>
     </div>
+
 
 
     <app-marc-result #marcResultComponent [result]="marcSearchService.getCurrentRecord()"

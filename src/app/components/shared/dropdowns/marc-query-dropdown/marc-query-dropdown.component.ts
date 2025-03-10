@@ -19,8 +19,6 @@ export class MarcQueryDropdownComponent implements OnInit, OnDestroy {
   @Input() styleClass: string;
   @Output() selectionChange = new EventEmitter<any>();
 
-  @ViewChild('dropdownBtn') dropdownBtn: ElementRef;
-
   isOpen: boolean = false;
   private subscription!: Subscription;
   activeIndex: number = -1;

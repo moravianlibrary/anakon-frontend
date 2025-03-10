@@ -44,9 +44,10 @@
         </div>
 
         <div class="right">
-            <app-marc-query-dropdown [id]="'saved-queries'" [styleClass]="'white-color'" id="savedQuery"
-                [title]="'Uložené'" [items]="(marcSearchService.savedQueries$ | async) ?? []" [alignRight]="true"
-                [showDefaultIcon]="true" (selectionChange)="onSavedQueryClicked($event)">
+            <app-marc-query-dropdown [id]="'saved-queries1'" [styleClass]="'white-color'" id="savedQuery"
+                [title]="'Uložené'" [alignRight]="true" [showDefaultIcon]="true"
+                [items]="(marcSearchService.savedQueries$ | async) ?? []"
+                (selectionChange)="onSavedQueryClicked($event)">
             </app-marc-query-dropdown>
 
         </div>
@@ -137,8 +138,11 @@
                                                 rovno </span>
 
                                             <input
-                                                [class.visible]="rule.field.fieldUserSelected && (rule.field.subfieldUserSelected || rule.field.type === 'cf') && !(rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind'))"
-                                                [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || (rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind'))"
+                                                *ngIf="!(rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
+                                            (rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind')))"
+                                                [class.visible]="(rule.field.fieldUserSelected && (rule.field.subfieldUserSelected || rule.field.type === 'cf')) && !(rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind'))"
+                                                [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
+                                                (rule.field.fieldUserSelected && rule.field.subfieldUserSelected && rule.field.type === 'df' && rule.field.subfieldCode.startsWith('ind'))"
                                                 type="text" [(ngModel)]="rule.input" class="hidden">
 
                                             <app-dropdown
