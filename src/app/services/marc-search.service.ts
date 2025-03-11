@@ -272,7 +272,6 @@ export class MarcSearchService {
   }
 
   private generateFieldValues(): void {
-
     this.allFieldValues = this.marcTranslateService.generateFieldValues(this.fieldCodes);
     this.dataFieldValues = this.allFieldValues.filter((fieldValue) => fieldValue.type !== 'cf');
   }
@@ -435,6 +434,7 @@ export class MarcSearchService {
             this.sortAggTable();
             this.showAggResults = true;
             this.showResultsSubject.next(true);
+
 
           }
           else {

@@ -23,7 +23,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     '100',
     '200',
     '500',
-    '1000'
+    '1000',
+    '20000'
   ];
   modalOpen = false;
 
@@ -517,8 +518,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
-
-    console.log('Filtered Results:', this.marcSearchService.filteredResults);
   }
 
   formatLink(link: string): string {

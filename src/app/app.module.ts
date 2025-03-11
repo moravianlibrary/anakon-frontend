@@ -31,6 +31,8 @@ import { KrameriusResultsComponent } from './components/kramerius/kramerius-resu
 import { KrameriusResultComponent } from './components/kramerius/kramerius-result/kramerius-result.component';
 import { NumberInputDropdownComponent } from './components/shared/dropdowns/number-input-dropdown/number-input-dropdown.component';
 import { SubfieldDropdownComponent } from './components/shared/dropdowns/subfield-dropdown/subfield-dropdown.component';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
@@ -71,7 +73,8 @@ export function initializeApp(authService: AuthService) {
         AppRoutingModule,
         HttpClientModule,
         FormsModule,
-        BrowserAnimationsModule
+        BrowserAnimationsModule,
+        ScrollingModule
     ],
     providers: [
 
