@@ -39,7 +39,7 @@ export class MarcSearchService {
   aggRowCount: number = 0;
   searchInAggValues: string[] = [];
 
-  itemsPerPage = 10;
+  itemsPerPage = 50;
   page = 1;
 
   jsonData: any;

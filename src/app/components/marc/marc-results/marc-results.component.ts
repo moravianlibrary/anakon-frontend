@@ -21,7 +21,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     '10',
     '50',
     '100',
-    '200'
+    '200',
+    '500',
+    '1000'
   ];
   modalOpen = false;
 
@@ -137,7 +139,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   onTableFieldChange(value: any) {
     const fieldCode = value.item.code;
     const fieldType = determineFieldType(fieldCode);
-    console.log(value);
 
     if (fieldType === 'df') {
       this.onTableDataFieldChange(value);
@@ -203,7 +204,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
     }
     this.marcSearchService.search(false).subscribe(() => {
-      console.log('searched');
+      ;
 
     });
   }
@@ -437,8 +438,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
 
   prepareFilteredResults(): void {
-    console.log('preparing');
-
     this.marcSearchService.filteredResults = [];
 
     const splitField = this.marcSearchService.splitByFullCode?.split('.')[0];
