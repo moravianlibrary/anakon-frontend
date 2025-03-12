@@ -1,3 +1,5 @@
+import { determineFieldType } from "../utils/marc-utils";
+
 export class MARCQuery {
     id: string;
     created: string;
@@ -7,7 +9,7 @@ export class MARCQuery {
     operator: 'AND' | 'OR' | undefined;
     base: string;
     library: string;
-    aggregations: MARCField[];
+    aggregations: MarcRule[];
     tableFields: string[];
     modifiedAfterSearch: boolean;
 
@@ -20,7 +22,7 @@ export class MARCQuery {
         operator: 'AND' | 'OR' | undefined,
         base: string,
         library: string,
-        aggregations: MARCField[],
+        aggregations: MarcRule[],
         tableFields: string[],
         modifiedAfterSearch: boolean = false
     ) {
@@ -41,7 +43,7 @@ export class MARCQuery {
         const parsedQuery = JSON.parse(json?.query);
         const groups = MARCGroup.fromJsonArray(parsedQuery?.query?.groups);
         const aggregations = parsedQuery?.query?.aggregations
-            ? parsedQuery.query.aggregations.map((aggregation: any) => MARCField.fromJson(aggregation))
+            ? parsedQuery.query.aggregations.map((aggregation: any) => MarcRule.fromJson(aggregation))
             : [];
         const tableFields = parsedQuery?.query?.tableFields;
         const library = parsedQuery.query.operator ? parsedQuery.query.operator : "MZK";
@@ -66,17 +68,17 @@ export class MARCQuery {
 
 export class MARCGroup {
     id: string;
-    rules: MARCRule[];
+    fields: MARCField[];
     operator: 'AND' | 'OR' | undefined;
 
-    constructor(id: string, rules: MARCRule[], operator: 'AND' | 'OR' | undefined) {
+    constructor(id: string, fields: MARCField[], operator: 'AND' | 'OR' | undefined) {
         this.id = id;
-        this.rules = rules;
+        this.fields = fields;
         this.operator = operator;
     }
 
     static fromJson(json: any): MARCGroup {
-        const rules = json.rules.map((rule: any) => MARCRule.fromJson(rule));
+        const rules = json.rules.map((rule: any) => MARCField.fromJson(rule));
         return new MARCGroup(json.id, rules, json.operator);
     }
 
@@ -85,31 +87,82 @@ export class MARCGroup {
     }
 }
 
-export class MARCRule {
+export class MARCField {
     id: string;
     quantifier: string;
-    field: MARCField;
-    comparison: string;
-    input: string;
-    _indexFrom: number;
-    _indexTo: number;
+    type: 'cf' | 'df' | undefined;
+    fieldCode: string;
+    fieldUserSelected: boolean;
+    rules: MarcRule[];
 
     constructor(
         id: string,
         quantifier: string,
-        field: MARCField,
-        comparison: string,
-        input: string,
-        indexFrom: number,
-        indexTo: number
+        fieldCode: string,
+        fieldUserSelected = false,
+        rules: MarcRule[] = []
     ) {
         this.id = id;
         this.quantifier = quantifier;
-        this.field = field;
-        this.comparison = comparison;
-        this.input = input;
+        this.fieldCode = fieldCode;
+        this.type = determineFieldType(fieldCode);
+        this.fieldUserSelected = fieldUserSelected;
+        this.rules = MarcRule.fromJsonArray(rules);
+    }
+
+    static fromJson(json: any): MARCField {
+        return new MARCField(
+            json.id,
+            json.quantifier,
+            json.fieldCode,
+            json.fieldUserSelected,
+            json.rules
+        );
+    }
+}
+
+export class MarcRule {
+    id: string;
+    fullCode: string;
+    subfieldCode: string;
+    subfieldUserSelected: boolean;
+    _indexFrom: number;
+    _indexTo: number;
+    comparison: string;
+    input: string;
+
+    constructor(
+        id: string,
+        fullCode: string,
+        subfieldCode: string,
+        indexFrom: number,
+        indexTo: number,
+        comparison: string,
+        input: string,
+        subfielUserSelected = false) {
+        this.id = id;
+        this.fullCode = fullCode;
+        this.subfieldCode = subfieldCode;
         this._indexFrom = indexFrom;
         this._indexTo = indexTo;
+        this.comparison = comparison;
+        this.input = input;
+        this.subfieldUserSelected = subfielUserSelected;
+    }
+
+    static fromJson(json: any): MarcRule {
+        return new MarcRule(
+            json.id,
+            json.fullCode,
+            json.indexFrom,
+            json.indexTo,
+            json.comparison,
+            json.input,
+            json.subfielduserSelected);
+    }
+
+    static fromJsonArray(jsonArray: any[]): MarcRule[] {
+        return jsonArray.map((jsonItem: any) => MarcRule.fromJson(jsonItem));
     }
 
     get indexFrom(): string {
@@ -126,58 +179,6 @@ export class MARCRule {
 
     set indexTo(value: string) {
         this._indexTo = Number(value);
-    }
-
-    static fromJson(json: any): MARCRule {
-        const field = MARCField.fromJson(json.field);
-        return new MARCRule(
-            json.id,
-            json.quantifier,
-            field,
-            json.comparison,
-            json.input,
-            json._indexFrom,
-            json._indexTo
-        );
-    }
-}
-
-export class MARCField {
-    id: string;
-    fullCode: string;
-    fieldCode: string;
-    subfieldCode: string;
-    type: 'cf' | 'df' | undefined;
-    fieldUserSelected: boolean;
-    subfieldUserSelected: boolean;
-
-    constructor(id: string, fullCode: string, fieldUserSelected = false, subfielUserSelected = false) {
-        this.id = id;
-        this.fullCode = fullCode;
-        const regex = /[^_.]+/g;
-        const match = fullCode.match(regex);
-
-        if (match) {
-            const typeCandidate = match[0];
-            if (typeCandidate === 'cf' || typeCandidate === 'df') {
-                this.type = typeCandidate;
-            } else {
-                this.type = undefined;
-            }
-            this.fieldCode = match[1] || '';
-            this.subfieldCode = match[2] || '';
-        } else {
-            this.type = undefined;
-            this.fieldCode = '';
-            this.subfieldCode = '';
-        }
-
-        this.fieldUserSelected = fieldUserSelected;
-        this.subfieldUserSelected = subfielUserSelected;
-    }
-
-    static fromJson(json: any): MARCField {
-        return new MARCField(json.id, json.fullCode);
     }
 }
 

@@ -233,14 +233,14 @@
                                 <ng-container
                                     *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl && result[field]">
                                     <a *ngFor="let link of (result[field].split('|')); let i = index" class="link"
-                                        [href]="link" target="_blank" [title]="link">
+                                        [href]="sanitizeUrl(link)" target="_blank" [title]="link">
                                         {{'[' + (i + 1) + ']'}}
                                     </a>
                                 </ng-container>
                                 <ng-container
                                     *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl && result[field]">
                                     <div *ngFor="let link of (result[field].split('|'))" class="link-container">
-                                        <a class="link" [href]="link" target="_blank" [title]="link">
+                                        <a class="link" [href]="sanitizeUrl(link)" target="_blank" [title]="link">
                                             {{ formatLink(link) }}
                                         </a>
                                     </div>

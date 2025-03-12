@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
-import { MARCQuery, MARCGroup, MARCRule, MARCField } from '../models/marc-query.model';
+import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
+import { extractFieldCode } from '../utils/marc-utils';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +17,7 @@ export class ApiService {
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
-  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggRules: MARCRule[] = []): any {
+  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggRules: MARCField[] = []): any {
     const libraryCondition = {
       match: { library: MARCQuery.library }
     };
@@ -32,7 +33,7 @@ export class ApiService {
 
     if (!searchAgg && aggRules.length > 0) {
       for (let aggRule of aggRules) {
-        let condition = this.createDfCondition(aggRule);
+        let condition = this.createDfCondition(aggRule.rules[0]);
         mainMust.push(condition);
       }
     }
@@ -42,24 +43,40 @@ export class ApiService {
     MARCQuery.groups.forEach((group: MARCGroup, index: number) => {
       const groupConditions: any[] = [];
 
-      group.rules.forEach(rule => {
+      group.fields.forEach(field => {
 
         let condition: any;
+        let nestedConditions: any[] = [];
 
-        if (rule.field.type === 'cf') {
-
+        if (field.type === 'cf') {
+          const rule = field.rules[0];
           const adjustedIndexFrom = (Number(rule.indexFrom));
-          const elasticField = `cf_${rule.field.fieldCode}.keyword`;
-          condition = {
+          const elasticField = `cf_${field.fieldCode}.keyword`;
+          const nestedCondition = {
             regexp: {
               [elasticField]: { value: `.{${adjustedIndexFrom}}${rule.input}.*`, flags: 'NONE' }
             }
           };
+          nestedConditions.push(nestedCondition);
+          condition = nestedConditions;
         }
 
         else {
 
-          condition = this.createDfCondition(rule);
+          field.rules.forEach(rule => {
+            nestedConditions.push(this.createDfCondition(rule));
+          })
+
+          condition = {
+            nested: {
+              path: field.type + '_' + field.fieldCode,
+              query: {
+                bool: {
+                  must: nestedConditions
+                }
+              }
+            }
+          };
 
         }
 
@@ -102,9 +119,9 @@ export class ApiService {
       let lastAgg = aggregations;
       let lastNestedPath = '';
 
-      MARCQuery.aggregations.forEach((aggregation: MARCField, index: number) => {
+      MARCQuery.aggregations.forEach((aggregation: MarcRule, index: number) => {
         const elasticField = `${aggregation.fullCode}.keyword`;
-        const nestedPath = `df_${aggregation.fieldCode}`;
+        const nestedPath = `df_${extractFieldCode(aggregation.fullCode)}`;
 
         const currentAgg = {
           terms: {
@@ -187,7 +204,7 @@ export class ApiService {
     };
   }
 
-  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, size: number, from: number, aggRules: MARCRule[] = []): Observable<any> {
+  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, size: number, from: number, aggRules: MARCField[] = []): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + this.getAuth()
@@ -275,14 +292,12 @@ export class ApiService {
     return this.http.get(this.apiAnakonUrl + `/user-queries`, { headers: headers });
   }
 
-  private createDfCondition(rule: MARCRule): any {
-    let elasticField = `${rule.field.fullCode}.keyword`;
+  private createDfCondition(rule: MarcRule): any {
+    let elasticField = `${rule.fullCode}.keyword`;
     let ruleInput = rule.input;
-    if (rule.field.subfieldCode === 'ind_1' || rule.field.subfieldCode === 'ind_2') {
+    if (rule.subfieldCode === 'ind_1' || rule.subfieldCode === 'ind_2') {
       ruleInput = '_' + ruleInput;
     }
-
-    const nestedPath = `${'df_' + rule.field.fieldCode}`;
 
     let condition: any;
 
@@ -339,16 +354,8 @@ export class ApiService {
         throw new Error(`Unsupported comparison: ${rule.comparison}`);
     }
 
-    return {
-      nested: {
-        path: nestedPath,
-        query: {
-          bool: {
-            must: [condition]
-          }
-        }
-      }
-    };
+    return condition;
+
   }
 
 

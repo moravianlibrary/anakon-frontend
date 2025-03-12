@@ -1,11 +1,11 @@
 import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
-import { MARCField } from '../../../models/marc-query.model';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { AggregationTableData } from '../../../models/marc-aggregation-result.model';
 import { ApiService } from '../../../services/api.service';
 import { determineFieldType } from '../../../utils/marc-utils';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-marc-results',
@@ -42,7 +42,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
     private cdRef: ChangeDetectorRef,
-    private api: ApiService
+    private api: ApiService,
+    private sanitizer: DomSanitizer
+
   ) { }
 
   ngAfterViewChecked(): void {
@@ -352,38 +354,44 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  downloadTableAsCSV() {
-    const rows = [];
+  sanitizeUrl(url: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
 
-    const headers = Array.from(document.querySelectorAll('.results-table thead th .text'))
-      .map(th => `"${(th as HTMLElement).textContent?.trim() || ''}"`);
+
+  downloadTableAsCSV() {
+    const rows: string[] = [];
+
+    const headers = this.marcSearchService.searchedQuery.tableFields.map(field => `"${field}"`);
     rows.push(headers.join(','));
 
-    const dataRows = Array.from(document.querySelectorAll('.results-table tbody tr'));
-    dataRows.forEach(row => {
-      const rowData = Array.from(row.querySelectorAll('td')).map(td => {
-        const link = td.querySelector('a');
-        const value = link ? link.getAttribute('href') : (td as HTMLElement).textContent?.trim() || '';
-        return `"${value?.replace(/"/g, '""')}"`;
+    this.marcSearchService.filteredResults.forEach(result => {
+      const rowData = this.marcSearchService.searchedQuery.tableFields.map(field => {
+        let value = result[field] || '';
+
+        if (field === 'df_856.u' && typeof value === 'string') {
+          const links = value.split('|').map(link => `"${link}"`).join(' | ');
+          return links;
+        }
+
+        return `"${String(value).replace(/"/g, '""')}"`;
       });
+
       rows.push(rowData.join(','));
     });
 
-
     const csvContent = rows.join('\n');
-
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
 
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
     link.setAttribute('download', 'table-data.csv');
-    link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
-
     document.body.removeChild(link);
   }
+
 
   showSnackbar(message: string, status: 'info' | 'success' | 'error') {
     this.snackbarMessage = message;

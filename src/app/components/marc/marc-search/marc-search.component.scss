@@ -222,156 +222,131 @@ input.invisible {
                                     flex-direction: column;
                                     margin: $gap-1;
                                     gap: $gap-2;
+                                    width: 962px;
 
-                                    .row {
-                                        position: relative;
+                                    .field {
                                         display: flex;
                                         flex-direction: row;
                                         align-items: center;
                                         gap: $gap-2;
-                                        width: 962px;
 
-                                        .text {
+                                        .row {
+                                            position: relative;
                                             display: flex;
+                                            flex-direction: row;
                                             align-items: center;
-                                            justify-content: center;
-                                            width: 180px;
-                                        }
+                                            gap: $gap-2;
 
-                                        .add-row-in-row-btn {
-                                            display: none;
 
-                                            .add-row-in-row {
-                                                color: $text-color-900;
+                                            .row-dropdown {
+                                                min-width: 180px;
+                                            }
+
+
+
+
+
+                                            .add-row-in-row-btn {
+                                                display: none;
+
+                                                .add-row-in-row {
+                                                    color: $text-color-900;
+
+                                                }
+                                            }
+
+                                            .btn {
+                                                padding: $gap-1 $gap;
+
+                                                &.add-row-btn {
+                                                    margin-left: calc($gap-2 + 16px);
+                                                    width: calc(180px);
+
+                                                    .add-row {
+                                                        color: $text-color-900;
+                                                        display: flex;
+                                                        align-items: center;
+                                                        justify-content: center;
+
+                                                    }
+                                                }
+
 
                                             }
+
+                                            .icon {
+                                                color: white;
+                                                transition: color 0.2s;
+                                            }
+
+                                            &:hover .icon {
+                                                color: $text-color-400;
+
+                                                &:hover {
+                                                    color: $text-color-900;
+                                                }
+                                            }
+
+                                            .add-btn {
+                                                display: flex;
+                                                flex-direction: row;
+                                                cursor: pointer;
+                                                align-items: center;
+                                                width: max-content;
+                                                padding: $gap-1 $gap-2;
+                                                border-radius: $border-radius;
+
+                                                .material-symbols-outlined {
+                                                    color: $text-color-900;
+                                                }
+
+                                            }
+
                                         }
 
-                                        .btn {
-                                            padding: $gap-1 $gap;
+                                        .rule-rows {
+                                            display: flex;
+                                            flex-direction: column;
+                                            gap: $gap-2;
+
+                                            .rule-row {
+                                                display: flex;
+                                                flex-direction: row;
+                                                gap: $gap-2;
+
+                                                .row-dropdown {
+                                                    min-width: 180px;
+
+                                                    &.visible {
+                                                        visibility: visible;
+                                                        display: flex;
+                                                    }
+                                                }
 
 
-
-
-                                            &.add-row-btn {
-                                                margin-left: calc($gap-2 + 16px);
-                                                width: calc(180px);
-
-
-                                                .add-row {
-                                                    color: $text-color-900;
+                                                .text {
                                                     display: flex;
                                                     align-items: center;
                                                     justify-content: center;
-
+                                                    width: 180px;
                                                 }
-                                            }
-
-
-                                        }
-
-                                        .row-dropdown {
-                                            min-width: 180px;
-                                        }
-
-
-                                        &.cf {
-                                            display: grid;
-                                            grid-template-columns: 180px 110px auto;
-                                            flex-direction: row;
-                                            align-items: center;
-
-                                            input.small {
-                                                width: 50px;
-                                                min-width: 50px;
-                                            }
-
-                                            .field-number {
-                                                width: 100%;
 
                                                 input {
-                                                    width: 100%;
+                                                    height: 36px;
+                                                    border-radius: $border-radius;
+                                                    border: $text-color-900 1px solid;
+                                                    padding: 0 $gap-1;
+                                                    min-width: 300px;
+                                                    outline: none;
+
+                                                    &:focus {
+                                                        border: $text-color-900 2px solid;
+                                                    }
                                                 }
                                             }
-
-                                            .text {
-                                                display: flex;
-                                                align-items: center;
-                                                justify-content: center;
-                                                width: 180px;
-                                            }
-
-                                            &.search-field-number {
-                                                grid-template-columns: 87px 73px 50px 48px auto;
-                                            }
                                         }
-
-                                        .field-number {
-                                            display: flex;
-                                            gap: $gap-2;
-                                            align-items: center;
-
-                                            input {
-                                                height: 36px;
-                                                border-radius: $border-radius;
-                                                border: $text-color-900 1px solid;
-                                                padding: 0 $gap-1;
-                                                outline: none;
-                                                min-width: 70px;
-                                                width: 70px;
-
-                                                &:focus {
-                                                    border: $text-color-900 2px solid;
-                                                }
-                                            }
-
-                                            span {
-                                                width: 8px;
-                                            }
-                                        }
-
-                                        input {
-                                            height: 36px;
-                                            border-radius: $border-radius;
-                                            border: $text-color-900 1px solid;
-                                            padding: 0 $gap-1;
-                                            min-width: 300px;
-                                            outline: none;
-
-                                            &:focus {
-                                                border: $text-color-900 2px solid;
-                                            }
-                                        }
-
-                                        .icon {
-                                            color: white;
-                                            transition: color 0.2s;
-                                        }
-
-                                        &:hover .icon {
-                                            color: $text-color-400;
-
-                                            &:hover {
-                                                color: $text-color-900;
-                                            }
-                                        }
-
-                                        .add-btn {
-                                            display: flex;
-                                            flex-direction: row;
-                                            cursor: pointer;
-                                            align-items: center;
-                                            width: max-content;
-                                            padding: $gap-1 $gap-2;
-                                            border-radius: $border-radius;
-
-                                            .material-symbols-outlined {
-                                                color: $text-color-900;
-                                            }
-
-                                        }
-
                                     }
+
                                 }
 
                                 .group-operator {

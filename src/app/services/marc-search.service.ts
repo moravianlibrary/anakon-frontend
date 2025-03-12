@@ -1,12 +1,13 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { MARCSearchField, MARCSearchSubfield } from '../models/marc-search.model';
-import { MARCField, MARCQuery, MARCRule } from '../models/marc-query.model';
+import { MarcRule, MARCQuery, MARCField } from '../models/marc-query.model';
 import { ApiService } from './api.service';
 import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { MARCTranslateService } from './marc-translate.service';
 import { AggregationTableData } from '../models/marc-aggregation-result.model';
 import { LocalStorage } from '../utils/local-storage.service';
+import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
 
 @Injectable({
   providedIn: 'root'
@@ -84,7 +85,7 @@ export class MarcSearchService {
   };
 
   searchedAggKeys: string[] = [];
-  searchedNewRule: MARCRule;
+  searchedNewRule: MARCField;
   searchedAgg = false;
 
   private currentIndex = 0;
@@ -387,17 +388,20 @@ export class MarcSearchService {
 
     let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
 
-    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.fieldUserSelected === true);
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
     if (requestQuery.aggregations.length === 0) {
       this.searchedAgg = false;
     }
 
     requestQuery.groups.forEach(group => {
-      group.rules.forEach(rule => {
-        if (!(rule.field.type === 'df' && (rule.field.subfieldCode === undefined || rule.field.subfieldCode === '')) &&
-          !requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.fieldUserSelected) {
-          requestQuery.tableFields.push(rule.field.fullCode);
-        }
+      group.fields.forEach(field => {
+        field.rules.forEach(rule => {
+          if (!(field.type === 'df' && (rule.subfieldCode === undefined || rule.subfieldCode === '')) &&
+            !requestQuery.tableFields.includes(rule.fullCode) && field.fieldUserSelected) {
+            requestQuery.tableFields.push(rule.fullCode);
+          }
+        })
+
       });
     });
     this.searchedQuery.tableFields.forEach((tableField) => {
@@ -608,48 +612,69 @@ export class MarcSearchService {
 
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
-    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.fieldUserSelected === true);
+    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
 
     requestQuery.groups.forEach(group => {
-      group.rules.forEach(rule => {
-        if (!requestQuery.tableFields.includes(rule.field.fullCode) && rule.field.fieldUserSelected) {
-          requestQuery.tableFields.push(rule.field.fullCode);
-        }
+      group.fields.forEach(field => {
+        field.rules.forEach(rule => {
+          if (!requestQuery.tableFields.includes(rule.fullCode) && field.fieldUserSelected) {
+            requestQuery.tableFields.push(rule.fullCode);
+          }
+        })
       });
     });
 
-    let aggRules: MARCRule[] = [];
+    let aggRules: MARCField[] = [];
     for (let agg of requestQuery.aggregations) {
-      if (agg.type !== 'cf' && !requestQuery.tableFields.includes(agg.fullCode)) {
+      const aggType = determineFieldType(agg.fullCode);
+      if (aggType !== 'cf' && !requestQuery.tableFields.includes(agg.fullCode)) {
         requestQuery.tableFields.push(agg.fullCode);
       }
 
-      if (agg.type !== 'cf') {
+      if (aggType !== 'cf') {
         this.searchInAggValues.push(row.keyValuePairs[agg.fullCode]);
         if (row.keyValuePairs[agg.fullCode] !== 'N/A') {
           aggRules.push({
-            id: `agg-rule-${agg.id}`,
+            id: `agg-field-${agg.id}`,
             quantifier: 'Alespoň jedno',
-            field: new MARCField(`agg-field-${agg.id}`, agg.fullCode),
-            comparison: 'je rovno',
-            input: row.keyValuePairs[agg.fullCode],
-            _indexFrom: 0,
-            _indexTo: 0,
-            indexFrom: "0",
-            indexTo: "0"
+            type: determineFieldType(agg.fullCode),
+            fieldCode: extractFieldCode(agg.fullCode),
+            fieldUserSelected: true,
+            rules: [{
+              id: `agg-rule-${agg.id}`,
+              fullCode: agg.fullCode,
+              subfieldCode: agg.subfieldCode,
+              subfieldUserSelected: agg.subfieldUserSelected,
+              _indexFrom: 0,
+              _indexTo: 0,
+              indexFrom: "0",
+              indexTo: "0",
+              comparison: 'je rovno',
+              input: row.keyValuePairs[agg.fullCode],
+            }]
+
           });
         }
         else if (row.keyValuePairs[agg.fullCode] === 'N/A') {
           aggRules.push({
-            id: `agg-rule-${agg.id}`,
+            id: `agg-field-${agg.id}`,
             quantifier: 'Alespoň jedno',
-            field: new MARCField(`agg-field-${agg.id}`, agg.fullCode),
-            comparison: 'neexistuje',
-            input: row.keyValuePairs[agg.fullCode],
-            _indexFrom: 0,
-            _indexTo: 0,
-            indexFrom: "0",
-            indexTo: "0"
+            type: determineFieldType(agg.fullCode),
+            fieldCode: extractFieldCode(agg.fullCode),
+            fieldUserSelected: true,
+            rules: [{
+              id: `agg-rule-${agg.id}`,
+              fullCode: agg.fullCode,
+              subfieldCode: agg.subfieldCode,
+              subfieldUserSelected: agg.subfieldUserSelected,
+              _indexFrom: 0,
+              _indexTo: 0,
+              indexFrom: "0",
+              indexTo: "0",
+              comparison: 'neexistuje',
+              input: row.keyValuePairs[agg.fullCode],
+            }]
+
           });
         }
 
@@ -678,22 +703,30 @@ export class MarcSearchService {
       ...query,
       groups: query.groups.map(group => ({
         ...group,
-        rules: group.rules.map(rule => ({
-          id: rule.id,
-          quantifier: rule.quantifier,
-          field: new MARCField(rule.id, rule.field.fullCode, true, true),
-          comparison: rule.comparison,
-          input: rule.input,
-          _indexFrom: rule._indexFrom,
-          _indexTo: rule._indexTo,
-          indexFrom: rule.indexFrom,
-          indexTo: rule.indexTo
+        fields: group.fields.map(field => ({
+          id: field.id,
+          quantifier: field.quantifier,
+          type: field.type,
+          fieldCode: field.fieldCode,
+          fieldUserSelected: field.fieldUserSelected,
+          rules: field.rules.map(rule => ({
+            id: rule.id,
+            fullCode: rule.fullCode,
+            subfieldCode: rule.subfieldCode,
+            subfieldUserSelected: rule.subfieldUserSelected,
+            _indexFrom: rule._indexFrom,
+            _indexTo: rule._indexTo,
+            indexFrom: rule.indexFrom,
+            indexTo: rule.indexTo,
+            comparison: rule.comparison,
+            input: rule.input
+          }))
         }))
       })),
       aggregations: query.aggregations ? query.aggregations.map(agg => {
 
-        let newAgg = new MARCField(agg.id, agg.fullCode);
-        newAgg.fieldUserSelected = agg.fieldUserSelected;
+        let newAgg = MarcRule.fromJson(agg);
+        newAgg.subfieldUserSelected = agg.subfieldUserSelected;
         return newAgg;
       }
       ) : [],
