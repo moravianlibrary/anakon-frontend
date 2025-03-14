@@ -96,13 +96,10 @@
                                     <ng-container *ngFor="let field of group.fields">
                                         <div class="field">
                                             <div class="row">
-                                                <span class="material-symbols-outlined delete"
-                                                    (click)="removeFieldClicked(group.id, field.id)">
-                                                    close
-                                                </span>
+
                                                 <div class="btn secondary-color add-row-in-row-btn">
                                                     <span class="material-symbols-outlined add-row-in-row"
-                                                        (click)="addRowInRowClicked(group.id, field.id)">
+                                                        (click)="addRowToFieldClicked(group.id, field.id)">
                                                         add
                                                     </span>
                                                 </div>
@@ -118,60 +115,65 @@
 
                                             <div class="rule-rows">
                                                 <div *ngFor="let rule of field.rules" class="rule-row">
-                                                    <app-subfield-dropdown [class.visible]="field.fieldUserSelected"
-                                                        id="{{rule.id}}-subfield"
-                                                        [title]="marcTranslateService.getSubfieldName(rule.fullCode, marcSearchService.showCodes)"
-                                                        [items]="marcSearchService.getSubfieldsOptionsForField(field.type, field.fieldCode)"
-                                                        (selectionChange)="onSubfieldChange($event, field.id, rule.id)"
-                                                        [changeTitle]="true" [styleClass]="'secondary-color'"
-                                                        class="row-dropdown">
-                                                    </app-subfield-dropdown>
+                                                    <div class="rule-row-wrapper">
+                                                        <app-subfield-dropdown [class.visible]="field.fieldUserSelected"
+                                                            id="{{rule.id}}-subfield"
+                                                            [title]="marcTranslateService.getSubfieldName(rule.fullCode, marcSearchService.showCodes)"
+                                                            [items]="marcSearchService.getSubfieldsOptionsForField(field.type, field.fieldCode)"
+                                                            (selectionChange)="onSubfieldChange($event, field.id, rule.id)"
+                                                            [changeTitle]="true" [styleClass]="'secondary-color'"
+                                                            class="row-dropdown">
+                                                        </app-subfield-dropdown>
 
-                                                    <app-dropdown
-                                                        *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && !rule.subfieldCode.startsWith('ind')"
-                                                        id="comparison-{{rule.id}}" [title]="rule.comparison"
-                                                        [positiveItems]="marcSearchService.comparisonValuesPositive"
-                                                        [negativeItems]="marcSearchService.comparisonValuesNegative"
-                                                        [dualColumns]="true" [changeTitle]="true"
-                                                        (selectionChange)="onComparisonChange($event, rule.id)"
-                                                        [styleClass]="'secondary-color'" class="row-dropdown">
-                                                    </app-dropdown>
-                                                    <span class="text"
-                                                        *ngIf="(field.fieldUserSelected && field.type === 'cf') || (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))">je
-                                                        rovno </span>
+                                                        <app-dropdown
+                                                            *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && !rule.subfieldCode.startsWith('ind')"
+                                                            id="comparison-{{rule.id}}" [title]="rule.comparison"
+                                                            [positiveItems]="marcSearchService.comparisonValuesPositive"
+                                                            [negativeItems]="marcSearchService.comparisonValuesNegative"
+                                                            [dualColumns]="true" [changeTitle]="true"
+                                                            (selectionChange)="onComparisonChange($event, rule.id)"
+                                                            [styleClass]="'secondary-color'" class="row-dropdown">
+                                                        </app-dropdown>
+                                                        <span class="text"
+                                                            *ngIf="(field.fieldUserSelected && field.type === 'cf') || (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))">je
+                                                            rovno </span>
 
-                                                    <input
-                                                        *ngIf="!(rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
+                                                        <input
+                                                            *ngIf="!(rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
                                             (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind')))"
-                                                        [class.visible]="(field.fieldUserSelected && (rule.subfieldUserSelected || field.type === 'cf')) && !(field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
-                                                        [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
+                                                            [class.visible]="(field.fieldUserSelected && (rule.subfieldUserSelected || field.type === 'cf')) && !(field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
+                                                            [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
                                                 (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
-                                                        type="text" [(ngModel)]="rule.input" class="hidden">
+                                                            type="text" [(ngModel)]="rule.input" class="hidden">
 
-                                                    <app-dropdown
-                                                        *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind')"
-                                                        [styleClass]="'secondary-color'" id="indicator-{{rule.id}}"
-                                                        [title]="rule.input" [items]="marcSearchService.indicatorValues"
-                                                        (selectionChange)="onRuleInputChange($event, rule.id)"
-                                                        [showDefaultIcon]="true">
-                                                    </app-dropdown>
+                                                        <app-dropdown
+                                                            *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind')"
+                                                            [styleClass]="'secondary-color'" id="indicator-{{rule.id}}"
+                                                            [title]="rule.input"
+                                                            [items]="marcSearchService.indicatorValues"
+                                                            (selectionChange)="onRuleInputChange($event, rule.id)"
+                                                            [showDefaultIcon]="true">
+                                                        </app-dropdown>
+                                                    </div>
+                                                    <span class="material-symbols-outlined delete"
+                                                        (click)="removeRuleClicked(group.id, field.id, rule.id)">
+                                                        close
+                                                    </span>
                                                 </div>
                                             </div>
-
-
-
                                         </div>
-
                                     </ng-container>
-                                    <div class="row">
 
-                                        <div class="btn secondary-color add-row-btn"
+                                    <div class="add-field-container">
+                                        <div class="btn secondary-color add-field-btn"
                                             (click)="addFieldClicked(group.id)">
-                                            <span class="material-symbols-outlined add-row">
+                                            <span class="material-symbols-outlined add-field">
                                                 add
                                             </span>
                                         </div>
                                     </div>
+
+
                                 </div>
                                 <div *ngIf="group.operator !== undefined" (click)="onOperatorChange(group.id)"
                                     class="group-operator">

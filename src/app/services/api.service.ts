@@ -17,7 +17,7 @@ export class ApiService {
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
-  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggRules: MARCField[] = []): any {
+  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggFields: MARCField[] = []): any {
     const libraryCondition = {
       match: { library: MARCQuery.library }
     };
@@ -31,11 +31,30 @@ export class ApiService {
       mainMust.push(baseCondition);
     }
 
-    if (!searchAgg && aggRules.length > 0) {
-      for (let aggRule of aggRules) {
-        let condition = this.createDfCondition(aggRule.rules[0]);
+    if (!searchAgg && aggFields.length > 0) {
+      aggFields.forEach(field => {
+
+        let condition: any;
+        let nestedConditions: any[] = [];
+
+        field.rules.forEach(rule => {
+          nestedConditions.push(this.createDfCondition(rule));
+        })
+
+        condition = {
+          nested: {
+            path: field.type + '_' + field.fieldCode,
+            query: {
+              bool: {
+                must: nestedConditions
+              }
+            }
+          }
+        };
+
         mainMust.push(condition);
-      }
+
+      });
     }
 
     const queryMustShould: any[] = []; // Operator na úrovni query (AND/OR)
@@ -50,15 +69,13 @@ export class ApiService {
 
         if (field.type === 'cf') {
           const rule = field.rules[0];
-          const adjustedIndexFrom = (Number(rule.indexFrom));
+          const indexFrom = (Number(rule.subfieldCode.split('-')[0]));
           const elasticField = `cf_${field.fieldCode}.keyword`;
-          const nestedCondition = {
+          condition = {
             regexp: {
-              [elasticField]: { value: `.{${adjustedIndexFrom}}${rule.input}.*`, flags: 'NONE' }
+              [elasticField]: { value: `.{${indexFrom}}${rule.input}.*`, flags: 'NONE' }
             }
           };
-          nestedConditions.push(nestedCondition);
-          condition = nestedConditions;
         }
 
         else {
@@ -141,7 +158,7 @@ export class ApiService {
             nested: { path: nestedPath },
             aggs: {
               [aggregation.fullCode]: firstAgg
-            }
+            },
           };
           lastAgg = lastAgg[nestedPath + "_nested"].aggs[aggregation.fullCode];
           lastNestedPath = nestedPath;

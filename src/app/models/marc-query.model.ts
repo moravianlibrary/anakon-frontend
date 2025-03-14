@@ -41,7 +41,7 @@ export class MARCQuery {
 
     static fromJson(json: any): MARCQuery {
         const parsedQuery = JSON.parse(json?.query);
-        const groups = MARCGroup.fromJsonArray(parsedQuery?.query?.groups);
+        const groups = parsedQuery?.query?.groups ? parsedQuery?.query?.groups : [];
         const aggregations = parsedQuery?.query?.aggregations
             ? parsedQuery.query.aggregations.map((aggregation: any) => MarcRule.fromJson(aggregation))
             : [];
@@ -78,8 +78,8 @@ export class MARCGroup {
     }
 
     static fromJson(json: any): MARCGroup {
-        const rules = json.rules.map((rule: any) => MARCField.fromJson(rule));
-        return new MARCGroup(json.id, rules, json.operator);
+        const fields = json.fields ? json.fields.map((field: any) => MARCField.fromJson(field)) : [];
+        return new MARCGroup(json.id, fields, json.operator);
     }
 
     static fromJsonArray(jsonArray: any[]): MARCGroup[] {
@@ -126,8 +126,6 @@ export class MarcRule {
     fullCode: string;
     subfieldCode: string;
     subfieldUserSelected: boolean;
-    _indexFrom: number;
-    _indexTo: number;
     comparison: string;
     input: string;
 
@@ -135,16 +133,12 @@ export class MarcRule {
         id: string,
         fullCode: string,
         subfieldCode: string,
-        indexFrom: number,
-        indexTo: number,
         comparison: string,
         input: string,
         subfielUserSelected = false) {
         this.id = id;
         this.fullCode = fullCode;
         this.subfieldCode = subfieldCode;
-        this._indexFrom = indexFrom;
-        this._indexTo = indexTo;
         this.comparison = comparison;
         this.input = input;
         this.subfieldUserSelected = subfielUserSelected;
@@ -154,8 +148,6 @@ export class MarcRule {
         return new MarcRule(
             json.id,
             json.fullCode,
-            json.indexFrom,
-            json.indexTo,
             json.comparison,
             json.input,
             json.subfielduserSelected);
@@ -163,22 +155,6 @@ export class MarcRule {
 
     static fromJsonArray(jsonArray: any[]): MarcRule[] {
         return jsonArray.map((jsonItem: any) => MarcRule.fromJson(jsonItem));
-    }
-
-    get indexFrom(): string {
-        return this._indexFrom.toString();
-    }
-
-    set indexFrom(value: string) {
-        this._indexFrom = Number(value);
-    }
-
-    get indexTo(): string {
-        return this._indexTo.toString();
-    }
-
-    set indexTo(value: string) {
-        this._indexTo = Number(value);
     }
 }
 

@@ -220,6 +220,8 @@ input.invisible {
                                 .rows {
                                     display: flex;
                                     flex-direction: column;
+                                    align-items: flex-start;
+                                    justify-content: space-between;
                                     margin: $gap-1;
                                     gap: $gap-2;
                                     width: 962px;
@@ -227,8 +229,9 @@ input.invisible {
                                     .field {
                                         display: flex;
                                         flex-direction: row;
-                                        align-items: center;
+                                        align-items: flex-start;
                                         gap: $gap-2;
+                                        width: 100%;
 
                                         .row {
                                             position: relative;
@@ -242,12 +245,8 @@ input.invisible {
                                                 min-width: 180px;
                                             }
 
-
-
-
-
                                             .add-row-in-row-btn {
-                                                display: none;
+                                                display: flex;
 
                                                 .add-row-in-row {
                                                     color: $text-color-900;
@@ -257,21 +256,6 @@ input.invisible {
 
                                             .btn {
                                                 padding: $gap-1 $gap;
-
-                                                &.add-row-btn {
-                                                    margin-left: calc($gap-2 + 16px);
-                                                    width: calc(180px);
-
-                                                    .add-row {
-                                                        color: $text-color-900;
-                                                        display: flex;
-                                                        align-items: center;
-                                                        justify-content: center;
-
-                                                    }
-                                                }
-
-
                                             }
 
                                             .icon {
@@ -308,44 +292,75 @@ input.invisible {
                                             display: flex;
                                             flex-direction: column;
                                             gap: $gap-2;
+                                            width: 100%;
 
                                             .rule-row {
                                                 display: flex;
                                                 flex-direction: row;
                                                 gap: $gap-2;
+                                                align-items: center;
+                                                justify-content: space-between;
+                                                width: 100%;
 
-                                                .row-dropdown {
-                                                    min-width: 180px;
-
-                                                    &.visible {
-                                                        visibility: visible;
-                                                        display: flex;
-                                                    }
-                                                }
-
-
-                                                .text {
+                                                .rule-row-wrapper {
                                                     display: flex;
-                                                    align-items: center;
-                                                    justify-content: center;
-                                                    width: 180px;
-                                                }
+                                                    flex-direction: row;
+                                                    gap: $gap-2;
 
-                                                input {
-                                                    height: 36px;
-                                                    border-radius: $border-radius;
-                                                    border: $text-color-900 1px solid;
-                                                    padding: 0 $gap-1;
-                                                    min-width: 300px;
-                                                    outline: none;
+                                                    .row-dropdown {
+                                                        min-width: 180px;
 
-                                                    &:focus {
-                                                        border: $text-color-900 2px solid;
+                                                        &.visible {
+                                                            visibility: visible;
+                                                            display: flex;
+                                                        }
+                                                    }
+
+
+                                                    .text {
+                                                        display: flex;
+                                                        align-items: center;
+                                                        justify-content: center;
+                                                        width: 180px;
+                                                    }
+
+                                                    input {
+                                                        height: 36px;
+                                                        border-radius: $border-radius;
+                                                        border: $text-color-900 1px solid;
+                                                        padding: 0 $gap-1;
+                                                        min-width: 300px;
+                                                        outline: none;
+
+                                                        &:focus {
+                                                            border: $text-color-900 2px solid;
+                                                        }
                                                     }
                                                 }
+
+
+                                            }
+                                        }
+
+                                    }
+
+                                    .add-field-container {
+                                        margin-right: calc($gap-2 + 16px);
+                                        width: calc(100% - $gap-2 - 16px);
+
+                                        .add-field-btn {
+                                            width: 100%;
+
+                                            .add-field {
+                                                color: $text-color-900;
+                                                display: flex;
+                                                align-items: center;
+                                                justify-content: center;
+
                                             }
                                         }
                                     }
+
 
                                 }
 

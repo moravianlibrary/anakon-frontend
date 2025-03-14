@@ -3,7 +3,6 @@ import { MARCSearchField, MARCSearchSubfield } from '../models/marc-search.model
 import { MarcRule, MARCQuery, MARCField } from '../models/marc-query.model';
 import { ApiService } from './api.service';
 import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
 import { MARCTranslateService } from './marc-translate.service';
 import { AggregationTableData } from '../models/marc-aggregation-result.model';
 import { LocalStorage } from '../utils/local-storage.service';
@@ -336,6 +335,7 @@ export class MarcSearchService {
   getSavedQueries(): Observable<MARCQuery[]> {
     return this.api.getSavedQueries().pipe(
       tap((response: any) => {
+
         const queries = MARCQuery.fromJsonArray(response);
         this.savedQueriesSubject.next(queries);
       })
@@ -573,10 +573,7 @@ export class MarcSearchService {
         }
       });
     }
-
   }
-
-
 
 
 
@@ -624,64 +621,53 @@ export class MarcSearchService {
       });
     });
 
-    let aggRules: MARCField[] = [];
+    let aggFields: MARCField[] = [];
+
     for (let agg of requestQuery.aggregations) {
       const aggType = determineFieldType(agg.fullCode);
+      const fieldCode = extractFieldCode(agg.fullCode);
+
       if (aggType !== 'cf' && !requestQuery.tableFields.includes(agg.fullCode)) {
         requestQuery.tableFields.push(agg.fullCode);
       }
 
+
       if (aggType !== 'cf') {
         this.searchInAggValues.push(row.keyValuePairs[agg.fullCode]);
-        if (row.keyValuePairs[agg.fullCode] !== 'N/A') {
-          aggRules.push({
+
+        let existingAggField = aggFields.find(field => field.fieldCode === fieldCode);
+        let existingAggFieldIndex = aggFields.findIndex(field => field.fieldCode === fieldCode);
+
+        const newRule = {
+          id: `agg-rule-${agg.id}`,
+          fullCode: agg.fullCode,
+          subfieldCode: agg.subfieldCode,
+          subfieldUserSelected: agg.subfieldUserSelected,
+          _indexFrom: 0,
+          _indexTo: 0,
+          indexFrom: "0",
+          indexTo: "0",
+          comparison: row.keyValuePairs[agg.fullCode] !== 'N/A' ? 'je rovno' : 'neexistuje',
+          input: row.keyValuePairs[agg.fullCode],
+        };
+
+        if (existingAggFieldIndex === aggFields.length - 1 && existingAggField) {
+          existingAggField.rules.push(newRule);
+        } else {
+          aggFields.push({
             id: `agg-field-${agg.id}`,
             quantifier: 'Alespoň jedno',
-            type: determineFieldType(agg.fullCode),
-            fieldCode: extractFieldCode(agg.fullCode),
+            type: aggType,
+            fieldCode: fieldCode,
             fieldUserSelected: true,
-            rules: [{
-              id: `agg-rule-${agg.id}`,
-              fullCode: agg.fullCode,
-              subfieldCode: agg.subfieldCode,
-              subfieldUserSelected: agg.subfieldUserSelected,
-              _indexFrom: 0,
-              _indexTo: 0,
-              indexFrom: "0",
-              indexTo: "0",
-              comparison: 'je rovno',
-              input: row.keyValuePairs[agg.fullCode],
-            }]
-
+            rules: [newRule]
           });
         }
-        else if (row.keyValuePairs[agg.fullCode] === 'N/A') {
-          aggRules.push({
-            id: `agg-field-${agg.id}`,
-            quantifier: 'Alespoň jedno',
-            type: determineFieldType(agg.fullCode),
-            fieldCode: extractFieldCode(agg.fullCode),
-            fieldUserSelected: true,
-            rules: [{
-              id: `agg-rule-${agg.id}`,
-              fullCode: agg.fullCode,
-              subfieldCode: agg.subfieldCode,
-              subfieldUserSelected: agg.subfieldUserSelected,
-              _indexFrom: 0,
-              _indexTo: 0,
-              indexFrom: "0",
-              indexTo: "0",
-              comparison: 'neexistuje',
-              input: row.keyValuePairs[agg.fullCode],
-            }]
-
-          });
-        }
-
       }
     }
 
-    return this.api.search(requestQuery, '_count', this.sortOrder, false, this.itemsPerPage, this.searchFrom(), aggRules).pipe(
+
+    return this.api.search(requestQuery, '_count', this.sortOrder, false, this.itemsPerPage, this.searchFrom(), aggFields).pipe(
       tap(response => {
         this.currentAggResultIndex = index;
         this.currentAggResultRow = row;
@@ -714,10 +700,6 @@ export class MarcSearchService {
             fullCode: rule.fullCode,
             subfieldCode: rule.subfieldCode,
             subfieldUserSelected: rule.subfieldUserSelected,
-            _indexFrom: rule._indexFrom,
-            _indexTo: rule._indexTo,
-            indexFrom: rule.indexFrom,
-            indexTo: rule.indexTo,
             comparison: rule.comparison,
             input: rule.input
           }))

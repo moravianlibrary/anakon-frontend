@@ -526,6 +526,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
+    console.log('Filtered results: ', this.marcSearchService.filteredResults);
+
   }
 
   formatLink(link: string): string {
