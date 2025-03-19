@@ -287,6 +287,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
     const field = this.findFieldById(fieldId);
 
     if (field) {
+      field.fieldUserSelected = true;
       if (value.subfield === undefined) {
         field.fieldCode = value.item.code;
         const dataType = value.item.type;
@@ -298,7 +299,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
           '',
           '',
           '',
-          true
+          false
         ));
       }
       else {
@@ -306,7 +307,6 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
         const dataType = value.item.type;
         const subfieldCode = value.subfield.code;
         field.type = dataType;
-        field.fieldUserSelected = true;
         field.rules = [];
         field.rules.push(new MarcRule(
           this.generateRuleUniqueId(),
@@ -318,6 +318,9 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
         ));
       }
     }
+    console.log(this.marcSearchService.query);
+
+
 
   }
 
@@ -332,7 +335,12 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
       field.fieldUserSelected = true;
       rule.subfieldUserSelected = true;
       if (rule.comparison === '') {
-        rule.comparison = 'obsahuje';
+        if (rule.subfieldCode.startsWith('ind')) {
+          rule.comparison = 'je rovno';
+        }
+        else {
+          rule.comparison = 'obsahuje';
+        }
       }
     }
   }
@@ -384,7 +392,21 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
       tableFields: this.marcSearchService.tableFieldFullCodes,
       modifiedAfterSearch: false
     };
+    this.marcSearchService.searchedQuery = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      base: '_all',
+      library: 'MZK',
+      aggregations: [],
+      tableFields: this.marcSearchService.tableFieldFullCodes,
+      modifiedAfterSearch: false
+    };
     this.addGroupClicked();
+    this.marcSearchService.itemsPerPage = 50;
     this.marcSearchService.showResults = false;
     this.marcSearchService.showAggResults = false;
     this.marcSearchService.showBackToAggResults = false;
@@ -443,6 +465,21 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
   }
 
   processSelectedQuery(query: any) {
+    this.marcSearchService.searchedQuery = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      base: '_all',
+      library: 'mzk',
+      aggregations: [],
+      tableFields: [],
+      modifiedAfterSearch: false
+    };
+
+    this.marcSearchService.itemsPerPage = 50;
     this.marcSearchService.query = query;
     this.marcSearchService.showResults = false;
     this.marcSearchService.showAggResults = false;

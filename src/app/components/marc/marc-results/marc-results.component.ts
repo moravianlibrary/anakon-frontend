@@ -4,7 +4,7 @@ import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { AggregationTableData } from '../../../models/marc-aggregation-result.model';
 import { ApiService } from '../../../services/api.service';
-import { determineFieldType } from '../../../utils/marc-utils';
+import { determineFieldType, extractFieldCode } from '../../../utils/marc-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
@@ -96,7 +96,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   getFormattedFieldValue(field: string, result: any): string {
     if (field.endsWith('.ind_1') || field.endsWith('.ind_2')) {
-      return result[field] ? result[field].replace(/^_/, '') : '';
+      return result[field] ? result[field].replace(/_/g, '') : '';
     }
     return result[field] || '';
   }
@@ -143,51 +143,19 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const fieldCode = value.item.code;
     const fieldType = determineFieldType(fieldCode);
 
-    if (fieldType === 'df') {
-      this.onTableDataFieldChange(value);
-    }
-    else {
-      this.onTableControlFieldChange(value);
-    }
+    this.onTableDataFieldChange(value);
   }
+
   onTableDataFieldChange(value: any) {
     const fieldCode = value.item.code;
     const subfieldCode = value.subfield.code;
-    const dataType = 'df_';
+    const dataType = determineFieldType(fieldCode) + '_';
     const fullCode = dataType + fieldCode + '.' + subfieldCode;
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
     }
     this.prepareFilteredResults();
-  }
-
-  onTableControlFieldChange(value: any) {
-
-    const fieldCode = value.item.code;
-    const dataType = 'cf_';
-
-    let fullCode = dataType + fieldCode;
-    if (value.subfield && value.subfield.code && value.subfield.code !== '') {
-      let indexes = value.subfield.code.split('-');
-      let indexFrom = Number(indexes[0]);
-      let indexTo = Number(indexes[1]);
-
-      if (!isNaN(indexFrom) && !isNaN(indexTo) && indexFrom <= indexTo) {
-        fullCode = dataType + fieldCode + '.' + indexFrom.toString() + '-' + indexTo.toString();
-      }
-
-      else if (!isNaN(indexFrom)) {
-        fullCode = dataType + fieldCode + '.' + indexFrom.toString();
-      }
-    }
-
-    if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
-      this.marcSearchService.searchedQuery.tableFields.push(fullCode);
-      this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
-    }
-    this.prepareFilteredResults();
-
   }
 
   removeTableField(field: string) {
@@ -464,6 +432,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         if (!Array.isArray(fieldValues)) {
           fieldValues = fieldValues ? [fieldValues] : [];
         }
+
 
         if (!filteredFields[field]) {
           filteredFields[field] = fieldValues;

@@ -165,7 +165,6 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
       return;
     }
     this.selectionChange.emit({ item });
-
     if (this.changeTitle) {
       if (this.showGreyTitle) {
         this.greyTitle = item.name;
@@ -244,6 +243,8 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
+
+
     if (this.isOpen) {
       if (event.key === 'ArrowDown') {
         this.moveDown();
@@ -253,7 +254,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
         if (this.activeFieldIndex === -1 && this.searchText.length >= 3) {
           const fieldCode = this.searchText.slice(0, 3);
           const subfieldCode = this.searchText.slice(3);
-          const item = new MARCSearchField(fieldCode, '', []);
+          const item = new MARCSearchField(fieldCode.toUpperCase(), '', []);
           const subfield = new MARCSearchSubfield(subfieldCode, '');
           this.selectionChange.emit({ item, subfield });
           this.closeThisDropdown();

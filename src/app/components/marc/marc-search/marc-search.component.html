@@ -134,8 +134,17 @@
                                                             (selectionChange)="onComparisonChange($event, rule.id)"
                                                             [styleClass]="'secondary-color'" class="row-dropdown">
                                                         </app-dropdown>
+                                                        <app-dropdown
+                                                            *ngIf="(field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
+                                                            id="comparison-{{rule.id}}" [title]="rule.comparison"
+                                                            [positiveItems]="marcSearchService.indicatorComparisonValuesPositive"
+                                                            [negativeItems]="marcSearchService.indicatorComparisonValuesNegative"
+                                                            [dualColumns]="true" [changeTitle]="true"
+                                                            (selectionChange)="onComparisonChange($event, rule.id)"
+                                                            [styleClass]="'secondary-color'" class="row-dropdown">
+                                                        </app-dropdown>
                                                         <span class="text"
-                                                            *ngIf="(field.fieldUserSelected && field.type === 'cf') || (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))">je
+                                                            *ngIf="(field.fieldUserSelected && field.type === 'cf')">je
                                                             rovno </span>
 
                                                         <input
@@ -147,7 +156,7 @@
                                                             type="text" [(ngModel)]="rule.input" class="hidden">
 
                                                         <app-dropdown
-                                                            *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind')"
+                                                            *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind') && rule.comparison !== 'neexistuje' && rule.comparison !== 'existuje'"
                                                             [styleClass]="'secondary-color'" id="indicator-{{rule.id}}"
                                                             [title]="rule.input"
                                                             [items]="marcSearchService.indicatorValues"

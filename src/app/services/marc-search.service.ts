@@ -149,6 +149,16 @@ export class MarcSearchService {
     'negRegEx'
   ];
 
+  indicatorComparisonValuesPositive: string[] = [
+    'je rovno',
+    'existuje'
+  ];
+
+  indicatorComparisonValuesNegative: string[] = [
+    'není rovno',
+    'neexistuje'
+  ];
+
   librariesWithBases: { [library: string]: string[] } = {};
   libraries: string[] = [];
   bases: string[] = [];
