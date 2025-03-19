@@ -148,9 +148,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onTableDataFieldChange(value: any) {
     const fieldCode = value.item.code;
-    const subfieldCode = value.subfield.code;
+    let subfieldCode = value.subfield.code;
     const dataType = determineFieldType(fieldCode) + '_';
-    const fullCode = dataType + fieldCode + '.' + subfieldCode;
+    if (subfieldCode !== '') {
+      subfieldCode = '.' + subfieldCode;
+    }
+    const fullCode = dataType + fieldCode + subfieldCode;
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
@@ -487,7 +490,30 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         this.marcSearchService.searchedQuery.tableFields.forEach(field => {
           const [fieldMain, fieldSub] = field.split('.');
           const values = filteredFields[fieldMain] || [];
-          newRow[field] = values.map((item: any) => fieldSub ? item?.[fieldSub] || '' : item || '').join(' | ');
+
+          if (determineFieldType(extractFieldCode(fieldMain)) === 'cf') {
+            if (fieldSub !== undefined && fieldSub !== '') {
+              let [indexFrom, indexTo] = fieldSub.split('-').map(Number);
+              if (!isNaN(indexFrom)) {
+                if (!isNaN(indexTo)) {
+                  newRow[field] = values.map((item: any) => item.substring(indexFrom, indexTo + 1)).join(' | ');
+
+
+                }
+                else {
+                  newRow[field] = values.map((item: any) => item.substring(indexFrom)).join(' | ');
+
+                }
+              }
+            }
+            else {
+              newRow[field] = values.map((item: any) => item).join(' | ');
+            }
+          }
+          else {
+            newRow[field] = values.map((item: any) => fieldSub ? item?.[fieldSub] || '' : item || '').join(' | ');
+          }
+
         });
 
         if (Object.values(newRow).some(value => value !== '')) {

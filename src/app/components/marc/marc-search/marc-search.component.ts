@@ -295,7 +295,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
         field.rules = [];
         field.rules.push(new MarcRule(
           this.generateRuleUniqueId(),
-          dataType + '_' + value.item.code + '.' + '',
+          dataType + '_' + value.item.code,
           '',
           '',
           '',
