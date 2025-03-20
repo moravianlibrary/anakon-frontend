@@ -1,5 +1,5 @@
 import { EventEmitter, Injectable } from '@angular/core';
-import { MARCSearchField, MARCSearchSubfield } from '../models/marc-search.model';
+import { MARCSearchField, MARCSearchSubfield, FilteredResult } from '../models/marc-search.model';
 import { MarcRule, MARCQuery, MARCField } from '../models/marc-query.model';
 import { ApiService } from './api.service';
 import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } from 'rxjs';
@@ -25,7 +25,7 @@ export class MarcSearchService {
   resultsCount: number = 0;
   aggResultsCount: number = 0;
   isLoading = false;
-  filteredResults: any[] = [];
+  filteredResults: FilteredResult[] = [];
 
   searchAgg: boolean = false;
   controlFields: string[] = [];

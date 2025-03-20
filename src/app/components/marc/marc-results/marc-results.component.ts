@@ -6,6 +6,7 @@ import { AggregationTableData } from '../../../models/marc-aggregation-result.mo
 import { ApiService } from '../../../services/api.service';
 import { determineFieldType, extractFieldCode } from '../../../utils/marc-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { MARCProcessedData } from '../../../models/marc-search.model';
 
 @Component({
   selector: 'app-marc-results',
@@ -261,69 +262,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.onPageChanged(index).subscribe(() => { });
   }
 
-  downloadDataAsCSV(event: any) {
-    this.showSnackbar('Stahování dat...', 'info');
-
-    this.api.search(
-      this.marcSearchService.searchedQuery,
-      this.marcSearchService.sortFieldFullCode,
-      this.marcSearchService.sortOrder,
-      false,
-      event.count,
-      event.offset
-    ).subscribe({
-      next: (response) => {
-        this.showSnackbar('Zpracovávám data...', 'info');
-        const hits = response.hits.hits;
-        const tableFields = this.marcSearchService.searchedQuery.tableFields;
-
-        const csvData = hits.map((hit: any) => {
-          return tableFields.map((field: string) => {
-            if (field.includes('.')) {
-              const [objectKey, valueKey] = field.split('.');
-              const list = hit._source[objectKey];
-
-              if (Array.isArray(list)) {
-                const values = list
-                  .map((item: any) => (item[valueKey] ? item[valueKey] : ''))
-                  .filter((val: string) => val);
-                return `"${values.join(' | ')}"`;
-              }
-
-              return '""';
-            } else {
-              const value = hit._source[field];
-              return `"${value ? value.toString().replace(/"/g, '""') : ''}"`;
-            }
-          });
-        });
-
-        const csvHeader = tableFields.map(field => `"${field}"`).join(',');
-
-        const csvContent = [
-          csvHeader,
-          ...csvData.map((row: string[]) => row.join(','))
-        ].join('\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'data.csv');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        this.showSnackbar('Dokončeno!', 'success');
-      },
-      error: (error) => {
-        console.log(error);
-
-        this.showSnackbar('Chyba při stahování dat. ' + error.error.error.reason, 'error');
-      }
-    });
-
-  }
-
 
   sanitizeUrl(url: string): SafeResourceUrl {
     return this.sanitizer.bypassSecurityTrustResourceUrl(url);
@@ -423,47 +361,94 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const splitField = this.marcSearchService.splitByFullCode?.split('.')[0];
     const splitSubfield = this.marcSearchService.splitByFullCode?.split('.')[1];
 
-    this.marcSearchService.results.forEach((result, originalIndex) => {
-      let filteredFields: { [key: string]: any[] } = {};
+    const updatedTableFields = this.marcSearchService.searchedQuery.tableFields.map(field => {
+      const [fieldCode, subfield] = field.split('.');
+      return determineFieldType(extractFieldCode(fieldCode)) === 'cf' && !subfield
+        ? `${field}.fullValue`
+        : field;
+    });
 
-      // 1. Filtrace podle regexů
-      this.marcSearchService.searchedQuery.tableFields.forEach(tableField => {
-        const [field, subfield] = tableField.split('.');
-        const regexString = this.columnRegexes[tableField];
-        let fieldValues = result._source?.[field];
+    this.marcSearchService.results.forEach((result, originalIndex) => {
+      let regexedValues: MARCProcessedData = {};
+
+
+      updatedTableFields.forEach(tableFieldFullCode => {
+
+        // 1. Zpracování dat
+        const [tableField, tableSubfield] = tableFieldFullCode.split('.');
+        const tableFieldType = determineFieldType(extractFieldCode(tableField));
+
+        let fieldValues = result._source?.[tableField];
 
         if (!Array.isArray(fieldValues)) {
           fieldValues = fieldValues ? [fieldValues] : [];
         }
 
+        if (tableFieldType === 'cf') {
+          if (!regexedValues[tableField]) {
+            regexedValues[tableField] = [{}];
+          }
 
-        if (!filteredFields[field]) {
-          filteredFields[field] = fieldValues;
+          fieldValues.forEach((item: any) => {
+            const subfieldValue = this.getControlFieldValue(tableFieldFullCode, item);
+
+            Object.entries(subfieldValue).forEach(([subfield, value]) => {
+              regexedValues[tableField][0][subfield] = value;
+            });
+          });
+
+
+        } else {
+          if (!regexedValues[tableField]) {
+            regexedValues[tableField] = [];
+          }
+
+          fieldValues.forEach((item: any, index: number) => {
+            if (!regexedValues[tableField][index]) {
+              regexedValues[tableField][index] = {};
+            }
+
+            if (tableSubfield && item[tableSubfield] !== undefined) {
+              regexedValues[tableField][index][tableSubfield] = item[tableSubfield];
+            }
+          });
         }
+
+        // 2. Filtrace podle regexů
+        const regexString = this.columnRegexes[tableFieldFullCode];
 
         if (regexString) {
           const regex = this.parseRegex(regexString);
-          filteredFields[field] = filteredFields[field].filter((item: any) => {
-            const valueToFilter = subfield ? item?.[subfield] || '' : item || '';
-            return regex.test(valueToFilter);
+
+          regexedValues[tableField].forEach((item: any) => {
+            if (item[tableSubfield] !== undefined) {
+              let valueToFilter = item[tableSubfield];
+              if (!regex.test(valueToFilter)) {
+                item[tableSubfield] = '';
+              }
+            }
           });
         }
-      });
 
-      // 2. Splitování hodnot
+      });
+      console.log(regexedValues);
+
+      // 3. Splitování hodnot
       if (splitField) {
-        const splitValues = filteredFields[splitField] || [];
+        const splitValues = regexedValues[splitField] || [];
         if (splitValues.length > 0) {
           splitValues.forEach((splitItem: any) => {
             const splitRow: any = { index: originalIndex };
 
-            this.marcSearchService.searchedQuery.tableFields.forEach(field => {
-              const [fieldMain, fieldSub] = field.split('.');
-              if (fieldMain === splitField) {
-                splitRow[field] = fieldSub ? splitItem?.[fieldSub] || '' : splitItem || '';
+            updatedTableFields.forEach(tableFieldFullCode => {
+              const [tableField, tableSubfield] = tableFieldFullCode.split('.');
+              const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
+
+              if (tableField === splitField) {
+                splitRow[modifiedTableFieldFullCode] = splitItem[tableSubfield] || '';
               } else {
-                const values = filteredFields[fieldMain] || [];
-                splitRow[field] = values.map((item: any) => fieldSub ? item?.[fieldSub] || '' : item || '').join(' | ');
+                const values = regexedValues[tableField] || [];
+                splitRow[modifiedTableFieldFullCode] = values.map((item: any) => item[tableSubfield] || '').join(' | ');
               }
             });
 
@@ -471,14 +456,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
           });
         } else {
           const emptyRow: any = { index: originalIndex };
-          this.marcSearchService.searchedQuery.tableFields.forEach(tableField => {
-            const [field, subfield] = tableField.split('.');
-            if (field === splitField) {
-              emptyRow[tableField] = '';
+          updatedTableFields.forEach(tableFieldFullCode => {
+            const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
+            const [tableField, tableSubfield] = tableFieldFullCode.split('.');
+            if (tableField === splitField) {
+              emptyRow[modifiedTableFieldFullCode] = '';
             } else {
-              let values = filteredFields[field] || [];
+              let values = regexedValues[tableField] || [];
 
-              emptyRow[tableField] = values.map((item: any) => subfield ? item?.[subfield] || '' : item || '').join(' | ');
+              emptyRow[modifiedTableFieldFullCode] = values.map((item: any) => item[tableSubfield] || '').join(' | ');
             }
           });
 
@@ -487,32 +473,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       } else {
         // Bez splitování
         const newRow: any = { index: originalIndex };
-        this.marcSearchService.searchedQuery.tableFields.forEach(field => {
-          const [fieldMain, fieldSub] = field.split('.');
-          const values = filteredFields[fieldMain] || [];
+        updatedTableFields.forEach(tableFieldFullCode => {
+          const [fieldMain, fieldSub] = tableFieldFullCode.split('.');
+          const values = regexedValues[fieldMain] || [];
 
-          if (determineFieldType(extractFieldCode(fieldMain)) === 'cf') {
-            if (fieldSub !== undefined && fieldSub !== '') {
-              let [indexFrom, indexTo] = fieldSub.split('-').map(Number);
-              if (!isNaN(indexFrom)) {
-                if (!isNaN(indexTo)) {
-                  newRow[field] = values.map((item: any) => item.substring(indexFrom, indexTo + 1)).join(' | ');
-
-
-                }
-                else {
-                  newRow[field] = values.map((item: any) => item.substring(indexFrom)).join(' | ');
-
-                }
-              }
-            }
-            else {
-              newRow[field] = values.map((item: any) => item).join(' | ');
-            }
-          }
-          else {
-            newRow[field] = values.map((item: any) => fieldSub ? item?.[fieldSub] || '' : item || '').join(' | ');
-          }
+          const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
+          newRow[modifiedTableFieldFullCode] = values.map((item: any) => item[fieldSub] || '').join(' | ');
 
         });
 
@@ -524,6 +490,25 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     console.log('Filtered results: ', this.marcSearchService.filteredResults);
 
   }
+
+  private getControlFieldValue(fullFieldCode: string, value: string): { [subfieldCode: string]: string } {
+    const [field, subfield] = fullFieldCode.split('.');
+
+    if (!subfield || subfield === 'fullValue') {
+      return { 'fullValue': value };
+    }
+
+    let [indexFrom, indexTo] = subfield.split('-').map(Number);
+    if (!isNaN(indexFrom)) {
+      return !isNaN(indexTo)
+        ? { [subfield]: value.substring(indexFrom, indexTo + 1) }
+        : { [subfield]: value.substring(indexFrom) };
+    }
+
+    return { 'fullValue': value };
+  }
+
+
 
   formatLink(link: string): string {
     return link.replace(/\//g, '/\u200B');

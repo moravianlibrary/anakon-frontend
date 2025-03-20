@@ -9,10 +9,6 @@
                 Výsledky vyhledávání
             </div>
             <div *ngIf="marcSearchService.showResults" class="right">
-                <app-number-input-dropdown [id]="'marc-csv-number-download'" [title]="'Stáhnout data jako CSV'"
-                    [buttonStyleClass]="'primary-color-light'" [styleClass]="'white-color '" [alignRight]="true"
-                    (selectionChange)="downloadDataAsCSV($event)">
-                </app-number-input-dropdown>
                 <div class="btn white-color csv" (click)="downloadTableAsCSV()">
                     <span>Stáhnout tabulku jako CSV</span>
                 </div>
@@ -251,101 +247,6 @@
                     </tbody>
                 </table>
             </cdk-virtual-scroll-viewport>
-
-            <!-- <tbody>
-                <ng-container *ngFor="let result of marcSearchService.results; let i = index">
-                    <ng-container *ngIf="marcSearchService.splitByFullCode !== ''; else normalRow">
-                        <ng-container
-                            *ngFor="let splitItem of (result._source[marcSearchService.splitByFullCode.split('.')[0]] || [{}])">
-                            <tr class="table-row" (click)="openMarcModal(i, $event)" [class.even]="(i ) % 2 === 0"
-                                [class.odd]="(i) % 2 !== 0">
-                                <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
-                                    <ng-container *ngIf="field === marcSearchService.splitByFullCode">
-                                        <ng-container
-                                            *ngIf="field !== 'df_856.u' || (field === 'df_856.u' && marcSearchService.showFullUrl)">
-                                            {{ applyRegexToField(marcSearchService.splitByFullCode,
-                                            [splitItem[marcSearchService.splitByFullCode.split('.')[1]] ||
-                                            'N/A']).join(' | ') }}
-                                        </ng-container>
-                                        <ng-container *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl">
-                                            <a class="link" [href]="splitItem?.u" target="_blank" [title]="splitItem?.u"
-                                                *ngIf="splitItem.u">
-                                                [1]
-                                            </a>
-                                        </ng-container>
-                                    </ng-container>
-
-                                    <ng-container *ngIf="field !== marcSearchService.splitByFullCode">
-                                        <ng-container
-                                            *ngIf="field.startsWith(marcSearchService.splitByFullCode.split('.')[0])">
-                                            <span
-                                                *ngIf="field !== 'df_856.u' || (field === 'df_856.u' && marcSearchService.showFullUrl)"
-                                                #textElement1
-                                                [attr.data-full-text]="checkTextOverflow(textElement1)  ? applyRegexToField(field, [splitItem[field.split('.')[1]] || 'N/A']).join(' | ') : null"
-                                                [class.tooltip]="checkTextOverflow(textElement1) ">
-                                                {{ applyRegexToField(field, [splitItem[field.split('.')[1]] ||
-                                                'N/A']).join(' | ') }}
-                                            </span>
-
-                                            <ng-container
-                                                *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl">
-                                                <a class="link" [href]="splitItem?.u" target="_blank"
-                                                    [title]="splitItem?.u" *ngIf="splitItem?.u">
-                                                    [1]
-                                                </a>
-                                            </ng-container>
-                                        </ng-container>
-
-                                        <ng-container
-                                            *ngIf="!field.startsWith(marcSearchService.splitByFullCode.split('.')[0])">
-                                            <span
-                                                *ngIf="field !== 'df_856.u' || (field === 'df_856.u' && marcSearchService.showFullUrl)"
-                                                #textElement2
-                                                [attr.data-full-text]="checkTextOverflow(textElement2)  ? applyRegexToField(field, getFieldValues(result, field)).join(' | ') : null"
-                                                [class.tooltip]="checkTextOverflow(textElement2) ">
-                                                {{ applyRegexToField(field, getFieldValues(result, field)).join(' | ')
-                                                }}
-                                            </span>
-
-                                            <ng-container
-                                                *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl">
-                                                <a class="link"
-                                                    *ngFor="let link of result._source['df_856']; let j = index"
-                                                    [href]="link.u" target="_blank" [title]="link.u">
-                                                    {{ '[' + (j + 1) + ']' }}
-                                                </a>
-                                            </ng-container>
-                                        </ng-container>
-                                    </ng-container>
-                                </td>
-
-                            </tr>
-                        </ng-container>
-                    </ng-container>
-
-                    <ng-template #normalRow>
-                        <tr class="table-row" (click)="openMarcModal(i, $event)">
-                            <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
-                                <span
-                                    *ngIf="field !== 'df_856.u' || (field === 'df_856.u' && marcSearchService.showFullUrl)"
-                                    #textElement3
-                                    [attr.data-full-text]="checkTextOverflow(textElement3) ? applyRegexToField(field, getFieldValues(result, field)).join(' | ')  : null"
-                                    [class.tooltip]="checkTextOverflow(textElement3)">
-                                    {{ applyRegexToField(field, getFieldValues(result, field)).join(' | ') }}
-                                </span>
-
-                                <ng-container *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl">
-                                    <a class="link" *ngFor="let link of result._source['df_856']; let j = index"
-                                        [href]="link.u" target="_blank" [title]="link.u">
-                                        {{ '[' + (j + 1) + ']' }}
-                                    </a>
-                                    <br />
-                                </ng-container>
-                            </td>
-                        </tr>
-                    </ng-template>
-                </ng-container>
-            </tbody> -->
         </div>
         <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
             [total]="marcSearchService.resultsCount" (change)="onPageChangedClicked($event)">

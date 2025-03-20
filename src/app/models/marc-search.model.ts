@@ -24,3 +24,14 @@ export class MARCSearchSubfield {
         this.name = name;
     }
 }
+
+export class FilteredResult {
+    index: string;
+    [key: string]: string;
+}
+
+export class MARCProcessedData {
+    [fieldCode: string]: Array<{
+        [subfieldCode: string]: string;
+    }>;
+}
