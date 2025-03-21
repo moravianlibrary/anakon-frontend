@@ -71,8 +71,10 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
 
   changeView(viewswitch: 'name' | 'code') {
     if (viewswitch === 'name') {
+      LocalStorage.setBoolProperty('showCodes', false);
       this.marcSearchService.showCodes = false;
     } else {
+      LocalStorage.setBoolProperty('showCodes', true);
       this.marcSearchService.showCodes = true;
     }
   }
@@ -144,6 +146,18 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
         if (group.fields.length <= 1) {
           group.operator = undefined;
         }
+      }
+    }
+  }
+
+  removeFieldClicked(groupId: string, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+    const field = this.findFieldById(fieldId);
+    if (group && field) {
+      group.fields = group.fields.filter(field => field.id !== fieldId);
+      if (group.fields.length <= 1) {
+        group.operator = undefined;
       }
     }
   }
@@ -342,6 +356,7 @@ export class MarcSearchComponent implements OnInit, OnDestroy {
           rule.comparison = 'obsahuje';
         }
       }
+      rule.input = '';
     }
   }
 

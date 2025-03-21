@@ -293,6 +293,9 @@ input.invisible {
                                             flex-direction: column;
                                             gap: $gap-2;
                                             width: 100%;
+                                            align-items: flex-end;
+                                            justify-content: center;
+                                            height: 100%;
 
                                             .rule-row {
                                                 display: flex;

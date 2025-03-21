@@ -307,24 +307,22 @@
 
 .main-head th.first .tools {
     left: 0;
-    transform: translate(0, -50%);
-    z-index: 100;
+    transform: none;
 
 }
 
 .main-head th.last .tools {
     left: auto;
     right: 0;
-    transform: translate(0, -50%);
-    z-index: 100;
+    transform: none;
 
 }
 
 .tools {
     position: absolute;
-    top: calc(-50% - 3px);
+    bottom: 100%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
     display: none;
     align-items: center;
     justify-content: center;
@@ -345,17 +343,6 @@
         display: flex;
     }
 
-    &.first {
-        left: 0;
-        transform: translate(0, -50%);
-    }
-
-    &.last {
-        left: auto;
-        right: 0;
-        transform: translate(0, -50%);
-    }
-
     .edit-icon {
         cursor: pointer;
         font-size: 20px;
@@ -365,9 +352,6 @@
             color: #007acc;
         }
     }
-
-
-
 }
 
 .regex-edit-container {

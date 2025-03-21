@@ -169,6 +169,11 @@
                                                         close
                                                     </span>
                                                 </div>
+                                                <span *ngIf="field.rules.length === 0"
+                                                    class="material-symbols-outlined delete"
+                                                    (click)="removeFieldClicked(group.id, field.id)">
+                                                    close
+                                                </span>
                                             </div>
                                         </div>
                                     </ng-container>

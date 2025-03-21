@@ -338,21 +338,28 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.showFullUrl = show;
   }
 
-  private parseRegex(input: string): RegExp {
+  private parseRegex(input: string): RegExp | { test: (value: string) => boolean } {
     if (!input) {
       return /.*/;
     }
 
-    if (input.startsWith('*') && input.endsWith('*')) {
-      return new RegExp(input.slice(1, -1), 'i'); // `i` pro case-insensitive
-    } else if (input.startsWith('*')) {
-      return new RegExp(`${input.slice(1)}$`, 'i');
-    } else if (input.endsWith('*')) {
-      return new RegExp(`^${input.slice(0, -1)}`, 'i');
-    } else {
-      return new RegExp(`^${input}$`, 'i');
+    const isNegated = input.startsWith('!');
+    const rawInput = isNegated ? input.slice(1) : input;
+
+    const escaped = rawInput.replace(/[-[\]/{}()+?.\\^$|]/g, '\\$&');
+    const pattern = escaped.replace(/\*/g, '.*');
+
+    const regex = new RegExp(`^${pattern}$`, 'i');
+
+    if (isNegated) {
+      return {
+        test: (value: string) => !regex.test(value)
+      };
     }
+
+    return regex;
   }
+
 
 
   prepareFilteredResults(): void {
