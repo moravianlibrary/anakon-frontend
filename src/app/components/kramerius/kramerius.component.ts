@@ -29,6 +29,7 @@ export class KrameriusComponent implements OnInit {
 
   showLibrariesDialog: boolean = false;
   libraryDialogChosenLibrariesCopy: any[] = [];
+  allLibrariesSelected: boolean = true;
 
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
@@ -331,15 +332,7 @@ export class KrameriusComponent implements OnInit {
   tableNumberClicked(library: KrameriusLibrary, filterName: string, filterValue: string) {
     this.krameriusService.chosenLibrary = library;
     this.krameriusService.recordsTableAdditionalFilter = { filterName: filterName, filterValue: filterValue };
-    this.krameriusService.notifyRecordsTableChange();
-  }
-
-  get showLibraryResults(): boolean {
-    let result = false;
-    this.krameriusService.showRecordsTable$.subscribe((value) => {
-      result = value;
-    }).unsubscribe();
-    return result;
+    this.krameriusService.startSearchTableRecords();
   }
 
   isChosenLibrary(library: any) {
@@ -357,12 +350,14 @@ export class KrameriusComponent implements OnInit {
     }
   }
 
-  selectAllDialogLibrary() {
-    this.libraryDialogChosenLibrariesCopy = [...this.krameriusService.allLoadedLibraries];
-  }
-
-  unselectAllDialogLibrary() {
-    this.libraryDialogChosenLibrariesCopy = [];
+  allDialogLibraryClicked() {
+    if (this.allLibrariesSelected) {
+      this.libraryDialogChosenLibrariesCopy = [];
+      this.allLibrariesSelected = false;
+    } else {
+      this.libraryDialogChosenLibrariesCopy = [...this.krameriusService.allLoadedLibraries];
+      this.allLibrariesSelected = true;
+    }
   }
 
   showLibrariesDialogClicked() {

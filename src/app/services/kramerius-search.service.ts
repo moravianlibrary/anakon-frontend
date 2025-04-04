@@ -24,29 +24,36 @@ export class KrameriusSearchService {
   fYearFrom: string | null = null;
   fYearTo: string | null = null;
 
-  private showRecordsTableSubject = new BehaviorSubject<boolean>(false);
-  showRecordsTable$ = this.showRecordsTableSubject.asObservable();
+  showRecordsTable: boolean = false;
   chosenLibrary: any;
   recordsTableAdditionalFilter: ActiveFilter;
+  tableRecordsLoading: boolean = false;
 
   private metadataCache: { [pid: string]: { [type: string]: any } } = {};
   solrDataForTable: any[] = [];
   solrResults: any[] = [];
   solrFamilyResults: any[] = [];
 
-  page: number = 0;
+  page: number = 1;
   itemsPerPage: number = 50;
-  resultsCount: number = 50;
+  resultsCount: number = 0;
 
   currentRecordIndex: number = 0;
-  currentSolrRecord: any;
+  currentSolrRecord: any = undefined;
   currentRecordPid: string = '';
 
-  constructor(private http: HttpClient) { }
+  lastFormattedFilters: any[] = [];
 
-  notifyRecordsTableChange() {
-    this.showRecordsTableSubject.next(true);
-  }
+  recordsTableColumns: string[] = [
+    'pid',
+    'root.title',
+    'title.search',
+    'date.str',
+    'model',
+    'url'
+  ];
+
+  constructor(private http: HttpClient) { }
 
   getLibraries(): Observable<any[]> {
     return this.http.get<any[]>(this.registrURL).pipe(
@@ -278,8 +285,58 @@ export class KrameriusSearchService {
     return result;
   }
 
+  startSearchTableRecords() {
+    this.showRecordsTable = false;
+    let filters: ActiveFilter[] = [];
+
+    if (this.recordsTableAdditionalFilter.filterName !== 'Celkem') {
+      filters = [...this.activeFilters, this.recordsTableAdditionalFilter];
+    }
+    else {
+      filters = [...this.activeFilters];
+    }
+
+    this.lastFormattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
+
+    this.searchTableRecords(this.chosenLibrary.url, this.lastFormattedFilters).subscribe({
+      next: (response: any) => {
+
+        this.solrDataForTable = response.docs.map((doc: any) => {
+          const baseUrl = `https://dk.kramerius.org/${this.chosenLibrary.code}/`;
+          const url = `${baseUrl}uuid/${doc['pid']}`;
+
+          return {
+            pid: doc.pid,
+            rootTitle: doc['root.title'],
+            titleSearch: doc['title.search'],
+            dateStr: doc['date.str'],
+            model: doc.model,
+            url,
+            doc
+          };
+        });
+
+        this.solrResults = response.docs;
+        this.resultsCount = response.numFound;
+        this.tableRecordsLoading = false;
+        this.showRecordsTable = true;
+      },
+      error: () => {
+        console.error('Chyba při načítání výsledků.');
+        this.tableRecordsLoading = false;
+      }
+    });
+  }
+
+  searchTableRecordsFrom(): number {
+    return (this.page - 1) * this.itemsPerPage;
+  }
+
   searchTableRecords(libraryUrl: string, filters: string[]): Observable<any> {
-    let params = new HttpParams().set('q', '*:*').set('rows', this.itemsPerPage);
+    let params = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', this.itemsPerPage)
+      .set('start', this.searchTableRecordsFrom());
 
     filters.forEach(filter => {
       params = params.append('fq', filter);
@@ -295,8 +352,6 @@ export class KrameriusSearchService {
   }
 
   getRecordMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
-
-
     if (type !== 'potomci') {
       if (this.metadataCache[pid]?.[type]) {
         return of(this.metadataCache[pid][type]);
@@ -396,14 +451,10 @@ export class KrameriusSearchService {
     );
   }
 
-  searchFrom() {
-    return 0;
-  }
-
 
   onPageChanged(pageNumber: number) {
     this.page = pageNumber;
-    return of();
+    return this.startSearchTableRecords();
   }
 
   getResults(): any[] {
@@ -424,6 +475,7 @@ export class KrameriusSearchService {
     if (index >= 0 && index < this.solrDataForTable.length) {
       this.currentRecordIndex = index;
       this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
+      this.currentRecordPid = this.currentSolrRecord.pid;
     }
   }
 

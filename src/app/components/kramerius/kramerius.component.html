@@ -1,218 +1,216 @@
 <div class="container">
-    <div *ngIf="showLibrariesDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <div class="dialog-title">
-                    <div class="title">Knihovny</div>
+    <div class="libraries-conatiner">
+
+
+        <div *ngIf="showLibrariesDialog" class="dialog-background">
+            <div class="dialog">
+                <div class="dialog-header">
+                    <div class="dialog-title">
+                        <div class="title">Knihovny</div>
+
+                    </div>
+                    <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
+                        close
+                    </span>
+                </div>
+
+                <div class="dialog-actions">
+                    <button class="btn white-color-background" (click)="allDialogLibraryClicked()">
+                        <span class="material-symbols-outlined">
+                            {{ allLibrariesSelected ? 'check_box' : 'check_box_outline_blank' }}
+                        </span>
+                        <span>
+                            vše
+                        </span>
+                    </button>
 
                 </div>
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
+                <div class="dialog-content">
+                    <div class="dialog-line" *ngFor="let library of krameriusService.allLoadedLibraries"
+                        (click)="toggleDialogLibrary(library)">
+                        <span class="material-symbols-outlined">
+                            {{ isChosenLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
+                        </span>
+                        <img [src]="library.logo" alt="{{ library.name }} logo" />
+                        <span>{{ library.name }}</span>
+                        <span class="library-code">{{ library.code }}</span>
+                    </div>
+
+                </div>
+
+                <div class="dialog-btns">
+                    <button class="btn primary-color-light" (click)="saveLibraryDialogSelection()">
+                        Uložit
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="filters">
+            <app-filter-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterValues"
+                [activeFilters]="krameriusService.activeFilters" (selectionChange)="rootModelMenuItemClicked($event)"
+                [styleClass]="'white-color-border'" [title]="'root.model'" [filterName]="'root.model'"
+                [showDefaultIcon]="true">
+            </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterValues"
+                [activeFilters]="krameriusService.activeFilters" (selectionChange)="modelMenuItemClicked($event)"
+                [styleClass]="'white-color-border'" [title]="'model'" [filterName]="'model'" [showDefaultIcon]="true">
+            </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-licensesFacets'" [items]="licensesFacetFilterValues"
+                [activeFilters]="krameriusService.activeFilters"
+                (selectionChange)="licensesFacetMenuItemClicked($event)" [styleClass]="'white-color-border'"
+                [title]="'licenses.facet'" [filterName]="'licenses.facet'" [showDefaultIcon]="true">
+            </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-licenses'" [items]="licensesFilterValues"
+                [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesMenuItemClicked($event)"
+                [styleClass]="'white-color-border'" [title]="'licenses'" [filterName]="'licenses'"
+                [showDefaultIcon]="true">
+            </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-licenses-of-ancestors'" [items]="licensesContainsFilterValues"
+                [activeFilters]="krameriusService.activeFilters"
+                (selectionChange)="licensesOfAncestorsMenuItemClicked($event)" [styleClass]="'white-color-border'"
+                [title]="'licenses_of_ancestors'" [filterName]="'licenses_of_ancestors'" [showDefaultIcon]="true">
+            </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-licenses-contains'" [items]="licensesContainsFilterValues"
+                [activeFilters]="krameriusService.activeFilters"
+                (selectionChange)="licensesContainsMenuItemClicked($event)" [styleClass]="'white-color-border'"
+                [title]="'contains_licenses'" [filterName]="'contains_licenses'" [showDefaultIcon]="true">
+            </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-ds-img-full-mime'" [items]="dsImgFullMimeFilterValues"
+                [activeFilters]="krameriusService.activeFilters"
+                (selectionChange)="dsImgFullMimeMenuItemClicked($event)" [styleClass]="'white-color-border'"
+                [title]="'ds.img_full.mime'" [filterName]="'ds.img_full.mime'" [showDefaultIcon]="true">
+            </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-accessibility'" [items]="accessibilityFilterValues"
+                [activeFilters]="krameriusService.activeFilters"
+                (selectionChange)="accessibilityMenuItemClicked($event)" [styleClass]="'white-color-border'"
+                [title]="'accessibility'" [filterName]="'accessibility'" [showDefaultIcon]="true">
+            </app-filter-dropdown>
+
+            <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
+                (dateRangeChange)="onDateRangeChanged($event)">
+            </app-date-dropdown>
+            <div class="user-filter">
+                <input type="text" placeholder="model:page" [(ngModel)]="customFilterInput"
+                    (keyup.enter)="addCustomFilter()" />
+                <button class="btn primary-color-light" (click)="addCustomFilter()">
+                    <span class="material-symbols-outlined">
+                        add
+                    </span>
+                </button>
+            </div>
+        </div>
+        <div class="filtered-list">
+            <span *ngFor="let filter of krameriusService.activeFilters; let i = index" class="filtered-item">
+                {{ filter.filterName + ': ' + filter.filterValue}}
+                <span class="material-symbols-outlined remove"
+                    (click)="removeFilter(filter.filterName, filter.filterValue)">
                     close
                 </span>
-            </div>
-
-            <div class="dialog-actions">
-                <button class="btn white-color-background" (click)="selectAllDialogLibrary()">
-                    <span class="material-symbols-outlined">
-                        {{ 'check_box' }}
-                    </span>
-                    <span>
-                        vybrat _all
-                    </span>
-                </button>
-
-                <button class="btn white-color-background" (click)="unselectAllDialogLibrary()">
-                    <span class="material-symbols-outlined">
-                        {{ 'check_box_outline_blank' }}
-                    </span>
-                    <span>
-                        odebrat _all
-                    </span>
-                </button>
-            </div>
-            <div class="dialog-content">
-                <div class="dialog-line" *ngFor="let library of krameriusService.allLoadedLibraries"
-                    (click)="toggleDialogLibrary(library)">
-                    <span class="material-symbols-outlined">
-                        {{ isChosenLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
-                    </span>
-                    <img [src]="library.logo" alt="{{ library.name }} logo" />
-                    <span>{{ library.name }}</span>
-                    <span class="library-code">{{ library.code }}</span>
-                </div>
-
-            </div>
-
-            <div class="dialog-btns">
-                <button class="btn primary-color-light" (click)="saveLibraryDialogSelection()">
-                    Uložit
-                </button>
-            </div>
+            </span>
+            <span *ngFor="let filter of krameriusService.activeCustomFilters; let i = index" class="filtered-item">
+                {{ filter}}
+                <span class="material-symbols-outlined remove" (click)="removeCustomFilter(filter)">
+                    close
+                </span>
+            </span>
+            <span
+                *ngIf="krameriusService.activeFilters.length !== 0 || krameriusService.activeCustomFilters.length !== 0"
+                class="filtered-item remove-all" (click)="removeAllFilters()">
+                {{ "Odstanit _all"}}
+            </span>
         </div>
-    </div>
-    <div class="filters">
-        <app-filter-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="rootModelMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'root.model'" [filterName]="'root.model'"
-            [showDefaultIcon]="true">
-        </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="modelMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'model'" [filterName]="'model'" [showDefaultIcon]="true">
-        </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-licensesFacets'" [items]="licensesFacetFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesFacetMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'licenses.facet'" [filterName]="'licenses.facet'"
-            [showDefaultIcon]="true">
-        </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-licenses'" [items]="licensesFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'licenses'" [filterName]="'licenses'" [showDefaultIcon]="true">
-        </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-licenses-of-ancestors'" [items]="licensesContainsFilterValues"
-            [activeFilters]="krameriusService.activeFilters"
-            (selectionChange)="licensesOfAncestorsMenuItemClicked($event)" [styleClass]="'white-color-border'"
-            [title]="'licenses_of_ancestors'" [filterName]="'licenses_of_ancestors'" [showDefaultIcon]="true">
-        </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-licenses-contains'" [items]="licensesContainsFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesContainsMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'contains_licenses'" [filterName]="'contains_licenses'"
-            [showDefaultIcon]="true">
-        </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-ds-img-full-mime'" [items]="dsImgFullMimeFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="dsImgFullMimeMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'ds.img_full.mime'" [filterName]="'ds.img_full.mime'"
-            [showDefaultIcon]="true">
-        </app-filter-dropdown>
-        <app-filter-dropdown class="filter" [id]="'kr-accessibility'" [items]="accessibilityFilterValues"
-            [activeFilters]="krameriusService.activeFilters" (selectionChange)="accessibilityMenuItemClicked($event)"
-            [styleClass]="'white-color-border'" [title]="'accessibility'" [filterName]="'accessibility'"
-            [showDefaultIcon]="true">
-        </app-filter-dropdown>
-
-        <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
-            (dateRangeChange)="onDateRangeChanged($event)">
-        </app-date-dropdown>
-        <div class="user-filter">
-            <input type="text" placeholder="model:page" [(ngModel)]="customFilterInput"
-                (keyup.enter)="addCustomFilter()" />
-            <button class="btn primary-color-light" (click)="addCustomFilter()">
-                <span class="material-symbols-outlined">
-                    add
+        <div class="table-edit">
+            <button class="toggle btn" [class.hide-zero]="hideZeroColumns"
+                (click)="toggleHideZeroColumns(!hideZeroColumns)">
+                <span *ngIf="!hideZeroColumns" class="material-symbols-outlined">
+                    visibility
+                </span>
+                <span *ngIf="hideZeroColumns" class="material-symbols-outlined">
+                    visibility_off
+                </span>
+                <span>
+                    nulové sloupce
                 </span>
             </button>
+            <button class="btn white-color-border" (click)="showLibrariesDialogClicked()">
+                <span>vybrat knihovny</span>
+            </button>
+            <app-dropdown [id]="'kr-table-remove-column'" [title]="'odebrat sloupce'"
+                [styleClass]="'white-color-border'" [showDefaultIcon]="true"
+                [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
+                [alignRight]="true" (selectionChange)="removeColumnsClicked($event)">
+            </app-dropdown>
+            <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'white-color-border'"
+                [showDefaultIcon]="true"
+                [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
+                [alignRight]="true" (selectionChange)="addColumnsClicked($event)">
+            </app-dropdown>
         </div>
-    </div>
-    <div class="filtered-list">
-        <span *ngFor="let filter of krameriusService.activeFilters; let i = index" class="filtered-item">
-            {{ filter.filterName + ': ' + filter.filterValue}}
-            <span class="material-symbols-outlined remove"
-                (click)="removeFilter(filter.filterName, filter.filterValue)">
-                close
-            </span>
-        </span>
-        <span *ngFor="let filter of krameriusService.activeCustomFilters; let i = index" class="filtered-item">
-            {{ filter}}
-            <span class="material-symbols-outlined remove" (click)="removeCustomFilter(filter)">
-                close
-            </span>
-        </span>
-        <span *ngIf="krameriusService.activeFilters.length !== 0 || krameriusService.activeCustomFilters.length !== 0"
-            class="filtered-item remove-all" (click)="removeAllFilters()">
-            {{ "Odstanit _all"}}
-        </span>
-    </div>
-    <div class="table-edit">
-        <button class="toggle btn" [class.hide-zero]="hideZeroColumns"
-            (click)="toggleHideZeroColumns(!hideZeroColumns)">
-            <span *ngIf="!hideZeroColumns" class="material-symbols-outlined">
-                visibility
-            </span>
-            <span *ngIf="hideZeroColumns" class="material-symbols-outlined">
-                visibility_off
-            </span>
-            <span>
-                nulové sloupce
-            </span>
-        </button>
-        <button class="btn white-color-border" (click)="showLibrariesDialogClicked()">
-            <span>upravit řádky</span>
-        </button>
-        <app-dropdown [id]="'kr-table-remove-column'" [title]="'odebrat sloupce'" [styleClass]="'white-color-border'"
-            [showDefaultIcon]="true"
-            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
-            [alignRight]="true" (selectionChange)="removeColumnsClicked($event)">
-        </app-dropdown>
-        <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'white-color-border'"
-            [showDefaultIcon]="true"
-            [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
-            [alignRight]="true" (selectionChange)="addColumnsClicked($event)">
-        </app-dropdown>
-    </div>
-    <table class="library-table">
-        <thead>
-            <tr>
-                <th (click)="sortByColumn('libraryName', '')">
-                    <span>Knihovna</span>
-                    <span [class.visible]="sortColumn === 'libraryName'" class="material-symbols-outlined icon">
-                        {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
-                    </span>
-                </th>
-                <th (click)="sortByColumn('pageCount', '')" class="number-column">
-                    <span>Celkem</span>
-                    <span [class.visible]="sortColumn === 'pageCount'" class="material-symbols-outlined icon">
-                        {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
-                    </span>
-                </th>
-                <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
-                    <ng-container *ngFor="let column of filters.value">
-                        <th *ngIf="!isColumnHidden(column)" (click)="sortByColumn(column, filters.key)"
-                            class="number-column">
-                            <span class="material-symbols-outlined remove icon" (click)="removeColumnClicked(column)">
-                                close
-                            </span>
-                            <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
-                                {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
-                            </span>
-                            <span>
-                                {{ column }}
-                            </span>
-                        </th>
+        <table class="library-table">
+            <thead>
+                <tr>
+                    <th (click)="sortByColumn('libraryName', '')">
+                        <span>Knihovna</span>
+                        <span [class.visible]="sortColumn === 'libraryName'" class="material-symbols-outlined icon">
+                            {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
+                        </span>
+                    </th>
+                    <th (click)="sortByColumn('pageCount', '')" class="number-column">
+                        <span>Celkem</span>
+                        <span [class.visible]="sortColumn === 'pageCount'" class="material-symbols-outlined icon">
+                            {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
+                        </span>
+                    </th>
+                    <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
+                        <ng-container *ngFor="let column of filters.value">
+                            <th *ngIf="!isColumnHidden(column)" (click)="sortByColumn(column, filters.key)"
+                                class="number-column">
+                                <span class="material-symbols-outlined remove icon"
+                                    (click)="removeColumnClicked(column)">
+                                    close
+                                </span>
+                                <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
+                                    {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
+                                </span>
+                                <span>
+                                    {{ column }}
+                                </span>
+                            </th>
+                        </ng-container>
+
+                    </ng-container>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let library of krameriusService.chosenLibrariesData" class="table-row">
+                    <td class="row-head">
+                        <img [src]="library.logo" alt="{{ library.name }} logo" />
+                        <span>{{ library.name }}</span>
+                    </td>
+                    <td class="cell" (click)="tableNumberClicked(library, 'Celkem', '')"
+                        [class.active]="krameriusService.recordsTableAdditionalFilter && 'Celkem' === krameriusService.recordsTableAdditionalFilter.filterName && library.id === krameriusService.chosenLibrary.id">
+                        <app-loader *ngIf="library.loading" class="loader"></app-loader>
+                        <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
+                    </td>
+                    <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
+                        <ng-container *ngFor="let column of filters.value">
+                            <td *ngIf="!isColumnHidden(column)" class="cell"
+                                [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.id === krameriusService.chosenLibrary.id"
+                                (click)="tableNumberClicked(library, filters.key, column)">
+                                <div class="monospace" *ngIf="!library.loading">
+                                    {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}
+                                </div>
+                            </td>
+                        </ng-container>
+
                     </ng-container>
 
-                </ng-container>
-            </tr>
-        </thead>
+                </tr>
+            </tbody>
+        </table>
 
-        <tbody>
-            <tr *ngFor="let library of krameriusService.chosenLibrariesData" class="table-row">
-                <td class="row-head">
-                    <img [src]="library.logo" alt="{{ library.name }} logo" />
-                    <span>{{ library.name }}</span>
-                </td>
-                <td class="cell" (click)="tableNumberClicked(library, 'Celkem', '')"
-                    [class.active]="krameriusService.recordsTableAdditionalFilter && 'Celkem' === krameriusService.recordsTableAdditionalFilter.filterName && library.url === krameriusService.chosenLibrary.url">
-                    <app-loader *ngIf="library.loading" class="loader"></app-loader>
-                    <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
-                </td>
-                <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
-                    <ng-container *ngFor="let column of filters.value">
-                        <td *ngIf="!isColumnHidden(column)" class="cell"
-                            [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.url === krameriusService.chosenLibrary.url"
-                            (click)="tableNumberClicked(library, filters.key, column)">
-                            <div class="monospace" *ngIf="!library.loading">
-                                {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}
-                            </div>
-                        </td>
-                    </ng-container>
-
-                </ng-container>
-
-            </tr>
-        </tbody>
-    </table>
-
-
-    <app-kramerius-results *ngIf="showLibraryResults"></app-kramerius-results>
+    </div>
+    <app-kramerius-results *ngIf="krameriusService.showRecordsTable"></app-kramerius-results>
 
 </div>
