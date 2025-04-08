@@ -85,6 +85,11 @@
                 (selectionChange)="accessibilityMenuItemClicked($event)" [styleClass]="'white-color-border'"
                 [title]="'accessibility'" [filterName]="'accessibility'" [showDefaultIcon]="true">
             </app-filter-dropdown>
+            <app-filter-dropdown class="filter" [id]="'kr-page-type'" [items]="pageTypeFilterValues"
+                [activeFilters]="krameriusService.activeFilters" (selectionChange)="pageTypeMenuItemClicked($event)"
+                [styleClass]="'white-color-border'" [title]="'page.type'" [filterName]="'page.type'"
+                [showDefaultIcon]="true">
+            </app-filter-dropdown>
 
             <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
                 (dateRangeChange)="onDateRangeChanged($event)">
@@ -92,7 +97,7 @@
             <div class="user-filter">
                 <input type="text" placeholder="model:page" [(ngModel)]="customFilterInput"
                     (keyup.enter)="addCustomFilter()" />
-                <button class="btn primary-color-light" (click)="addCustomFilter()">
+                <button class="btn secondary-color" (click)="addCustomFilter()">
                     <span class="material-symbols-outlined">
                         add
                     </span>
@@ -116,7 +121,7 @@
             <span
                 *ngIf="krameriusService.activeFilters.length !== 0 || krameriusService.activeCustomFilters.length !== 0"
                 class="filtered-item remove-all" (click)="removeAllFilters()">
-                {{ "Odstanit _all"}}
+                {{ "Odstanit vše"}}
             </span>
         </div>
         <div class="table-edit">
@@ -135,16 +140,12 @@
             <button class="btn white-color-border" (click)="showLibrariesDialogClicked()">
                 <span>vybrat knihovny</span>
             </button>
-            <app-dropdown [id]="'kr-table-remove-column'" [title]="'odebrat sloupce'"
+            <app-radio-dropdown [id]="'kr-table-add-column'" [title]="'upravit sloupce'"
                 [styleClass]="'white-color-border'" [showDefaultIcon]="true"
-                [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
-                [alignRight]="true" (selectionChange)="removeColumnsClicked($event)">
-            </app-dropdown>
-            <app-dropdown [id]="'kr-table-add-column'" [title]="'přidat sloupce'" [styleClass]="'white-color-border'"
-                [showDefaultIcon]="true"
-                [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility']"
-                [alignRight]="true" (selectionChange)="addColumnsClicked($event)">
-            </app-dropdown>
+                [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility', 'page.type']"
+                [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
+                (selectionChange)="changeColumnsClicked($event)">
+            </app-radio-dropdown>
         </div>
         <table class="library-table">
             <thead>
@@ -161,22 +162,20 @@
                             {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
                         </span>
                     </th>
-                    <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
-                        <ng-container *ngFor="let column of filters.value">
-                            <th *ngIf="!isColumnHidden(column)" (click)="sortByColumn(column, filters.key)"
-                                class="number-column">
-                                <span class="material-symbols-outlined remove icon"
-                                    (click)="removeColumnClicked(column)">
-                                    close
-                                </span>
-                                <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
-                                    {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
-                                </span>
-                                <span>
-                                    {{ column }}
-                                </span>
-                            </th>
-                        </ng-container>
+                    <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
+                        <th *ngIf="!isColumnHidden(column)"
+                            (click)="sortByColumn(column, krameriusService.additionalColumnsFilterName)"
+                            class="number-column">
+                            <span class="material-symbols-outlined remove icon" (click)="removeColumnClicked(column)">
+                                close
+                            </span>
+                            <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
+                                {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
+                            </span>
+                            <span>
+                                {{ column }}
+                            </span>
+                        </th>
 
                     </ng-container>
                 </tr>
@@ -193,16 +192,15 @@
                         <app-loader *ngIf="library.loading" class="loader"></app-loader>
                         <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
                     </td>
-                    <ng-container *ngFor="let filters of krameriusService.additionalColumns | keyvalue">
-                        <ng-container *ngFor="let column of filters.value">
-                            <td *ngIf="!isColumnHidden(column)" class="cell"
-                                [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.id === krameriusService.chosenLibrary.id"
-                                (click)="tableNumberClicked(library, filters.key, column)">
-                                <div class="monospace" *ngIf="!library.loading">
-                                    {{ (library.aggregations?.[filters.key]?.[column] || 0) | formatNumber}}
-                                </div>
-                            </td>
-                        </ng-container>
+                    <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
+                        <td *ngIf="!isColumnHidden(column)" class="cell"
+                            [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.id === krameriusService.chosenLibrary.id"
+                            (click)="tableNumberClicked(library, krameriusService.additionalColumnsFilterName, column)">
+                            <div class="monospace" *ngIf="!library.loading">
+                                {{ (library.aggregations?.[krameriusService.additionalColumnsFilterName]?.[column] || 0)
+                                | formatNumber}}
+                            </div>
+                        </td>
 
                     </ng-container>
 

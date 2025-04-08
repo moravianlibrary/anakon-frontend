@@ -17,7 +17,10 @@ export class KrameriusSearchService {
   private allLibrariesDataLoadedSubject = new Subject<void>();
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
 
-  additionalColumns: { [key: string]: string[] } = {};
+  additionalColumnsFilterName: string = '';
+  additionalColumns: string[] = [];
+  additionalColumn: string = '';
+  additionalColumnsValueList: string[] = [];
   activeFilters: ActiveFilter[] = [];
   activeCustomFilters: string[] = [];
 
@@ -69,10 +72,17 @@ export class KrameriusSearchService {
   updateLibrariesDataSearch(): void {
     this.chosenLibrariesData.forEach(library => {
       library.loading = true;
-      this.searchLibraryData(library.url, this.additionalColumns).subscribe((result) => {
+      this.searchLibraryData(library.url, this.additionalColumnsFilterName, this.additionalColumns).subscribe((result) => {
         library.pageCount = result.totalCount;
         library.aggregations = result.aggregations;
         library.loading = false;
+
+        const newKeys = Object.keys(result.aggregations[this.additionalColumnsFilterName] || {});
+        newKeys.forEach(key => {
+          if (!this.additionalColumnsValueList.includes(key)) {
+            this.additionalColumnsValueList.push(key);
+          }
+        });
 
         this.checkIfAllLibrariesDataLoaded();
       });
@@ -138,39 +148,14 @@ export class KrameriusSearchService {
     this.updateLibrariesDataSearch();
   }
 
-  addColumns(filterName: string, filterValues: string[]): void {
-    if (!this.additionalColumns) {
-      this.additionalColumns = {};
+  addColumns(filterName: string): void {
+    if (filterName !== this.additionalColumnsFilterName) {
+      this.additionalColumnsFilterName = filterName;
+      this.additionalColumnsValueList = [];
     }
-
-    if (this.additionalColumns[filterName]) {
-      filterValues.forEach(value => {
-        if (!this.additionalColumns[filterName].includes(value)) {
-          this.additionalColumns[filterName].push(value);
-        }
-      });
-    } else {
-      this.additionalColumns[filterName] = [...filterValues];
-    }
-
     this.updateLibrariesDataSearch();
   }
 
-  removeColumns(filterName: string, filterValues: string[]): void {
-    if (!this.additionalColumns || !this.additionalColumns[filterName]) {
-      return;
-    }
-
-    this.additionalColumns[filterName] = this.additionalColumns[filterName].filter(
-      value => !filterValues.includes(value)
-    );
-
-    if (this.additionalColumns[filterName].length === 0) {
-      delete this.additionalColumns[filterName];
-    }
-
-    this.updateLibrariesDataSearch();
-  }
 
   getFilters(url: string): Observable<any> {
     const params = new HttpParams()
@@ -185,7 +170,8 @@ export class KrameriusSearchService {
       .append('facet.field', 'contains_licenses')
       .append('facet.field', 'licenses_of_ancestors')
       .append('facet.field', 'ds.img_full.mime')
-      .append('facet.field', 'accessibility');
+      .append('facet.field', 'accessibility')
+      .append('facet.field', 'page.type');
 
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
       map((response) => {
@@ -198,12 +184,13 @@ export class KrameriusSearchService {
           licensesContains: this.parseFacet(facetFields['contains_licenses']),
           licensesOfAncestor: this.parseFacet(facetFields['licenses_of_ancestors']),
           dsImgFullMime: this.parseFacet(facetFields['ds.img_full.mime']),
-          accessibility: this.parseFacet(facetFields['accessibility'])
+          accessibility: this.parseFacet(facetFields['accessibility']),
+          pageType: this.parseFacet(facetFields['page.type'])
         };
       }),
       catchError(() => {
         console.error(`Chyba při načítání filtrů z ${url}`);
-        return of({ rootModel: [], model: [], licensesFacet: [], licenses: [], licensesContains: [], licensesOfAncestor: [], dsImgFullMime: [], accessibility: [] });
+        return of({ rootModel: [], model: [], licensesFacet: [], licenses: [], licensesContains: [], licensesOfAncestor: [], dsImgFullMime: [], accessibility: [], pageType: [] });
       })
     );
   }
@@ -223,9 +210,14 @@ export class KrameriusSearchService {
 
   searchLibraryData(
     url: string,
-    additionalColumns: { [key: string]: string[] }
+    additionalColumnsFilterName: string,
+    additionalColumns: string[]
   ): Observable<{ totalCount: number, aggregations: { [key: string]: { [value: string]: number } } }> {
-    const fqFilters = this.activeFilters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
+
+    const fqFilters = this.activeFilters
+      .filter(filter => filter.filterName !== 'year')
+      .map(filter => `${filter.filterName}:${filter.filterValue}`)
+      .concat(this.activeCustomFilters);
 
     if (this.fYearFrom !== null || this.fYearTo !== null) {
       const yearFilterParts = [];
@@ -244,10 +236,10 @@ export class KrameriusSearchService {
       .set('facet', 'true')
       .set('facet.mincount', '1');
 
-    Object.keys(additionalColumns).forEach(key => {
-      params = params.append('facet.field', key);
-    });
+    if (additionalColumnsFilterName !== '') {
+      params = params.append('facet.field', additionalColumnsFilterName);
 
+    }
     fqFilters.forEach(filter => {
       params = params.append('fq', filter);
     });
@@ -258,10 +250,10 @@ export class KrameriusSearchService {
         const aggregations: { [key: string]: { [value: string]: number } } = {};
         const facetFields = response.facet_counts?.facet_fields || {};
 
-        Object.keys(additionalColumns).forEach(key => {
-          const facetData = facetFields[key] || [];
-          aggregations[key] = this.parseFacetWithCounts(facetData);
-        });
+
+        const facetData = facetFields[this.additionalColumnsFilterName] || [];
+        aggregations[this.additionalColumnsFilterName] = this.parseFacetWithCounts(facetData);
+
 
         return { totalCount, aggregations };
       }),

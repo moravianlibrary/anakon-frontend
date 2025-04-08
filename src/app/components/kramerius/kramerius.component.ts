@@ -20,6 +20,7 @@ export class KrameriusComponent implements OnInit {
   licensesContainsFilterValues: string[] = [];
   dsImgFullMimeFilterValues: string[] = [];
   accessibilityFilterValues: string[] = [];
+  pageTypeFilterValues: string[] = [];
 
   customFilterInput: string = '';
 
@@ -86,6 +87,7 @@ export class KrameriusComponent implements OnInit {
     const licensesContains = filters['licensesContains'] || [];
     const dsImgFullMime = filters['dsImgFullMime'] || [];
     const accessibility = filters['accessibility'] || [];
+    const pageType = filters['pageType'] || [];
 
     this.rootModelFilterValues = Array.from(new Set([...this.rootModelFilterValues, ...rootModels]));
     this.modelFilterValues = Array.from(new Set([...this.modelFilterValues, ...models]));
@@ -95,6 +97,7 @@ export class KrameriusComponent implements OnInit {
     this.licensesContainsFilterValues = Array.from(new Set([...this.licensesContainsFilterValues, ...licensesContains]));
     this.dsImgFullMimeFilterValues = Array.from(new Set([...this.dsImgFullMimeFilterValues, ...dsImgFullMime]));
     this.accessibilityFilterValues = Array.from(new Set([...this.accessibilityFilterValues, ...accessibility]));
+    this.pageTypeFilterValues = Array.from(new Set([...this.pageTypeFilterValues, ...pageType]));
 
   }
 
@@ -130,96 +133,19 @@ export class KrameriusComponent implements OnInit {
     this.krameriusService.toggleFilter('accessibility', filter);
   }
 
+  pageTypeMenuItemClicked(filter: string) {
+    this.krameriusService.toggleFilter('page.type', filter);
+  }
+
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
     this.krameriusService.dateRangeChanged(event, 'year');
   }
 
-  removeColumnsClicked(filterName: string): void {
-    let filterValues: string[] = [];
-    switch (filterName) {
-      case 'root.model':
-        filterValues = this.rootModelFilterValues;
-        break;
-      case 'model':
-        filterValues = this.modelFilterValues;
-        break;
-      case 'licenses.facet':
-        filterName = 'licenses.facet';
-        filterValues = this.licensesFacetFilterValues;
-        break;
-      case 'licenses':
-        filterName = 'licenses';
-        filterValues = this.licensesFilterValues;
-        break;
-      case 'licenses_of_ancestors':
-        filterName = 'licenses_of_ancestors';
-        filterValues = this.licensesOfAncestorsFilterValues;
-        break;
-      case 'contains_licenses':
-        filterName = 'contains_licenses';
-        filterValues = this.licensesContainsFilterValues;
-        break;
-      case 'globální licence':
-        filterName = 'licenses.facet';
-        filterValues = ['dnnto', 'onsite', 'public'];
-        break;
-      case 'ds.img_full.mime':
-        filterName = 'ds.img_full.mime';
-        filterValues = this.dsImgFullMimeFilterValues;
-        break;
-      case 'accessibility':
-        filterName = 'accessibility';
-        filterValues = this.accessibilityFilterValues;
-        break;
-      default:
-        console.error(`Unknown filter name: ${filterName}`);
-        return;
+  changeColumnsClicked(filterName: string): void {
+    if (filterName === this.krameriusService.additionalColumnsFilterName) {
+      filterName = '';
     }
-    this.krameriusService.removeColumns(filterName, filterValues);
-  }
-
-  addColumnsClicked(filterName: string): void {
-    let filterValues: string[] = [];
-    switch (filterName) {
-      case 'root.model':
-        filterValues = this.rootModelFilterValues;
-        break;
-      case 'model':
-        filterValues = this.modelFilterValues;
-        break;
-      case 'licenses.facet':
-        filterName = 'licenses.facet';
-        filterValues = this.licensesFacetFilterValues;
-        break;
-      case 'licenses':
-        filterName = 'licenses';
-        filterValues = this.licensesFilterValues;
-        break;
-      case 'licenses_of_ancestors':
-        filterName = 'licenses_of_ancestors';
-        filterValues = this.licensesOfAncestorsFilterValues;
-        break;
-      case 'contains_licenses':
-        filterName = 'contains_licenses';
-        filterValues = this.licensesContainsFilterValues;
-        break;
-      case 'globální licence':
-        filterName = 'licenses.facet';
-        filterValues = ['dnnto', 'onsite', 'public'];
-        break;
-      case 'ds.img_full.mime':
-        filterName = 'ds.img_full.mime';
-        filterValues = this.dsImgFullMimeFilterValues;
-        break;
-      case 'accessibility':
-        filterName = 'accessibility';
-        filterValues = this.accessibilityFilterValues;
-        break;
-      default:
-        console.error(`Unknown filter name: ${filterName}`);
-        return;
-    }
-    this.krameriusService.addColumns(filterName, filterValues);
+    this.krameriusService.addColumns(filterName);
   }
 
   addCustomFilter(): void {
@@ -245,13 +171,11 @@ export class KrameriusComponent implements OnInit {
   }
 
   removeColumnClicked(column: string): void {
-    Object.keys(this.krameriusService.additionalColumns).forEach((key) => {
-      const index = this.krameriusService.additionalColumns[key].indexOf(column);
+    const index = this.krameriusService.additionalColumns.indexOf(column);
 
-      if (index > -1) {
-        this.krameriusService.additionalColumns[key].splice(index, 1);
-      }
-    });
+    if (index > -1) {
+      this.krameriusService.additionalColumns.splice(index, 1);
+    }
   }
 
   sortByColumn(column: string, columnKey: string): void {
@@ -275,17 +199,14 @@ export class KrameriusComponent implements OnInit {
 
     else {
       const columnsToHide: string[] = [];
-      const additionalColumnsKeys = Object.keys(this.krameriusService.additionalColumns);
 
-      additionalColumnsKeys.forEach((key) => {
-        this.krameriusService.additionalColumns[key].forEach((column) => {
-          const isAllZero = this.krameriusService.chosenLibrariesData.every(
-            (library) => (library.aggregations?.[key]?.[column] || 0) === 0
-          );
-          if (isAllZero) {
-            columnsToHide.push(column);
-          }
-        });
+      this.krameriusService.additionalColumns.forEach((column) => {
+        const isAllZero = this.krameriusService.chosenLibrariesData.every(
+          (library) => (library.aggregations?.[this.krameriusService.additionalColumnsFilterName]?.[column] || 0) === 0
+        );
+        if (isAllZero) {
+          columnsToHide.push(column);
+        }
       });
 
       this.hiddenColumns = columnsToHide;
