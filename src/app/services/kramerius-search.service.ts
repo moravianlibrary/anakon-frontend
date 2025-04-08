@@ -354,8 +354,21 @@ export class KrameriusSearchService {
       }
 
       if (type === 'image') {
-        return of(`${baseUrl}/search/api/client/v7.0/items/${pid}/image`);
+        const imageUrl = `${baseUrl}/search/api/client/v7.0/items/${pid}/image`;
+
+        return this.http.get(imageUrl, { responseType: 'blob' }).pipe(
+          map(blob => {
+            const objectUrl = URL.createObjectURL(blob);
+            this.saveRecordMetadata(pid, type, objectUrl);
+            return objectUrl;
+          }),
+          catchError((error) => {
+            this.saveRecordMetadata(pid, type, null);
+            return throwError(() => error);
+          })
+        );
       }
+
     }
 
     const urlMap: any = {

@@ -137,6 +137,17 @@ export class KrameriusResultComponent {
     });
   }
 
+  private finishViewState(pid: string) {
+    if (
+      !this.viewedResultsPidsAndStates ||
+      this.viewedResultsPidsAndStates.length === 0 ||
+      this.viewedResultsPidsAndStates[this.viewedResultsPidsAndStates.length - 1].pid !== pid
+    ) {
+      this.viewedResultsPidsAndStates.push(KrameriusViewState.create(pid, this.currentView));
+    }
+  }
+
+
   navigateRecord(direction: 'previous' | 'next'): void {
     const currentIndex = this.krameriusSearchService.currentRecordIndex;
     if (direction === 'previous' && currentIndex > 0) {
