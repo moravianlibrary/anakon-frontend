@@ -31,6 +31,7 @@ export class KrameriusSearchService {
   chosenLibrary: any;
   recordsTableAdditionalFilter: ActiveFilter;
   tableRecordsLoading: boolean = false;
+  tableRecordsAndToolsLoading: boolean = false;
 
   private metadataCache: { [pid: string]: { [type: string]: any } } = {};
   solrDataForTable: any[] = [];
@@ -279,6 +280,8 @@ export class KrameriusSearchService {
 
   startSearchTableRecords() {
     this.showRecordsTable = false;
+    this.tableRecordsAndToolsLoading = true;
+
     let filters: ActiveFilter[] = [];
 
     if (this.recordsTableAdditionalFilter.filterName !== 'Celkem') {
@@ -311,6 +314,7 @@ export class KrameriusSearchService {
         this.solrResults = response.docs;
         this.resultsCount = response.numFound;
         this.tableRecordsLoading = false;
+        this.tableRecordsAndToolsLoading = false;
         this.showRecordsTable = true;
       },
       error: () => {
@@ -330,7 +334,24 @@ export class KrameriusSearchService {
       .set('rows', this.itemsPerPage)
       .set('start', this.searchTableRecordsFrom());
 
-    filters.forEach(filter => {
+    const fqFilters = this.activeFilters
+      .filter(filter => filter.filterName !== 'year')
+      .map(filter => `${filter.filterName}:${filter.filterValue}`)
+      .concat(this.activeCustomFilters);
+
+    if (this.fYearFrom !== null || this.fYearTo !== null) {
+      const yearFilterParts = [];
+      if (this.fYearFrom !== null) {
+        yearFilterParts.push(`date_range_end.year:[${this.fYearFrom} TO *]`);
+      }
+      if (this.fYearTo !== null) {
+        yearFilterParts.push(`date_range_start.year:[* TO ${this.fYearTo}]`);
+      }
+      fqFilters.push(`(${yearFilterParts.join(' AND ')})`);
+    }
+
+
+    fqFilters.forEach(filter => {
       params = params.append('fq', filter);
     });
 

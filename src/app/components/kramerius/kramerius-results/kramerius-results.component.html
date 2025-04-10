@@ -1,7 +1,7 @@
 <div class="results-container">
 
 
-    <div class="table-actions" *ngIf="krameriusService.showRecordsTable ">
+    <div class="table-actions" *ngIf="krameriusService.showRecordsTable">
         <div class="row first">
             <div class="library-name">
                 <img [src]="krameriusService.chosenLibrary.logo" alt="{{ krameriusService.chosenLibrary.name }} logo" />
@@ -40,11 +40,12 @@
         </div>
     </div>
 
-    <app-loader *ngIf="loading" class="loader"></app-loader>
+    <app-loader *ngIf="krameriusService.tableRecordsLoading || krameriusService.tableRecordsAndToolsLoading"
+        class="loader"></app-loader>
 
-    <div class="table-wrapper">
+    <div class="table-wrapper" *ngIf="!krameriusService.tableRecordsLoading && krameriusService.showRecordsTable">
 
-        <table class="results-table" *ngIf="!loading">
+        <table class="results-table">
             <thead>
                 <tr>
                     <th>pid</th>
@@ -77,8 +78,9 @@
 
 
 
-    <app-paginator [page]="krameriusService.page" [batch]="krameriusService.itemsPerPage"
-        [total]="krameriusService.resultsCount" (change)="onPageChangedClicked($event)">
+    <app-paginator *ngIf="!krameriusService.tableRecordsLoading" [page]="krameriusService.page"
+        [batch]="krameriusService.itemsPerPage" [total]="krameriusService.resultsCount"
+        (change)="onPageChangedClicked($event)">
     </app-paginator>
 
     <app-kramerius-result #krameriusResultComponent (changePageClicked)="onPageChange($event)"

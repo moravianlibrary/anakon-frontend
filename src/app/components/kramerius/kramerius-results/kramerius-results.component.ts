@@ -17,8 +17,6 @@ export class KrameriusResultsComponent implements OnInit {
   additionalFilter!: ActiveFilter;
   activeFilters: ActiveFilter[] = [];
 
-  loading: boolean = false;
-
   modalOpen = false;
 
   itemsPerPageList = [
@@ -37,53 +35,11 @@ export class KrameriusResultsComponent implements OnInit {
     this.chosenLibraryUrl = this.krameriusService.chosenLibrary.url;
     this.additionalFilter = this.krameriusService.recordsTableAdditionalFilter;
     this.activeFilters = this.krameriusService.activeFilters;
-    this.loadResults();
+
   }
 
   onPageChangedClicked(index: number) {
     this.krameriusService.onPageChanged(index);
-  }
-
-  loadResults(): void {
-
-    this.loading = true;
-    let filters: ActiveFilter[] = [];
-
-    if (this.additionalFilter.filterName !== 'Celkem') {
-      filters = [...this.activeFilters, this.additionalFilter];
-    }
-    else {
-      filters = [...this.activeFilters];
-    }
-
-    let formattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.krameriusService.activeCustomFilters);
-
-    this.krameriusService.searchTableRecords(this.chosenLibraryUrl, formattedFilters).subscribe({
-      next: (response: any) => {
-        this.krameriusService.solrDataForTable = response.docs.map((doc: any) => {
-          const baseUrl = `https://dk.kramerius.org/${this.krameriusService.chosenLibrary.code}/`;
-          const url = `${baseUrl}uuid/${doc['pid']}`;
-
-          return {
-            pid: doc.pid,
-            rootTitle: doc['root.title'],
-            titleSearch: doc['title.search'],
-            dateStr: doc['date.str'],
-            model: doc.model,
-            url,
-            doc
-          };
-        });
-
-        this.krameriusService.solrResults = response.docs;
-
-        this.loading = false;
-      },
-      error: () => {
-        console.error('Chyba při načítání výsledků.');
-        this.loading = false;
-      }
-    });
   }
 
   openKrameriusModal(index: number, event: any): void {
@@ -109,7 +65,7 @@ export class KrameriusResultsComponent implements OnInit {
   changeItemsPerPageClicked(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
     this.krameriusService.itemsPerPage = count;
-    this.loading = true;
+    this.krameriusService.tableRecordsLoading = true;
     let filters: ActiveFilter[] = [];
 
     if (this.additionalFilter.filterName !== 'Celkem') {
@@ -140,11 +96,11 @@ export class KrameriusResultsComponent implements OnInit {
 
         this.krameriusService.solrResults = response.docs;
 
-        this.loading = false;
+        this.krameriusService.tableRecordsLoading = false;
       },
       error: () => {
         console.error('Chyba při načítání výsledků.');
-        this.loading = false;
+        this.krameriusService.tableRecordsLoading = false;
       }
     });
   }
