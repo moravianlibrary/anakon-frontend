@@ -507,6 +507,44 @@ export class MarcSearchService {
   }
 
 
+  // private processAggregation(
+  //   aggregationData: any,
+  //   aggKeys: string[],
+  //   depth = 0,
+  //   parentKeyValues: { [key: string]: string } = {}
+  // ): AggregationTableData[] {
+  //   const rows: AggregationTableData[] = [];
+  //   const currentKey = aggKeys[depth];
+
+  //   if (!aggregationData) return rows;
+
+  //   // Dynamicky najdeme správnou úroveň
+  //   let aggSource = aggregationData;
+  //   let nestedKey = currentKey.split('.')[0] + '_nested';
+
+  //   if (aggSource[nestedKey]) {
+  //     aggSource = aggSource[nestedKey]; // Pokud existuje, posuneme se do něj
+  //   }
+
+  //   if (aggSource[currentKey]?.buckets) {
+  //     aggSource[currentKey].buckets.forEach((bucket: any) => {
+  //       const currentKeyValues = { ...parentKeyValues, [currentKey]: bucket.key };
+
+  //       if (depth < aggKeys.length - 1) {
+  //         // Rekurzivní volání pro další úroveň
+  //         rows.push(...this.processAggregation(bucket, aggKeys, depth + 1, currentKeyValues));
+  //       } else {
+  //         // Poslední úroveň → přidáme do tabulky
+  //         rows.push({
+  //           keyValuePairs: currentKeyValues,
+  //           count: bucket.doc_count
+  //         });
+  //       }
+  //     });
+  //   }
+
+  //   return rows;
+  // }
   private processAggregation(
     aggregationData: any,
     aggKeys: string[],
@@ -514,37 +552,56 @@ export class MarcSearchService {
     parentKeyValues: { [key: string]: string } = {}
   ): AggregationTableData[] {
     const rows: AggregationTableData[] = [];
+
+    if (!aggregationData || depth >= aggKeys.length) return rows;
+
     const currentKey = aggKeys[depth];
+    const nestedKey = currentKey.split('.')[0] + '_nested';
+    const reverseKey = 'to_root';
 
-    if (!aggregationData) return rows;
+    const tryPaths = [
+      [nestedKey, currentKey],
+      [reverseKey, nestedKey, currentKey],
+      [currentKey]
+    ];
 
-    // Dynamicky najdeme správnou úroveň
-    let aggSource = aggregationData;
-    let nestedKey = currentKey.split('.')[0] + '_nested';
+    let currentAgg: any = null;
 
-    if (aggSource[nestedKey]) {
-      aggSource = aggSource[nestedKey]; // Pokud existuje, posuneme se do něj
-    }
-
-    if (aggSource[currentKey]?.buckets) {
-      aggSource[currentKey].buckets.forEach((bucket: any) => {
-        const currentKeyValues = { ...parentKeyValues, [currentKey]: bucket.key };
-
-        if (depth < aggKeys.length - 1) {
-          // Rekurzivní volání pro další úroveň
-          rows.push(...this.processAggregation(bucket, aggKeys, depth + 1, currentKeyValues));
+    for (const path of tryPaths) {
+      let tmp = aggregationData;
+      for (const part of path) {
+        if (tmp?.[part]) {
+          tmp = tmp[part];
         } else {
-          // Poslední úroveň → přidáme do tabulky
-          rows.push({
-            keyValuePairs: currentKeyValues,
-            count: bucket.doc_count
-          });
+          tmp = null;
+          break;
         }
-      });
+      }
+      if (tmp?.buckets) {
+        currentAgg = tmp;
+        break;
+      }
     }
+
+    if (!currentAgg?.buckets) return rows;
+
+    currentAgg.buckets.forEach((bucket: any) => {
+      const currentKeyValues = { ...parentKeyValues, [currentKey]: bucket.key };
+
+      if (depth < aggKeys.length - 1) {
+        rows.push(...this.processAggregation(bucket, aggKeys, depth + 1, currentKeyValues));
+      } else {
+        rows.push({
+          keyValuePairs: currentKeyValues,
+          count: bucket.doc_count
+        });
+      }
+    });
 
     return rows;
   }
+
+
 
 
   sortTableFields(tableFields: string[]): string[] {
