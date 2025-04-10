@@ -107,9 +107,20 @@ export class KrameriusResultsComponent implements OnInit {
 
   private escapeCSV(value: any): string {
     const str = String(value ?? '');
-    return `"${str.replace(/"/g, '""')}"`; // zdvojit " → "" a celé obalit do ""
+    return `"${str.replace(/"/g, '""')}"`;
   }
 
+  onSortClick(sortingColumn: string) {
+    console.log('clicked');
+
+    if (this.krameriusService.recordsTableSortingColumn === sortingColumn) {
+      this.krameriusService.sortOrder = this.krameriusService.sortOrder === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.krameriusService.recordsTableSortingColumn = sortingColumn;
+      this.krameriusService.sortOrder = 'desc';
+    }
+    this.krameriusService.startSearchTableRecords();
+  }
 
 
   downloadTableAsCSV() {

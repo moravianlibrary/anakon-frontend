@@ -48,12 +48,49 @@
         <table class="results-table">
             <thead>
                 <tr>
-                    <th>pid</th>
-                    <th>root.title</th>
-                    <th>title.search</th>
-                    <th>date.str</th>
-                    <th>model</th>
-                    <th>url</th>
+                    <th class="sortable" (click)="onSortClick('pid')">
+                        <span>pid</span>
+                        <span class="material-symbols-outlined icon"
+                            [class.visible]="krameriusService.recordsTableSortingColumn === 'pid'">
+                            {{ krameriusService.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
+                            }}
+                        </span>
+                    </th>
+                    <th class="sortable" (click)="onSortClick('root.title')">
+                        <span>root.title</span>
+                        <span class="material-symbols-outlined icon"
+                            [class.visible]="krameriusService.recordsTableSortingColumn === 'root.title'">
+                            {{ krameriusService.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
+                            }}
+                        </span>
+                    </th>
+                    <th class="sortable" (click)="onSortClick('title.search')">
+                        <span>title.search</span>
+                        <span class="material-symbols-outlined icon"
+                            [class.visible]="krameriusService.recordsTableSortingColumn === 'title.search'">
+                            {{ krameriusService.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
+                            }}
+                        </span>
+                    </th>
+                    <th class="sortable" (click)="onSortClick('date.str')">
+                        <span>date.str</span>
+                        <span class="material-symbols-outlined icon"
+                            [class.visible]="krameriusService.recordsTableSortingColumn === 'date.str'">
+                            {{ krameriusService.sortOrder === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'
+                            }}
+                        </span>
+                    </th>
+                    <th class="sortable" (click)="onSortClick('model')">
+                        <span>model</span>
+                        <span class="material-symbols-outlined icon"
+                            [class.visible]="krameriusService.recordsTableSortingColumn === 'model'">
+                            {{ krameriusService.sortOrder === 'asc' ? ' arrow_drop_up' : ' arrow_drop_down'
+                            }}
+                        </span>
+                    </th>
+                    <th>
+                        <span>url</span>
+                    </th>
                 </tr>
             </thead>
         </table>

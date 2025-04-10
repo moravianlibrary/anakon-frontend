@@ -30,6 +30,8 @@ export class KrameriusSearchService {
   showRecordsTable: boolean = false;
   chosenLibrary: any;
   recordsTableAdditionalFilter: ActiveFilter;
+  recordsTableSortingColumn: string = '';
+  sortOrder: 'asc' | 'desc' | undefined;
   tableRecordsLoading: boolean = false;
   tableRecordsAndToolsLoading: boolean = false;
 
@@ -279,6 +281,8 @@ export class KrameriusSearchService {
   }
 
   startSearchTableRecords() {
+    console.log('search');
+
     this.showRecordsTable = false;
     this.tableRecordsAndToolsLoading = true;
 
@@ -354,6 +358,11 @@ export class KrameriusSearchService {
     fqFilters.forEach(filter => {
       params = params.append('fq', filter);
     });
+
+    if (this.recordsTableSortingColumn && this.sortOrder) {
+      const sortString = `${this.recordsTableSortingColumn} ${this.sortOrder}`;
+      params = params.set('sort', sortString);
+    }
 
     return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
       map(response => response.response),

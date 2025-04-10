@@ -165,7 +165,7 @@
             position: sticky;
             top: 0;
             z-index: 1;
-            cursor: pointer;
+
             transition: background-color 0.2s;
             vertical-align: middle;
 
@@ -187,11 +187,15 @@
                 float: left;
             }
 
-            &:hover {
-                background-color: $primary-color-300;
+            &.sortable {
+                cursor: pointer;
 
-                .remove {
-                    visibility: visible;
+                &:hover {
+                    background-color: $primary-color-300;
+
+                    .remove {
+                        visibility: visible;
+                    }
                 }
             }
 
