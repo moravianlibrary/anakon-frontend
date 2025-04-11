@@ -23,19 +23,20 @@
         <div class="row">
             <div class="counts">
                 <div *ngIf="krameriusService.showRecordsTable" class="results-count">
-                    <span>{{ (krameriusService.resultsCount === 0? 0 :
-                        (krameriusService.searchTableRecordsFrom() + 1)) + " - " +
+                    <span class="monospace">{{ ((krameriusService.resultsCount === 0? 0 :
+                        (krameriusService.searchTableRecordsFrom() + 1)) | formatNumber) + " - " +
                         (krameriusService.resultsCount < (krameriusService.searchTableRecordsFrom() +
-                            krameriusService.itemsPerPage)? krameriusService.resultsCount :
-                            (krameriusService.searchTableRecordsFrom() + krameriusService.itemsPerPage)) + " / " +
-                            krameriusService.resultsCount}}</span>
+                            krameriusService.itemsPerPage)? (krameriusService.resultsCount | formatNumber) :
+                            (krameriusService.searchTableRecordsFrom() + krameriusService.itemsPerPage) | formatNumber)
+                            + " / " + (krameriusService.resultsCount | formatNumber)}}</span>
                 </div>
             </div>
 
             <div *ngIf="krameriusService.showRecordsTable " class="set-results-count">
                 <app-dropdown [id]="'set-results-count'" [styleClass]="'secondary-color'"
                     [title]="krameriusService.itemsPerPage.toString()" [items]="itemsPerPageList"
-                    (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"></app-dropdown>
+                    (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"
+                    [formatNumbers]="true" [alignRight]="true"></app-dropdown>
             </div>
         </div>
     </div>
@@ -115,8 +116,8 @@
 
 
 
-    <app-paginator *ngIf="!krameriusService.tableRecordsLoading" [page]="krameriusService.page"
-        [batch]="krameriusService.itemsPerPage" [total]="krameriusService.resultsCount"
+    <app-paginator *ngIf="!krameriusService.tableRecordsLoading && krameriusService.showRecordsTable"
+        [page]="krameriusService.page" [batch]="krameriusService.itemsPerPage" [total]="krameriusService.resultsCount"
         (change)="onPageChangedClicked($event)">
     </app-paginator>
 

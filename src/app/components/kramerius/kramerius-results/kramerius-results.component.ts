@@ -9,13 +9,10 @@ import { KrameriusResultComponent } from '../kramerius-result/kramerius-result.c
   templateUrl: './kramerius-results.component.html',
   styleUrls: ['./kramerius-results.component.scss']
 })
-export class KrameriusResultsComponent implements OnInit {
+export class KrameriusResultsComponent {
 
   @ViewChild('krameriusResultComponent', { static: false }) krameriusResultComponent: KrameriusResultComponent;
 
-  chosenLibraryUrl!: string;
-  additionalFilter!: ActiveFilter;
-  activeFilters: ActiveFilter[] = [];
 
   modalOpen = false;
 
@@ -30,13 +27,6 @@ export class KrameriusResultsComponent implements OnInit {
   ];
 
   constructor(public krameriusService: KrameriusSearchService) { }
-
-  ngOnInit(): void {
-    this.chosenLibraryUrl = this.krameriusService.chosenLibrary.url;
-    this.additionalFilter = this.krameriusService.recordsTableAdditionalFilter;
-    this.activeFilters = this.krameriusService.activeFilters;
-
-  }
 
   onPageChangedClicked(index: number) {
     this.krameriusService.onPageChanged(index);
@@ -68,16 +58,22 @@ export class KrameriusResultsComponent implements OnInit {
     this.krameriusService.tableRecordsLoading = true;
     let filters: ActiveFilter[] = [];
 
-    if (this.additionalFilter.filterName !== 'Celkem') {
-      filters = [...this.activeFilters, this.additionalFilter];
+    console.log(this.krameriusService.recordsTableAdditionalFilter);
+
+    if (this.krameriusService.recordsTableAdditionalFilter !== undefined && this.krameriusService.recordsTableAdditionalFilter.filterName !== 'Celkem') {
+      filters = [...this.krameriusService.activeFilters, this.krameriusService.recordsTableAdditionalFilter];
     }
     else {
-      filters = [...this.activeFilters];
+      filters = [...this.krameriusService.activeFilters];
+      console.log(filters);
+      console.log(this.krameriusService.activeFilters);
     }
+
+
 
     let formattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.krameriusService.activeCustomFilters);
 
-    this.krameriusService.searchTableRecords(this.chosenLibraryUrl, formattedFilters).subscribe({
+    this.krameriusService.searchTableRecords(this.krameriusService.chosenLibrary.url, formattedFilters).subscribe({
       next: (response: any) => {
         this.krameriusService.solrDataForTable = response.docs.map((doc: any) => {
           const baseUrl = `https://dk.kramerius.org/${this.krameriusService.chosenLibrary.code}/`;

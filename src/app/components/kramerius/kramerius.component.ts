@@ -253,6 +253,7 @@ export class KrameriusComponent implements OnInit {
   tableNumberClicked(library: KrameriusLibrary, filterName: string, filterValue: string) {
     this.krameriusService.chosenLibrary = library;
     this.krameriusService.recordsTableAdditionalFilter = { filterName: filterName, filterValue: filterValue };
+    this.krameriusService.page = 1;
     this.krameriusService.startSearchTableRecords();
   }
 

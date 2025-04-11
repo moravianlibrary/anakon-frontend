@@ -37,6 +37,10 @@
                 right: 0;
             }
 
+            &.text-right {
+                text-align: end;
+            }
+
             &.dual {
                 display: flex;
                 flex-direction: row;

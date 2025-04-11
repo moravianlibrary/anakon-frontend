@@ -247,6 +247,7 @@ export class KrameriusSearchService {
       params = params.append('fq', filter);
     });
 
+
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
       map(response => {
         const totalCount = response.response.numFound || 0;
@@ -281,7 +282,6 @@ export class KrameriusSearchService {
   }
 
   startSearchTableRecords() {
-    console.log('search');
 
     this.showRecordsTable = false;
     this.tableRecordsAndToolsLoading = true;
@@ -295,7 +295,10 @@ export class KrameriusSearchService {
       filters = [...this.activeFilters];
     }
 
-    this.lastFormattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
+
+    this.lastFormattedFilters = filters
+      .filter(filter => filter.filterName !== 'year')
+      .map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
 
     this.searchTableRecords(this.chosenLibrary.url, this.lastFormattedFilters).subscribe({
       next: (response: any) => {
@@ -338,11 +341,6 @@ export class KrameriusSearchService {
       .set('rows', this.itemsPerPage)
       .set('start', this.searchTableRecordsFrom());
 
-    const fqFilters = this.activeFilters
-      .filter(filter => filter.filterName !== 'year')
-      .map(filter => `${filter.filterName}:${filter.filterValue}`)
-      .concat(this.activeCustomFilters);
-
     if (this.fYearFrom !== null || this.fYearTo !== null) {
       const yearFilterParts = [];
       if (this.fYearFrom !== null) {
@@ -351,11 +349,11 @@ export class KrameriusSearchService {
       if (this.fYearTo !== null) {
         yearFilterParts.push(`date_range_start.year:[* TO ${this.fYearTo}]`);
       }
-      fqFilters.push(`(${yearFilterParts.join(' AND ')})`);
+      filters.push(`(${yearFilterParts.join(' AND ')})`);
     }
 
 
-    fqFilters.forEach(filter => {
+    filters.forEach(filter => {
       params = params.append('fq', filter);
     });
 

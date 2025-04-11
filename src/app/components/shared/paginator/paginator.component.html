@@ -11,13 +11,13 @@
 
         <li class="page-number" *ngFor="let i of pagesList()" [ngClass]="{'active': i === page}"
             (click)="changePage(i)">
-            {{ i }}
+            {{ i | formatNumber }}
         </li>
 
         <span *ngIf="this.lastPageListed < this.getNumberOfPages() - 1">...</span>
         <li *ngIf="this.lastPageListed < this.getNumberOfPages()" class="page-number"
             (click)="changePage(this.getNumberOfPages())">
-            {{ this.getNumberOfPages() }}
+            {{ this.getNumberOfPages() | formatNumber }}
         </li>
     </ul>
     <button type="button" (click)="nextPage()" [disabled]="hasNextPage()">

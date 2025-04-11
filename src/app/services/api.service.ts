@@ -183,6 +183,7 @@ export class ApiService {
     //     }
     //   });
     // }
+    // reverse nested
     if (searchAgg) {
       let lastAgg = aggregations;
       let lastNestedPath = '';
