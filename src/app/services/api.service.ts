@@ -132,58 +132,6 @@ export class ApiService {
 
     const aggregations: any = {};
 
-    // if (searchAgg) {
-    //   let lastAgg = aggregations;
-    //   let lastNestedPath = '';
-
-    //   MARCQuery.aggregations.forEach((aggregation: MarcRule, index: number) => {
-    //     const elasticField = `${aggregation.fullCode}.keyword`;
-    //     const nestedPath = `df_${extractFieldCode(aggregation.fullCode)}`;
-
-    //     const currentAgg = {
-    //       terms: {
-    //         field: elasticField
-    //       }
-    //     };
-
-    //     if (index === 0) {
-    //       const firstAgg = {
-    //         terms: {
-    //           field: elasticField,
-    //           size: limit
-    //         }
-    //       };
-    //       // První úroveň agregace musí být nested
-    //       lastAgg[nestedPath + "_nested"] = {
-    //         nested: { path: nestedPath },
-    //         aggs: {
-    //           [aggregation.fullCode]: firstAgg
-    //         },
-    //       };
-    //       lastAgg = lastAgg[nestedPath + "_nested"].aggs[aggregation.fullCode];
-    //       lastNestedPath = nestedPath;
-    //     } else {
-    //       if (nestedPath === lastNestedPath) {
-    //         // Pokud je to stejné nested pole, přidáme pouze terms
-    //         lastAgg.aggs = lastAgg.aggs || {};
-    //         lastAgg.aggs[aggregation.fullCode] = currentAgg;
-    //         lastAgg = lastAgg.aggs[aggregation.fullCode];
-    //       } else {
-    //         // Pokud je to jiné nested pole, vytvoříme nový nested blok
-    //         lastAgg.aggs = lastAgg.aggs || {};
-    //         lastAgg.aggs[nestedPath + "_nested"] = {
-    //           nested: { path: nestedPath },
-    //           aggs: {
-    //             [aggregation.fullCode]: currentAgg
-    //           }
-    //         };
-    //         lastAgg = lastAgg.aggs[nestedPath + "_nested"].aggs[aggregation.fullCode];
-    //         lastNestedPath = nestedPath;
-    //       }
-    //     }
-    //   });
-    // }
-    // reverse nested
     if (searchAgg) {
       let lastAgg = aggregations;
       let lastNestedPath = '';
@@ -193,9 +141,10 @@ export class ApiService {
         const elasticField = `${aggregation.fullCode}.keyword`;
         const nestedPath = `df_${fieldCode}`;
 
-        const currentAgg = {
+        const baseAgg = {
           terms: {
-            field: elasticField
+            field: elasticField,
+            size: limit
           }
         };
 
@@ -203,23 +152,14 @@ export class ApiService {
           lastAgg[nestedPath + '_nested'] = {
             nested: { path: nestedPath },
             aggs: {
-              [aggregation.fullCode]: {
-                terms: {
-                  field: elasticField,
-                  size: limit
-                }
-              }
+              [aggregation.fullCode]: baseAgg
             }
           };
           lastAgg = lastAgg[nestedPath + '_nested'].aggs[aggregation.fullCode];
           lastNestedPath = nestedPath;
         } else {
-          if (nestedPath === lastNestedPath) {
-            lastAgg.aggs = lastAgg.aggs || {};
-            lastAgg.aggs[aggregation.fullCode] = currentAgg;
-            lastAgg = lastAgg.aggs[aggregation.fullCode];
-          } else {
-            // Vlozit reverse_nested mezi nested pole
+          // pokud měníme nested pole, přidáme reverse_nested
+          if (nestedPath !== lastNestedPath) {
             lastAgg.aggs = lastAgg.aggs || {};
             lastAgg.aggs['to_root'] = {
               reverse_nested: {},
@@ -227,17 +167,32 @@ export class ApiService {
                 [nestedPath + '_nested']: {
                   nested: { path: nestedPath },
                   aggs: {
-                    [aggregation.fullCode]: currentAgg
+                    [aggregation.fullCode]: baseAgg
                   }
                 }
               }
             };
             lastAgg = lastAgg.aggs['to_root'].aggs[nestedPath + '_nested'].aggs[aggregation.fullCode];
             lastNestedPath = nestedPath;
+          } else {
+            lastAgg.aggs = lastAgg.aggs || {};
+            lastAgg.aggs[aggregation.fullCode] = baseAgg;
+            lastAgg = lastAgg.aggs[aggregation.fullCode];
           }
+        }
+
+        // Pokud jsme na poslední agregaci – přidáme reverse_nested pro získání počtu záznamů
+        const isLast = index === MARCQuery.aggregations.length - 1;
+        if (isLast) {
+          lastAgg.aggs = {
+            to_root: {
+              reverse_nested: {}
+            }
+          };
         }
       });
     }
+
 
     const size = searchAgg ? 0 : limit;
 

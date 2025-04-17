@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
@@ -7,6 +7,7 @@ import { ApiService } from '../../../services/api.service';
 import { determineFieldType, extractFieldCode } from '../../../utils/marc-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MARCProcessedData } from '../../../models/marc-search.model';
+import { DropdownService } from '../../../services/dropdown.service';
 
 @Component({
   selector: 'app-marc-results',
@@ -15,6 +16,7 @@ import { MARCProcessedData } from '../../../models/marc-search.model';
 })
 export class MarcResultsComponent implements AfterViewChecked, OnInit {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
+  @ViewChild('dialogInput') inputElement!: ElementRef;
 
   columnCutStates: { [key: string]: boolean } = {};
 
@@ -39,12 +41,17 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   snackbarMessage = '';
   snackbarStatus: 'info' | 'success' | 'error' = 'info';
 
+  showSaveQueryDialog = false;
+  queryName: string = '';
+  isQuerySaved = false;
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
     private cdRef: ChangeDetectorRef,
     private api: ApiService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    public dropdownService: DropdownService
 
   ) { }
 
@@ -59,6 +66,19 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         this.prepareFilteredResults();
       }
     })
+  }
+
+  openSaveQueryDialog() {
+    this.showSaveQueryDialog = true;
+
+    setTimeout(() => {
+      this.inputElement.nativeElement.focus();
+    }, 0);
+  }
+
+  closeQueryDialog() {
+    this.queryName = '';
+    this.showSaveQueryDialog = false;
   }
 
   moveFieldLeft(index: number): void {
@@ -178,10 +198,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     if (this.marcSearchService.showBackToAggResults) {
       this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
     }
-    this.marcSearchService.search(false).subscribe(() => {
-      ;
-
-    });
+    else {
+      this.marcSearchService.search(false).subscribe(() => { });
+    }
   }
 
 
@@ -438,7 +457,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
 
       });
-      console.log(regexedValues);
 
       // 3. Splitování hodnot
       if (splitField) {
@@ -494,7 +512,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
-    console.log('Filtered results: ', this.marcSearchService.filteredResults);
+    // console.log('Filtered results: ', this.marcSearchService.filteredResults);
 
   }
 
@@ -531,7 +549,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.columnRegexes[field] = this.writingRegex;
     this.editingField = null;
     this.prepareFilteredResults();
-    console.log(`Regex pro ${field} byl potvrzen: ${this.writingRegex}`);
   }
 
   cancelRegexChange(): void {
@@ -539,6 +556,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.editingField = null;
     this.prepareFilteredResults();
 
+  }
+
+  backToSearch() {
+    this.marcSearchService.visibleView = 'search';
   }
 
   getDisplayedRowCount(): number {
@@ -559,6 +580,72 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     });
 
     return rowCount;
+  }
+
+  saveQuery() {
+    let queryName = this.queryName.trim();
+    if (queryName === '') {
+      alert('Prosím, zadejte název dotazu.');
+      return;
+    }
+    let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
+
+    deepCopyQuery.aggregations = deepCopyQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
+    const queryCopy = {
+      name: this.queryName,
+      query: {
+        ...deepCopyQuery
+      }
+    };
+
+    this.api.saveQuery(queryName, JSON.stringify(queryCopy)).subscribe({
+      next: (response: any) => {
+        if (response && response.id) {
+          this.isQuerySaved = true;
+          this.marcSearchService.getSavedQueries().subscribe();
+          setTimeout(() => {
+            this.isQuerySaved = false;
+            this.showSaveQueryDialog = false;
+          }, 2000);
+        } else {
+          console.error("Nesprávná odpověď od serveru", response);
+          alert("Nastala chyba při ukládání dotazu.");
+        }
+      },
+      error: (err) => {
+        if (err.status === 400) {
+          console.error("Nesprávná vstupní data:", err);
+          alert("Nastala chyba: Nesprávná vstupní data.");
+        } else if (err.status === 403) {
+          console.error("Neplatné nebo chybějící pověření:", err);
+          alert("Nemáš oprávnění k této operaci.");
+        } else if (err.status === 500) {
+          console.error("Interní chyba serveru:", err);
+          alert("Došlo k chybě na serveru. Zkus to prosím znovu později.");
+        } else {
+          console.error("Neočekávaná chyba:", err);
+          alert("Nastala neočekávaná chyba.");
+        }
+      }
+    });
+  }
+
+
+
+
+
+  @HostListener('click', ['$event']) handleClick(event: MouseEvent) {
+    const clickedElement = event.target as HTMLElement;
+    if (clickedElement.classList.contains('dialog-background')) {
+      this.closeQueryDialog();
+    }
+  }
+
+  @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
+    this.dropdownService.isAnyDropdownOpen()
+    if (this.showSaveQueryDialog) {
+      this.saveQuery()
+    }
   }
 
 }

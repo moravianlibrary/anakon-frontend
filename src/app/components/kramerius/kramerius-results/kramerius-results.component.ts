@@ -58,15 +58,15 @@ export class KrameriusResultsComponent {
     this.krameriusService.tableRecordsLoading = true;
     let filters: ActiveFilter[] = [];
 
-    console.log(this.krameriusService.recordsTableAdditionalFilter);
+    // console.log(this.krameriusService.recordsTableAdditionalFilter);
 
     if (this.krameriusService.recordsTableAdditionalFilter !== undefined && this.krameriusService.recordsTableAdditionalFilter.filterName !== 'Celkem') {
       filters = [...this.krameriusService.activeFilters, this.krameriusService.recordsTableAdditionalFilter];
     }
     else {
       filters = [...this.krameriusService.activeFilters];
-      console.log(filters);
-      console.log(this.krameriusService.activeFilters);
+      // console.log(filters);
+      // console.log(this.krameriusService.activeFilters);
     }
 
 
@@ -107,7 +107,6 @@ export class KrameriusResultsComponent {
   }
 
   onSortClick(sortingColumn: string) {
-    console.log('clicked');
 
     if (this.krameriusService.recordsTableSortingColumn === sortingColumn) {
       this.krameriusService.sortOrder = this.krameriusService.sortOrder === 'asc' ? 'desc' : 'asc';

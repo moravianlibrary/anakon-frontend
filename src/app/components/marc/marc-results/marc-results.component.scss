@@ -1,16 +1,90 @@
 @import './../../../../variables';
 
+.dialog-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .dialog {
+        background-color: white;
+        box-shadow: 0px 0px 30px rgba(0, 0, 0, 0.4);
+        position: relative;
+        border-radius: $border-radius;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: $gap-3;
+        justify-content: space-between;
+        min-width: 300px;
+
+        .title {
+            text-align: center;
+
+            &.margin-0 {
+                margin: 0;
+            }
+        }
+
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            gap: $gap-1;
+            font-size: $font-size-200;
+            margin-bottom: $gap-3;
+
+            input {
+                width: 280px;
+            }
+
+
+        }
+
+        .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            .material-symbols-outlined {
+                color: $primary-color-800;
+                font-size: $font-size-800;
+                height: $font-size-800;
+                width: $font-size-800;
+                font-variation-settings:
+                    'FILL' 1,
+                    'wght' 700,
+                    'GRAD' 0,
+                    'opsz' 40
+            }
+        }
+
+        .action-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: $gap-2;
+
+        }
+
+    }
+}
+
 .results {
-    padding: $gap-1 $gap-1 $gap-6 $gap-1;
     height: 100%;
     display: flex;
     flex-direction: column;
+    background-color: $background-color-50;
+    height: calc(100vh - $header-height);
+
 
     .table-actions {
         display: flex;
         flex-direction: column;
-        margin-bottom: $gap-2;
-        border: 2px solid $primary-color-200;
+        height: 150px;
 
         .row {
             display: flex;
@@ -19,19 +93,65 @@
             padding: $gap-2;
             gap: $gap-1;
 
-            &.first {
-                background-color: $primary-color-200;
-            }
+            .breadcrumbs {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: $gap-1;
 
-            .title {
-                font-size: $font-size-400;
+                .breadcrumb {
+                    font-size: $font-size-200;
+                    color: $text-color-850;
+
+                    &.clickable {
+                        text-decoration: underline;
+                        cursor: pointer;
+
+                        &:hover {
+                            color: $text-color-900;
+                        }
+                    }
+                }
             }
 
             .right {
                 margin-left: auto;
                 display: flex;
                 flex-direction: row;
-                gap: $gap;
+                align-items: center;
+                gap: $gap-3;
+
+                .switch-view {
+                    display: flex;
+                    flex-direction: row;
+
+                    button {
+                        border: none;
+                        cursor: pointer;
+                        background: none;
+                        font-size: $font-size-200;
+                        color: $text-color-850;
+
+                        &:hover {
+                            color: $text-color-900;
+                        }
+
+                        &.active {
+                            color: $text-color-900;
+                            font-weight: 600;
+                        }
+                    }
+
+                    .switch-btn-left {
+                        padding-right: $gap-1;
+                    }
+
+                    .switch-btn-right {
+                        padding-left: $gap-1;
+                    }
+
+
+                }
             }
 
             .back-to-agg-btn {
@@ -128,163 +248,170 @@
         }
     }
 
-    .table-wrapper {
-        .scroll-container {
-            height: 500px;
-            overflow: auto;
-        }
+    .tables-container {
+        background-color: $background-color-0;
 
-        .results-table {
-            width: 100%;
-            border-collapse: collapse;
+        .table-wrapper {
 
-            thead,
-            tbody {
-                display: table;
-                width: 100%;
-                table-layout: fixed;
+            .scroll-container {
+                height: calc(100vh - $header-height - 150px - 40px - 55px);
+                overflow: auto;
             }
 
-            th {
-                background-color: $primary-color-200;
-                position: sticky;
-                top: 0;
-                z-index: 1;
-                cursor: pointer;
-                transition: background-color 0.2s;
+            .results-table {
+                width: 100%;
+                border-collapse: collapse;
 
-                .main-header {
-                    gap: $gap;
+                thead,
+                tbody {
+                    display: table;
+                    width: 100%;
+                    table-layout: fixed;
+                }
 
-                    .action-icon {
-                        color: $text-color-900;
-                        font-size: $font-size-400;
-                        width: $font-size-400;
-                        height: $font-size-400;
+                th {
+                    background-color: $primary-color-200;
+                    position: sticky;
+                    top: 0;
+                    z-index: 1;
+                    cursor: pointer;
+                    transition: background-color 0.2s;
+
+                    .main-header {
+                        gap: $gap;
+
+                        .action-icon {
+                            color: $text-color-900;
+                            font-size: $font-size-400;
+                            width: $font-size-400;
+                            height: $font-size-400;
+                        }
                     }
-                }
-
-
-                .material-symbols-outlined {
-                    vertical-align: middle;
-                }
-
-                &.sort {
-                    background-color: $primary-color-300;
-                }
-
-                &:hover {
-                    background-color: $primary-color-300;
-
-                    .remove {
-                        visibility: visible;
-                    }
-                }
-
-                &.download {
-                    min-width: max-content;
-                    width: 34px;
-
 
 
                     .material-symbols-outlined {
-                        font-size: 20px;
-                        width: 20px;
-                        height: 20px;
-                        font-variation-settings:
-                            'FILL' 1,
-                            'wght' 300,
-                            'GRAD' 0,
-                            'opsz' 20
+                        vertical-align: middle;
                     }
-                }
-            }
 
-            th,
-            td {
-                padding: $gap-1;
-                text-align: left;
-            }
+                    &.sort {
+                        background-color: $primary-color-300;
+                    }
 
-            .table-row {
-                border-bottom: 1px solid $background-color-100;
-                cursor: pointer;
+                    &:hover {
+                        background-color: $primary-color-300;
 
-                &.even {
-                    background-color: $background-color-50;
-                }
+                        .remove {
+                            visibility: visible;
+                        }
+                    }
 
-                &:hover {
-                    background-color: $primary-color-0;
-                }
-
-                &.active {
-                    background-color: $primary-color-0;
-                }
+                    &.download {
+                        min-width: max-content;
+                        width: 34px;
 
 
 
-            }
-
-            td {
-                max-width: 200px;
-                position: relative;
-
-
-                &.highlight {
-                    font-weight: bold;
-                }
-
-                span {
-                    display: block;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                    overflow: hidden;
-
-                    &.tooltip:hover::after {
-                        content: attr(data-full-text);
-                        position: absolute;
-                        top: calc(100% + 4px);
-                        left: 50%;
-                        transform: translateX(-50%);
-                        z-index: 1000;
-                        background-color: $background-color-25;
-                        color: $text-color-900;
-                        padding: $gap-1;
-                        border: 1px solid $background-color-100;
-                        border-radius: 4px;
-                        white-space: pre-wrap;
-                        word-wrap: break-word;
-                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                        width: 100%;
-                        max-width: 100%;
-                        visibility: visible;
-                        opacity: 1;
-                        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+                        .material-symbols-outlined {
+                            font-size: 20px;
+                            width: 20px;
+                            height: 20px;
+                            font-variation-settings:
+                                'FILL' 1,
+                                'wght' 300,
+                                'GRAD' 0,
+                                'opsz' 20
+                        }
                     }
                 }
 
-                .link-container {
-                    display: block;
-                    margin-bottom: $gap-1;
+                th,
+                td {
+                    padding: $gap-1;
+                    text-align: left;
                 }
 
-                .link {
-                    word-break: break-word;
+                .table-row {
+                    border-bottom: 1px solid $background-color-100;
+                    cursor: pointer;
+
+                    &.even {
+                        background-color: $background-color-50;
+                    }
+
+                    &:hover {
+                        background-color: $primary-color-0;
+                    }
+
+                    &.active {
+                        background-color: $primary-color-0;
+                    }
+
+
+
                 }
 
+                td {
+                    max-width: 200px;
+                    position: relative;
 
+
+                    &.highlight {
+                        font-weight: bold;
+                    }
+
+                    span {
+                        display: block;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                        overflow: hidden;
+
+                        &.tooltip:hover::after {
+                            content: attr(data-full-text);
+                            position: absolute;
+                            top: calc(100% + 4px);
+                            left: 50%;
+                            transform: translateX(-50%);
+                            z-index: 1000;
+                            background-color: $background-color-25;
+                            color: $text-color-900;
+                            padding: $gap-1;
+                            border: 1px solid $background-color-100;
+                            border-radius: 4px;
+                            white-space: pre-wrap;
+                            word-wrap: break-word;
+                            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                            width: 100%;
+                            max-width: 100%;
+                            visibility: visible;
+                            opacity: 1;
+                            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+                        }
+                    }
+
+                    .link-container {
+                        display: block;
+                        margin-bottom: $gap-1;
+                    }
+
+                    .link {
+                        word-break: break-word;
+                    }
+
+
+                }
+
+                pre {
+                    background-color: $background-color-100;
+                    padding: $gap-1;
+                    overflow-x: auto;
+                }
             }
 
-            pre {
-                background-color: $background-color-100;
-                padding: $gap-1;
-                overflow-x: auto;
-            }
+
         }
-
-
     }
+
+
 
 
 }

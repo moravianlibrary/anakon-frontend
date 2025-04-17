@@ -1,6 +1,6 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { MARCSearchField, MARCSearchSubfield, FilteredResult } from '../models/marc-search.model';
-import { MarcRule, MARCQuery, MARCField } from '../models/marc-query.model';
+import { MarcRule, MARCQuery, MARCField, MARCGroup } from '../models/marc-query.model';
 import { ApiService } from './api.service';
 import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { MARCTranslateService } from './marc-translate.service';
@@ -18,6 +18,7 @@ export class MarcSearchService {
   showBackToAggResults = false;
   private showResultsSubject = new BehaviorSubject<boolean>(false);
   showResults$ = this.showResultsSubject.asObservable();
+  visibleView: 'search' | 'results' = 'search';
 
   showCodes: boolean = false;
 
@@ -49,6 +50,10 @@ export class MarcSearchService {
 
   splitByFullCode: string = '';
   showFullUrl: boolean = false;
+
+  private idRuleCounter = 0;
+  private idGroupCounter = 0;
+  private idFieldCounter = 0;
 
   private savedQueriesSubject = new BehaviorSubject<MARCQuery[]>([]);
   public savedQueries$: Observable<MARCQuery[]> = this.savedQueriesSubject.asObservable();
@@ -104,7 +109,7 @@ export class MarcSearchService {
     "7",
     "8",
     "9"
-  ]
+  ];
 
   quantifierValues: string[] = [
     'Alespoň jedno',
@@ -199,6 +204,106 @@ export class MarcSearchService {
 
   get savedQueries(): MARCQuery[] {
     return this.savedQueriesSubject.value;
+  }
+
+  processSelectedQuery(query: any) {
+    this.searchedQuery = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      base: '_all',
+      library: 'mzk',
+      aggregations: [],
+      tableFields: [],
+      modifiedAfterSearch: false
+    };
+
+    this.itemsPerPage = 50;
+    this.query = query;
+    this.showResults = false;
+    this.showAggResults = false;
+    this.showBackToAggResults = false;
+    this.aggResults = [];
+    this.results = [];
+
+    const maxGroupId = Math.max(
+      ...query.groups.map((group: MARCGroup) => Number(group.id.split('-').pop()) || 0),
+      0
+    );
+
+    const maxFieldId = Math.max(
+      ...query.groups.flatMap((group: MARCGroup) => group.fields.map((field: MARCField) => Number(field.id.split('-').pop()) || 0)),
+      0
+    );
+
+    const maxRuleId = Math.max(
+      ...query.groups.flatMap((group: MARCGroup) =>
+        group.fields.flatMap((field: MARCField) =>
+          field.rules.map((rule: MarcRule) => Number(rule.id.split('-').pop()) || 0)
+        )
+      ),
+      ...query.aggregations.map((field: MarcRule) => Number(field.id.split('-').pop()) || 0),
+      0
+    );
+
+
+    this.query.aggregations.forEach((aggregation: MarcRule) => {
+      aggregation.subfieldUserSelected = true;
+    });
+
+    if (query.aggregations.length !== 0) {
+      this.searchAgg = true;
+    } else {
+      this.searchAgg = false;
+      this.query.aggregations = [];
+    }
+
+    this.idGroupCounter = maxGroupId + 1;
+    this.idRuleCounter = maxRuleId + 1;
+    this.idFieldCounter = maxFieldId + 1;
+
+    if (this.query.aggregations.length > 0 && this.query.aggregations.length < 3 && this.query.aggregations.every(agg => agg.subfieldUserSelected === true)) {
+      this.addAggregation();
+    }
+  }
+
+  addAggregation() {
+    this.query.aggregations.push(new MarcRule(
+      this.generateFieldUniqueId(),
+      '',
+      '',
+      '',
+      '',
+      false
+    ));
+  }
+
+  generateFieldUniqueId(): string {
+    this.idFieldCounter++;
+    return `field-${this.idFieldCounter}`;
+  }
+
+  generateRuleUniqueId(): string {
+    this.idRuleCounter++;
+    return `rule-${this.idRuleCounter}`;
+  }
+
+  generateGroupUniqueId(): string {
+    this.idGroupCounter++;
+    return `group-${this.idGroupCounter}`;
+  }
+
+  changeView(viewswitch: 'name' | 'code') {
+    if (viewswitch === 'name') {
+      LocalStorage.setBoolProperty('showCodes', false);
+      this.showCodes = false;
+    } else {
+      LocalStorage.setBoolProperty('showCodes', true);
+      this.showCodes = true;
+    }
   }
 
   getSubfieldsOptionsForField(fieldType: 'cf' | 'df' | undefined, fieldCode: string): MARCSearchSubfield[] {
@@ -506,46 +611,6 @@ export class MarcSearchService {
     return throwError(() => new Error("Request failed with status: " + error.status));
   }
 
-
-  // private processAggregation(
-  //   aggregationData: any,
-  //   aggKeys: string[],
-  //   depth = 0,
-  //   parentKeyValues: { [key: string]: string } = {}
-  // ): AggregationTableData[] {
-  //   const rows: AggregationTableData[] = [];
-  //   const currentKey = aggKeys[depth];
-
-  //   if (!aggregationData) return rows;
-
-  //   // Dynamicky najdeme správnou úroveň
-  //   let aggSource = aggregationData;
-  //   let nestedKey = currentKey.split('.')[0] + '_nested';
-
-  //   if (aggSource[nestedKey]) {
-  //     aggSource = aggSource[nestedKey]; // Pokud existuje, posuneme se do něj
-  //   }
-
-  //   if (aggSource[currentKey]?.buckets) {
-  //     aggSource[currentKey].buckets.forEach((bucket: any) => {
-  //       const currentKeyValues = { ...parentKeyValues, [currentKey]: bucket.key };
-
-  //       if (depth < aggKeys.length - 1) {
-  //         // Rekurzivní volání pro další úroveň
-  //         rows.push(...this.processAggregation(bucket, aggKeys, depth + 1, currentKeyValues));
-  //       } else {
-  //         // Poslední úroveň → přidáme do tabulky
-  //         rows.push({
-  //           keyValuePairs: currentKeyValues,
-  //           count: bucket.doc_count
-  //         });
-  //       }
-  //     });
-  //   }
-
-  //   return rows;
-  // }
-  // reverse nested
   private processAggregation(
     aggregationData: any,
     aggKeys: string[],
@@ -592,15 +657,18 @@ export class MarcSearchService {
       if (depth < aggKeys.length - 1) {
         rows.push(...this.processAggregation(bucket, aggKeys, depth + 1, currentKeyValues));
       } else {
+        const docCount = bucket.to_root?.doc_count ?? bucket.doc_count;
+
         rows.push({
           keyValuePairs: currentKeyValues,
-          count: bucket.doc_count
+          count: docCount
         });
       }
     });
 
     return rows;
   }
+
 
 
 

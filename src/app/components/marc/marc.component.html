@@ -1,4 +1,4 @@
 <div class="container">
-    <app-marc-search></app-marc-search>
-    <app-marc-results #resultsSection></app-marc-results>
+    <app-marc-search *ngIf="marcSearchService.visibleView === 'search'"></app-marc-search>
+    <app-marc-results *ngIf="marcSearchService.visibleView === 'results'"></app-marc-results>
 </div>

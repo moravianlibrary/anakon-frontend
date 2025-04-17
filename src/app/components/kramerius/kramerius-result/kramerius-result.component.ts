@@ -45,9 +45,9 @@ export class KrameriusResultComponent {
 
   openParentModal() {
     this.loading = true;
-    console.log('current PID: ', this.krameriusSearchService.getCurrentResult()['pid']);
-    console.log('own parent PID: ', this.krameriusSearchService.getCurrentResult()['own_parent.pid']);
-    console.log('root PID: ', this.krameriusSearchService.getCurrentResult()['root.pid']);
+    // console.log('current PID: ', this.krameriusSearchService.getCurrentResult()['pid']);
+    // console.log('own parent PID: ', this.krameriusSearchService.getCurrentResult()['own_parent.pid']);
+    // console.log('root PID: ', this.krameriusSearchService.getCurrentResult()['root.pid']);
 
     this.krameriusSearchService.getRecordByPid(this.krameriusSearchService.getCurrentResult()['own_parent.pid']).subscribe((result) => {
       this.krameriusSearchService.currentSolrRecord = result.docs[0];
