@@ -60,13 +60,33 @@ export class KrameriusResultComponent {
     this.isVisible = false;
   }
 
+  openInNewTab(view: string): void {
+    this.currentView = view;
+
+    let pid: string;
+
+    const currentResult = this.krameriusSearchService.getCurrentResult();
+    if (!currentResult) {
+      this.metadataError = 'Žádný výsledek není vybrán.';
+      return;
+    }
+    pid = currentResult.pid;
+
+
+    let url = this.krameriusSearchService.getViewUrl(view, pid)
+    if (url) {
+      window.open(url, '_blank');
+    }
+
+  }
+
+
   switchView(view: string): void {
     this.currentView = view;
     this.loadMetadata(view);
   }
 
   loadMetadata(type: string, pidInput: string = ''): void {
-
     let pid: string;
 
     if (pidInput === '') {

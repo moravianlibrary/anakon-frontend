@@ -35,15 +35,27 @@
         </span>
     </div>
 
-    <div class="view-switcher">
-        <div class="switch-btns">
-            <button class="switch-btn" *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
-                (click)="switchView(view)" [class.active]="currentView === view">
-                {{ view | uppercase }}
+    <div class="modal-navigation">
+        <div></div>
+
+        <div class="view-navigation">
+            <button (click)="navigateRecord('previous')" [class.active]="krameriusSearchService.currentRecordIndex > 0">
+                <span class="material-symbols-outlined">
+                    arrow_back_ios
+                </span>
+            </button>
+            <span>{{ ((krameriusSearchService.currentRecordIndex + 1) | formatNumber) + " " }}/{{
+                " " + (krameriusSearchService.resultsCount | formatNumber) }}</span>
+            <button (click)="navigateRecord('next')"
+                [class.active]="krameriusSearchService.currentRecordIndex < krameriusSearchService.resultsCount">
+                <span class="material-symbols-outlined">
+                    arrow_forward_ios
+                </span>
             </button>
         </div>
+
         <button class="btn parent-btn" *ngIf="krameriusSearchService.getCurrentResult() && 
-        krameriusSearchService.getCurrentResult()['pid'] !== krameriusSearchService.getCurrentResult()['root.pid']"
+    krameriusSearchService.getCurrentResult()['pid'] !== krameriusSearchService.getCurrentResult()['root.pid']"
             (click)="openParentModal()">
             <span class="material-symbols-outlined">
                 arrow_upward
@@ -52,6 +64,19 @@
                 přejít na rodiče
             </span>
         </button>
+    </div>
+
+    <div class="view-switcher">
+        <div class="switch-btns">
+            <button class="switch-btn" *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
+                (click)="switchView(view)" (auxclick)="openInNewTab(view)" [class.active]="currentView === view">
+                {{ view | uppercase }}
+            </button>
+        </div>
+        <div class="url" (click)="openInNewTab(currentView)">
+            URL
+        </div>
+
 
     </div>
 
@@ -59,7 +84,7 @@
         <app-loader *ngIf="loading" class="loader"></app-loader>
         <div class="metadata-error" *ngIf="metadataError">{{ metadataError }}</div>
 
-        <div *ngIf="!loading && !metadataError">
+        <ng-container *ngIf="!loading && !metadataError">
             <div *ngIf="currentView === 'ocr'"> {{ metadata }}</div>
             <div *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="metadata"></div>
             <div *ngIf="currentView === 'solr' || currentView === 'info'" [innerHTML]="metadata"></div>
@@ -89,21 +114,8 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+        </ng-container>
     </div>
-    <div class="view-navigation">
-        <button (click)="navigateRecord('previous')" [class.active]="krameriusSearchService.currentRecordIndex > 0">
-            <span class="material-symbols-outlined">
-                arrow_back_ios
-            </span>
-        </button>
-        <span>{{ krameriusSearchService.currentRecordIndex + 1 }}/{{ krameriusSearchService.resultsCount }}</span>
-        <button (click)="navigateRecord('next')"
-            [class.active]="krameriusSearchService.currentRecordIndex < krameriusSearchService.resultsCount">
-            <span class="material-symbols-outlined">
-                arrow_forward_ios
-            </span>
-        </button>
-    </div>
+
 
 </div>

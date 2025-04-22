@@ -377,10 +377,6 @@ export class KrameriusSearchService {
         return of(this.metadataCache[pid][type]);
       }
 
-      if (type === 'solr') {
-        return of(this.currentSolrRecord);
-      }
-
       if (type === 'image') {
         const imageUrl = `${baseUrl}/search/api/client/v7.0/items/${pid}/image`;
 
@@ -396,17 +392,7 @@ export class KrameriusSearchService {
           })
         );
       }
-
     }
-
-    const urlMap: any = {
-      mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
-      solr: `${baseUrl}/search?q=pid:"${pid}"`,
-      ocr: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/text`,
-      alto: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/alto`,
-      info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
-      potomci: `${baseUrl}/search/api/client/v7.0/search?q=own_parent.pid:"${pid}"&rows=500`
-    };
 
     const responseTypeMap: any = {
       mods: 'text',
@@ -417,7 +403,7 @@ export class KrameriusSearchService {
       potomci: 'json',
     };
 
-    const url = urlMap[type];
+    const url = this.getViewUrl(type, pid);
     const responseType = responseTypeMap[type];
     if (!responseType || !url) {
       return of(null);
@@ -444,6 +430,9 @@ export class KrameriusSearchService {
         }
         else {
           responseModified = response;
+          if (type === 'solr') {
+            responseModified = response.response.docs;
+          }
         }
         this.saveRecordMetadata(pid, type, responseModified);
         return responseModified;
@@ -454,6 +443,23 @@ export class KrameriusSearchService {
       })
     );
   }
+
+  getViewUrl(type: string, pid: string): string {
+    const baseUrl = this.chosenLibrary.url;
+
+    const urlMap: any = {
+      image: `${baseUrl}/search/api/client/v7.0/items/${pid}/image`,
+      mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
+      solr: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
+      ocr: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/text`,
+      alto: `${baseUrl}/search/api/client/v7.0/items/${pid}/ocr/alto`,
+      info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
+      potomci: `${baseUrl}/search/api/client/v7.0/search?q=own_parent.pid:"${pid}"&rows=500`
+    };
+
+    return urlMap[type];
+  }
+
 
   saveRecordMetadata(pid: string, type: string, data: any): void {
     if (!this.metadataCache[pid]) {

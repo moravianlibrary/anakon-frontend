@@ -94,6 +94,50 @@
         justify-content: space-between;
     }
 
+    .modal-navigation {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        align-items: center;
+        padding: $gap-1 0 $gap-2 0;
+
+        .view-navigation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: $text-color-400;
+
+                .material-symbols-outlined {
+                    height: $font-size-800;
+                    width: $font-size-800;
+                    font-size: $font-size-800;
+                }
+
+                &.active {
+                    color: $text-color-800;
+                    cursor: pointer;
+
+                    :hover {
+                        color: $text-color-1000;
+                    }
+                }
+            }
+        }
+
+
+        .parent-btn {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            border: none;
+            gap: $gap;
+        }
+    }
+
     .view-switcher {
         position: sticky;
         top: 48px;
@@ -120,10 +164,6 @@
             }
         }
 
-        .parent-btn {
-            border: none;
-            gap: $gap;
-        }
 
     }
 
@@ -259,37 +299,5 @@
         }
     }
 
-    .view-navigation {
-        position: sticky;
-        bottom: 0;
-        z-index: 2;
-        background-color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: $gap-2;
-        border-top: 1px solid $primary-color-200;
 
-        button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: $text-color-400;
-
-            .material-symbols-outlined {
-                height: $font-size-800;
-                width: $font-size-800;
-                font-size: $font-size-800;
-            }
-
-            &.active {
-                color: $text-color-800;
-                cursor: pointer;
-
-                :hover {
-                    color: $text-color-1000;
-                }
-            }
-        }
-    }
 }
