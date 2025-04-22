@@ -82,16 +82,16 @@
                     <div class="btn white-color csv" (click)="downloadTableAsCSV()">
                         <span>Stáhnout tabulku jako CSV</span>
                     </div>
-                    <app-structured-dropdown id="add-table-column-field" [blackTitle]="'+ přidat sloupec'"
+                    <app-structured-dropdown id="add-table-column-field" [blackTitle]="'+ Přidat sloupec'"
                         [alignRight]="true" [items]="marcSearchService.allFieldValues" [showDropdownDataInput]="false"
                         (selectionChange)="onTableFieldChange($event)" [changeTitle]="false"
                         [styleClass]="'white-color '">
                     </app-structured-dropdown>
                 </div>
 
-                <button class="btn big white-color" (click)="openSaveQueryDialog()">
+                <div class="btn big white-color" (click)="openSaveQueryDialog()">
                     Uložit
-                </button>
+                </div>
             </div>
 
         </div>
