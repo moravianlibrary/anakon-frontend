@@ -553,8 +553,6 @@ export class MarcSearchService {
             this.sortAggTable();
             this.showAggResults = true;
             this.showResultsSubject.next(true);
-
-
           }
           else {
             this.setResults(response.hits.hits);

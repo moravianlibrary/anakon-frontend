@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, HostListener } from '@angular/core';
 import { MARCData } from '../../../models/marc-data.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
+import hljs from 'highlight.js/lib/core';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-marc-result',
@@ -15,6 +17,8 @@ export class MarcResultComponent implements OnChanges {
   snackBarVisible: boolean = false;
   snackBarMessage = '';
 
+  formattedData: any;
+
   @Input() result: any;
   @Input() index: number;
   @Input() resultsCount: number;
@@ -23,11 +27,12 @@ export class MarcResultComponent implements OnChanges {
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<any>();
 
-  constructor(public marcSearchService: MarcSearchService) { }
+  constructor(public marcSearchService: MarcSearchService, private sanitizer: DomSanitizer) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['result'] && this.result) {
       this.marcResult = MARCData.fromJsonArray(this.result._source);
+      this.formatJson();
     }
   }
 
@@ -66,8 +71,10 @@ export class MarcResultComponent implements OnChanges {
     }
   }
 
-  getCurrentRecord() {
-    return this.result;
+  formatJson() {
+    let formattedJson = JSON.stringify(this.result, null, 2);
+    formattedJson = hljs.highlight(formattedJson, { language: 'json' }).value;
+    this.formattedData = this.sanitizer.bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedJson}</code></pre>`);
   }
 
   getVufindLink() {

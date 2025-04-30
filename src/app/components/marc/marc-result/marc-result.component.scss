@@ -20,6 +20,37 @@
         display: flex;
         flex-direction: column;
         height: 100%;
+
+        .view-navigation {
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: $gap 0 $gap-2 0;
+            gap: $gap-1;
+
+            button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: $text-color-400;
+
+                .material-symbols-outlined {
+                    height: $font-size-500;
+                    width: $font-size-500;
+                    font-size: $font-size-500;
+                }
+
+                &.active {
+                    color: $text-color-800;
+                    cursor: pointer;
+
+                    :hover {
+                        color: $text-color-1000;
+                    }
+                }
+            }
+        }
     }
 
     .marc-modal-top {
@@ -156,37 +187,5 @@
         }
     }
 
-    .view-navigation {
-        position: sticky;
-        bottom: 0;
-        z-index: 2;
-        background-color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: $gap-2;
-        border-top: 1px solid $primary-color-200;
 
-        button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: $text-color-400;
-
-            .material-symbols-outlined {
-                height: $font-size-800;
-                width: $font-size-800;
-                font-size: $font-size-800;
-            }
-
-            &.active {
-                color: $text-color-800;
-                cursor: pointer;
-
-                :hover {
-                    color: $text-color-1000;
-                }
-            }
-        }
-    }
 }

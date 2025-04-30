@@ -14,6 +14,19 @@
                 </span>
             </h1>
         </div>
+        <div class="view-navigation">
+            <button (click)="navigateRecord('previous')" [class.active]="index > 0">
+                <span class="material-symbols-outlined">
+                    arrow_back_ios
+                </span>
+            </button>
+            <span>{{ ((index + 1) | formatNumber) + " " }}/{{ " " + (resultsCount | formatNumber ) }}</span>
+            <button (click)="navigateRecord('next')" [class.active]="index < marcSearchService.resultsCount">
+                <span class="material-symbols-outlined">
+                    arrow_forward_ios
+                </span>
+            </button>
+        </div>
 
         <div class="view-switcher">
             <button class="switch-btn" (click)="switchView('json')"
@@ -25,8 +38,7 @@
         </div>
 
         <div class="view-content">
-            <div *ngIf="currentView === 'json'">
-                <pre>{{ getCurrentRecord() | json }}</pre>
+            <div *ngIf="currentView === 'json'" [innerHTML]="formattedData">
             </div>
 
             <div *ngIf="currentView === 'marc'">
@@ -106,19 +118,7 @@
             </div>
         </div>
 
-        <div class="view-navigation">
-            <button (click)="navigateRecord('previous')" [class.active]="index > 0">
-                <span class="material-symbols-outlined">
-                    arrow_back_ios
-                </span>
-            </button>
-            <span>{{ index + 1 }}/{{ resultsCount }}</span>
-            <button (click)="navigateRecord('next')" [class.active]="index < marcSearchService.resultsCount">
-                <span class="material-symbols-outlined">
-                    arrow_forward_ios
-                </span>
-            </button>
-        </div>
+
     </div>
     <app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
 </div>

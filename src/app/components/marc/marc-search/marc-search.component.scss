@@ -15,16 +15,13 @@ input.invisible {
 }
 
 
-
-
-
 .content {
     display: flex;
     flex-direction: column;
     align-items: center;
     max-height: 100%;
     min-height: calc(100vh - $header-height);
-    background-color: $background-color-50;
+    background-color: #dde6e4;
     position: relative;
 
     .main-content {
@@ -198,14 +195,14 @@ input.invisible {
                                     }
 
                                     .group {
-                                        border: $primary-color-200 2px solid;
+                                        border: #7c9f98 2px solid;
                                     }
                                 }
 
                                 .group {
                                     display: flex;
                                     flex-direction: row;
-                                    border: $primary-color-100 2px solid;
+                                    border: #9cbcb6 2px solid;
                                     border-radius: $border-radius;
                                     margin: 0 0 0 $gap-2;
                                     transition: all 0.2s;
@@ -409,7 +406,7 @@ input.invisible {
                         color: $primary-color-0;
                         padding: $gap-1;
                         margin: 0 0 0 $gap-2;
-                        border: $primary-color-100 2px solid;
+                        border: #9cbcb6 2px solid;
                         border-radius: $border-radius;
                         transition: all 0.2s;
                         margin-right: calc($operator-width + $operator-width + $gap-1 + 2px);
@@ -423,7 +420,7 @@ input.invisible {
 
                         &:hover {
                             color: $text-color-900;
-                            border: $primary-color-200 2px solid;
+                            border: #7c9f98 2px solid;
                         }
                     }
 

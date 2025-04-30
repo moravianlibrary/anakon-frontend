@@ -65,6 +65,25 @@
                 </ng-container>
             </div>
 
+            <div>
+                <div class="agg" *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
+                    <span [class.active]="marcSearchService.currentAggResultIndex > 0"
+                        class="material-symbols-outlined icon" (click)="prevAggResultClicked()">
+                        arrow_back_ios
+                    </span>
+                    <div class="key">
+                        <span *ngFor="let aggValue of marcSearchService.searchInAggValues">
+                            {{aggValue }}
+                        </span>
+                    </div>
+                    <span
+                        [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 1)"
+                        class="material-symbols-outlined icon" (click)="nextAggResultClicked()">
+                        arrow_forward_ios
+                    </span>
+                </div>
+            </div>
+
             <div class="right">
                 <div class="switch-view">
                     <button class="switch-btn-left" [class.active]="!marcSearchService.showCodes"
@@ -92,55 +111,9 @@
                 <div class="btn big white-color" (click)="openSaveQueryDialog()">
                     Uložit
                 </div>
-            </div>
-
-        </div>
-
-        <div class="row">
-            <div class="counts">
-                <div *ngIf="marcSearchService.showResults" class="results-count">
-                    <span>{{ (marcSearchService.resultsCount === 0? 0 :
-                        (marcSearchService.searchFrom() + 1) | formatNumber) + " - " +
-                        (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
-                            marcSearchService.itemsPerPage)? (marcSearchService.resultsCount | formatNumber) :
-                            ((marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) | formatNumber) + " / "
-                            + ( marcSearchService.resultsCount | formatNumber )}}</span>
-                </div>
-                <div *ngIf="marcSearchService.showAggResults" class="results-count">
-                    <span>{{ (marcSearchService.aggResults.length === 0? 0 :
-                        (marcSearchService.searchFrom() + 1)) + " - " +
-                        marcSearchService.aggResults.length}}</span>
-                </div>
-                <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
-                    class="results-info">
-                    <span>{{ marcSearchService.filteredResults.length }}</span>
-                </div>
 
             </div>
 
-
-            <div class="agg" *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
-                <span [class.active]="marcSearchService.currentAggResultIndex > 0"
-                    class="material-symbols-outlined icon" (click)="prevAggResultClicked()">
-                    arrow_back_ios
-                </span>
-                <div class="key">
-                    <span *ngFor="let aggValue of marcSearchService.searchInAggValues">
-                        {{aggValue }}
-                    </span>
-                </div>
-                <span
-                    [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 1)"
-                    class="material-symbols-outlined icon" (click)="nextAggResultClicked()">
-                    arrow_forward_ios
-                </span>
-            </div>
-            <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults" class="set-results-count">
-                <app-dropdown [id]="'set-results-count'" [styleClass]="'white-color'"
-                    [title]="marcSearchService.itemsPerPage.toString()" [items]="itemsPerPageList"
-                    (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"
-                    [formatNumbers]="true" [alignRight]="true"></app-dropdown>
-            </div>
         </div>
     </div>
     <div class="tables-container">
@@ -298,6 +271,7 @@
                             <tr *cdkVirtualFor="let result of marcSearchService.filteredResults" class="table-row"
                                 [class.even]="(result.index  % 2 === 0) && marcSearchService.splitByFullCode"
                                 [class.odd]="(result.index % 2 !== 0) && marcSearchService.splitByFullCode"
+                                [class.active]="marcSearchService.getCurrentIndex() === result.index && modalOpen"
                                 (click)="openMarcModal(result.index, $event)">
                                 <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                                     <span #textElement1 *ngIf="field !== 'df_856.u'"
@@ -327,9 +301,40 @@
                     </table>
                 </cdk-virtual-scroll-viewport>
             </div>
-            <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
-                [total]="marcSearchService.resultsCount" (change)="onPageChangedClicked($event)">
-            </app-paginator>
+            <div class="down-section">
+
+                <div class="counts">
+                    <div *ngIf="marcSearchService.showResults" class="results-count">
+                        <span>{{ (marcSearchService.resultsCount === 0? 0 :
+                            (marcSearchService.searchFrom() + 1) | formatNumber) + " - " +
+                            (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
+                                marcSearchService.itemsPerPage)? (marcSearchService.resultsCount | formatNumber) :
+                                ((marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) | formatNumber)
+                                + " / " + ( marcSearchService.resultsCount | formatNumber )}}</span>
+                    </div>
+                    <div *ngIf="marcSearchService.showAggResults" class="results-count">
+                        <span>{{ (marcSearchService.aggResults.length === 0? 0 :
+                            (marcSearchService.searchFrom() + 1)) + " - " +
+                            marcSearchService.aggResults.length}}</span>
+                    </div>
+                    <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
+                        class="results-info">
+                        <span>{{ marcSearchService.filteredResults.length }}</span>
+                    </div>
+
+                </div>
+                <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
+                    [total]="marcSearchService.resultsCount" (change)="onPageChangedClicked($event)">
+                </app-paginator>
+                <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults"
+                    class="set-results-count">
+                    <app-dropdown [id]="'set-results-count'" [styleClass]="'white-color'"
+                        [title]="marcSearchService.itemsPerPage.toString()" [items]="itemsPerPageList"
+                        (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"
+                        [formatNumbers]="true" [alignRight]="true"></app-dropdown>
+                </div>
+            </div>
+
         </div>
 
 

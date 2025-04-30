@@ -276,7 +276,7 @@ export class MarcSearchComponent implements OnInit {
           this.marcSearchService.generateRuleUniqueId(),
           dataType + '_' + value.item.code + '.' + subfieldCode,
           subfieldCode,
-          'obsahuje',
+          'je rovno',
           '',
           true
         ));
@@ -296,12 +296,7 @@ export class MarcSearchComponent implements OnInit {
       field.fieldUserSelected = true;
       rule.subfieldUserSelected = true;
       if (rule.comparison === '') {
-        if (rule.subfieldCode.startsWith('ind')) {
-          rule.comparison = 'je rovno';
-        }
-        else {
-          rule.comparison = 'obsahuje';
-        }
+        rule.comparison = 'je rovno';
       }
       rule.input = '';
     }

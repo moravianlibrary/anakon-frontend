@@ -98,12 +98,13 @@
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
         align-items: center;
-        padding: $gap-1 0 $gap-2 0;
+        padding: $gap 0 $gap-2 0;
 
         .view-navigation {
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: $gap-1;
 
             button {
                 display: flex;
@@ -112,9 +113,9 @@
                 color: $text-color-400;
 
                 .material-symbols-outlined {
-                    height: $font-size-800;
-                    width: $font-size-800;
-                    font-size: $font-size-800;
+                    height: $font-size-500;
+                    width: $font-size-500;
+                    font-size: $font-size-500;
                 }
 
                 &.active {
