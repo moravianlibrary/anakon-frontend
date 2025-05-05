@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, HostListener } from '@angular/core';
 import { MARCData } from '../../../models/marc-data.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
+import hljs from 'highlight.js/lib/core';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-marc-result',
@@ -12,6 +14,11 @@ export class MarcResultComponent implements OnChanges {
   currentView: 'json' | 'marc' | 'html' = 'html';
   isVisible: boolean = false;
 
+  snackBarVisible: boolean = false;
+  snackBarMessage = '';
+
+  formattedData: any;
+
   @Input() result: any;
   @Input() index: number;
   @Input() resultsCount: number;
@@ -20,11 +27,12 @@ export class MarcResultComponent implements OnChanges {
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<any>();
 
-  constructor(public marcSearchService: MarcSearchService) { }
+  constructor(public marcSearchService: MarcSearchService, private sanitizer: DomSanitizer) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['result'] && this.result) {
       this.marcResult = MARCData.fromJsonArray(this.result._source);
+      this.formatJson();
     }
   }
 
@@ -63,13 +71,40 @@ export class MarcResultComponent implements OnChanges {
     }
   }
 
-  getCurrentRecord() {
-    return this.result;
+  formatJson() {
+    let formattedJson = JSON.stringify(this.result, null, 2);
+    formattedJson = hljs.highlight(formattedJson, { language: 'json' }).value;
+    this.formattedData = this.sanitizer.bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedJson}</code></pre>`);
   }
 
   getVufindLink() {
     return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
   }
+
+  copyResultId(id: string) {
+    if (id) {
+      navigator.clipboard.writeText(id).then(
+        () => {
+          this.snackBarVisible = true;
+          this.snackBarMessage = 'Zkopírováno: ' + id;
+          setTimeout(() => {
+            this.snackBarVisible = false;
+            this.snackBarMessage = '';
+          }, 2000);
+        },
+        (err) => {
+          this.snackBarVisible = true;
+          this.snackBarMessage = 'Nepodařilo se: ' + err;
+        }
+      );
+    }
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
+  }
+
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {

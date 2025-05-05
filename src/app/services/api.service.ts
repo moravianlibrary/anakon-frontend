@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { MARCQuery, MARCGroup, MARCRule, MARCField } from '../models/marc-query.model';
+import { Observable, catchError, map, of } from 'rxjs';
+import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
+import { extractFieldCode } from '../utils/marc-utils';
 
 @Injectable({
   providedIn: 'root'
@@ -10,21 +11,50 @@ import { AuthService } from './auth.service';
 export class ApiService {
 
   apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
+  es8Url = `https://es8.trinera.cloud/anakon_test_5`;
+
+  // apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_5';
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 
-  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggRules: MARCRule[] = []): any {
-    const baseCondition = {
-      match: { base: MARCQuery.base }
+  private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggFields: MARCField[] = []): any {
+    const libraryCondition = {
+      match: { library: MARCQuery.library }
     };
 
-    const mainMust: any = [baseCondition]; // Přidání podmínky na bazi
+    const mainMust: any = [libraryCondition]; // Přidání podmínky na library
 
-    if (!searchAgg && aggRules.length > 0) {
-      for (let aggRule of aggRules) {
-        let condition = this.createDfCondition(aggRule);
+    if (MARCQuery.base !== '_all' && MARCQuery.base !== '') {
+      const baseCondition = {
+        match: { base: MARCQuery.base }
+      };
+      mainMust.push(baseCondition);
+    }
+
+    if (!searchAgg && aggFields.length > 0) {
+      aggFields.forEach(field => {
+
+        let condition: any;
+        let nestedConditions: any[] = [];
+
+        field.rules.forEach(rule => {
+          nestedConditions.push(this.createDfCondition(rule));
+        })
+
+        condition = {
+          nested: {
+            path: field.type + '_' + field.fieldCode,
+            query: {
+              bool: {
+                must: nestedConditions
+              }
+            }
+          }
+        };
+
         mainMust.push(condition);
-      }
+
+      });
     }
 
     const queryMustShould: any[] = []; // Operator na úrovni query (AND/OR)
@@ -32,24 +62,38 @@ export class ApiService {
     MARCQuery.groups.forEach((group: MARCGroup, index: number) => {
       const groupConditions: any[] = [];
 
-      group.rules.forEach(rule => {
+      group.fields.forEach(field => {
 
         let condition: any;
+        let nestedConditions: any[] = [];
 
-        if (rule.field.type === 'cf') {
-
-          const adjustedIndexFrom = (Number(rule.indexFrom));
-          const elasticField = `${rule.field.fullCode}.keyword`;
+        if (field.type === 'cf') {
+          const rule = field.rules[0];
+          const indexFrom = (Number(rule.subfieldCode.split('-')[0]));
+          const elasticField = `cf_${field.fieldCode}.keyword`;
           condition = {
             regexp: {
-              [elasticField]: { value: `.{${adjustedIndexFrom}}${rule.input}.*`, flags: 'NONE' }
+              [elasticField]: { value: `.{${indexFrom}}${rule.input}.*`, flags: 'NONE' }
             }
           };
         }
 
         else {
 
-          condition = this.createDfCondition(rule);
+          field.rules.forEach(rule => {
+            nestedConditions.push(this.createDfCondition(rule));
+          })
+
+          condition = {
+            nested: {
+              path: field.type + '_' + field.fieldCode,
+              query: {
+                bool: {
+                  must: nestedConditions
+                }
+              }
+            }
+          };
 
         }
 
@@ -90,37 +134,88 @@ export class ApiService {
 
     if (searchAgg) {
       let lastAgg = aggregations;
+      let lastNestedPath = '';
 
-
-      MARCQuery.aggregations.forEach((aggregation: MARCField, index: number) => {
+      MARCQuery.aggregations.forEach((aggregation: MarcRule, index: number) => {
+        const fieldCode = extractFieldCode(aggregation.fullCode);
         const elasticField = `${aggregation.fullCode}.keyword`;
+        const nestedPath = `df_${fieldCode}`;
 
+        const baseAgg = {
+          terms: {
+            field: elasticField,
+            size: limit
+          }
+        };
 
         if (index === 0) {
-          const currentAgg = {
-            terms: {
-              field: elasticField,
-              missing: "N/A",
-              size: limit
+          lastAgg[nestedPath + '_nested'] = {
+            nested: { path: nestedPath },
+            aggs: {
+              [aggregation.fullCode]: baseAgg
             }
           };
-          aggregations[`${aggregation.fullCode}`] = currentAgg;
-          lastAgg = aggregations[`${aggregation.fullCode}`];
+          lastAgg = lastAgg[nestedPath + '_nested'].aggs[aggregation.fullCode];
+          lastNestedPath = nestedPath;
         } else {
-          const currentAgg = {
-            terms: {
-              field: elasticField,
-              missing: "N/A",
+          // pokud měníme nested pole, přidáme reverse_nested
+          if (nestedPath !== lastNestedPath) {
+            lastAgg.aggs = lastAgg.aggs || {};
+            lastAgg.aggs['to_root'] = {
+              reverse_nested: {},
+              aggs: {
+                [nestedPath + '_nested']: {
+                  nested: { path: nestedPath },
+                  aggs: {
+                    [aggregation.fullCode]: baseAgg
+                  }
+                }
+              }
+            };
+            lastAgg = lastAgg.aggs['to_root'].aggs[nestedPath + '_nested'].aggs[aggregation.fullCode];
+            lastNestedPath = nestedPath;
+          } else {
+            lastAgg.aggs = lastAgg.aggs || {};
+            lastAgg.aggs[aggregation.fullCode] = baseAgg;
+            lastAgg = lastAgg.aggs[aggregation.fullCode];
+          }
+        }
+
+        // Pokud jsme na poslední agregaci – přidáme reverse_nested pro získání počtu záznamů
+        const isLast = index === MARCQuery.aggregations.length - 1;
+        if (isLast) {
+          lastAgg.aggs = {
+            to_root: {
+              reverse_nested: {}
             }
           };
-          lastAgg.aggs = lastAgg.aggs || {};
-          lastAgg.aggs[`${aggregation.fullCode}`] = currentAgg;
-          lastAgg = lastAgg.aggs[`${aggregation.fullCode}`];
         }
       });
     }
 
+
     const size = searchAgg ? 0 : limit;
+
+    const sort = sortField && sortOrder && !MARCQuery.aggregations.length ? [
+      {
+        [`${sortField}.keyword`]: {
+          order: sortOrder,
+          ...(sortField.startsWith('df_')
+            ? {
+              nested: {
+                path: `df_${sortField.split('.')[0].split('_')[1]}`,
+                filter: {
+                  exists: {
+                    field: sortField
+                  }
+                }
+              }
+            }
+            : {})
+        }
+      }
+    ]
+      : undefined;
 
     return {
       size: size,
@@ -132,15 +227,52 @@ export class ApiService {
         }
       },
       aggs: Object.keys(aggregations).length ? aggregations : undefined,
-      sort: !MARCQuery.aggregations.length && sortField && sortOrder ? [{ [`${sortField}.keyword`]: sortOrder }] : undefined
+      sort: sort ? sort : undefined
     };
   }
 
-  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, size: number, from: number, aggRules: MARCRule[] = []): Observable<any> {
+  search(query: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, size: number, from: number, aggRules: MARCField[] = []): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
+
+    // const testQuery = {
+    //   "size": 0,
+    //   "query": {
+    //     "bool": {
+    //       "must": [
+    //         { "match": { "library": "mzk" } }
+    //       ]
+    //     }
+    //   },
+    //   "aggs": {
+    //     "df_700_nested": {
+    //       "nested": { "path": "df_700" },
+    //       "aggs": {
+    //         "df_700.a": {
+    //           "terms": { "field": "df_700.a.keyword", "size": 10 },
+    //           "aggs": {
+    //             "df_700.4": {
+    //               "terms": { "field": "df_700.4.keyword", "size": 10 },
+    //               "aggs": {
+    //                 "df_100_nested": {
+    //                   "nested": { "path": "df_100" },
+    //                   "aggs": {
+    //                     "df_100.4": {
+    //                       "terms": { "field": "df_100.4.keyword", "size": 10 }
+    //                     }
+    //                   }
+    //                 }
+    //               }
+
+    //             }
+    //           }
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
 
     const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, searchAgg, size, from, aggRules);
     return this.http.post(this.apiAnakonUrl + '/search', body, { headers: headers });
@@ -149,7 +281,7 @@ export class ApiService {
   saveQuery(label: string, query: string): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
     const body = {
       label: label,
@@ -158,31 +290,56 @@ export class ApiService {
     return this.http.post(this.apiAnakonUrl + `/user-queries`, body, { headers: headers });
   }
 
+  updateUserQuery(label: string, template: string, templateId: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+    const body = {
+      label: label,
+      query: template
+    };
+
+    return this.http.patch(this.apiAnakonUrl + `/user-queries/${templateId}`, body, { headers: headers });
+  }
+
+  deleteUserQuery(templateId: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+    return this.http.delete(this.apiAnakonUrl + `/user-queries/` + templateId, { headers: headers });
+  }
+
   getSavedQueries(): Observable<any> {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + btoa(this.auth.getCredentials())
+      'Authorization': 'Basic ' + this.getAuth()
     });
     return this.http.get(this.apiAnakonUrl + `/user-queries`, { headers: headers });
   }
 
-  private createDfCondition(rule: MARCRule): any {
+  private createDfCondition(rule: MarcRule): any {
+    let elasticField = `${rule.fullCode}.keyword`;
+    let ruleInput = rule.input;
+    if (rule.subfieldCode === 'ind_1' || rule.subfieldCode === 'ind_2') {
+      ruleInput = '_' + ruleInput;
+    }
 
     let condition: any;
-    const elasticField = `${rule.field.fullCode}.keyword`;
 
     switch (rule.comparison) {
       case 'je rovno':
-        condition = { term: { [elasticField]: rule.input } };
+        condition = { match_phrase: { [elasticField]: ruleInput } };
         break;
       case 'obsahuje':
-        condition = { wildcard: { [elasticField]: `*${rule.input}*` } };
+        condition = { wildcard: { [elasticField]: `*${ruleInput}*` } };
         break;
       case 'začíná na':
-        condition = { prefix: { [elasticField]: rule.input } };
+        condition = { prefix: { [elasticField]: ruleInput } };
         break;
       case 'končí na':
-        condition = { wildcard: { [elasticField]: `*${rule.input}` } };
+        condition = { wildcard: { [elasticField]: `*${ruleInput}` } };
         break;
       case 'existuje':
         condition = { exists: { field: elasticField } };
@@ -190,21 +347,21 @@ export class ApiService {
       case 'regEx':
         condition = {
           regexp: {
-            [elasticField]: { value: rule.input, flags: 'ALL' }
+            [elasticField]: { value: ruleInput, flags: 'ALL' }
           }
         };
         break;
       case 'není rovno':
-        condition = { bool: { must_not: { term: { [elasticField]: rule.input } } } };
+        condition = { bool: { must_not: { match_phrase: { [elasticField]: ruleInput } } } };
         break;
       case 'neobsahuje':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}*` } } } };
+        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}*` } } } };
         break;
       case 'nezačíná na':
-        condition = { bool: { must_not: { prefix: { [elasticField]: rule.input } } } };
+        condition = { bool: { must_not: { prefix: { [elasticField]: ruleInput } } } };
         break;
       case 'nekončí na':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${rule.input}` } } } };
+        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}` } } } };
         break;
       case 'neexistuje':
         condition = { bool: { must_not: { exists: { field: elasticField } } } };
@@ -214,14 +371,67 @@ export class ApiService {
           bool: {
             must_not: {
               regexp: {
-                [elasticField]: { value: rule.input, flags: 'ALL' }
+                [elasticField]: { value: ruleInput, flags: 'ALL' }
               }
             }
           }
         };
         break;
+      default:
+        throw new Error(`Unsupported comparison: ${rule.comparison}`);
     }
 
     return condition;
+
   }
+
+
+
+  getAuth(): string {
+    // return btoa('anakon_read_only:ieki5eiQuomee');
+    return btoa(this.auth.getCredentials());
+  }
+
+  getLibrariesWithBasesViaAggregation(): Observable<{ [library: string]: string[] }> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size: 0,
+      aggs: {
+        libraries: {
+          terms: {
+            field: 'library.keyword',
+            size: 100
+          },
+          aggs: {
+            bases: {
+              terms: {
+                field: 'base.keyword',
+                size: 100
+              }
+            }
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(`${this.apiAnakonUrl}/search`, body, { headers }).pipe(
+      map(response => {
+        const librariesWithBases: { [library: string]: string[] } = {};
+        response.aggregations.libraries.buckets.forEach((libraryBucket: any) => {
+          librariesWithBases[libraryBucket.key] = libraryBucket.bases.buckets.map((baseBucket: any) => baseBucket.key);
+        });
+        return librariesWithBases;
+      }),
+      catchError(error => {
+        console.error('Chyba při načítání knihoven a bází z agregace:', error);
+        return of({});
+      })
+    );
+  }
+
+
 }

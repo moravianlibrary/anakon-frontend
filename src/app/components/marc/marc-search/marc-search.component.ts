@@ -1,177 +1,137 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
-import { MARCField, MARCGroup, MARCQuery, MARCRule } from '../../../models/marc-query.model';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { MarcRule, MARCGroup, MARCQuery, MARCField } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { ApiService } from '../../../services/api.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
-import { MARCSearchDataField } from '../../../models/marc-search.model';
+import { Subscription } from 'rxjs';
+import { LocalStorage } from '../../../utils/local-storage.service';
+import { DropdownService } from '../../../services/dropdown.service';
 
 @Component({
   selector: 'app-marc-search',
   templateUrl: './marc-search.component.html',
-  styleUrls: ['./marc-search.component.scss']
+  styleUrl: './marc-search.component.scss'
 })
 export class MarcSearchComponent implements OnInit {
-  @ViewChild('dialogInput') inputElement!: ElementRef;
-
-  searchByFieldNumber: boolean = false;
-  formatByFieldNumber: boolean = false;
-
-  showSaveQueryDialog = false;
-  isQuerySaved = false;
-  queryName: string = '';
 
   maxAggCount = 3;
-  showAddAggByNumberBtn = false;
-  showAggEmptyNumberInput = false;
-
-  addFieldType: 'df' | 'cf' = 'df';
-
-  private idRuleCounter = 0;
-  private idGroupCounter = 0;
-  private idFieldCounter = 0;
 
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
-    private api: ApiService) {
+    private api: ApiService,
+    private dropdownService: DropdownService) {
   }
 
   ngOnInit(): void {
-    if (this.marcSearchService.query.groups.length === 0) {
-      this.addGroupClicked();
-    }
+    // this.marcSearchService.resetData();
+
+    // if (this.marcSearchService.query.groups.length === 0) {
+    //   this.addGroupClicked();
+    // }
+
   }
 
-  private generateFieldUniqueId(): string {
-    this.idFieldCounter++;
-    return `field-${this.idFieldCounter}`;
-  }
 
-  private generateRuleUniqueId(): string {
-    this.idRuleCounter++;
-    return `rule-${this.idRuleCounter}`;
-  }
-
-  private generateGroupUniqueId(): string {
-    this.idGroupCounter++;
-    return `group-${this.idGroupCounter}`;
-  }
-
-  toggleSearchByFieldNumber() {
-    this.searchByFieldNumber = !this.searchByFieldNumber;
-
-
-    if (this.searchByFieldNumber && this.marcSearchService.query.aggregations.length === this.maxAggCount && this.marcSearchService.query.aggregations.every((agg) => agg.userSelected === true)) {
-      this.showAddAggByNumberBtn = false;
-      this.showAggEmptyNumberInput = false;
-    }
-    else if (this.searchByFieldNumber && this.marcSearchService.query.aggregations.length < this.maxAggCount) {
-      this.showAddAggByNumberBtn = true;
-      this.showAggEmptyNumberInput = false;
-    }
-    else {
-      this.showAddAggByNumberBtn = false;
-      this.showAggEmptyNumberInput = true;
-    }
-  }
-
-  toggleFormatByFieldNumber() {
-    this.formatByFieldNumber = !this.formatByFieldNumber;
-  }
 
   toggleAggregation() {
     if (this.marcSearchService.searchAgg) {
       this.marcSearchService.query.aggregations = [];
       this.marcSearchService.searchAgg = false;
-      this.showAddAggByNumberBtn = true;
-      this.showAggEmptyNumberInput = false;
     } else {
       this.marcSearchService.searchAgg = true;
-      this.marcSearchService.query.aggregations.push(new MARCField(this.generateFieldUniqueId(), ''));
-      this.showAddAggByNumberBtn = false;
-      this.showAggEmptyNumberInput = true;
+      this.marcSearchService.query.aggregations.push(new MarcRule(this.marcSearchService.generateFieldUniqueId(), '', '', '', ''));
     }
   }
 
-  onAddFieldTypeChanged(fieldType: string, groupId: string) {
-    if (fieldType === 'datové pole') {
-      this.addFieldType = 'df';
-      this.addRowClicked(groupId);
-    } else {
-      this.addFieldType = 'cf';
-      this.addControlRowClicked(groupId);
-    }
-  }
-
-  onAddRowClicked(groupId: string) {
-    if (this.addFieldType === 'df') {
-      this.addRowClicked(groupId);
-    } else {
-      this.addControlRowClicked(groupId);
-    }
-  }
-
-  addRowClicked(groupId: string) {
-    const newRule: MARCRule = new MARCRule(
-      this.generateRuleUniqueId(),
+  addFieldClicked(groupId: string) {
+    const fieldId = this.marcSearchService.generateFieldUniqueId();
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const newField: MARCField = new MARCField(
+      fieldId,
       'Alespoň jedno',
-      new MARCField(this.generateFieldUniqueId(), 'df_100.a'),
-      'obsahuje',
       '',
-      0,
-      0
+      false,
+      []
     );
-
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
-    if (group) {
-      group.rules.push(newRule);
-      if (group.rules.length > 1 && group.operator === undefined) {
+
+    if (group !== undefined) {
+      group.fields.push(newField);
+      if (group.fields.length > 1 && group.operator === undefined) {
         group.operator = 'AND';
+      }
+    }
+    if (!this.marcSearchService.showCodes) {
+      setTimeout(() => {
+        this.dropdownService.openDropdown(fieldId);
+      }, 0);
+    }
+
+  }
+
+  addRowToFieldClicked(groupId: string, fieldId: string) {
+    const field = this.findFieldById(fieldId);
+    if (field) {
+      field.rules.push(new MarcRule(
+        this.marcSearchService.generateRuleUniqueId(),
+        field.type + '_' + field.fieldCode + '.' + '',
+        '',
+        '',
+        '',
+        false
+      ))
+    }
+  }
+
+  removeRuleClicked(groupId: string, fieldId: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+    const field = this.findFieldById(fieldId);
+    if (group && field) {
+      if (field.rules.length > 1) {
+        field.rules = field.rules.filter(rule => rule.id !== ruleId);
+      }
+      else {
+        group.fields = group.fields.filter(field => field.id !== fieldId);
+        if (group.fields.length <= 1) {
+          group.operator = undefined;
+        }
       }
     }
   }
 
-  removeRowClicked(groupId: string, ruleId: string) {
+  removeFieldClicked(groupId: string, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
-    if (group) {
-      group.rules = group.rules.filter(rule => rule.id !== ruleId);
-      if (group.rules.length <= 1) {
+    const field = this.findFieldById(fieldId);
+    if (group && field) {
+      group.fields = group.fields.filter(field => field.id !== fieldId);
+      if (group.fields.length <= 1) {
         group.operator = undefined;
       }
     }
   }
 
   removeAggClicked(aggId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.query.aggregations = this.marcSearchService.query.aggregations.filter(agg => agg.id !== aggId);
 
-    if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
+    if (this.marcSearchService.query.aggregations.every(agg => agg.subfieldUserSelected === true) &&
       this.marcSearchService.query.aggregations.length < this.maxAggCount) {
-      this.addAggregation();
-      this.showAddAggByNumberBtn = true;
-      this.showAggEmptyNumberInput = false;
+      this.marcSearchService.addAggregation();
     }
 
   }
 
-
   addGroupClicked() {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     const newGroup: MARCGroup = {
-      id: this.generateGroupUniqueId(),
-      rules: [],
+      id: this.marcSearchService.generateGroupUniqueId(),
+      fields: [],
       operator: undefined
     };
 
-    const newRule: MARCRule = new MARCRule(
-      this.generateRuleUniqueId(),
-      'Alespoň jedno',
-      new MARCField(this.generateFieldUniqueId(), 'df_100.a'),
-      'obsahuje',
-      '',
-      0,
-      0
-    );
-
-    newGroup.rules.push(newRule);
     this.marcSearchService.query.groups.push(newGroup);
 
     const groupWithOperator = this.marcSearchService.query.groups.find(group => group.operator !== undefined);
@@ -186,15 +146,15 @@ export class MarcSearchComponent implements OnInit {
   }
 
   removeGroupClicked(groupId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.query.groups = this.marcSearchService.query.groups.filter(group => group.id !== groupId);
     if (this.marcSearchService.query.groups.length <= 1) {
       this.marcSearchService.query.operator = undefined;
     }
   }
 
-
-
   onOperatorChange(groupId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
       group.operator = group.operator === 'AND' ? 'OR' : 'AND';
@@ -202,62 +162,66 @@ export class MarcSearchComponent implements OnInit {
   }
 
   onQueryOperatorChange() {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.query.operator = this.marcSearchService.query.operator === 'AND' ? 'OR' : 'AND';
   }
 
-  onQuantifierChange(value: string, ruleId: string) {
-    const rule = this.findRuleById(ruleId);
-    if (rule) {
-      rule.quantifier = value;
-    }
-  }
+  // onQuantifierChange(value: string, ruleId: string) {
+  //   this.marcSearchService.query.modifiedAfterSearch = true;
+  //   const rule = this.findRuleById(ruleId);
+  //   if (rule) {
+  //     rule.quantifier = value;
+  //   }
+  // }
 
-  onFieldChange(value: any, ruleId: string, fieldId: string) {
-    const rule = this.findRuleById(ruleId);
-
-    if (rule) {
-      rule.field.fieldCode = value.item.code;
-      rule.field.subfieldCode = value.subfield.code;
-      const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
-      rule.field.fullCode = dataType + value.item.code + '.' + value.subfield.code;
-
-    }
-  }
 
   onAggChange(value: any, aggId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     const aggregation = this.findAggregationById(aggId);
+
     if (aggregation) {
-      aggregation.fieldCode = value.item.code;
+      aggregation.fullCode = 'df' + '_' + value.item.code + '.' + value.subfield.code;
       aggregation.subfieldCode = value.subfield.code;
-      const dataType = value.item instanceof MARCSearchDataField ? 'df_' : 'cf_';
-      aggregation.fullCode = dataType + value.item.code + '.' + value.subfield.code;
-      aggregation.userSelected = true;
+      aggregation.subfieldUserSelected = true;
     }
-    if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
+    if (this.marcSearchService.query.aggregations.every(agg => agg.subfieldUserSelected === true) &&
       this.marcSearchService.query.aggregations.length < this.maxAggCount) {
-      this.addAggregation();
+      this.marcSearchService.addAggregation();
     }
   }
 
 
   onComparisonChange(value: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
     if (rule) {
       rule.comparison = value;
     }
   }
 
-  findRuleById(ruleId: string): MARCRule | undefined {
+  findRuleById(ruleId: string): MarcRule | undefined {
     for (const group of this.marcSearchService.query.groups) {
-      const rule = group.rules.find(r => r.id === ruleId);
-      if (rule) {
-        return rule;
+      for (const field of group.fields) {
+        const rule = field.rules.find(r => r.id === ruleId);
+        if (rule) {
+          return rule;
+        }
       }
     }
     return undefined;
   }
 
-  findAggregationById(aggregationId: string): MARCField | undefined {
+  findFieldById(fieldId: string): MARCField | undefined {
+    for (const group of this.marcSearchService.query.groups) {
+      const field = group.fields.find(f => f.id === fieldId);
+      if (field) {
+        return field;
+      }
+    }
+    return undefined;
+  }
+
+  findAggregationById(aggregationId: string): MarcRule | undefined {
     if (this.marcSearchService.query.aggregations) {
       return this.marcSearchService.query.aggregations.find(aggregation => aggregation.id === aggregationId);
     }
@@ -268,118 +232,85 @@ export class MarcSearchComponent implements OnInit {
   onSearchClick() {
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
+    this.marcSearchService.page = 1;
+    this.marcSearchService.visibleView = 'results';
     this.marcSearchService.search().subscribe(() => { });
   }
 
+  onLibraryChange(value: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.onLibraryChange(value);
+  }
   onBaseChange(value: string) {
-    this.marcSearchService.query.base = value;
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.onBaseChange(value);
   }
 
-  onFieldInputChange(event: any, ruleId: string, fieldId: string) {
+  onFieldChange(value: any, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const field = this.findFieldById(fieldId);
+
+    if (field) {
+      field.fieldUserSelected = true;
+      if (value.subfield === undefined) {
+        field.fieldCode = value.item.code;
+        const dataType = value.item.type;
+        field.type = dataType;
+        field.rules = [];
+        field.rules.push(new MarcRule(
+          this.marcSearchService.generateRuleUniqueId(),
+          dataType + '_' + value.item.code,
+          '',
+          '',
+          '',
+          false
+        ));
+      }
+      else {
+        field.fieldCode = value.item.code;
+        const dataType = value.item.type;
+        const subfieldCode = value.subfield.code;
+        field.type = dataType;
+        field.rules = [];
+        field.rules.push(new MarcRule(
+          this.marcSearchService.generateRuleUniqueId(),
+          dataType + '_' + value.item.code + '.' + subfieldCode,
+          subfieldCode,
+          'je rovno',
+          '',
+          true
+        ));
+      }
+    }
+
+  }
+
+  onSubfieldChange(subfieldValue: any, fieldId: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const field = this.findFieldById(fieldId);
+    const rule = this.findRuleById(ruleId);
+
+    if (rule && field) {
+      rule.subfieldCode = subfieldValue.subfield.code;
+      rule.fullCode = field.type + '_' + field.fieldCode + '.' + subfieldValue.subfield.code;
+      field.fieldUserSelected = true;
+      rule.subfieldUserSelected = true;
+      if (rule.comparison === '') {
+        rule.comparison = 'je rovno';
+      }
+      rule.input = '';
+    }
+  }
+
+  onRuleInputChange(event: any, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
     if (rule) {
-      const value = event.target.value;
-      rule.field.fullCode = rule.field.type + '_' + value + '.' + rule.field.subfieldCode;
+      rule.input = event;
     }
   }
 
-  onSubfieldInputChange(event: any, ruleId: string, fieldId: string) {
-    const rule = this.findRuleById(ruleId);
-
-    if (rule) {
-      const value = event.target.value;
-      rule.field.fullCode = rule.field.type + '_' + rule.field.fieldCode + '.' + value;
-    }
-  }
-
-  onAggFieldInputChange(event: any, aggId: string) {
-    let aggregation = this.findAggregationById(aggId);
-    if (!aggregation) {
-      return;
-    }
-
-    const value = event.target.value;
-    const subfieldPart = aggregation.subfieldCode || '';
-    const aggType = aggregation.type !== '' ? aggregation.type : 'df';
-    aggregation.type = aggType;
-    aggregation.fullCode = aggType + '_' + value + '.' + subfieldPart;
-
-    if (value !== '' && value !== undefined && subfieldPart !== '') {
-      aggregation.userSelected = true;
-      if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
-        this.marcSearchService.query.aggregations.length < 3) {
-        this.addAggregation();
-        this.showAddAggByNumberBtn = true;
-        this.showAggEmptyNumberInput = false;
-      }
-    } else {
-      if ((value === '' || value === undefined) && subfieldPart === '') {
-        this.removeAggClicked(aggId);
-      }
-      aggregation.userSelected = false;
-    }
-    console.log(aggregation);
-
-
-  }
-
-
-  onAggSubfieldInputChange(event: any, aggId: string) {
-    let aggregation = this.findAggregationById(aggId);
-    if (!aggregation) {
-      return;
-    }
-
-    const value = event.target.value;
-    const fieldPart = aggregation.fieldCode || '';
-    const aggType = aggregation.type !== '' ? aggregation.type : 'df';
-    aggregation.type = aggType;
-    aggregation.fullCode = aggType + '_' + fieldPart + '.' + value;
-
-    if (value !== '' && value !== undefined && fieldPart !== '') {
-      aggregation.userSelected = true;
-      if (this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true) &&
-        this.marcSearchService.query.aggregations.length < 3) {
-        this.addAggregation();
-        this.showAddAggByNumberBtn = true;
-        this.showAggEmptyNumberInput = false;
-      }
-    } else {
-      if ((value === '' || value === undefined) && fieldPart === '') {
-        this.removeAggClicked(aggId);
-      }
-      aggregation.userSelected = false;
-    }
-
-    console.log(aggregation);
-
-
-  }
-
-  showEmptyAggInputClicked() {
-    this.showAddAggByNumberBtn = false;
-    this.showAggEmptyNumberInput = true;
-  }
-
-
-  addAggregation() {
-    this.marcSearchService.query.aggregations.push(new MARCField(this.generateFieldUniqueId(), ''));
-
-  }
-
-  openSaveQueryDialog() {
-    this.showSaveQueryDialog = true;
-
-    setTimeout(() => {
-      this.inputElement.nativeElement.focus();
-    }, 0);
-  }
-
-  closeQueryDialog() {
-    this.queryName = '';
-    this.showSaveQueryDialog = false;
-  }
 
   onDeleteSearchClicked() {
     this.marcSearchService.query = {
@@ -389,11 +320,27 @@ export class MarcSearchComponent implements OnInit {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'MZK03',
+      base: '_all',
+      library: 'MZK',
       aggregations: [],
-      saved: false
+      tableFields: this.marcSearchService.tableFieldFullCodes,
+      modifiedAfterSearch: false
+    };
+    this.marcSearchService.searchedQuery = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      base: '_all',
+      library: 'MZK',
+      aggregations: [],
+      tableFields: this.marcSearchService.tableFieldFullCodes,
+      modifiedAfterSearch: false
     };
     this.addGroupClicked();
+    this.marcSearchService.itemsPerPage = 50;
     this.marcSearchService.showResults = false;
     this.marcSearchService.showAggResults = false;
     this.marcSearchService.showBackToAggResults = false;
@@ -402,175 +349,8 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.results = [];
   }
 
-
-  saveQuery() {
-    let queryName = this.queryName.trim();
-    if (queryName === '') {
-      alert('Prosím, zadejte název dotazu.');
-      return;
-    }
-    let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
-
-    console.log('nnnn', deepCopyQuery);
-
-
-    deepCopyQuery.aggregations = deepCopyQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.userSelected === true);
-    console.log(deepCopyQuery);
-    const queryCopy = {
-      name: this.queryName,
-      query: {
-        ...deepCopyQuery
-      }
-    };
-
-    this.api.saveQuery(queryName, JSON.stringify(queryCopy)).subscribe({
-      next: (response: any) => {
-        if (response && response.id) {
-          this.isQuerySaved = true;
-          setTimeout(() => {
-            this.isQuerySaved = false;
-            this.showSaveQueryDialog = false;
-          }, 2000);
-        } else {
-          console.error("Nesprávná odpověď od serveru", response);
-          alert("Nastala chyba při ukládání dotazu.");
-        }
-      },
-      error: (err) => {
-        if (err.status === 400) {
-          console.error("Nesprávná vstupní data:", err);
-          alert("Nastala chyba: Nesprávná vstupní data.");
-        } else if (err.status === 403) {
-          console.error("Neplatné nebo chybějící pověření:", err);
-          alert("Nemáš oprávnění k této operaci.");
-        } else if (err.status === 500) {
-          console.error("Interní chyba serveru:", err);
-          alert("Došlo k chybě na serveru. Zkus to prosím znovu později.");
-        } else {
-          console.error("Neočekávaná chyba:", err);
-          alert("Nastala neočekávaná chyba.");
-        }
-      }
-    });
-  }
-
-
-
   onSavedQueryClicked(selectedQuery: any) {
-    const savedQueries = this.marcSearchService.savedQueries;
-    const query = savedQueries.find(q => q.id === selectedQuery.id);
-
-    console.log(query);
-
-    if (query) {
-      this.marcSearchService.query = this.marcSearchService.deepCopyQuery(query);
-      this.marcSearchService.showResults = false;
-      this.marcSearchService.showAggResults = false;
-      this.marcSearchService.showBackToAggResults = false;
-      this.marcSearchService.aggResults = [];
-      this.marcSearchService.results = [];
-
-      const maxGroupId = Math.max(
-        ...query.groups.map((group: MARCGroup) => Number(group.id.split('-')[1]) || 0),
-        0
-      );
-
-      const maxRuleId = Math.max(
-        ...query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => Number(rule.id.split('-')[-1]) || 0)),
-        0
-      );
-
-      const maxFieldId = Math.max(
-        ...query.groups.flatMap((group: MARCGroup) => group.rules.map((rule: any) => rule.field.id.split('-')[-1] || 0)),
-        ...query.aggregations.flatMap((field: MARCField) => Number(field.id.split('-')[-1]) || 0),
-        0
-      );
-
-      this.marcSearchService.query.aggregations.forEach((aggregation: MARCField) => {
-        aggregation.userSelected = true;
-      });
-
-      console.log('aggregations ', query.aggregations);
-
-      if (query.aggregations.length !== 0) {
-        this.marcSearchService.searchAgg = true;
-      } else {
-        this.marcSearchService.searchAgg = false;
-        this.marcSearchService.query.aggregations = [];
-      }
-
-      query.groups.forEach((group: MARCGroup, groupIndex: number) => {
-        group.rules.forEach((rule: MARCRule, ruleIndex: number) => {
-          const savedGroup = this.marcSearchService.query.groups[groupIndex];
-          const savedRule = savedGroup.rules[ruleIndex];
-
-          if (savedRule) {
-            savedRule.indexFrom = rule.indexFrom;
-            savedRule.indexTo = rule.indexTo;
-          }
-        });
-      });
-
-      this.idGroupCounter = maxGroupId + 1;
-      this.idRuleCounter = maxRuleId + 1;
-      this.idFieldCounter = maxFieldId + 1;
-
-      if (this.marcSearchService.query.aggregations.length > 0 && this.marcSearchService.query.aggregations.length < 3 && this.marcSearchService.query.aggregations.every(agg => agg.userSelected === true)) {
-        this.addAggregation();
-        this.showAddAggByNumberBtn = true;
-        this.showAggEmptyNumberInput = false;
-      }
-    } else {
-      alert('Dotaz nebyl nalezen.');
-    }
-  }
-
-
-
-  addControlRowClicked(groupId: string) {
-    const newRule: MARCRule = new MARCRule(
-      this.generateRuleUniqueId(),
-      '',
-      new MARCField(this.generateFieldUniqueId(), 'cf_001'),
-      'je rovno',
-      '',
-      0,
-      0
-    );
-    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
-    if (group) {
-      group.rules.push(newRule);
-      if (group.rules.length > 1 && group.operator === undefined) {
-        group.operator = 'AND';
-      }
-    }
-  }
-
-  onControlFieldInputChange(ruleId: string, event: any) {
-
-    const rule = this.findRuleById(ruleId);
-    const value = event.target.value;
-
-    if (rule) {
-      rule.field.fullCode = rule.field.type + '_' + value;
-    }
-  }
-
-  @HostListener('click', ['$event']) handleClick(event: MouseEvent) {
-    const clickedElement = event.target as HTMLElement;
-    if (clickedElement.classList.contains('dialog-background')) {
-      this.closeQueryDialog();
-    }
-  }
-
-  @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
-    if (this.showSaveQueryDialog) {
-      this.saveQuery()
-    }
-    else {
-      this.onSearchClick();
-
-    }
+    this.marcSearchService.onSavedQuerySelected(selectedQuery.id);
   }
 
 }

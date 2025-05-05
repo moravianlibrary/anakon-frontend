@@ -5,7 +5,7 @@
     top: 0;
     right: 0;
     width: 800px;
-    height: 100%;
+    height: 100vh;
     background-color: white;
     box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
     transform: translateX(100%);
@@ -19,70 +19,111 @@
     .marc-modal-content {
         display: flex;
         flex-direction: column;
-        padding: $gap-2;
-        overflow-y: auto;
         height: 100%;
 
-        .marc-modal-top {
-            position: relative;
-            margin-bottom: $gap-2;
+        .view-navigation {
+            background-color: white;
             display: flex;
-            flex-direction: row;
             align-items: center;
             justify-content: center;
+            padding: $gap 0 $gap-2 0;
+            gap: $gap-1;
 
-            .close-btn {
-                position: absolute;
-                top: 0;
-                left: 0;
-                cursor: pointer;
-            }
-
-
-            .view-navigation {
+            button {
                 display: flex;
-                flex-direction: row;
                 align-items: center;
                 justify-content: center;
-                user-select: none;
+                color: $text-color-400;
 
+                .material-symbols-outlined {
+                    height: $font-size-500;
+                    width: $font-size-500;
+                    font-size: $font-size-500;
+                }
 
-                button {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    color: $text-color-400;
+                &.active {
+                    color: $text-color-800;
+                    cursor: pointer;
 
-                    &.active {
-                        color: $text-color-800;
-                        cursor: pointer;
-
-                        :hover {
-                            color: $text-color-1000;
-                        }
+                    :hover {
+                        color: $text-color-1000;
                     }
                 }
             }
         }
     }
 
-
-
-    .view-switcher {
-        margin-bottom: $gap-2;
+    .marc-modal-top {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: white;
+        padding: $gap-1;
+        margin-bottom: $gap-1;
         display: flex;
         flex-direction: row;
-        gap: $gap-2;
+        align-items: center;
+        justify-content: center;
 
-        .btn {
-            &.active {
-                background-color: $primary-color-200;
+        .close-btn {
+            position: absolute;
+            top: $gap-2;
+            left: $gap-2;
+            cursor: pointer;
+
+            .material-symbols-outlined {
+                height: $font-size-800;
+                width: $font-size-800;
+                font-size: $font-size-800;
+            }
+        }
+
+        .id-title {
+            font-size: $font-size-200;
+            font-weight: 400;
+            display: flex;
+            justify-content: center;
+            gap: $gap-1;
+
+            .copy {
+                color: $text-color-200;
+                cursor: pointer;
+
+                &:hover {
+                    color: $text-color-400;
+
+                }
             }
         }
     }
 
+    .view-switcher {
+        position: sticky;
+        top: 48px;
+        z-index: 1;
+        background-color: white;
+        margin-bottom: $gap-2;
+        display: flex;
+        gap: $gap-2;
+        border-bottom: 1px solid $primary-color-200;
+        margin: $gap-2;
+        padding: 0 $gap-1;
+
+        .switch-btn {
+            padding-bottom: $gap;
+            cursor: pointer;
+
+            &.active {
+                border-bottom: 2px solid $primary-color-400;
+            }
+        }
+    }
 
     .view-content {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: $gap-2;
+
         pre {
             white-space: pre-wrap;
             word-wrap: break-word;
@@ -145,4 +186,6 @@
             }
         }
     }
+
+
 }

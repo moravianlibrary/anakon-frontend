@@ -6,32 +6,39 @@
                     close
                 </span>
             </button>
-            <div class="view-navigation">
-                <button (click)="navigateRecord('previous')" [class.active]="index > 0">
-                    <span class="material-symbols-outlined">
-                        chevron_left
-                    </span>
-                </button>
-                <span>{{ index + 1 }}/{{ resultsCount }}</span>
-                <button (click)="navigateRecord('next')" [class.active]="index < marcSearchService.resultsCount">
-                    <span class="material-symbols-outlined">
-                        chevron_right
-                    </span>
-                </button>
-            </div>
-        </div>
+            <h1 class="id-title">
+                {{ result?._source?.['cf_001'] }}
 
+                <span class="material-symbols-outlined copy" (click)="copyResultId(result?._source?.['cf_001'])">
+                    content_copy
+                </span>
+            </h1>
+        </div>
+        <div class="view-navigation">
+            <button (click)="navigateRecord('previous')" [class.active]="index > 0">
+                <span class="material-symbols-outlined">
+                    arrow_back_ios
+                </span>
+            </button>
+            <span>{{ ((index + 1) | formatNumber) + " " }}/{{ " " + (resultsCount | formatNumber ) }}</span>
+            <button (click)="navigateRecord('next')" [class.active]="index < marcSearchService.resultsCount">
+                <span class="material-symbols-outlined">
+                    arrow_forward_ios
+                </span>
+            </button>
+        </div>
 
         <div class="view-switcher">
-            <button class="btn" (click)="switchView('json')" [class.active]="currentView === 'json'">JSON</button>
-            <button class="btn" (click)="switchView('marc')" [class.active]="currentView === 'marc'">MARC</button>
-            <button class="btn" (click)="switchView('html')" [class.active]="currentView === 'html'">HTML</button>
+            <button class="switch-btn" (click)="switchView('json')"
+                [class.active]="currentView === 'json'">JSON</button>
+            <button class="switch-btn" (click)="switchView('marc')"
+                [class.active]="currentView === 'marc'">MARC</button>
+            <button class="switch-btn" (click)="switchView('html')"
+                [class.active]="currentView === 'html'">HTML</button>
         </div>
 
-
         <div class="view-content">
-            <div *ngIf="currentView === 'json'">
-                <pre>{{ getCurrentRecord() | json }}</pre>
+            <div *ngIf="currentView === 'json'" [innerHTML]="formattedData">
             </div>
 
             <div *ngIf="currentView === 'marc'">
@@ -108,11 +115,10 @@
                     <a [href]="getVufindLink()" target="_blank">{{ getVufindLink() }}</a>
 
                 </div>
-
-
-
-
-
             </div>
         </div>
+
+
     </div>
+    <app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
+</div>

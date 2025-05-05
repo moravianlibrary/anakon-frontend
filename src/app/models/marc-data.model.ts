@@ -1,5 +1,5 @@
 export class MARCData {
-    dataType: 'cf' | 'df';
+    dataType: 'cf' | 'df' | 'leader';
     code: string;
     ind1?: string;
     ind2?: string;
@@ -25,6 +25,14 @@ export class MARCData {
         return item;
     }
 
+    static leaderFromJson(key: string, json: any): MARCData {
+        const item = new MARCData();
+        item.code = key;
+        item.cfValue = json;
+        item.dataType = 'leader';
+        return item;
+    }
+
     private static parseSubfields(json: any): MarcSubfield[] {
         const subfields: MarcSubfield[] = [];
         for (const [code, value] of Object.entries(json)) {
@@ -39,7 +47,7 @@ export class MARCData {
         const marcDataArray: MARCData[] = [];
 
         for (const [field, subfields] of Object.entries(json)) {
-            if (Array.isArray(subfields)) {
+            if (field.startsWith('df_') && Array.isArray(subfields)) {
                 for (const subfieldObj of subfields as any[]) {
                     const { key, value } = subfieldObj as { key: string, value: any };
 
@@ -50,7 +58,12 @@ export class MARCData {
 
             }
             else {
-                if (!field.startsWith('leader') && !field.startsWith('base')) {
+                if (field.startsWith('leader')) {
+                    const trimKey = field.split('_')[1];
+                    const marcData = MARCData.leaderFromJson(trimKey, subfields);
+                    marcDataArray.push(marcData);
+                }
+                if (field.startsWith('cf_')) {
                     const trimKey = field.split('_')[1];
                     const marcData = MARCData.cfFromJson(trimKey, subfields);
                     marcDataArray.push(marcData);

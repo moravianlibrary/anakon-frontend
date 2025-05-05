@@ -9,7 +9,6 @@
         gap: $gap;
     }
 
-
     .dropdown-menu {
         ul {
             list-style: none;
@@ -49,6 +48,11 @@
                 &:hover {
                     background-color: $background-color-50;
                 }
+
+                &.active {
+                    background-color: $background-color-50;
+                }
+
             }
 
             .field.left-align {

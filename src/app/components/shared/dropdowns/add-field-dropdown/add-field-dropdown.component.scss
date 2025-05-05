@@ -60,6 +60,11 @@
                     padding-left: $gap-3;
                 }
 
+                &.active {
+                    background-color: $background-color-50;
+                }
+
+
             }
 
         }

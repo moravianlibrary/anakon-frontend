@@ -1,20 +1,20 @@
 <div class="header">
 
     <div class="left">
-        <a class="title" href="/">
+        <a class="title" href="/marc">
             ANAKON
             <b>.</b> <!-- jen testuju CI, klidně smaž -->
         </a>
         <div class="features" *ngIf="auth.isLoggedIn()">
-            <div class="feature active" routerLink="/marc">
+            <div class="feature" routerLink="/marc" routerLinkActive="active">
                 MARC Scanner
             </div>
             <!-- <div class="feature">
                 MODS Scanner
-            </div>
-            <div class="feature">
-                Kramerius Scanner
             </div> -->
+            <div class="feature" routerLink="/kramerius" routerLinkActive="active">
+                Kramerius
+            </div>
         </div>
     </div>
     <div class="right" *ngIf="auth.isLoggedIn()">

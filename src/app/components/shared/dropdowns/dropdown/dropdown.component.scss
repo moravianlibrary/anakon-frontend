@@ -37,6 +37,10 @@
                 right: 0;
             }
 
+            &.text-right {
+                text-align: end;
+            }
+
             &.dual {
                 display: flex;
                 flex-direction: row;
@@ -71,6 +75,10 @@
                     padding-left: $gap-3;
                 }
 
+                &.active {
+                    background-color: $background-color-50;
+                }
+
             }
 
             .field.left-align {
@@ -82,4 +90,8 @@
 
         }
     }
+}
+
+.item.active {
+    background-color: $background-color-50;
 }
