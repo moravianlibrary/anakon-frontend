@@ -37,6 +37,11 @@
                 right: 0;
             }
 
+            &.align-top {
+                bottom: 100%;
+                top: unset;
+            }
+
             &.text-right {
                 text-align: end;
             }
