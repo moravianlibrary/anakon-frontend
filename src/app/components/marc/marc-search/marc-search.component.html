@@ -121,8 +121,14 @@
                                                                 <textarea cols="30" rows="10" *ngIf="rule.expanded"
                                                                     type="text" [(ngModel)]="rule.input">
                                                                 </textarea>
-                                                                <input *ngIf="!rule.expanded" type="text"
-                                                                    [(ngModel)]="rule.input">
+                                                                <app-autocompleter *ngIf="!rule.expanded"
+                                                                    id="autocompleter-{{rule.id}}"
+                                                                    (inputTermChanged)="getAutocompleteResults($event, rule.fullCode, rule.input)"
+                                                                    [items]="autocompleterResults"
+                                                                    [(inputTerm)]="rule.input"
+                                                                    (autocompleterTermEntered)="onAutocompleterTermEntered($event, rule.id)"></app-autocompleter>
+                                                                <!-- <input *ngIf="!rule.expanded" type="text"
+                                                                    [(ngModel)]="rule.input"> -->
                                                                 <span class="material-symbols-outlined"
                                                                     (click)="expandRuleClicked(group.id, rule.id)">
                                                                     {{ rule.expanded? 'keyboard_arrow_up' :
@@ -180,7 +186,7 @@
                         </div>
                     </div>
                     <div class="add-group-btn" [class.margin-right]="marcSearchService.query.operator !== undefined"
-                        [class.invisible]="marcSearchService.query.groups.at(-1)?.fields?.length === 0"
+                        [class.invisible]="marcSearchService.query.groups.at(-1)?.fields?.length === 0 || (marcSearchService.query.groups.at(-1)?.fields?.length === 1 && (marcSearchService.query.groups.at(-1)?.fields)?.at(0)?.rules?.length === 0)"
                         (click)="addGroupClicked()">
                         <span class="material-symbols-outlined">
                             add

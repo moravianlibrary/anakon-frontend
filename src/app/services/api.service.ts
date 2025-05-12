@@ -511,5 +511,133 @@ export class ApiService {
     );
   }
 
+  getAutocompleteResults(
+    searchTerm: string,
+    library: string,
+    base: string,
+    fullCode: string
+  ): Observable<string[]> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const isControlField = fullCode.startsWith('cf_');
+    const isDataField = fullCode.startsWith('df_');
+
+    const fieldParts = fullCode.split('.');
+    const field = fieldParts[0];
+    const subfieldCode = fieldParts[1];
+    const fieldPath = `${field}.keyword`;
+
+    const baseConditions: any[] = [{ match: { library } }];
+    if (base !== '_all' && base !== '') {
+      baseConditions.push({ match: { base } });
+    }
+
+    const query: any = {
+      bool: {
+        must: baseConditions
+      }
+    };
+
+    const searchRegex = searchTerm.replace(/\*/g, '.*');
+
+    if (isControlField) {
+      const fromIndex: number = NaN;
+      const toIndex: number = NaN;
+      if (subfieldCode) {
+        const [fromIndex, toIndex] = subfieldCode.split('-').map(s => parseInt(s, 10));
+      }
+
+      let pattern = '';
+      if (!isNaN(fromIndex) && isNaN(toIndex)) {
+        pattern = `.{${fromIndex}}${searchRegex}.*`;
+      } else if (!isNaN(fromIndex) && !isNaN(toIndex)) {
+        const maxLength = toIndex - fromIndex + 1;
+        const safeTerm = searchRegex.substring(0, maxLength);
+        pattern = `.{${fromIndex}}${safeTerm}.*`;
+      } else {
+        pattern = `${searchRegex}.*`;
+      }
+
+      query.bool.must.push({
+        regexp: {
+          [fieldPath]: {
+            value: pattern,
+            flags: 'NONE'
+          }
+        }
+      });
+    }
+
+    const body: any = {
+      size: 0,
+      query,
+      aggs: {}
+    };
+
+    const termsAgg = {
+      terms: {
+        field: isDataField ? fullCode + '.keyword' : fieldPath,
+        size: 20,
+        order: { _count: 'desc' },
+        ...(isDataField ? { include: `${searchRegex}.*` } : {})
+      }
+    };
+
+    if (isDataField) {
+      const nestedPath = `df_${field.split('_')[1]}`;
+      body.aggs[nestedPath + '_nested'] = {
+        nested: { path: nestedPath },
+        aggs: {
+          [fullCode]: termsAgg
+        }
+      };
+    } else {
+      body.aggs[field] = termsAgg;
+    }
+
+    return this.http.post<any>(`${this.apiAnakonUrl}/search`, body, { headers }).pipe(
+      map(response => {
+        let buckets;
+
+        if (isDataField) {
+          const nestedPath = `df_${field.split('_')[1]}`;
+          buckets = response.aggregations?.[nestedPath + '_nested']?.[fullCode]?.buckets;
+          return (buckets ?? []).map((b: any) => b.key);
+        } else {
+          buckets = response.aggregations?.[field]?.buckets;
+
+          return (buckets ?? []).map((b: any) => {
+            const val = b.key as string;
+
+            if (!subfieldCode) return val;
+
+            const [from, to] = subfieldCode.split('-').map(Number);
+
+            if (!isNaN(from) && isNaN(to)) {
+              return val.slice(from);
+            }
+
+            if (!isNaN(from) && !isNaN(to)) {
+              return val.slice(from, to + 1);
+            }
+
+            return val;
+          });
+        }
+      }),
+      catchError(error => {
+        console.error('Chyba při autocomplete dotazu:', error);
+        return of([]);
+      })
+    );
+  }
+
+
+
+
+
 
 }

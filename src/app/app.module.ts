@@ -33,6 +33,7 @@ import { NumberInputDropdownComponent } from './components/shared/dropdowns/numb
 import { SubfieldDropdownComponent } from './components/shared/dropdowns/subfield-dropdown/subfield-dropdown.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { RadioDropdownComponent } from './components/shared/dropdowns/radio-dropdown/radio-dropdown.component';
+import { AutocompleterComponent } from './components/autocompleter/autocompleter.component';
 
 
 export function initializeApp(authService: AuthService) {
@@ -68,7 +69,8 @@ export function initializeApp(authService: AuthService) {
         KrameriusResultComponent,
         NumberInputDropdownComponent,
         SubfieldDropdownComponent,
-        RadioDropdownComponent
+        RadioDropdownComponent,
+        AutocompleterComponent
     ],
     imports: [
         BrowserModule,

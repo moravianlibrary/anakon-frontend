@@ -16,6 +16,8 @@ export class MarcSearchComponent implements OnInit {
 
   maxAggCount = 3;
 
+  autocompleterResults: string[] = [];
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -24,12 +26,6 @@ export class MarcSearchComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // this.marcSearchService.resetData();
-
-    // if (this.marcSearchService.query.groups.length === 0) {
-    //   this.addGroupClicked();
-    // }
-
   }
 
 
@@ -44,7 +40,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  addFieldClicked(groupId: string) {
+  addFieldClicked(groupId: string, openDropdown = true) {
     const fieldId = this.marcSearchService.generateFieldUniqueId();
     this.marcSearchService.query.modifiedAfterSearch = true;
     const newField: MARCField = new MARCField(
@@ -62,7 +58,7 @@ export class MarcSearchComponent implements OnInit {
         group.operator = 'AND';
       }
     }
-    if (!this.marcSearchService.showCodes) {
+    if (!this.marcSearchService.showCodes && openDropdown) {
       setTimeout(() => {
         this.dropdownService.openDropdown(fieldId);
       }, 0);
@@ -124,7 +120,7 @@ export class MarcSearchComponent implements OnInit {
 
   }
 
-  addGroupClicked() {
+  addGroupClicked(openDropdown = true) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const newGroup: MARCGroup = {
       id: this.marcSearchService.generateGroupUniqueId(),
@@ -143,7 +139,7 @@ export class MarcSearchComponent implements OnInit {
       this.marcSearchService.query.operator = 'OR';
     }
 
-    this.addFieldClicked(newGroup.id);
+    this.addFieldClicked(newGroup.id, openDropdown);
 
   }
 
@@ -313,6 +309,24 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+  onAutocompleterTermEntered(inputTerm: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.input = inputTerm;
+    }
+  }
+
+  getAutocompleteResults(searchTerm: string, fullCode: string, ruleInput: string): void {
+    this.autocompleterResults = [];
+    this.api.getAutocompleteResults(searchTerm, this.marcSearchService.query.library, this.marcSearchService.query.base, fullCode).subscribe((results) => {
+      if (searchTerm === ruleInput) {
+        this.autocompleterResults = results;
+      }
+    });
+  }
+
   expandRuleClicked(groupId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
@@ -364,7 +378,7 @@ export class MarcSearchComponent implements OnInit {
       tableFields: this.marcSearchService.tableFieldFullCodes,
       modifiedAfterSearch: false
     };
-    this.addGroupClicked();
+    this.addGroupClicked(false);
     this.marcSearchService.itemsPerPage = 50;
     this.marcSearchService.showResults = false;
     this.marcSearchService.showAggResults = false;

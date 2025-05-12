@@ -376,7 +376,7 @@
                                                 margin-left: 42px;
 
                                                 &.invisible {
-                                                    opacity: 0;
+                                                    display: none;
                                                 }
 
                                                 .add-field {
@@ -462,7 +462,7 @@
                         }
 
                         &.invisible {
-                            opacity: 0;
+                            display: none;
                         }
                     }
 
