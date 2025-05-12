@@ -143,6 +143,8 @@ export class MarcSearchComponent implements OnInit {
       this.marcSearchService.query.operator = 'OR';
     }
 
+    this.addFieldClicked(newGroup.id);
+
   }
 
   removeGroupClicked(groupId: string) {
@@ -308,6 +310,29 @@ export class MarcSearchComponent implements OnInit {
 
     if (rule) {
       rule.input = event;
+    }
+  }
+
+  expandRuleClicked(groupId: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.expanded = !rule.expanded;
+      const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+
+      if (group !== undefined) {
+        if (rule.expanded) {
+          if (group.operator === undefined) {
+            group.operator = 'AND';
+          }
+        }
+        else {
+          if (group.fields.length <= 1) {
+            group.operator = undefined;
+          }
+        }
+      }
     }
   }
 

@@ -113,7 +113,7 @@ export class MarcSearchService {
 
   quantifierValues: string[] = [
     'Alespoň jedno',
-    '_allchna',
+    'Všechna',
     'Více než',
     'Méně než',
     'Právě'
@@ -138,18 +138,18 @@ export class MarcSearchService {
 
   comparisonValuesPositive: string[] = [
     'je rovno',
-    'obsahuje',
-    'začíná na',
-    'končí na',
+    // 'obsahuje',
+    // 'začíná na',
+    // 'končí na',
     'existuje',
     'regEx'
   ];
 
   comparisonValuesNegative: string[] = [
     'není rovno',
-    'neobsahuje',
-    'nezačíná na',
-    'nekončí na',
+    // 'neobsahuje',
+    // 'nezačíná na',
+    // 'nekončí na',
     'neexistuje',
     'negRegEx'
   ];
@@ -783,6 +783,7 @@ export class MarcSearchService {
           indexTo: "0",
           comparison: row.keyValuePairs[agg.fullCode] !== 'N/A' ? 'je rovno' : 'neexistuje',
           input: row.keyValuePairs[agg.fullCode],
+          expanded: false
         };
 
         if (existingAggFieldIndex === aggFields.length - 1 && existingAggField) {
@@ -835,7 +836,8 @@ export class MarcSearchService {
             subfieldCode: rule.subfieldCode,
             subfieldUserSelected: rule.subfieldUserSelected,
             comparison: rule.comparison,
-            input: rule.input
+            input: rule.input,
+            expanded: rule.expanded
           }))
         }))
       })),

@@ -79,9 +79,17 @@ export class ApiService {
         }
 
         else {
-
           field.rules.forEach(rule => {
+            // if (rule.expanded) {
+            //   const inputs = rule.input.split('\n').filter(i => i.trim() !== '');
+            //   inputs.forEach(val => {
+            //     const newRule = { ...rule, input: val };
+            //     nestedConditions.push(this.createDfCondition(newRule));
+            //   });
+            // }
+            // else {
             nestedConditions.push(this.createDfCondition(rule));
+            // }
           })
 
           condition = {
@@ -94,7 +102,6 @@ export class ApiService {
               }
             }
           };
-
         }
 
         // Přidání podmínky do skupiny
@@ -274,9 +281,80 @@ export class ApiService {
     //   }
     // }
 
-    const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, searchAgg, size, from, aggRules);
+    let modifiedQuery = this.modifyQueryForSearch(query);
+    console.log(query);
+
+    console.log(modifiedQuery);
+
+    const body = this.buildMARCElasticSearchQuery(modifiedQuery, sortField, sortOrder, searchAgg, size, from, aggRules);
     return this.http.post(this.apiAnakonUrl + '/search', body, { headers: headers });
   }
+
+  modifyQueryForSearch(query: MARCQuery): MARCQuery {
+    let ruleCounter = 0;
+    let fieldCounter = 0;
+
+    const modifiedGroups = query.groups.map(group => {
+      const newFields: MARCField[] = [];
+
+      for (const field of group.fields) {
+        let expandedHandled = false;
+
+        for (const rule of field.rules) {
+          if (rule.expanded && typeof rule.input === 'string') {
+            const values = rule.input
+              .split('\n')
+              .map(v => v.trim())
+              .filter(v => v !== '');
+
+            for (const value of values) {
+              const newRule = new MarcRule(
+                `mod-rule-${ruleCounter++}`,
+                rule.fullCode,
+                rule.subfieldCode,
+                rule.comparison,
+                value,
+                rule.subfieldUserSelected,
+                false
+              );
+
+              const newField = new MARCField(
+                `mod-field-${fieldCounter++}`,
+                field.quantifier,
+                field.fieldCode,
+                field.fieldUserSelected,
+                [newRule]
+              );
+
+              newField.type = field.type;
+
+              newFields.push(newField);
+            }
+
+            expandedHandled = true;
+          }
+        }
+
+        if (!expandedHandled) {
+          newFields.push(field);
+        }
+      }
+
+      return {
+        ...group,
+        fields: newFields
+      };
+    });
+
+    return {
+      ...query,
+      groups: modifiedGroups,
+      modifiedAfterSearch: true
+    };
+  }
+
+
+
 
   saveQuery(label: string, query: string): Observable<any> {
     const headers = new HttpHeaders({
@@ -330,17 +408,17 @@ export class ApiService {
 
     switch (rule.comparison) {
       case 'je rovno':
-        condition = { match_phrase: { [elasticField]: ruleInput } };
+        condition = { wildcard: { [elasticField]: ruleInput } };
         break;
-      case 'obsahuje':
-        condition = { wildcard: { [elasticField]: `*${ruleInput}*` } };
-        break;
-      case 'začíná na':
-        condition = { prefix: { [elasticField]: ruleInput } };
-        break;
-      case 'končí na':
-        condition = { wildcard: { [elasticField]: `*${ruleInput}` } };
-        break;
+      // case 'obsahuje':
+      //   condition = { wildcard: { [elasticField]: `*${ruleInput}*` } };
+      //   break;
+      // case 'začíná na':
+      //   condition = { prefix: { [elasticField]: ruleInput } };
+      //   break;
+      // case 'končí na':
+      //   condition = { wildcard: { [elasticField]: `*${ruleInput}` } };
+      //   break;
       case 'existuje':
         condition = { exists: { field: elasticField } };
         break;
@@ -352,17 +430,17 @@ export class ApiService {
         };
         break;
       case 'není rovno':
-        condition = { bool: { must_not: { match_phrase: { [elasticField]: ruleInput } } } };
+        condition = { bool: { must_not: { wildcard: { [elasticField]: ruleInput } } } };
         break;
-      case 'neobsahuje':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}*` } } } };
-        break;
-      case 'nezačíná na':
-        condition = { bool: { must_not: { prefix: { [elasticField]: ruleInput } } } };
-        break;
-      case 'nekončí na':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}` } } } };
-        break;
+      // case 'neobsahuje':
+      //   condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}*` } } } };
+      //   break;
+      // case 'nezačíná na':
+      //   condition = { bool: { must_not: { prefix: { [elasticField]: ruleInput } } } };
+      //   break;
+      // case 'nekončí na':
+      //   condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}` } } } };
+      //   break;
       case 'neexistuje':
         condition = { bool: { must_not: { exists: { field: elasticField } } } };
         break;

@@ -1,6 +1,6 @@
 @import './../../../../variables';
 
-input.invisible {
+.input.invisible {
     visibility: hidden;
 }
 
@@ -291,7 +291,7 @@ input.invisible {
                                                     display: flex;
                                                     flex-direction: row;
                                                     gap: $gap-2;
-                                                    align-items: center;
+                                                    align-items: flex-start;
                                                     justify-content: space-between;
                                                     width: 100%;
 
@@ -299,6 +299,7 @@ input.invisible {
                                                         display: flex;
                                                         flex-direction: row;
                                                         gap: $gap-2;
+                                                        align-items: flex-start;
 
                                                         .row-dropdown {
                                                             min-width: 180px;
@@ -315,22 +316,51 @@ input.invisible {
                                                             align-items: center;
                                                             justify-content: center;
                                                             width: 180px;
+                                                            height: 36px;
                                                         }
 
-                                                        input {
-                                                            height: 36px;
+                                                        .input {
+                                                            display: flex;
+                                                            align-items: flex-start;
+                                                            gap: $gap;
+                                                            min-height: 36px;
                                                             border-radius: $border-radius;
                                                             border: $text-color-900 1px solid;
-                                                            padding: 0 $gap-1;
+                                                            padding: 0;
                                                             min-width: 300px;
-                                                            outline: none;
 
-                                                            &:focus {
-                                                                border: $text-color-900 2px solid;
+                                                            input {
+                                                                outline: none;
+                                                                width: 100%;
+                                                                padding: 0 $gap-1;
+                                                                border: none;
                                                             }
+
+                                                            textarea {
+                                                                outline: none;
+                                                                width: 100%;
+                                                                padding: $gap-1;
+                                                                border-radius: $border-radius;
+                                                                border: none;
+                                                                resize: none;
+                                                            }
+
+                                                            .material-symbols-outlined {
+                                                                display: flex;
+                                                                align-items: center;
+                                                                height: 34px;
+                                                                width: auto;
+                                                                padding: 0 $gap-1;
+                                                            }
+
                                                         }
                                                     }
 
+                                                    .delete {
+                                                        display: flex;
+                                                        align-items: center;
+                                                        height: 36px;
+                                                    }
 
                                                 }
                                             }
@@ -342,7 +372,12 @@ input.invisible {
                                             width: calc(100% - $gap-2 - 16px);
 
                                             .add-field-btn {
-                                                width: 100%;
+                                                width: 180px;
+                                                margin-left: 42px;
+
+                                                &.invisible {
+                                                    opacity: 0;
+                                                }
 
                                                 .add-field {
                                                     color: $text-color-900;
@@ -351,6 +386,8 @@ input.invisible {
                                                     justify-content: center;
 
                                                 }
+
+
                                             }
                                         }
 
@@ -408,7 +445,8 @@ input.invisible {
                         margin: 0 0 0 $gap-2;
                         border: #9cbcb6 2px solid;
                         border-radius: $border-radius;
-                        transition: all 0.2s;
+                        transition: color 0.2s;
+                        transition: border 0.2s;
                         margin-right: calc($operator-width + $operator-width + $gap-1 + 2px);
 
 
@@ -421,6 +459,10 @@ input.invisible {
                         &:hover {
                             color: $text-color-900;
                             border: #7c9f98 2px solid;
+                        }
+
+                        &.invisible {
+                            opacity: 0;
                         }
                     }
 
@@ -491,31 +533,6 @@ input.invisible {
                         .material-symbols-outlined {
                             color: $text-color-900;
                         }
-                    }
-                }
-
-                .field-number {
-                    display: flex;
-                    gap: $gap-1;
-                    align-items: center;
-                    width: 180px;
-
-                    input {
-                        height: 36px;
-                        border-radius: $border-radius;
-                        border: $text-color-900 1px solid;
-                        padding: 0 $gap-1;
-                        outline: none;
-                        min-width: 70px;
-                        width: 70px;
-
-                        &:focus {
-                            border: $text-color-900 2px solid;
-                        }
-                    }
-
-                    span {
-                        width: 8px;
                     }
                 }
 

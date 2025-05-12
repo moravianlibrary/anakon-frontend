@@ -111,13 +111,25 @@
                                                                 *ngIf="(field.fieldUserSelected && field.type === 'cf')">je
                                                                 rovno </span>
 
-                                                            <input
-                                                                *ngIf="!(rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
-                                                (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind')))"
+                                                            <div class="input hidden"
+                                                                *ngIf="(!(rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
+                                                            (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))))"
                                                                 [class.visible]="(field.fieldUserSelected && (rule.subfieldUserSelected || field.type === 'cf')) && !(field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
                                                                 [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
-                                                    (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
-                                                                type="text" [(ngModel)]="rule.input" class="hidden">
+                                                (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))">
+
+                                                                <textarea cols="30" rows="10" *ngIf="rule.expanded"
+                                                                    type="text" [(ngModel)]="rule.input">
+                                                                </textarea>
+                                                                <input *ngIf="!rule.expanded" type="text"
+                                                                    [(ngModel)]="rule.input">
+                                                                <span class="material-symbols-outlined"
+                                                                    (click)="expandRuleClicked(group.id, rule.id)">
+                                                                    {{ rule.expanded? 'keyboard_arrow_up' :
+                                                                    'keyboard_arrow_down'}}
+                                                                </span>
+                                                            </div>
+
 
                                                             <app-dropdown
                                                                 *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind') && rule.comparison !== 'neexistuje' && rule.comparison !== 'existuje'"
@@ -144,6 +156,7 @@
 
                                         <div class="add-field-container">
                                             <div class="btn secondary-color add-field-btn"
+                                                [class.invisible]="group.fields.at(-1)?.rules?.length === 0"
                                                 (click)="addFieldClicked(group.id)">
                                                 <span class="material-symbols-outlined add-field">
                                                     add
@@ -167,6 +180,7 @@
                         </div>
                     </div>
                     <div class="add-group-btn" [class.margin-right]="marcSearchService.query.operator !== undefined"
+                        [class.invisible]="marcSearchService.query.groups.at(-1)?.fields?.length === 0"
                         (click)="addGroupClicked()">
                         <span class="material-symbols-outlined">
                             add

@@ -49,12 +49,21 @@ h2 {
     font-weight: 500;
 }
 
+textarea {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
 input {
     height: 32px;
     border-radius: $border-radius;
     border: $text-color-900 1px solid;
     padding: 0 $gap-1;
     outline: none;
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-style: normal;
 
     &:focus {
         border: $text-color-900 2px solid;

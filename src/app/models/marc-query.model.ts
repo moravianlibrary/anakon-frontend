@@ -128,6 +128,7 @@ export class MarcRule {
     subfieldUserSelected: boolean;
     comparison: string;
     input: string;
+    expanded: boolean = false;
 
     constructor(
         id: string,
@@ -135,22 +136,26 @@ export class MarcRule {
         subfieldCode: string,
         comparison: string,
         input: string,
-        subfielUserSelected = false) {
+        subfielUserSelected = false,
+        expanded = false) {
         this.id = id;
         this.fullCode = fullCode;
         this.subfieldCode = subfieldCode;
         this.comparison = comparison;
         this.input = input;
         this.subfieldUserSelected = subfielUserSelected;
+        this.expanded = expanded;
     }
 
     static fromJson(json: any): MarcRule {
         return new MarcRule(
             json.id,
             json.fullCode,
+            json.subfieldCode,
             json.comparison,
             json.input,
-            json.subfielduserSelected);
+            json.subfieldUserSelected,
+            json.expanded ?? false);
     }
 
     static fromJsonArray(jsonArray: any[]): MarcRule[] {
