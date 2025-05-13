@@ -1,32 +1,29 @@
 <div class="container">
     <div class="libraries-conatiner">
 
-
         <div *ngIf="showLibrariesDialog" class="dialog-background">
             <div class="dialog">
                 <div class="dialog-header">
                     <div class="dialog-title">
                         <div class="title">Knihovny</div>
-
                     </div>
-                    <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                        close
-                    </span>
                 </div>
 
                 <div class="dialog-actions">
+                    <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
+                        (input)="onLibraryDialogInputChange($event)">
                     <button class="btn white-color-background" (click)="allDialogLibraryClicked()">
                         <span class="material-symbols-outlined">
-                            {{ allLibrariesSelected ? 'check_box' : 'check_box_outline_blank' }}
+                            {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
                         </span>
                         <span>
                             vše
                         </span>
                     </button>
-
                 </div>
+
                 <div class="dialog-content">
-                    <div class="dialog-line" *ngFor="let library of krameriusService.allLoadedLibraries"
+                    <div class="dialog-line" *ngFor="let library of filteredLibraries"
                         (click)="toggleDialogLibrary(library)">
                         <span class="material-symbols-outlined">
                             {{ isChosenLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
@@ -35,11 +32,13 @@
                         <span>{{ library.name }}</span>
                         <span class="library-code">{{ library.code }}</span>
                     </div>
-
                 </div>
 
                 <div class="dialog-btns">
-                    <button class="btn primary-color-light" (click)="saveLibraryDialogSelection()">
+                    <button class="btn big white-color-border" (click)="closeAnyDialog()">
+                        Zrušit
+                    </button>
+                    <button class="btn big primary-color-light" (click)="saveLibraryDialogSelection()">
                         Uložit
                     </button>
                 </div>

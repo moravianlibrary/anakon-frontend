@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../services/kramerius-search.service';
 import { LocalStorage } from '../../utils/local-storage.service';
 import { KrameriusLibrary } from '../../models/kramerius-library.model';
@@ -9,6 +9,8 @@ import { KrameriusLibrary } from '../../models/kramerius-library.model';
   styleUrls: ['./kramerius.component.scss']
 })
 export class KrameriusComponent implements OnInit {
+
+  @ViewChild('libraryFilterInput') libraryFilterInputElement!: ElementRef<HTMLInputElement>;
 
   versionToFilter = '7.0.39';
 
@@ -31,6 +33,8 @@ export class KrameriusComponent implements OnInit {
   showLibrariesDialog: boolean = false;
   libraryDialogChosenLibrariesCopy: any[] = [];
   allLibrariesSelected: boolean = true;
+  librariesDialogFilterInput: string = '';
+  filteredLibraries: KrameriusLibrary[] = [];
 
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
@@ -272,6 +276,31 @@ export class KrameriusComponent implements OnInit {
     }
   }
 
+  onLibraryDialogInputChange(event: any) {
+    let input = event.target.value;
+    this.filterLibrariesInLibraryDialog(input);
+  }
+
+  filterLibrariesInLibraryDialog(input: string) {
+    const lowerInput = input.toLowerCase().trim();
+
+    this.filteredLibraries = this.krameriusService.allLoadedLibraries
+      .filter((library) => {
+        return (
+          library.name?.toLowerCase().includes(lowerInput) ||
+          library.sigla?.toLowerCase().includes(lowerInput) ||
+          library.code?.toLowerCase().includes(lowerInput)
+        );
+      })
+      .sort((a, b) => {
+        const nameA = a.name?.toLowerCase() || '';
+        const nameB = b.name?.toLowerCase() || '';
+        return nameA.localeCompare(nameB);
+      });
+  }
+
+
+
   allDialogLibraryClicked() {
     if (this.allLibrariesSelected) {
       this.libraryDialogChosenLibrariesCopy = [];
@@ -284,7 +313,17 @@ export class KrameriusComponent implements OnInit {
 
   showLibrariesDialogClicked() {
     this.libraryDialogChosenLibrariesCopy = [...this.krameriusService.chosenLibrariesData];
+    this.filteredLibraries = ([...this.krameriusService.allLoadedLibraries]).sort((a, b) => {
+      const nameA = a.name?.toLowerCase() || '';
+      const nameB = b.name?.toLowerCase() || '';
+      return nameA.localeCompare(nameB);
+    });
+    this.librariesDialogFilterInput = '';
     this.showLibrariesDialog = true;
+
+    setTimeout(() => {
+      this.libraryFilterInputElement?.nativeElement.focus();
+    }, 0);
   }
 
   closeAnyDialog() {

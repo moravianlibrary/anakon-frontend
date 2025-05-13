@@ -18,20 +18,19 @@
             background-color: rgba(0, 0, 0, 0.3);
             z-index: 1001;
             display: flex;
-            align-items: center;
             justify-content: center;
 
             .dialog {
                 background-color: white;
                 position: relative;
+                top: 250px;
                 border-radius: $border-radius;
                 display: flex;
                 flex-direction: column;
-                min-width: 400px;
+                min-width: 500px;
                 width: max-content;
                 max-width: 600px;
                 height: max-content;
-
 
 
                 .dialog-header {
@@ -73,8 +72,15 @@
                 .dialog-actions {
                     display: flex;
                     flex-direction: row;
+                    align-items: center;
+
                     gap: $gap-1;
                     margin: $gap-1 0;
+                    padding: 0 calc($gap-2 + $gap);
+
+                    input {
+                        width: 300px;
+                    }
 
                     .btn {
                         gap: $gap;
