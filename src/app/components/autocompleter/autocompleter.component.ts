@@ -37,7 +37,8 @@ export class AutocompleterComponent implements OnChanges, OnInit, OnDestroy {
   private subscription!: Subscription;
 
   constructor(private sanitizer: DomSanitizer,
-    private dropdownService: DropdownService) { }
+    private dropdownService: DropdownService,
+    private elementRef: ElementRef) { }
 
   ngOnInit() {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
@@ -187,7 +188,14 @@ export class AutocompleterComponent implements OnChanges, OnInit, OnDestroy {
     return this.sanitizer.bypassSecurityTrustHtml(highlighted);
   }
 
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event) {
+    const clickedInside = this.elementRef.nativeElement.contains(event.target);
 
+    if (!clickedInside && this.isOpen && !(event.target as HTMLElement).closest('.autocompleter')) {
+      this.dropdownService.closeDropdown(this.id);
+    }
+  }
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();

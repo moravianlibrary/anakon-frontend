@@ -46,7 +46,7 @@ export class MARCQuery {
             ? parsedQuery.query.aggregations.map((aggregation: any) => MarcRule.fromJson(aggregation))
             : [];
         const tableFields = parsedQuery?.query?.tableFields;
-        const library = parsedQuery.query.operator ? parsedQuery.query.operator : "MZK";
+        const library = parsedQuery.query.library ? parsedQuery.query.library : "MZK";
         return new MARCQuery(
             json.id,
             json.created,

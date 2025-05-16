@@ -1,7 +1,9 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, Query, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../services/kramerius-search.service';
 import { LocalStorage } from '../../utils/local-storage.service';
 import { KrameriusLibrary } from '../../models/kramerius-library.model';
+import { KrameriusGroup, KrameriusQuery, KrameriusRule } from '../../models/kramerius-query.model';
+import { DropdownService } from '../../services/dropdown.service';
 
 @Component({
   selector: 'app-kramerius',
@@ -11,6 +13,8 @@ import { KrameriusLibrary } from '../../models/kramerius-library.model';
 export class KrameriusComponent implements OnInit {
 
   @ViewChild('libraryFilterInput') libraryFilterInputElement!: ElementRef<HTMLInputElement>;
+
+  autocompleterResults: string[] = [];
 
   versionToFilter = '7.0.39';
 
@@ -39,7 +43,11 @@ export class KrameriusComponent implements OnInit {
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
 
-  constructor(public krameriusService: KrameriusSearchService) { }
+  filteredFields: string[] = [];
+
+  constructor(
+    public krameriusService: KrameriusSearchService,
+    public dropdownService: DropdownService) { }
 
   ngOnInit(): void {
     this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
@@ -55,6 +63,8 @@ export class KrameriusComponent implements OnInit {
       }));
 
       this.loadLibrariesFromLocalStorage();
+
+      this.filteredFields = Object.keys(this.krameriusService.allFieldTypes);
 
       this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
       this.krameriusService.updateLibrariesDataSearch();
@@ -339,6 +349,161 @@ export class KrameriusComponent implements OnInit {
 
     this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
     this.krameriusService.updateLibrariesDataSearch();
+  }
+
+
+  removeGroupClicked(groupId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    this.krameriusService.query.groups = this.krameriusService.query.groups.filter(group => group.id !== groupId);
+    if (this.krameriusService.query.groups.length <= 1) {
+      this.krameriusService.query.operator = undefined;
+    }
+  }
+
+  onOperatorChange(groupId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const group = this.krameriusService.query.groups.find(group => group.id === groupId);
+    if (group) {
+      group.operator = group.operator === 'AND' ? 'OR' : 'AND';
+    }
+  }
+
+  onQueryOperatorChange() {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    this.krameriusService.query.operator = this.krameriusService.query.operator === 'AND' ? 'OR' : 'AND';
+  }
+
+  addGroupClicked(openDropdown = true) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const newGroup: KrameriusGroup = {
+      id: this.krameriusService.generateGroupUniqueId(),
+      rules: [],
+      operator: undefined
+    };
+
+    this.krameriusService.query.groups.push(newGroup);
+
+    const groupWithOperator = this.krameriusService.query.groups.find(group => group.operator !== undefined);
+    if (groupWithOperator && this.krameriusService.query.operator === undefined) {
+      this.krameriusService.query.operator = groupWithOperator.operator === 'AND' ? 'OR' : 'AND';
+    }
+
+    if (this.krameriusService.query.operator === undefined && this.krameriusService.query.groups.length > 1) {
+      this.krameriusService.query.operator = 'OR';
+    }
+
+    this.addRuleClicked(newGroup.id, openDropdown);
+  }
+
+
+  addRuleClicked(groupId: string, openDropdown = true) {
+    const ruleId = this.krameriusService.generateRuleUniqueId();
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const newRule: KrameriusRule = new KrameriusRule(
+      ruleId,
+      '',
+      '',
+      [],
+      '',
+      false
+    );
+    const group = this.krameriusService.query.groups.find(group => group.id === groupId);
+
+    if (group !== undefined) {
+      group.rules.push(newRule);
+      if (group.rules.length > 1 && group.operator === undefined) {
+        group.operator = 'AND';
+      }
+    }
+    if (openDropdown) {
+      setTimeout(() => {
+        this.dropdownService.openDropdown(ruleId);
+      }, 0);
+    }
+  }
+
+  removeRuleClicked(groupId: string, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const group = this.krameriusService.query.groups.find(group => group.id === groupId);
+    if (group) {
+      group.rules = group.rules.filter(rule => rule.id !== ruleId);
+      if (group.rules.length <= 1) {
+        group.operator = undefined;
+      }
+
+    }
+  }
+
+  findRuleById(ruleId: string): KrameriusRule | undefined {
+    for (const group of this.krameriusService.query.groups) {
+      const rule = group.rules.find(r => r.id === ruleId);
+      if (rule) {
+        return rule;
+      }
+    }
+    return undefined;
+  }
+
+
+  onRuleChange(value: any, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.userSelected = true;
+      rule.key = value;
+    }
+
+  }
+
+  onAutocompleterTermEntered(inputTerm: string, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.input = inputTerm;
+    }
+  }
+
+  getAutocompleteResults(searchTerm: string, fullCode: string, ruleInput: string): void {
+    this.autocompleterResults = ['a', 'b', 'c'];
+    // this.krameriusService.getAutocompleteResults(searchTerm, this.krameriusService.query.library, this.marcSearchService.query.base, fullCode).subscribe((results) => {
+    //   if (searchTerm === ruleInput) {
+    //     this.autocompleterResults = results;
+    //   }
+    // });
+  }
+
+
+  onDeleteSearchClicked() {
+    this.krameriusService.query = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      libraries: [],
+      tableFields: [],
+      modifiedAfterSearch: false
+    };
+    this.krameriusService.searchedQuery = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      libraries: [],
+      tableFields: [],
+      modifiedAfterSearch: false
+    };
+    this.addGroupClicked(false);
+  }
+
+
+  onSearchClick() {
+    this.krameriusService.searchQuery();
   }
 
   @HostListener('click', ['$event'])

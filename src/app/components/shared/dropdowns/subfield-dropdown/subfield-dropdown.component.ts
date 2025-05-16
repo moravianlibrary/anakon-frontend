@@ -19,7 +19,7 @@ export class SubfieldDropdownComponent implements OnInit, OnDestroy {
   @ViewChild('inputField') inputField: ElementRef;
   @ViewChild('dropdownBtn') dropdownBtn: ElementRef;
 
-  @ViewChildren('subfieldItem') subfieldItems!: QueryList<ElementRef>;
+  @ViewChildren('item') subfieldItems!: QueryList<ElementRef>;
 
   private itemsSubject = new BehaviorSubject<MARCSearchSubfield[]>([]);
   items$ = this.itemsSubject.asObservable();
