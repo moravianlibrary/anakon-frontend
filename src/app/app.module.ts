@@ -3,7 +3,7 @@ import { AppComponent } from "./app.component";
 import { HeaderComponent } from "./components/header/header.component";
 import { BrowserModule } from "@angular/platform-browser";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClient, HttpClientModule } from "@angular/common/http";
+import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from "@angular/common/http";
 import { FormsModule } from "@angular/forms";
 import { AppRoutingModule } from "./app-routing.module";
 import { MarcSearchComponent } from './components/marc/marc-search/marc-search.component';
@@ -35,6 +35,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { RadioDropdownComponent } from './components/shared/dropdowns/radio-dropdown/radio-dropdown.component';
 import { AutocompleterComponent } from './components/autocompleter/autocompleter.component';
 import { KrameriusDropdownComponent } from './components/shared/dropdowns/kramerius-dropdown/kramerius-dropdown.component';
+import { CacheInterceptor } from "./interceptors/cache.interceptor";
 
 
 export function initializeApp(authService: AuthService) {
@@ -89,6 +90,11 @@ export function initializeApp(authService: AuthService) {
             provide: APP_INITIALIZER,
             useFactory: initializeApp,
             deps: [AuthService],
+            multi: true
+        },
+        {
+            provide: HTTP_INTERCEPTORS,
+            useClass: CacheInterceptor,
             multi: true
         }
     ],

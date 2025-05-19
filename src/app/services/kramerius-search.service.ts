@@ -36,7 +36,6 @@ export class KrameriusSearchService {
   tableRecordsLoading: boolean = false;
   tableRecordsAndToolsLoading: boolean = false;
 
-  private metadataCache: { [pid: string]: { [type: string]: any } } = {};
   solrDataForTable: any[] = [];
   solrResults: any[] = [];
   solrFamilyResults: any[] = [];
@@ -549,26 +548,18 @@ export class KrameriusSearchService {
   }
 
   getRecordMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
-    if (type !== 'potomci') {
-      if (this.metadataCache[pid]?.[type]) {
-        return of(this.metadataCache[pid][type]);
-      }
+    if (type === 'image') {
+      const imageUrl = `${baseUrl}/search/api/client/v7.0/items/${pid}/image`;
 
-      if (type === 'image') {
-        const imageUrl = `${baseUrl}/search/api/client/v7.0/items/${pid}/image`;
-
-        return this.http.get(imageUrl, { responseType: 'blob' }).pipe(
-          map(blob => {
-            const objectUrl = URL.createObjectURL(blob);
-            this.saveRecordMetadata(pid, type, objectUrl);
-            return objectUrl;
-          }),
-          catchError((error) => {
-            this.saveRecordMetadata(pid, type, null);
-            return throwError(() => error);
-          })
-        );
-      }
+      return this.http.get(imageUrl, { responseType: 'blob' }).pipe(
+        map(blob => {
+          const objectUrl = URL.createObjectURL(blob);
+          return objectUrl;
+        }),
+        catchError((error) => {
+          return throwError(() => error);
+        })
+      );
     }
 
     const responseTypeMap: any = {
@@ -611,11 +602,9 @@ export class KrameriusSearchService {
             responseModified = response.response.docs;
           }
         }
-        this.saveRecordMetadata(pid, type, responseModified);
         return responseModified;
       }),
       catchError((error) => {
-        this.saveRecordMetadata(pid, type, null);
         return throwError(() => error);
       })
     );
@@ -637,13 +626,6 @@ export class KrameriusSearchService {
     return urlMap[type];
   }
 
-
-  saveRecordMetadata(pid: string, type: string, data: any): void {
-    if (!this.metadataCache[pid]) {
-      this.metadataCache[pid] = {};
-    }
-    this.metadataCache[pid][type] = data;
-  }
 
   getRecordByPid(pid: string): Observable<any> {
     if (!this.chosenLibrary || !this.chosenLibrary.url) {
