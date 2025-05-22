@@ -4,16 +4,15 @@ import { Observable, catchError, map, of } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
 import { extractFieldCode } from '../utils/marc-utils';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
 
-  apiAnakonUrl = `https://api.anakon.trinera.cloud/api/v3`;
-  es8Url = `https://es8.trinera.cloud/anakon_test_5`;
-
-  // apiAnakonUrl = 'https://es8.trinera.cloud/anakon_test_5';
+  apiAnakonUrl = environment.apiAnakonUrl;
+  es8Url = environment.es8Url
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 

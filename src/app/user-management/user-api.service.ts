@@ -3,13 +3,14 @@ import { Observable, map } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../services/auth.service';
 import { User } from './user.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserApiService {
 
-  private static userApiUrl = `https://api.anakon.trinera.cloud/api/v3`;
+  private static userApiUrl = environment.apiAnakonUrl
 
   constructor(private http: HttpClient, private auth: AuthService) { }
 

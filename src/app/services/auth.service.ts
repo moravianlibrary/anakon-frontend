@@ -3,6 +3,7 @@ import { Observable, catchError, of, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { User } from '../user-management/user.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -51,7 +52,8 @@ export class AuthService implements OnInit {
     const headers = new HttpHeaders({
       'Authorization': 'Basic ' + btoa(`${username}:${password}`)
     });
-    return this.http.get<any>(`https://api.anakon.trinera.cloud/api/v3/user`, { headers })
+
+    return this.http.get<any>(environment.apiAnakonUrl + `/user`, { headers })
   }
 
   private redirectToLogin(): void {
