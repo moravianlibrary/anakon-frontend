@@ -37,12 +37,16 @@ import { AutocompleterComponent } from './components/kramerius/autocompleter/kr-
 import { KrameriusDropdownComponent } from './components/shared/dropdowns/kramerius-dropdown/kramerius-dropdown.component';
 import { CacheInterceptor } from "./interceptors/cache.interceptor";
 import { MarcAutocompleterComponent } from './components/marc/marc-autocompleter/marc-autocompleter.component';
-
+import { EnvironmentService } from './services/environment.service';
 
 export function initializeApp(authService: AuthService) {
     return (): Promise<any> => {
         return authService.checkUserCredentials().toPromise();
     };
+}
+
+export function initApp(envService: EnvironmentService) {
+    return () => envService.load();
 }
 
 @NgModule({
@@ -97,6 +101,12 @@ export function initializeApp(authService: AuthService) {
         {
             provide: HTTP_INTERCEPTORS,
             useClass: CacheInterceptor,
+            multi: true
+        },
+        {
+            provide: APP_INITIALIZER,
+            useFactory: initApp,
+            deps: [EnvironmentService],
             multi: true
         }
     ],

@@ -4,17 +4,17 @@ import { Observable, catchError, map, of } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
 import { extractFieldCode } from '../utils/marc-utils';
-import { environment } from '../../environments/environment';
+import { EnvironmentService } from './environment.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
 
-  apiAnakonUrl = environment.apiAnakonUrl;
-  es8Url = environment.es8Url
+  anakonApiServiceBaseUrl = this.envService.get('anakonApiServiceBaseUrl');
+  elasticBaseUrl = this.envService.get('elasticBaseUrl');
 
-  constructor(private http: HttpClient, private auth: AuthService) { }
+  constructor(private envService: EnvironmentService, private http: HttpClient, private auth: AuthService) { }
 
   private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggFields: MARCField[] = []): any {
     const libraryCondition = {
@@ -286,7 +286,7 @@ export class ApiService {
     console.log(modifiedQuery);
 
     const body = this.buildMARCElasticSearchQuery(modifiedQuery, sortField, sortOrder, searchAgg, size, from, aggRules);
-    return this.http.post(this.apiAnakonUrl + '/search', body, { headers: headers });
+    return this.http.post(this.anakonApiServiceBaseUrl + '/search', body, { headers: headers });
   }
 
   modifyQueryForSearch(query: MARCQuery): MARCQuery {
@@ -364,7 +364,7 @@ export class ApiService {
       label: label,
       query: query
     }
-    return this.http.post(this.apiAnakonUrl + `/user-queries`, body, { headers: headers });
+    return this.http.post(this.anakonApiServiceBaseUrl + `/user-queries`, body, { headers: headers });
   }
 
   updateUserQuery(label: string, template: string, templateId: string): Observable<any> {
@@ -377,7 +377,7 @@ export class ApiService {
       query: template
     };
 
-    return this.http.patch(this.apiAnakonUrl + `/user-queries/${templateId}`, body, { headers: headers });
+    return this.http.patch(this.anakonApiServiceBaseUrl + `/user-queries/${templateId}`, body, { headers: headers });
   }
 
   deleteUserQuery(templateId: string): Observable<any> {
@@ -385,7 +385,7 @@ export class ApiService {
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + this.getAuth()
     });
-    return this.http.delete(this.apiAnakonUrl + `/user-queries/` + templateId, { headers: headers });
+    return this.http.delete(this.anakonApiServiceBaseUrl + `/user-queries/` + templateId, { headers: headers });
   }
 
   getSavedQueries(): Observable<any> {
@@ -393,7 +393,7 @@ export class ApiService {
       'Content-Type': 'application/json',
       'Authorization': 'Basic ' + this.getAuth()
     });
-    return this.http.get(this.apiAnakonUrl + `/user-queries`, { headers: headers });
+    return this.http.get(this.anakonApiServiceBaseUrl + `/user-queries`, { headers: headers });
   }
 
   private createDfCondition(rule: MarcRule): any {
@@ -495,7 +495,7 @@ export class ApiService {
       }
     };
 
-    return this.http.post<any>(`${this.apiAnakonUrl}/search`, body, { headers }).pipe(
+    return this.http.post<any>(`${this.anakonApiServiceBaseUrl}/search`, body, { headers }).pipe(
       map(response => {
         const librariesWithBases: { [library: string]: string[] } = {};
         response.aggregations.libraries.buckets.forEach((libraryBucket: any) => {
@@ -597,7 +597,7 @@ export class ApiService {
       body.aggs[field] = termsAgg;
     }
 
-    return this.http.post<any>(`${this.apiAnakonUrl}/search`, body, { headers }).pipe(
+    return this.http.post<any>(`${this.anakonApiServiceBaseUrl}/search`, body, { headers }).pipe(
       map(response => {
         let buckets;
 

@@ -3,7 +3,7 @@ import { Observable, catchError, of, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { User } from '../user-management/user.model';
-import { environment } from '../../environments/environment';
+import { EnvironmentService } from './environment.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,8 +11,9 @@ import { environment } from '../../environments/environment';
 export class AuthService implements OnInit {
 
   public user: User | undefined;
+  private anakonApiServiceBaseUrl = this.envService.get('anakonApiServiceBaseUrl');
 
-  constructor(private http: HttpClient, private router: Router) {
+  constructor(private envService: EnvironmentService, private http: HttpClient, private router: Router) {
   }
 
   ngOnInit(): void {
@@ -53,7 +54,7 @@ export class AuthService implements OnInit {
       'Authorization': 'Basic ' + btoa(`${username}:${password}`)
     });
 
-    return this.http.get<any>(environment.apiAnakonUrl + `/user`, { headers })
+    return this.http.get<any>(this.anakonApiServiceBaseUrl + `/user`, { headers })
   }
 
   private redirectToLogin(): void {

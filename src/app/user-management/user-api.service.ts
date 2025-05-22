@@ -3,19 +3,19 @@ import { Observable, map } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../services/auth.service';
 import { User } from './user.model';
-import { environment } from '../../environments/environment';
+import { EnvironmentService } from '../services/environment.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserApiService {
 
-  private static userApiUrl = environment.apiAnakonUrl
+  private anakonApiServiceBaseUrl = this.envService.get('anakonApiServiceBaseUrl');
 
-  constructor(private http: HttpClient, private auth: AuthService) { }
+  constructor(private envService: EnvironmentService, private http: HttpClient, private auth: AuthService) { }
 
   private get(path: string, params: any = {}): Observable<Object> {
-    const url = `${UserApiService.userApiUrl}/${path}`;
+    const url = `${this.anakonApiServiceBaseUrl}/${path}`;
     let headers = new HttpHeaders()
       .set('Content-Type', 'application/json; charset=utf-8')
       .set('Authorization', 'Basic ' + btoa(this.auth.getCredentials()));
@@ -24,7 +24,7 @@ export class UserApiService {
 
 
   private post(path: string, body: any): Observable<Object> {
-    const url = `${UserApiService.userApiUrl}/${path}`;
+    const url = `${this.anakonApiServiceBaseUrl}/${path}`;
     let headers = new HttpHeaders()
       .set('Content-Type', 'application/json; charset=utf-8')
       .set('Authorization', 'Basic ' + btoa(this.auth.getCredentials()));
