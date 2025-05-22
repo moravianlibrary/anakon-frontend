@@ -1,8 +1,14 @@
-@import './../../../variables';
+@import './../../../../variables';
 
 :host {
     width: 100%;
 }
+
+.loader::ng-deep .loader {
+    width: 20px;
+    height: 20px;
+}
+
 
 .autocompleter {
     position: relative;
@@ -35,7 +41,7 @@
         left: 0;
         background: white;
         z-index: 101;
-        padding: 0 0 1rem 0;
+        padding: 0;
         margin: 0;
         height: max-content;
         max-height: 200px;
@@ -47,7 +53,8 @@
         li {
             cursor: pointer;
             color: $text-color-850;
-            padding: 0.5rem 1rem;
+            padding: $gap-1 $gap-2;
+            min-height: 34px;
 
             &:hover {
                 background-color: $background-color-50;
@@ -55,6 +62,17 @@
 
             &.hovered {
                 background-color: $background-color-50;
+            }
+        }
+
+        .loader-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: $gap 0 $gap 0;
+
+            .loader {
+                height: 34px;
             }
         }
     }

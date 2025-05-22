@@ -121,12 +121,12 @@
                                                                 <textarea cols="30" rows="10" *ngIf="rule.expanded"
                                                                     type="text" [(ngModel)]="rule.input">
                                                                 </textarea>
-                                                                <app-autocompleter *ngIf="!rule.expanded"
-                                                                    id="autocompleter-{{rule.id}}"
-                                                                    (inputTermChanged)="getAutocompleteResults($event, rule.fullCode, rule.input)"
-                                                                    [items]="autocompleterResults"
+                                                                <app-marc-autocompleter *ngIf="!rule.expanded"
+                                                                    [id]="'autocompleter-' + rule.id"
+                                                                    [fullCode]="rule.fullCode"
                                                                     [(inputTerm)]="rule.input"
-                                                                    (autocompleterTermEntered)="onAutocompleterTermEntered($event, rule.id)"></app-autocompleter>
+                                                                    (autocompleterTermEntered)="onAutocompleterTermEntered($event, rule.id)">
+                                                                </app-marc-autocompleter>
                                                                 <!-- <input *ngIf="!rule.expanded" type="text"
                                                                     [(ngModel)]="rule.input"> -->
                                                                 <span class="material-symbols-outlined"

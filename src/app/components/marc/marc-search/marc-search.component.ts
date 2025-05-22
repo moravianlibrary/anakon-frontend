@@ -16,8 +16,6 @@ export class MarcSearchComponent implements OnInit {
 
   maxAggCount = 3;
 
-  autocompleterResults: string[] = [];
-
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -316,15 +314,6 @@ export class MarcSearchComponent implements OnInit {
     if (rule) {
       rule.input = inputTerm;
     }
-  }
-
-  getAutocompleteResults(searchTerm: string, fullCode: string, ruleInput: string): void {
-    this.autocompleterResults = [];
-    this.api.getAutocompleteResults(searchTerm, this.marcSearchService.query.library, this.marcSearchService.query.base, fullCode).subscribe((results) => {
-      if (searchTerm === ruleInput) {
-        this.autocompleterResults = results;
-      }
-    });
   }
 
   expandRuleClicked(groupId: string, ruleId: string) {

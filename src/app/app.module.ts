@@ -33,9 +33,10 @@ import { NumberInputDropdownComponent } from './components/shared/dropdowns/numb
 import { SubfieldDropdownComponent } from './components/shared/dropdowns/subfield-dropdown/subfield-dropdown.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { RadioDropdownComponent } from './components/shared/dropdowns/radio-dropdown/radio-dropdown.component';
-import { AutocompleterComponent } from './components/autocompleter/autocompleter.component';
+import { AutocompleterComponent } from './components/kramerius/autocompleter/kr-autocompleter.component';
 import { KrameriusDropdownComponent } from './components/shared/dropdowns/kramerius-dropdown/kramerius-dropdown.component';
 import { CacheInterceptor } from "./interceptors/cache.interceptor";
+import { MarcAutocompleterComponent } from './components/marc/marc-autocompleter/marc-autocompleter.component';
 
 
 export function initializeApp(authService: AuthService) {
@@ -73,7 +74,8 @@ export function initializeApp(authService: AuthService) {
         SubfieldDropdownComponent,
         RadioDropdownComponent,
         AutocompleterComponent,
-        KrameriusDropdownComponent
+        KrameriusDropdownComponent,
+        MarcAutocompleterComponent
     ],
     imports: [
         BrowserModule,

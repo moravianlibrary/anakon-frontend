@@ -90,100 +90,6 @@ export class KrameriusSearchService {
     'datum'
   ];
 
-  allFieldTypes: Record<string, string> = {
-    "_version_": "long",
-    "indexer_version": "int",
-    "full_indexation_in_progress": "boolean",
-    "pid": "string",
-    "model": "string",
-    "created": "date",
-    "modified": "date",
-    "indexed": "date",
-    "keywords.search": "text_fgs",
-    "keywords.facet": "string",
-    "geographic_names.search": "text_fgs",
-    "geographic_names.facet": "string",
-    "genres.search": "text_fgs",
-    "genres.facet": "string",
-    "publishers.search": "text_fgs",
-    "publishers.facet": "string",
-    "publication_places.search": "text_fgs",
-    "publication_places.facet": "string",
-    "authors": "string",
-    "authors.search": "text_fgs",
-    "authors.facet": "string",
-    "title.search": "text_fgs",
-    "title.sort": "string",
-    "titles.search": "text_fgs",
-    "root.pid": "string",
-    "root.model": "string",
-    "root.title": "string",
-    "root.title.sort": "string",
-    "own_parent.pid": "string",
-    "own_parent.model": "string",
-    "own_parent.title": "string",
-    "own_pid_path": "string",
-    "own_model_path": "string",
-    "rels_ext_index.sort": "int",
-    "foster_parents.pids": "string",
-    "in_collections": "string",
-    "in_collections.direct": "string",
-    "level": "int",
-    "pid_paths": "string",
-    "date.min": "date",
-    "date.max": "date",
-    "date_range_start.year": "int",
-    "date_range_start.month": "int",
-    "date_range_start.day": "int",
-    "date_range_end.year": "int",
-    "date_range_end.month": "int",
-    "date_range_end.day": "int",
-    "date.str": "string",
-    "part.name": "string",
-    "part.number.str": "string",
-    "part.number.sort": "int",
-    "issue.type.sort": "int",
-    "issue.type.code": "string",
-    "page.type": "string",
-    "page.number": "string",
-    "page.index": "int",
-    "page.placement": "string",
-    "track.length": "int",
-    "id_urnnbn": "string",
-    "id_ccnb": "string",
-    "id_uuid": "string",
-    "id_oclc": "string",
-    "id_sysno": "string",
-    "id_barcode": "string",
-    "id_isbn": "string",
-    "id_issn": "string",
-    "id_ismn": "string",
-    "id_other": "string",
-    "count_page": "int",
-    "count_track": "int",
-    "coords.bbox": "bbox",
-    "coords.bbox.center": "location_rpt",
-    "coords.bbox.corner_sw": "location_rpt",
-    "coords.bbox.corner_ne": "location_rpt",
-    "languages.facet": "string",
-    "physical_locations.facet": "string",
-    "shelf_locators": "string",
-    "accessibility": "string",
-    "has_tiles": "boolean",
-    "ds.img_full.mime": "string",
-    "collection.desc": "string",
-    "collection.is_standalone": "boolean",
-    "mdt": "string",
-    "ddt": "string",
-    "donator": "string",
-    "text_ocr": "text_general_not_lemmatized",
-    "licenses": "string",
-    "contains_licenses": "string",
-    "licenses_of_ancestors": "string",
-    "licenses.facet": "string"
-  };
-
-
   recordsTableColumns: string[] = [
     'pid',
     'root.title',
@@ -215,6 +121,10 @@ export class KrameriusSearchService {
       const sortOrder = this.sortOrder || 'asc';
       const rows = 0;
       const start = 0;
+
+      console.log('library: ', library.code);
+
+      console.log('searching, query: ', query);
 
       this.apiKramerius.search(library.url, query, sortField, sortOrder, rows, start).subscribe({
         next: (response: any) => {
@@ -476,7 +386,7 @@ export class KrameriusSearchService {
       .filter(filter => filter.filterName !== 'year')
       .map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
 
-    this.searchTableRecords(this.chosenLibrary.url, this.lastFormattedFilters).subscribe({
+    this.apiKramerius.searchResults(this.chosenLibrary.url, this.query, this.recordsTableSortingColumn, this.sortOrder, this.itemsPerPage, 0).subscribe({
       next: (response: any) => {
 
         this.solrDataForTable = response.docs.map((doc: any) => {
@@ -683,6 +593,45 @@ export class KrameriusSearchService {
   //     this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
   //   }
   // }
+
+  getAutocompleteResults(searchTerm: string, library: KrameriusLibrary, fullCode: string): Observable<string[]> {
+    const baseUrl = library.url;
+    const field = fullCode;
+
+    const escaped = this.escapeSolrQuery(searchTerm);
+    const query = `${field}:${escaped}*`;
+
+
+    const params = new HttpParams()
+      .set('q', query)
+      .set('rows', '0')
+      .set('facet', 'true')
+      .set('facet.mincount', '1')
+      .set('facet.limit', '10')
+      .append('facet.field', field);
+
+    return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params }).pipe(
+      map(response => {
+        const facetData = response.facet_counts?.facet_fields?.[field] || [];
+        const result: string[] = [];
+
+        for (let i = 0; i < facetData.length; i += 2) {
+          result.push(facetData[i]);
+        }
+
+        return result;
+      }),
+      catchError(err => {
+        console.error(`Autocomplete selhal pro ${library.code}`, err);
+        return of([]);
+      })
+    );
+  }
+
+  escapeSolrQuery(value: string): string {
+    return value.replace(/([+\-!():^[\]{}~?"\\])/g, '\\$1').replace(/ /g, '\\ ');
+  }
+
 
   setFamilyResult(pid: string) {
     const newResultIndex = this.solrFamilyResults.findIndex((result: any) => result.pid === pid);

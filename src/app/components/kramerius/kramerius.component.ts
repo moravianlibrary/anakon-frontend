@@ -4,6 +4,10 @@ import { LocalStorage } from '../../utils/local-storage.service';
 import { KrameriusLibrary } from '../../models/kramerius-library.model';
 import { KrameriusGroup, KrameriusQuery, KrameriusRule } from '../../models/kramerius-query.model';
 import { DropdownService } from '../../services/dropdown.service';
+import { forkJoin, from, of } from 'rxjs';
+import { map, catchError, concatMap, mergeMap, toArray } from 'rxjs/operators';
+import { ApiKrameriusService } from '../../services/api-kramerius.service';
+
 
 @Component({
   selector: 'app-kramerius',
@@ -13,8 +17,6 @@ import { DropdownService } from '../../services/dropdown.service';
 export class KrameriusComponent implements OnInit {
 
   @ViewChild('libraryFilterInput') libraryFilterInputElement!: ElementRef<HTMLInputElement>;
-
-  autocompleterResults: string[] = [];
 
   versionToFilter = '7.0.39';
 
@@ -45,9 +47,12 @@ export class KrameriusComponent implements OnInit {
 
   filteredFields: string[] = [];
 
+  loadingAutocompleterResults: boolean = false;
+
   constructor(
     public krameriusService: KrameriusSearchService,
-    public dropdownService: DropdownService) { }
+    public dropdownService: DropdownService,
+    public apiKramerius: ApiKrameriusService) { }
 
   ngOnInit(): void {
     this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
@@ -64,7 +69,7 @@ export class KrameriusComponent implements OnInit {
 
       this.loadLibrariesFromLocalStorage();
 
-      this.filteredFields = Object.keys(this.krameriusService.allFieldTypes);
+      this.filteredFields = Object.keys(this.apiKramerius.allFieldTypes);
 
       this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
       this.krameriusService.updateLibrariesDataSearch();
@@ -464,16 +469,6 @@ export class KrameriusComponent implements OnInit {
       rule.input = inputTerm;
     }
   }
-
-  getAutocompleteResults(searchTerm: string, fullCode: string, ruleInput: string): void {
-    this.autocompleterResults = ['a', 'b', 'c'];
-    // this.krameriusService.getAutocompleteResults(searchTerm, this.krameriusService.query.library, this.marcSearchService.query.base, fullCode).subscribe((results) => {
-    //   if (searchTerm === ruleInput) {
-    //     this.autocompleterResults = results;
-    //   }
-    // });
-  }
-
 
   onDeleteSearchClicked() {
     this.krameriusService.query = {

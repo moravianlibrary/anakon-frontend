@@ -144,10 +144,11 @@
                                         </app-kramerius-dropdown>
 
                                         <div class="input">
-                                            <app-autocompleter id="autocompleter-{{rule.id}}"
-                                                (inputTermChanged)="getAutocompleteResults($event, rule.key, rule.input)"
-                                                [items]="autocompleterResults" [(inputTerm)]="rule.input"
-                                                (autocompleterTermEntered)="onAutocompleterTermEntered($event, rule.id)"></app-autocompleter>
+                                            <app-kr-autocompleter [id]="'autocompleter-' + rule.id" [field]="rule.key"
+                                                [libraryScope]="krameriusService.chosenLibrariesData"
+                                                [(inputTerm)]="rule.input"
+                                                (autocompleterTermEntered)="onAutocompleterTermEntered($event, rule.id)">
+                                            </app-kr-autocompleter>
                                         </div>
 
                                         <!-- <app-dropdown
