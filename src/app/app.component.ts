@@ -9,6 +9,6 @@ import { TranslateService } from '@ngx-translate/core';
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
-  title = 'anakon';
+  title = 'anakon-frontend';
 
 }

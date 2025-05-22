@@ -12,7 +12,7 @@ RUN npm install -g @angular/cli && \
 FROM nginx:alpine
 LABEL org.opencontainers.image.authors="Slavik Svyrydiuk <slavik@svyrydiuk.eu>"
 COPY --from=builder \
-   /app/dist/anakon/browser/ /usr/share/nginx/html
+   /app/dist/anakon-frontend/browser/ /usr/share/nginx/html
 COPY docker/etc/nginx/conf.d/default.conf /etc/nginx/conf.d/
 
 # FIXME probably these 2 lines are not needed while building

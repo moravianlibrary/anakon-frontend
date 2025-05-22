@@ -8,7 +8,7 @@
     }
   },
   "projects": {
-    "anakon": {
+    "anakon-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -22,7 +22,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/anakon",
+            "outputPath": "dist/anakon-frontend",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -74,10 +74,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "anakon:build:production"
+              "buildTarget": "anakon-frontend:build:production"
             },
             "development": {
-              "buildTarget": "anakon:build:development"
+              "buildTarget": "anakon-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -85,7 +85,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "buildTarget": "anakon:build"
+            "buildTarget": "anakon-frontend:build"
           }
         },
         "test": {
