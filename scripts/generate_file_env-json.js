@@ -17,12 +17,14 @@ const config = {
   useStaticRuntimeConfig: false,
 
   devMode: process.env.APP_DEV_MODE === 'true',
-  environmentName: process.env.APP_ENV_NAME || '',
-  environmentCode: process.env.APP_ENV_CODE || '',
+  environmentName: process.env.APP_ENV_NAME || 'local npm run build & serve',
+  environmentCode: process.env.APP_ENV_CODE || 'l-nrbs',
+  
+  anakonApiServiceBaseUrl: process.env.APP_ANAKON_API_SERVICE_URL || '',
 
-  //TODO: use configuration specif for this project
-  //krameriusBaseUrl: process.env.APP_KRAMERIUS_URL || '',
-  //aiApiProxyBaseUrl: process.env.APP_AI_API_PROXY_URL || '',
+  elasticBaseUrl: process.env.APP_ELASTIC_URL || '',
+  elasticLogin: process.env.APP_ELASTIC_LOGIN || '',
+  elasticPassword: process.env.APP_ELASTIC_PASSWORD || ''
 };
 
 fs.writeFileSync(outputPath, JSON.stringify(config, null, 2));
