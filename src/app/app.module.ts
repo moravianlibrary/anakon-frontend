@@ -39,15 +39,13 @@ import { CacheInterceptor } from "./interceptors/cache.interceptor";
 import { MarcAutocompleterComponent } from './components/marc/marc-autocompleter/marc-autocompleter.component';
 import { EnvironmentService } from './services/environment.service';
 
-export function initializeApp(authService: AuthService) {
-    return (): Promise<any> => {
+export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
+    return async () => {
+        await envService.load();
         return authService.checkUserCredentials().toPromise();
     };
 }
 
-export function initApp(envService: EnvironmentService) {
-    return () => envService.load();
-}
 
 @NgModule({
     declarations: [
@@ -95,20 +93,15 @@ export function initApp(envService: EnvironmentService) {
         {
             provide: APP_INITIALIZER,
             useFactory: initializeApp,
-            deps: [AuthService],
+            deps: [EnvironmentService, AuthService],
             multi: true
         },
         {
             provide: HTTP_INTERCEPTORS,
             useClass: CacheInterceptor,
             multi: true
-        },
-        {
-            provide: APP_INITIALIZER,
-            useFactory: initApp,
-            deps: [EnvironmentService],
-            multi: true
         }
+
     ],
     bootstrap: [AppComponent],
 })
