@@ -28,7 +28,7 @@ export class MarcSearchComponent implements OnInit {
 
 
 
-  toggleAggregation() {
+  onToggleAgg() {
     if (this.marcSearchService.searchAgg) {
       this.marcSearchService.query.aggregations = [];
       this.marcSearchService.searchAgg = false;
@@ -38,7 +38,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  addFieldClicked(groupId: string, openDropdown = true) {
+  onAddField(groupId: string, openDropdown = true) {
     const fieldId = this.marcSearchService.generateFieldUniqueId();
     this.marcSearchService.query.modifiedAfterSearch = true;
     const newField: MARCField = new MARCField(
@@ -78,7 +78,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  removeRuleClicked(groupId: string, fieldId: string, ruleId: string) {
+  onRemoveRule(groupId: string, fieldId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     const field = this.findFieldById(fieldId);
@@ -95,7 +95,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  removeFieldClicked(groupId: string, fieldId: string) {
+  onRemoveField(groupId: string, fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     const field = this.findFieldById(fieldId);
@@ -107,7 +107,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  removeAggClicked(aggId: string) {
+  onRemoveAgg(aggId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.query.aggregations = this.marcSearchService.query.aggregations.filter(agg => agg.id !== aggId);
 
@@ -118,7 +118,7 @@ export class MarcSearchComponent implements OnInit {
 
   }
 
-  addGroupClicked(openDropdown = true) {
+  onAddGroup(openDropdown = true) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const newGroup: MARCGroup = {
       id: this.marcSearchService.generateGroupUniqueId(),
@@ -137,7 +137,7 @@ export class MarcSearchComponent implements OnInit {
       this.marcSearchService.query.operator = 'OR';
     }
 
-    this.addFieldClicked(newGroup.id, openDropdown);
+    this.onAddField(newGroup.id, openDropdown);
 
   }
 
@@ -149,7 +149,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onOperatorChange(groupId: string) {
+  onChangeOperator(groupId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     if (group) {
@@ -157,7 +157,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onQueryOperatorChange() {
+  onChangeQueryOperator() {
     this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.query.operator = this.marcSearchService.query.operator === 'AND' ? 'OR' : 'AND';
   }
@@ -171,7 +171,7 @@ export class MarcSearchComponent implements OnInit {
   // }
 
 
-  onAggChange(value: any, aggId: string) {
+  onChangeAgg(value: any, aggId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const aggregation = this.findAggregationById(aggId);
 
@@ -225,7 +225,7 @@ export class MarcSearchComponent implements OnInit {
   }
 
 
-  onSearchClick() {
+  onSearch() {
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;
@@ -298,7 +298,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onRuleInputChange(event: any, ruleId: string) {
+  onChangeRuleInput(event: any, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
@@ -316,7 +316,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  expandRuleClicked(groupId: string, ruleId: string) {
+  toggleExpandRule(groupId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
@@ -340,7 +340,7 @@ export class MarcSearchComponent implements OnInit {
   }
 
 
-  onDeleteSearchClicked() {
+  onDeleteSearch() {
     this.marcSearchService.query = {
       id: 'new-query',
       created: '',
@@ -367,7 +367,7 @@ export class MarcSearchComponent implements OnInit {
       tableFields: this.marcSearchService.tableFieldFullCodes,
       modifiedAfterSearch: false
     };
-    this.addGroupClicked(false);
+    this.onAddGroup(false);
     this.marcSearchService.itemsPerPage = 50;
     this.marcSearchService.showResults = false;
     this.marcSearchService.showAggResults = false;

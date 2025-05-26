@@ -38,12 +38,19 @@ import { KrameriusDropdownComponent } from './components/shared/dropdowns/kramer
 import { CacheInterceptor } from "./interceptors/cache.interceptor";
 import { MarcAutocompleterComponent } from './components/marc/marc-autocompleter/marc-autocompleter.component';
 import { EnvironmentService } from './services/environment.service';
+import { TranslateHttpLoader } from "@ngx-translate/http-loader";
+import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
+import { KrameriusSearchComponent } from './components/kramerius/kramerius-search/kramerius-search.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
         await envService.load();
         return authService.checkUserCredentials().toPromise();
     };
+}
+
+export function createTranslateLoader(http: HttpClient) {
+    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v1.1.1');
 }
 
 
@@ -77,7 +84,8 @@ export function initializeApp(envService: EnvironmentService, authService: AuthS
         RadioDropdownComponent,
         AutocompleterComponent,
         KrameriusDropdownComponent,
-        MarcAutocompleterComponent
+        MarcAutocompleterComponent,
+        KrameriusSearchComponent
     ],
     imports: [
         BrowserModule,
@@ -85,7 +93,14 @@ export function initializeApp(envService: EnvironmentService, authService: AuthS
         HttpClientModule,
         FormsModule,
         BrowserAnimationsModule,
-        ScrollingModule
+        ScrollingModule,
+        TranslateModule.forRoot({
+            loader: {
+                provide: TranslateLoader,
+                useFactory: (createTranslateLoader),
+                deps: [HttpClient]
+            }
+        }),
     ],
     providers: [
 

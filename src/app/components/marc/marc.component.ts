@@ -12,7 +12,9 @@ export class MarcComponent implements OnInit, OnDestroy {
 
   private savedQuerySubscription: Subscription;
 
-  constructor(public marcSearchService: MarcSearchService) { }
+  constructor(
+    public marcSearchService: MarcSearchService
+  ) { }
 
   ngOnInit(): void {
     this.marcSearchService.getSavedQueries().subscribe();

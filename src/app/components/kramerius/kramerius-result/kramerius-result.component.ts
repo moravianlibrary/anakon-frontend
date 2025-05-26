@@ -29,38 +29,47 @@ export class KrameriusResultComponent {
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<void>();
 
-  constructor(public krameriusSearchService: KrameriusSearchService, private sanitizer: DomSanitizer) { }
+  viewsList: string[] = [
+    'mods',
+    'solr',
+    'ocr',
+    'alto',
+    'info',
+    'image',
+    'potomci'
+  ];
+
+  constructor(
+    public krameriusSearchService: KrameriusSearchService,
+    private sanitizer: DomSanitizer
+  ) { }
 
   openModal(): void {
     this.isVisible = true;
     this.loadMetadata(this.currentView);
   }
 
-  openFamilyModal(pid: string) {
+  onCloseModal(): void {
+    this.viewedResultsPidsAndStates = [];
+    this.isVisible = false;
+  }
+
+  onOpenFamilyModal(pid: string) {
     this.isVisible = true;
     this.krameriusSearchService.setFamilyResult(pid);
     this.loading = true;
     this.loadMetadata(this.currentView);
   }
 
-  openParentModal() {
+  onOpenParentModal() {
     this.loading = true;
-    // console.log('current PID: ', this.krameriusSearchService.getCurrentResult()['pid']);
-    // console.log('own parent PID: ', this.krameriusSearchService.getCurrentResult()['own_parent.pid']);
-    // console.log('root PID: ', this.krameriusSearchService.getCurrentResult()['root.pid']);
-
     this.krameriusSearchService.getRecordByPid(this.krameriusSearchService.getCurrentResult()['own_parent.pid']).subscribe((result) => {
       this.krameriusSearchService.currentSolrRecord = result.docs[0];
       this.loadMetadata(this.currentView);
     });
   }
 
-  closeModal(): void {
-    this.viewedResultsPidsAndStates = [];
-    this.isVisible = false;
-  }
-
-  openInNewTab(view: string): void {
+  onOpenInNewTab(view: string): void {
     this.currentView = view;
 
     let pid: string;
@@ -77,11 +86,9 @@ export class KrameriusResultComponent {
     if (url) {
       window.open(url, '_blank');
     }
-
   }
 
-
-  switchView(view: string): void {
+  onSwitchView(view: string): void {
     this.currentView = view;
     this.loadMetadata(view);
   }
@@ -161,17 +168,6 @@ export class KrameriusResultComponent {
     });
   }
 
-  private finishViewState(pid: string) {
-    if (
-      !this.viewedResultsPidsAndStates ||
-      this.viewedResultsPidsAndStates.length === 0 ||
-      this.viewedResultsPidsAndStates[this.viewedResultsPidsAndStates.length - 1].pid !== pid
-    ) {
-      this.viewedResultsPidsAndStates.push(KrameriusViewState.create(pid, this.currentView));
-    }
-  }
-
-
   navigateRecord(direction: 'previous' | 'next'): void {
     const currentIndex = this.krameriusSearchService.currentRecordIndex;
     if (direction === 'previous' && currentIndex > 0) {
@@ -188,31 +184,7 @@ export class KrameriusResultComponent {
     }
   }
 
-  // navigateRecord(direction: 'previous' | 'next') {
-  //   const currentIndex = this.krameriusSearchService.currentRecordIndex;
-  //   if (direction === 'previous' && currentIndex > 0) {
-  //     if (currentIndex > this.krameriusSearchService.searchFrom()) {
-  //       this.krameriusSearchService.setCurrentIndex(currentIndex - 1);
-
-  //       this.krameriusSearchService.recordIndexChangedSubject.next(currentIndex - 1);
-  //     } else {
-  //       this.krameriusSearchService.onPageChanged(this.krameriusSearchService.page - 1).subscribe(() => {
-  //         this.changePageClicked.emit(currentIndex - 1);
-  //       })
-  //     }
-  //   } else if (direction === 'next' && currentIndex < this.krameriusSearchService.resultsCount - 1) {
-  //     if (currentIndex < this.krameriusSearchService.searchFrom() + this.krameriusSearchService.itemsPerPage - 1) {
-  //       this.changePageClicked.emit(currentIndex + 1);
-  //     } else {
-  //       this.krameriusSearchService.onPageChanged(this.krameriusSearchService.page + 1).subscribe(() => {
-  //         this.changePageClicked.emit(currentIndex + 1);
-  //       })
-  //     }
-
-  //   }
-  // }
-
-  backToPrevResultClicked() {
+  onBackToPrevResult() {
     this.loading = true;
     const currentPid = this.viewedResultsPidsAndStates.pop();
     const result = this.viewedResultsPidsAndStates.pop();
@@ -228,7 +200,7 @@ export class KrameriusResultComponent {
     });
   }
 
-  copyResultId(id: string): void {
+  onCopyResultId(id: string): void {
     if (id) {
       navigator.clipboard.writeText(id).then(
         () => alert('PID zkopírováno do schránky'),
@@ -257,7 +229,7 @@ export class KrameriusResultComponent {
       } else if (event.key === 'ArrowRight') {
         this.navigateRecord('next');
       } else if (event.key === 'Escape') {
-        this.closeModal();
+        this.onCloseModal();
       }
     }
   }

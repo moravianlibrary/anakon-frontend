@@ -1,0 +1,87 @@
+<section class="search-section">
+
+    <div class="kramerius-search">
+
+        <div class="query">
+            <div class="groups">
+                <div class="group-container" *ngFor="let group of krameriusService.query.groups">
+                    <span class="material-symbols-outlined icon" (click)="onRemoveGroup(group.id)">
+                        close
+                    </span>
+
+                    <div class="group">
+                        <div class="rules">
+                            <ng-container *ngFor="let rule of group.rules">
+
+                                <div class="rule">
+                                    <app-kramerius-dropdown id="{{rule.id}}" [title]="rule.key || '-'"
+                                        [items]="filteredFields" (selectionChange)="onChangeRule($event, rule.id)"
+                                        [changeTitle]="true" [styleClass]="'secondary-color'" class="row-dropdown">
+                                    </app-kramerius-dropdown>
+
+                                    <div class="input">
+                                        <app-kr-autocompleter [id]="'autocompleter-' + rule.id" [field]="rule.key"
+                                            [libraryScope]="krameriusService.chosenLibrariesData"
+                                            [(inputTerm)]="rule.input"
+                                            (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
+                                        </app-kr-autocompleter>
+                                    </div>
+
+                                    <!-- <app-dropdown
+                                            *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind') && rule.comparison !== 'neexistuje' && rule.comparison !== 'existuje'"
+                                            [styleClass]="'secondary-color'" id="indicator-{{rule.id}}"
+                                            [title]="rule.input" [items]="marcSearchService.indicatorValues"
+                                            (selectionChange)="onRuleInputChange($event, rule.id)"
+                                            [showDefaultIcon]="true">
+                                        </app-dropdown> -->
+                                    <span class="material-symbols-outlined delete"
+                                        (click)="onRemoveRule(group.id, rule.id)">
+                                        close
+                                    </span>
+                                </div>
+
+                            </ng-container>
+
+                            <div class="add-rule-container">
+                                <div class="btn secondary-color add-rule-btn" (click)="onAddRule(group.id)">
+                                    <span class="material-symbols-outlined add-rule">
+                                        add
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div *ngIf="group.operator !== undefined" (click)="onChangeOperator(group.id)"
+                            class="group-operator">
+                            {{group.operator}}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div *ngIf="krameriusService.query.operator !== undefined" (click)="onChangeQueryOperator()"
+                class="query-operator">
+                {{krameriusService.query.operator}}
+            </div>
+        </div>
+
+        <div class="add-group-btn" [class.margin-right]="krameriusService.query.operator !== undefined"
+            [class.invisible]="krameriusService.query.groups.at(-1)?.rules?.length === 0 || (krameriusService.query.groups.at(-1)?.rules?.length === 1 && (krameriusService.query.groups.at(-1)?.rules)?.length === 0)"
+            (click)="onAddGroup()">
+            <span class="material-symbols-outlined">
+                add
+            </span>
+        </div>
+
+    </div>
+
+    <div class="action-btns">
+        <button class="btn big white-color-border" (click)="onDeleteQuery()">
+            {{ "common.delete" | translate }}
+        </button>
+
+        <button class="btn big primary-color" (click)="onSearch()">
+            {{ "common.search" | translate }}
+        </button>
+    </div>
+</section>

@@ -11,7 +11,7 @@
             [class.text-right]="formatNumbers" *ngIf="!dualColumns">
             <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex">
                 <div class="field hover-item" (click)="selectItem(item, $event)">
-                    <span *ngIf="!formatNumbers">{{ overwriteAll(item) }}</span>
+                    <span *ngIf="!formatNumbers">{{ 'dropdown.' + item | translate }}</span>
                     <span class="monospace" *ngIf="formatNumbers">{{ item | formatNumber }}</span>
                 </div>
             </li>
@@ -23,7 +23,7 @@
                     <li class="item hover-item" *ngFor="let item of positiveItems; let i = index" tabindex="0"
                         [class.active]="activeColumn === 'positive' && i === activeIndex"
                         (click)="selectItem(item, $event)">
-                        {{ item }}
+                        {{ 'dropdown.' + item | translate }}
                     </li>
                 </ul>
             </div>
@@ -32,7 +32,7 @@
                     <li class="item hover-item" *ngFor="let item of negativeItems; let i = index" tabindex="0"
                         [class.active]="activeColumn === 'negative' && i === activeIndex"
                         (click)="selectItem(item, $event)">
-                        {{ item }}
+                        {{ 'dropdown.' + item | translate }}
                     </li>
                 </ul>
             </div>
