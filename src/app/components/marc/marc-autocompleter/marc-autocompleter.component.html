@@ -1,12 +1,12 @@
 <div class="autocompleter" [class.focus]="isOpen">
 
-    <input id="autocompleter-input-{{id}}" autocomplete="off" type="text" (click)="onInputClick()" [ngModel]="inputTerm"
-        (ngModelChange)="onInputModelChange($event)" name="inputTerm" tabindex="-1">
+    <input id="autocompleter-input-{{id}}" autocomplete="off" type="text" (click)="onClickInput()" [ngModel]="inputTerm"
+        (ngModelChange)="onChangeInputModel($event)" name="inputTerm" tabindex="-1">
 
     <ul class="dropdown-menu" *ngIf="isOpen" (mouseover)="isAutocompleteHovered = true"
         (mouseleave)="isAutocompleteHovered = false">
         <ng-container *ngIf="!loading">
-            <li *ngFor="let result of items; let i = index" (click)="onSearchTermClicked(result)"
+            <li *ngFor="let result of items; let i = index" (click)="onClickSearchTerm(result)"
                 [class.hovered]="(i === currentHoveredTermIndex) && isAutocompleteHovered"
                 (mouseover)="currentHoveredTerm = result; currentHoveredTermIndex = i;"
                 (mouseleave)="currentHoveredTerm = ''; currentHoveredTermIndex = -1;"

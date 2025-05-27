@@ -37,14 +37,14 @@ export class PaginatorComponent implements OnInit {
     return pages;
   }
 
-  previousPage() {
+  onPreviousPage() {
     if (this.hasPreviousPage()) {
       this.page = this.page - 1;
       this.change.emit(this.page);
     }
   }
 
-  nextPage() {
+  onNextPage() {
     if (this.hasNextPage()) {
       this.page = this.page + 1;
       this.change.emit(this.page);
@@ -59,7 +59,7 @@ export class PaginatorComponent implements OnInit {
     return (this.page + 1 > this.getNumberOfPages());
   }
 
-  changePage(pageNumber: number) {
+  onChangePage(pageNumber: number) {
     this.page = pageNumber;
     this.change.emit(this.page);
   }

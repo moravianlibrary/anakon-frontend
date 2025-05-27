@@ -68,7 +68,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     })
   }
 
-  openSaveQueryDialog() {
+  onOpenSaveQueryDialog() {
     this.showSaveQueryDialog = true;
 
     setTimeout(() => {
@@ -81,7 +81,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.showSaveQueryDialog = false;
   }
 
-  moveFieldLeft(index: number): void {
+  onMoveFieldLeft(index: number): void {
     if (index > 0) {
       const fields = this.marcSearchService.searchedQuery.tableFields;
 
@@ -91,7 +91,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }
   }
 
-  moveFieldRight(index: number): void {
+  onMoveFieldRight(index: number): void {
     const fields = this.marcSearchService.searchedQuery.tableFields;
 
     if (index < fields.length - 1) {
@@ -102,7 +102,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  openMarcModal(index: number, event: any) {
+  onOpenMarcModal(index: number, event: any) {
     const target = event.target as HTMLElement;
     if (target.tagName === 'A') {
       return;
@@ -111,7 +111,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.modalOpen = true;
   }
 
-  closeMarcModal() {
+  onCloseMarcModal() {
     this.modalOpen = false;
   }
 
@@ -160,14 +160,14 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return ['N/A'];
   }
 
-  onTableFieldChange(value: any) {
+  onChangeTableField(value: any) {
     const fieldCode = value.item.code;
     const fieldType = determineFieldType(fieldCode);
 
-    this.onTableDataFieldChange(value);
+    this.changeableDataField(value);
   }
 
-  onTableDataFieldChange(value: any) {
+  changeableDataField(value: any) {
     const fieldCode = value.item.code;
     let subfieldCode = value.subfield.code;
     const dataType = determineFieldType(fieldCode) + '_';
@@ -182,7 +182,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.prepareFilteredResults();
   }
 
-  removeTableField(field: string) {
+  onRemoveTableField(field: string) {
     this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.searchedQuery.tableFields.filter(
       tableField => tableField !== field
     );
@@ -192,7 +192,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.setCurrentIndex(newIndex);
   }
 
-  changeItemsPerPageClicked(value: string) {
+  onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
     this.marcSearchService.itemsPerPage = count;
     if (this.marcSearchService.showBackToAggResults) {
@@ -204,7 +204,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  onSortClick(sortField: string) {
+  onSort(sortField: string) {
     const fieldType = this.marcTranslateService.parseFieldType(sortField);
     if (fieldType === 'cf' && (this.marcTranslateService.parseFullCode(sortField).subfieldCode)) {
       return;
@@ -222,7 +222,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.search(false).subscribe(() => { });
   }
 
-  onAggSortClick(aggField: string) {
+  onSortAgg(aggField: string) {
     if (this.marcSearchService.sortAggField === aggField) {
       if (this.marcSearchService.sortAggOrder === 'asc') {
         this.marcSearchService.sortAggOrder = 'desc';
@@ -242,28 +242,28 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  prevAggResultClicked() {
+  onClickPrevAggResult() {
     if (this.marcSearchService.currentAggResultIndex > 0) {
       let newIndex = this.marcSearchService.currentAggResultIndex - 1;
-      this.onAggRowClick(this.marcSearchService.aggResults[newIndex], newIndex);
+      this.onClickAggRow(this.marcSearchService.aggResults[newIndex], newIndex);
     }
   }
 
-  nextAggResultClicked() {
+  onClickNextAggResult() {
     if (this.marcSearchService.currentAggResultIndex < (this.marcSearchService.aggResults.length - 1)) {
       let newIndex = this.marcSearchService.currentAggResultIndex + 1;
-      this.onAggRowClick(this.marcSearchService.aggResults[newIndex], newIndex);
+      this.onClickAggRow(this.marcSearchService.aggResults[newIndex], newIndex);
     }
   }
 
-  onAggRowClick(row: AggregationTableData, index: number) {
+  onClickAggRow(row: AggregationTableData, index: number) {
     this.marcSearchService.page = 1;
     this.marcSearchService.searchInAgg(row, index).subscribe(() => {
     });
   }
 
-  backToAggClicked() {
-    this.marcSearchService.backToAggClicked();
+  onBackToAgg() {
+    this.marcSearchService.backToAgg();
   }
 
   onSortAggClick(sortField: string) {
@@ -277,7 +277,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  onPageChangedClicked(index: number) {
+  onPageChanged(index: number) {
     this.marcSearchService.onPageChanged(index).subscribe(() => { });
   }
 
@@ -287,7 +287,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  downloadTableAsCSV() {
+  onDownloadTableAsCSV() {
     const rows: string[] = [];
 
     const headers = this.marcSearchService.searchedQuery.tableFields.map(field => `"${field}"`);
@@ -333,27 +333,25 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  onHeaderHover(index: number): void {
+  onHoverHeader(index: number): void {
     this.hoveredHeaderIndex = index;
   }
 
-  onHeaderLeave(): void {
+  onLeaveHeader(): void {
     this.hoveredHeaderIndex = -1;
   }
 
-  splitValues(index: number, fullCode: string): void {
+  onSplitValues(index: number, fullCode: string): void {
     this.marcSearchService.splitByFullCode = fullCode;
     this.prepareFilteredResults();
   }
 
-
-  mergeValues() {
+  onMergeValues() {
     this.marcSearchService.splitByFullCode = '';
     this.prepareFilteredResults();
-
   }
 
-  toggleShowFullUrl(show: boolean): void {
+  onToggleShowFullUrl(show: boolean): void {
     this.marcSearchService.showFullUrl = show;
   }
 
@@ -540,7 +538,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  toggleEditField(field: string): void {
+  onToggleEditField(field: string): void {
     this.editingField = field;
     this.writingRegex = this.columnRegexes[field] || '';
   }
@@ -558,7 +556,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   }
 
-  backToSearch() {
+  onBackToSearch() {
     this.marcSearchService.visibleView = 'search';
   }
 

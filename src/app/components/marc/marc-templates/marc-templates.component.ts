@@ -199,7 +199,7 @@ export class MarcTemplatesComponent implements OnInit {
   onOpenTemplateClicked(template: MARCQuery) {
     this.router.navigate(['/', 'marc']).then(() => {
       this.marcSearchService.getSavedQueries().subscribe(() => {
-        this.marcSearchService.onSavedQuerySelected(template.id);
+        this.marcSearchService.selectSavedQuery(template.id);
       });
     });
   }

@@ -1,5 +1,5 @@
 <div class="dropdown">
-    <button [ngClass]="styleClass" (click)="toggleDropdown($event)" class="btn">
+    <button [ngClass]="styleClass" (click)="onToggleDropdown($event)" class="btn">
         <span *ngIf="showIcon" class="material-symbols-outlined">{{ icon }}</span>
         <span *ngIf="!formatNumbers"> {{ overwriteAll(title) }}</span>
         <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
@@ -10,7 +10,7 @@
         <ul class="list" [class.align-right]="alignRight" [class.align-top]="alignTop"
             [class.text-right]="formatNumbers" *ngIf="!dualColumns">
             <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex">
-                <div class="field hover-item" (click)="selectItem(item, $event)">
+                <div class="field hover-item" (click)="onSelectItem(item, $event)">
                     <span *ngIf="!formatNumbers">{{ 'dropdown.' + item | translate }}</span>
                     <span class="monospace" *ngIf="formatNumbers">{{ item | formatNumber }}</span>
                 </div>
@@ -22,7 +22,7 @@
                 <ul>
                     <li class="item hover-item" *ngFor="let item of positiveItems; let i = index" tabindex="0"
                         [class.active]="activeColumn === 'positive' && i === activeIndex"
-                        (click)="selectItem(item, $event)">
+                        (click)="onSelectItem(item, $event)">
                         {{ 'dropdown.' + item | translate }}
                     </li>
                 </ul>
@@ -31,7 +31,7 @@
                 <ul>
                     <li class="item hover-item" *ngFor="let item of negativeItems; let i = index" tabindex="0"
                         [class.active]="activeColumn === 'negative' && i === activeIndex"
-                        (click)="selectItem(item, $event)">
+                        (click)="onSelectItem(item, $event)">
                         {{ 'dropdown.' + item | translate }}
                     </li>
                 </ul>

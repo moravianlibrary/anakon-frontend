@@ -296,7 +296,7 @@ export class MarcSearchService {
     return `group-${this.idGroupCounter}`;
   }
 
-  changeView(viewswitch: 'name' | 'code') {
+  onViewChange(viewswitch: 'name' | 'code') {
     if (viewswitch === 'name') {
       LocalStorage.setBoolProperty('showCodes', false);
       this.showCodes = false;
@@ -364,7 +364,7 @@ export class MarcSearchService {
   }
 
 
-  onLibraryChange(library: string): void {
+  changeLibrary(library: string): void {
     this.query.library = library;
     this.bases = this.librariesWithBases[library] || [];
 
@@ -381,7 +381,7 @@ export class MarcSearchService {
   }
 
 
-  onBaseChange(base: string): void {
+  changeBase(base: string): void {
     this.query.base = base;
     LocalStorage.setStringProperty('selectedBase', base);
   }
@@ -439,7 +439,7 @@ export class MarcSearchService {
     }
   }
 
-  backToAggClicked() {
+  backToAgg() {
     this.showResults = false;
     this.showBackToAggResults = false;
     this.showAggResults = true;
@@ -457,7 +457,7 @@ export class MarcSearchService {
     );
   }
 
-  onSavedQuerySelected(queryId: any) {
+  selectSavedQuery(queryId: any) {
     const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
 
     if (selectedQuery) {

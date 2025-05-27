@@ -67,7 +67,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -158,7 +158,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  selectItem(item: any, event: Event) {
+  onSelectItem(item: any, event: Event) {
     event.stopPropagation();
 
     if (!this.titleFieldClickable) {
@@ -177,7 +177,7 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     this.closeThisDropdown();
   }
 
-  selectSubfield(item: MARCSearchField, subfield: MARCSearchSubfield, event: Event) {
+  onSelectSubfield(item: MARCSearchField, subfield: MARCSearchSubfield, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit({ item, subfield });
@@ -353,10 +353,10 @@ export class StructuredDropdownComponent implements OnInit, OnDestroy {
     if (this.activeFieldIndex >= 0) {
       const activeField = this.filteredItems[this.activeFieldIndex];
       if (this.activeSubfieldIndex === -1) {
-        this.selectItem(activeField, event);
+        this.onSelectItem(activeField, event);
       } else {
         const activeSubfield = activeField.subfields[this.activeSubfieldIndex];
-        this.selectSubfield(activeField, activeSubfield, event);
+        this.onSelectSubfield(activeField, activeSubfield, event);
       }
     }
   }

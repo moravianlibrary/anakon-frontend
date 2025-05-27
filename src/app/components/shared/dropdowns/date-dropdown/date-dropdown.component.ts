@@ -35,7 +35,7 @@ export class DateDropdownComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -45,7 +45,7 @@ export class DateDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  applyDateRange() {
+  onApplyDateRange() {
     this.dateRangeChange.emit({ from: this.fromYear, to: this.toYear });
     this.dropdownService.closeDropdown(this.id);
   }

@@ -135,7 +135,7 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
-  onDeleteQuery() {
+  onCancelQuery() {
     this.krameriusService.query = {
       id: 'new-query',
       created: '',

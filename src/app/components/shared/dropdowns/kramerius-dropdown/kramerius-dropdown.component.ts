@@ -55,7 +55,7 @@ export class KrameriusDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -95,7 +95,7 @@ export class KrameriusDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  selectItem(item: any, event: Event) {
+  onSelectItem(item: any, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit(item);
@@ -151,7 +151,7 @@ export class KrameriusDropdownComponent implements OnInit, OnDestroy {
         } else {
           const activeItem = this.filteredItems[this.activeIndex];
           console.log('activeItem', activeItem);
-          this.selectItem(activeItem, event);
+          this.onSelectItem(activeItem, event);
         }
       }
     }
