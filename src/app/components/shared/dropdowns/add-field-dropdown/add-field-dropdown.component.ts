@@ -34,7 +34,7 @@ export class AddFieldDropdownComponent implements OnInit, OnDestroy {
     });
   }
 
-  selectItem(item: any, event: Event) {
+  onSelectItem(item: any, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit(item);
@@ -94,7 +94,7 @@ export class AddFieldDropdownComponent implements OnInit, OnDestroy {
         this.moveUp();
         event.preventDefault();
       } else if (event.key === 'Enter' && this.activeIndex > -1) {
-        this.selectItem(this.items[this.activeIndex], event);
+        this.onSelectItem(this.items[this.activeIndex], event);
       }
     }
   }

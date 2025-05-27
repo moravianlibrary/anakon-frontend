@@ -12,7 +12,7 @@ export class SnackBarComponent {
   @Input() status: 'info' | 'success' | 'error' = 'info';
   @Output() close = new EventEmitter<void>();
 
-  closeSnackbar() {
+  onCloseSnackbar() {
     this.isVisible = false;
     this.close.emit();
   }

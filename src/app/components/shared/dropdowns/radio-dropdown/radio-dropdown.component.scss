@@ -82,6 +82,10 @@
 
             .custom-input {
                 .field {
+                    input {
+                        font-size: $font-size-200;
+                    }
+
                     .confirm-btn {
                         background-color: $background-color-0;
 

@@ -9,8 +9,8 @@
                     {{krameriusService.chosenLibrary.name}}
                 </span>
             </div>
-            <div *ngIf="krameriusService.showRecordsTable" class="right">
-                <div class="btn white-color csv" (click)="downloadTableAsCSV()">
+            <div class="right">
+                <div class="btn white-color csv" (click)="onDownloadTableAsCSV()">
                     <span>Stáhnout tabulku jako CSV</span>
                 </div>
                 <!-- <app-structured-dropdown id="add-table-column-field" [blackTitle]="'+ přidat sloupec'"
@@ -32,11 +32,12 @@
                 </div>
             </div>
 
-            <div *ngIf="krameriusService.showRecordsTable " class="set-results-count">
+            <div *ngIf="krameriusService.showRecordsTable" class="set-results-count">
                 <app-dropdown [id]="'set-results-count'" [styleClass]="'secondary-color'"
                     [title]="krameriusService.itemsPerPage.toString()" [items]="itemsPerPageList"
-                    (selectionChange)="changeItemsPerPageClicked($event)" [showDefaultIcon]="true"
-                    [formatNumbers]="true" [alignRight]="true"></app-dropdown>
+                    (selectionChange)="onChangeItemsPerPage($event)" [showDefaultIcon]="true" [formatNumbers]="true"
+                    [alignRight]="true">
+                </app-dropdown>
             </div>
         </div>
     </div>
@@ -100,14 +101,14 @@
                 <tbody>
                     <tr class="table-row"
                         *cdkVirtualFor="let result of krameriusService.solrDataForTable; let i = index"
-                        (click)="openKrameriusModal(i, $event)"
+                        (click)="onOpenKrameriusModal(i, $event)"
                         [class.active]="krameriusService.currentRecordPid === result.pid">
                         <td>{{ result.pid }}</td>
                         <td>{{ result.rootTitle }}</td>
                         <td>{{ result.titleSearch }}</td>
                         <td>{{ result.dateStr }}</td>
                         <td>{{ result.model }}</td>
-                        <td><a [href]="result.url" target="_blank">Odkaz</a></td>
+                        <td><a [href]="result.url" target="_blank">{{ "common.link" | translate }}</a></td>
                     </tr>
                 </tbody>
             </table>
@@ -118,11 +119,11 @@
 
     <app-paginator *ngIf="!krameriusService.tableRecordsLoading && krameriusService.showRecordsTable"
         [page]="krameriusService.page" [batch]="krameriusService.itemsPerPage" [total]="krameriusService.resultsCount"
-        (change)="onPageChangedClicked($event)">
+        (change)="onChangeResultsPage($event)">
     </app-paginator>
 
-    <app-kramerius-result #krameriusResultComponent (changePageClicked)="onPageChange($event)"
-        (modalClosed)="closeKrameriusModal()">
+    <app-kramerius-result #krameriusResultComponent (changePageClicked)="onChangeResult($event)"
+        (modalClosed)="onCloseKrameriusModal()">
     </app-kramerius-result>
 
 </div>

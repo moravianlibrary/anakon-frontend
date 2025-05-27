@@ -36,7 +36,7 @@ export class NumberInputDropdownComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -46,8 +46,7 @@ export class NumberInputDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  applyNumber() {
-
+  onApplyNumber() {
     this.selectionChange.emit({ offset: this.offsetInput - 1, count: this.numberInput });
     this.dropdownService.closeDropdown(this.id);
   }

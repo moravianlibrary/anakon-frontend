@@ -11,25 +11,29 @@ import { EnvironmentService } from '../../services/environment.service';
 export class HeaderComponent implements OnInit {
 
   dropdownMenuItems = [
-    'Správa uživatelů',
-    'Správa šablon',
-    'Odhlásit se'
+    'user_management',
+    'search_management',
+    'logout'
   ];
 
-  constructor(private envService: EnvironmentService, private router: Router, public auth: AuthService,) {
+  constructor(
+    private envService: EnvironmentService,
+    private router: Router,
+    public auth: AuthService) {
   }
+
   ngOnInit(): void {
     this.logDevInfo();
   }
 
   menuItemClicked(item: string) {
-    if (item === 'Správa uživatelů') {
+    if (item === 'user_management') {
       this.router.navigate(['/', 'users']);
     }
-    else if (item === 'Správa šablon') {
+    else if (item === 'search_management') {
       this.router.navigate(['/', 'templates']);
     }
-    else if (item === 'Odhlásit se') {
+    else if (item === 'logout') {
       this.logout();
     }
   }

@@ -8,20 +8,20 @@
             <div class="right">
                 <div class="switch-view">
                     <button class="switch-btn-left" [class.active]="!marcSearchService.showCodes"
-                        (click)="marcSearchService.changeView('name')">
-                        název
+                        (click)="marcSearchService.onViewChange('name')">
+                        {{ "common.title" | translate }}
                     </button>
                     <span>|</span>
 
                     <button class="switch-btn-right" [class.active]="marcSearchService.showCodes"
-                        (click)="marcSearchService.changeView('code')">
-                        kód
+                        (click)="marcSearchService.onViewChange('code')">
+                        {{ "common.code" | translate }}
                     </button>
                 </div>
                 <app-marc-query-dropdown [id]="'saved-queries1'" [styleClass]="'white-color-border'" id="savedQuery"
-                    [title]="'Uložené'" [alignRight]="true" [showDefaultIcon]="true"
+                    [title]="'common.saved' | translate" [alignRight]="true" [showDefaultIcon]="true"
                     [items]="(marcSearchService.savedQueries$ | async) ?? []"
-                    (selectionChange)="onSavedQueryClicked($event)">
+                    (selectionChange)="onChooseSavedQuery($event)">
                 </app-marc-query-dropdown>
 
             </div>
@@ -34,13 +34,13 @@
                         <div class="left">
                             <app-dropdown [styleClass]="'secondary-color'" id="library"
                                 [title]="marcSearchService.query.library.toUpperCase()"
-                                [items]="marcSearchService.libraries" (selectionChange)="onLibraryChange($event)"
+                                [items]="marcSearchService.libraries" (selectionChange)="onChangeLibrary($event)"
                                 [showDefaultIcon]="true">
                             </app-dropdown>
 
                             <app-dropdown *ngIf="marcSearchService.bases.length > 1" [styleClass]="'secondary-color'"
                                 id="base" [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
-                                (selectionChange)="onBaseChange($event)" [showDefaultIcon]="true">
+                                (selectionChange)="onChangeBase($event)" [showDefaultIcon]="true">
                             </app-dropdown>
 
                         </div>
@@ -50,7 +50,7 @@
 
                         <div class="groups">
                             <div class="group-container" *ngFor="let group of marcSearchService.query.groups">
-                                <span class="material-symbols-outlined icon" (click)="removeGroupClicked(group.id)">
+                                <span class="material-symbols-outlined icon" (click)="onRemoveGroup(group.id)">
                                     close
                                 </span>
 
@@ -62,7 +62,7 @@
 
                                                     <div class="btn secondary-color add-row-in-row-btn">
                                                         <span class="material-symbols-outlined add-row-in-row"
-                                                            (click)="addRowToFieldClicked(group.id, field.id)">
+                                                            (click)="onAddRuleToField(group.id, field.id)">
                                                             add
                                                         </span>
                                                     </div>
@@ -70,7 +70,7 @@
                                                         [blackTitle]="marcTranslateService.getFieldName(field.type + '_' + field.fieldCode, marcSearchService.showCodes)"
                                                         [items]="marcSearchService.allFieldValues"
                                                         [titleFieldClickable]="true"
-                                                        (selectionChange)="onFieldChange($event, field.id)"
+                                                        (selectionChange)="onChangeField($event, field.id)"
                                                         [changeTitle]="true" [styleClass]="'secondary-color'"
                                                         class="row-dropdown">
                                                     </app-structured-dropdown>
@@ -84,7 +84,7 @@
                                                                 id="{{rule.id}}-subfield"
                                                                 [title]="marcTranslateService.getSubfieldName(rule.fullCode, marcSearchService.showCodes)"
                                                                 [items]="marcSearchService.getSubfieldsOptionsForField(field.type, field.fieldCode)"
-                                                                (selectionChange)="onSubfieldChange($event, field.id, rule.id)"
+                                                                (selectionChange)="onChangeSubfield($event, field.id, rule.id)"
                                                                 [changeTitle]="true" [styleClass]="'secondary-color'"
                                                                 class="row-dropdown">
                                                             </app-subfield-dropdown>
@@ -95,7 +95,7 @@
                                                                 [positiveItems]="marcSearchService.comparisonValuesPositive"
                                                                 [negativeItems]="marcSearchService.comparisonValuesNegative"
                                                                 [dualColumns]="true" [changeTitle]="true"
-                                                                (selectionChange)="onComparisonChange($event, rule.id)"
+                                                                (selectionChange)="onChangeComparison($event, rule.id)"
                                                                 [styleClass]="'secondary-color'" class="row-dropdown">
                                                             </app-dropdown>
                                                             <app-dropdown
@@ -104,7 +104,7 @@
                                                                 [positiveItems]="marcSearchService.indicatorComparisonValuesPositive"
                                                                 [negativeItems]="marcSearchService.indicatorComparisonValuesNegative"
                                                                 [dualColumns]="true" [changeTitle]="true"
-                                                                (selectionChange)="onComparisonChange($event, rule.id)"
+                                                                (selectionChange)="onChangeComparison($event, rule.id)"
                                                                 [styleClass]="'secondary-color'" class="row-dropdown">
                                                             </app-dropdown>
                                                             <span class="text"
@@ -125,12 +125,12 @@
                                                                     [id]="'autocompleter-' + rule.id"
                                                                     [fullCode]="rule.fullCode"
                                                                     [(inputTerm)]="rule.input"
-                                                                    (autocompleterTermEntered)="onAutocompleterTermEntered($event, rule.id)">
+                                                                    (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
                                                                 </app-marc-autocompleter>
                                                                 <!-- <input *ngIf="!rule.expanded" type="text"
                                                                     [(ngModel)]="rule.input"> -->
                                                                 <span class="material-symbols-outlined"
-                                                                    (click)="expandRuleClicked(group.id, rule.id)">
+                                                                    (click)="onToggleExpandRule(group.id, rule.id)">
                                                                     {{ rule.expanded? 'keyboard_arrow_up' :
                                                                     'keyboard_arrow_down'}}
                                                                 </span>
@@ -142,18 +142,18 @@
                                                                 [styleClass]="'secondary-color'"
                                                                 id="indicator-{{rule.id}}" [title]="rule.input"
                                                                 [items]="marcSearchService.indicatorValues"
-                                                                (selectionChange)="onRuleInputChange($event, rule.id)"
+                                                                (selectionChange)="onChangeRuleInput($event, rule.id)"
                                                                 [showDefaultIcon]="true">
                                                             </app-dropdown>
                                                         </div>
                                                         <span class="material-symbols-outlined delete"
-                                                            (click)="removeRuleClicked(group.id, field.id, rule.id)">
+                                                            (click)="onRemoveRule(group.id, field.id, rule.id)">
                                                             close
                                                         </span>
                                                     </div>
                                                     <span *ngIf="field.rules.length === 0"
                                                         class="material-symbols-outlined delete"
-                                                        (click)="removeFieldClicked(group.id, field.id)">
+                                                        (click)="onRemoveField(group.id, field.id)">
                                                         close
                                                     </span>
                                                 </div>
@@ -163,7 +163,7 @@
                                         <div class="add-field-container">
                                             <div class="btn secondary-color add-field-btn"
                                                 [class.invisible]="group.fields.at(-1)?.rules?.length === 0"
-                                                (click)="addFieldClicked(group.id)">
+                                                (click)="onAddField(group.id)">
                                                 <span class="material-symbols-outlined add-field">
                                                     add
                                                 </span>
@@ -172,7 +172,7 @@
 
 
                                     </div>
-                                    <div *ngIf="group.operator !== undefined" (click)="onOperatorChange(group.id)"
+                                    <div *ngIf="group.operator !== undefined" (click)="onChangeOperator(group.id)"
                                         class="group-operator">
                                         {{group.operator}}
                                     </div>
@@ -180,14 +180,14 @@
                             </div>
 
                         </div>
-                        <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onQueryOperatorChange()"
+                        <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onChangeQueryOperator()"
                             class="query-operator">
                             {{marcSearchService.query.operator}}
                         </div>
                     </div>
                     <div class="add-group-btn" [class.margin-right]="marcSearchService.query.operator !== undefined"
                         [class.invisible]="marcSearchService.query.groups.at(-1)?.fields?.length === 0 || (marcSearchService.query.groups.at(-1)?.fields?.length === 1 && (marcSearchService.query.groups.at(-1)?.fields)?.at(0)?.rules?.length === 0)"
-                        (click)="addGroupClicked()">
+                        (click)="onAddGroup()">
                         <span class="material-symbols-outlined">
                             add
                         </span>
@@ -195,18 +195,18 @@
                 </div>
             </div>
             <div class="aggregations">
-                <button (click)="toggleAggregation()" class="toggle-btn">
+                <button (click)="onToggleAgg()" class="toggle-btn">
                     <span class="material-symbols-outlined">
                         {{marcSearchService.searchAgg? 'check_box' : 'check_box_outline_blank'}}
                     </span>
-                    <span>zobrazit četnosti</span>
+                    <span>{{ "search.show_aggregations" | translate }}</span>
                 </button>
 
                 <ng-container *ngFor="let agg of marcSearchService.query.aggregations; let i = index">
                     <div class="aggregations-list">
 
                         <span [class.visible]="agg.subfieldUserSelected" class="material-symbols-outlined icon"
-                            (click)="removeAggClicked(agg.id)">
+                            (click)="onRemoveAgg(agg.id)">
                             close
                         </span>
 
@@ -214,7 +214,7 @@
                             *ngIf="marcSearchService.searchAgg" id="{{agg.id}}"
                             [greyTitle]="marcTranslateService.getFieldName(agg.subfieldUserSelected? agg.fullCode : '', marcSearchService.showCodes)"
                             [blackTitle]="marcTranslateService.getSubfieldName(agg.subfieldUserSelected? agg.fullCode : '+', marcSearchService.showCodes)"
-                            [items]="marcSearchService.dataFieldValues" (selectionChange)="onAggChange($event, agg.id)"
+                            [items]="marcSearchService.dataFieldValues" (selectionChange)="onChangeAgg($event, agg.id)"
                             [changeTitle]="true" [styleClass]="'secondary-color'">
                         </app-structured-dropdown>
 
@@ -223,14 +223,12 @@
             </div>
 
             <div class="action-btns">
-
-
-                <button class="btn big white-color-border" (click)="onDeleteSearchClicked()">
-                    Zrušit
+                <button class="btn big white-color-border" (click)="onCancelSearch()">
+                    {{ "common.cancel" | translate }}
                 </button>
 
-                <button class="btn big primary-color" (click)="onSearchClick()">
-                    Hledat
+                <button class="btn big primary-color" (click)="onSearch()">
+                    {{ "common.search" | translate}}
                 </button>
             </div>
         </div>

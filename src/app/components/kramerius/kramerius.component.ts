@@ -45,9 +45,20 @@ export class KrameriusComponent implements OnInit {
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
 
-  filteredFields: string[] = [];
-
   loadingAutocompleterResults: boolean = false;
+
+  additionalColumnNamesList: string[] = [
+    'root.model',
+    'model',
+    'licenses.facet',
+    'globální licence',
+    'licenses',
+    'contains_licenses',
+    'licenses_of_ancestors',
+    'ds.img_full.mime',
+    'accessibility',
+    'page.type'
+  ];
 
   constructor(
     public krameriusService: KrameriusSearchService,
@@ -57,7 +68,7 @@ export class KrameriusComponent implements OnInit {
   ngOnInit(): void {
     this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
       this.sortTableData();
-      this.toggleHideZeroColumns(this.hideZeroColumns);
+      this.hiddenColumns = [];
     });
     this.krameriusService.getLibraries().subscribe((libraries) => {
       this.krameriusService.allLoadedLibraries = libraries.map((library) => ({
@@ -68,8 +79,6 @@ export class KrameriusComponent implements OnInit {
       }));
 
       this.loadLibrariesFromLocalStorage();
-
-      this.filteredFields = Object.keys(this.apiKramerius.allFieldTypes);
 
       this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
       this.krameriusService.updateLibrariesDataSearch();
@@ -189,7 +198,7 @@ export class KrameriusComponent implements OnInit {
     this.krameriusService.removeAllFilters();
   }
 
-  removeColumnClicked(column: string): void {
+  onRemoveColumn(column: string): void {
     const index = this.krameriusService.additionalColumns.indexOf(column);
 
     if (index > -1) {
@@ -197,7 +206,7 @@ export class KrameriusComponent implements OnInit {
     }
   }
 
-  sortByColumn(column: string, columnKey: string): void {
+  onSortByColumn(column: string, columnKey: string): void {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
@@ -210,8 +219,8 @@ export class KrameriusComponent implements OnInit {
     this.sortTableData();
   }
 
-  toggleHideZeroColumns(hide: boolean): void {
-    this.hideZeroColumns = hide;
+  onToggleZeroColumns(): void {
+    this.hideZeroColumns = !this.hideZeroColumns;
     if (!this.hideZeroColumns) {
       this.hiddenColumns = [];
     }
@@ -269,7 +278,7 @@ export class KrameriusComponent implements OnInit {
     });
   }
 
-  tableNumberClicked(library: KrameriusLibrary, filterName: string, filterValue: string) {
+  onClickTableNumber(library: KrameriusLibrary, filterName: string, filterValue: string) {
     this.krameriusService.chosenLibrary = library;
     this.krameriusService.recordsTableAdditionalFilter = { filterName: filterName, filterValue: filterValue };
     this.krameriusService.page = 1;
@@ -326,7 +335,7 @@ export class KrameriusComponent implements OnInit {
     }
   }
 
-  showLibrariesDialogClicked() {
+  onShowLibrariesDialog() {
     this.libraryDialogChosenLibrariesCopy = [...this.krameriusService.chosenLibrariesData];
     this.filteredLibraries = ([...this.krameriusService.allLoadedLibraries]).sort((a, b) => {
       const nameA = a.name?.toLowerCase() || '';
@@ -354,151 +363,6 @@ export class KrameriusComponent implements OnInit {
 
     this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
     this.krameriusService.updateLibrariesDataSearch();
-  }
-
-
-  removeGroupClicked(groupId: string) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    this.krameriusService.query.groups = this.krameriusService.query.groups.filter(group => group.id !== groupId);
-    if (this.krameriusService.query.groups.length <= 1) {
-      this.krameriusService.query.operator = undefined;
-    }
-  }
-
-  onOperatorChange(groupId: string) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const group = this.krameriusService.query.groups.find(group => group.id === groupId);
-    if (group) {
-      group.operator = group.operator === 'AND' ? 'OR' : 'AND';
-    }
-  }
-
-  onQueryOperatorChange() {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    this.krameriusService.query.operator = this.krameriusService.query.operator === 'AND' ? 'OR' : 'AND';
-  }
-
-  addGroupClicked(openDropdown = true) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const newGroup: KrameriusGroup = {
-      id: this.krameriusService.generateGroupUniqueId(),
-      rules: [],
-      operator: undefined
-    };
-
-    this.krameriusService.query.groups.push(newGroup);
-
-    const groupWithOperator = this.krameriusService.query.groups.find(group => group.operator !== undefined);
-    if (groupWithOperator && this.krameriusService.query.operator === undefined) {
-      this.krameriusService.query.operator = groupWithOperator.operator === 'AND' ? 'OR' : 'AND';
-    }
-
-    if (this.krameriusService.query.operator === undefined && this.krameriusService.query.groups.length > 1) {
-      this.krameriusService.query.operator = 'OR';
-    }
-
-    this.addRuleClicked(newGroup.id, openDropdown);
-  }
-
-
-  addRuleClicked(groupId: string, openDropdown = true) {
-    const ruleId = this.krameriusService.generateRuleUniqueId();
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const newRule: KrameriusRule = new KrameriusRule(
-      ruleId,
-      '',
-      '',
-      [],
-      '',
-      false
-    );
-    const group = this.krameriusService.query.groups.find(group => group.id === groupId);
-
-    if (group !== undefined) {
-      group.rules.push(newRule);
-      if (group.rules.length > 1 && group.operator === undefined) {
-        group.operator = 'AND';
-      }
-    }
-    if (openDropdown) {
-      setTimeout(() => {
-        this.dropdownService.openDropdown(ruleId);
-      }, 0);
-    }
-  }
-
-  removeRuleClicked(groupId: string, ruleId: string) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const group = this.krameriusService.query.groups.find(group => group.id === groupId);
-    if (group) {
-      group.rules = group.rules.filter(rule => rule.id !== ruleId);
-      if (group.rules.length <= 1) {
-        group.operator = undefined;
-      }
-
-    }
-  }
-
-  findRuleById(ruleId: string): KrameriusRule | undefined {
-    for (const group of this.krameriusService.query.groups) {
-      const rule = group.rules.find(r => r.id === ruleId);
-      if (rule) {
-        return rule;
-      }
-    }
-    return undefined;
-  }
-
-
-  onRuleChange(value: any, ruleId: string) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const rule = this.findRuleById(ruleId);
-
-    if (rule) {
-      rule.userSelected = true;
-      rule.key = value;
-    }
-
-  }
-
-  onAutocompleterTermEntered(inputTerm: string, ruleId: string) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const rule = this.findRuleById(ruleId);
-
-    if (rule) {
-      rule.input = inputTerm;
-    }
-  }
-
-  onDeleteSearchClicked() {
-    this.krameriusService.query = {
-      id: 'new-query',
-      created: '',
-      lastModified: '',
-      label: '',
-      groups: [],
-      operator: undefined,
-      libraries: [],
-      tableFields: [],
-      modifiedAfterSearch: false
-    };
-    this.krameriusService.searchedQuery = {
-      id: 'new-query',
-      created: '',
-      lastModified: '',
-      label: '',
-      groups: [],
-      operator: undefined,
-      libraries: [],
-      tableFields: [],
-      modifiedAfterSearch: false
-    };
-    this.addGroupClicked(false);
-  }
-
-
-  onSearchClick() {
-    this.krameriusService.searchQuery();
   }
 
   @HostListener('click', ['$event'])

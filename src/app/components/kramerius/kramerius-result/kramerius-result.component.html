@@ -1,20 +1,20 @@
 <div class="kramerius-modal" [class.visible]="isVisible">
 
     <div class="kramerius-modal-top">
-        <button class="close-btn" (click)="closeModal()">
+        <button class="close-btn" (click)="onCloseModal()">
             <span class="material-symbols-outlined">
                 close
             </span>
         </button>
         <span class="material-symbols-outlined icon"
             [class.visible]="viewedResultsPidsAndStates && viewedResultsPidsAndStates.length > 1"
-            (click)="backToPrevResultClicked()">
+            (click)="onBackToPrevResult()">
             arrow_back_ios
         </span>
         <h1 class="id-title">
             {{ krameriusSearchService.getCurrentResult()?.pid }}
             <span class="material-symbols-outlined copy"
-                (click)="copyResultId(krameriusSearchService.getCurrentResult().pid)">
+                (click)="onCopyResultId(krameriusSearchService.getCurrentResult().pid)">
                 content_copy
             </span>
         </h1>
@@ -56,24 +56,24 @@
 
         <button class="btn parent-btn" *ngIf="krameriusSearchService.getCurrentResult() && 
     krameriusSearchService.getCurrentResult()['pid'] !== krameriusSearchService.getCurrentResult()['root.pid']"
-            (click)="openParentModal()">
+            (click)="onOpenParentModal()">
             <span class="material-symbols-outlined">
                 arrow_upward
             </span>
             <span>
-                přejít na rodiče
+                {{ "kramerius.go_to_parent" | translate }}
             </span>
         </button>
     </div>
 
     <div class="view-switcher">
         <div class="switch-btns">
-            <button class="switch-btn" *ngFor="let view of ['mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci']"
-                (click)="switchView(view)" (auxclick)="openInNewTab(view)" [class.active]="currentView === view">
+            <button class="switch-btn" *ngFor="let view of viewsList" (click)="onSwitchView(view)"
+                (auxclick)="onOpenInNewTab(view)" [class.active]="currentView === view">
                 {{ view | uppercase }}
             </button>
         </div>
-        <div class="url" (click)="openInNewTab(currentView)">
+        <div class="url" (click)="onOpenInNewTab(currentView)">
             URL
         </div>
 
@@ -103,13 +103,13 @@
                         </tr>
                     </thead>
                     <tbody class="table-rows">
-                        <tr *ngFor="let child of metadata" class="table-row" (click)="openFamilyModal(child.pid)">
+                        <tr *ngFor="let child of metadata" class="table-row" (click)="onOpenFamilyModal(child.pid)">
                             <td>{{ child.pid }}</td>
                             <td>{{ child['rootTitle'] }}</td>
                             <td>{{ child['titleSearch'] }}</td>
                             <td>{{ child['dateStr'] }}</td>
                             <td>{{ child.model }}</td>
-                            <td><a [href]="child.url" target="_blank">Odkaz</a></td>
+                            <td><a [href]="child.url" target="_blank">{{ "common.link" | translate}}</a></td>
                         </tr>
                     </tbody>
                 </table>
