@@ -8,6 +8,34 @@ terraform {
   }
 }
 
+variable "APP_DEV_MODE" {
+  type = string
+}
+
+variable "APP_ENV_CODE" {
+  type = string
+}
+
+variable "APP_ENV_NAME" {
+  type = string
+}
+
+variable "APP_ANAKON_API_SERVICE_URL" {
+  type = string
+}
+
+variable "APP_ELASTIC_URL" {
+  type = string
+}
+
+variable "APP_ELASTIC_LOGIN" {
+  type = string
+}
+
+variable "APP_ELASTIC_PASSWORD" {
+  type = string
+}
+
 variable "docker_host_uri" {
   type = string
 }
@@ -42,13 +70,12 @@ provider "docker" {
   }
 }
 
-# Creating anakon_frontend Docker Image
-# with the `latest` as Tag
+# Creating Docker Image with the `latest` as Tag.
 resource "docker_image" "anakon_frontend" {
   name = var.docker_image
 }
 
-# Create Docker Container using the anakon_frontend image.
+# Create Docker Container
 resource "docker_container" "anakon_frontend" {
   count             = 1
   image             = docker_image.anakon_frontend.image_id
@@ -56,6 +83,15 @@ resource "docker_container" "anakon_frontend" {
   must_run          = true
   publish_all_ports = true
   # restart           = "always" # default "no"
+  env = [
+    "APP_DEV_MODE=${var.APP_DEV_MODE}",
+    "APP_ENV_NAME=${var.APP_ENV_NAME}",
+    "APP_ENV_CODE=${var.APP_ENV_CODE}",
+    "APP_ANAKON_API_SERVICE_URL=${var.APP_ANAKON_API_SERVICE_URL}",
+    "APP_ELASTIC_URL=${var.APP_ELASTIC_URL}",
+    "APP_ELASTIC_LOGIN=${var.APP_ELASTIC_LOGIN}",
+    "APP_ELASTIC_PASSWORD=${var.APP_ELASTIC_PASSWORD}"
+  ]
 
   labels {
     label = "traefik.http.routers.${var.docker_container_name}.rule"
