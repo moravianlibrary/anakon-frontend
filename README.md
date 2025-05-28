@@ -53,12 +53,12 @@ docker build -t anakon-frontend .
 
 possibly including version tag  
 ```
-docker build -t trinera/anakon-frontend:1.0.1 .
+docker build -t trinera/anakon-frontend:1.0.2 .
 ```
 
 or including version tag and tag `latest`
 ```
-docker build -t trinera/anakon-frontend:latest -t trinera/anakon-frontend:1.0.1 .
+docker build -t trinera/anakon-frontend:latest -t trinera/anakon-frontend:1.0.2 .
 ```
 
 ### Push to Dockerhub
@@ -67,7 +67,7 @@ Only if you have write access to Dockerhub repository trinera/anakon-frontend.
 You don't need this to run localy built Docker image.
 
 ```
-docker push trinera/anakon-frontend:1.0.1
+docker push trinera/anakon-frontend:1.0.2
 docker push trinera/anakon:latest
 ```
 
@@ -107,7 +107,7 @@ docker run -p 1234:80 \
   -e APP_ELASTIC_URL=https://elastic.example.com \
   -e APP_ELASTIC_LOGIN=login \
   -e APP_ELASTIC_PASSWORD=password \
-trinera/anakon-frontend:1.0.1
+trinera/anakon-frontend:1.0.2
 ```
 
 #### Image pulled from Docker Hub
