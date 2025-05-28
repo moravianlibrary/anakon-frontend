@@ -33,7 +33,7 @@ export class MarcQueryDropdownComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -55,7 +55,7 @@ export class MarcQueryDropdownComponent implements OnInit, OnDestroy {
 
   }
 
-  selectItem(item: any, event: Event) {
+  onSelectItem(item: any, event: Event) {
     event.stopPropagation();
     this.selectionChange.emit(item);
     if (this.changeTitle) {
@@ -119,7 +119,7 @@ export class MarcQueryDropdownComponent implements OnInit, OnDestroy {
 
   selectItemByIndex(index: number, event: Event) {
     const item = this.items[index];
-    this.selectItem(item, event);
+    this.onSelectItem(item, event);
   }
 
 

@@ -20,7 +20,7 @@
                 </span>
             </div>
             <div class="dialog-title">
-                <div class="title">Opravdu chcete smazat šablonu
+                <div class="title">{{"sentence.delete_template" | translate }}
                     <span class="title-color">{{" " + selectedTemplate?.label}}
                         <span class="title">?
                         </span>
@@ -29,10 +29,10 @@
             </div>
             <div class="dialog-btns">
                 <button class="btn white-color" (click)="closeAnyDialog()">
-                    Zrušit
+                    {{"common.cancel" | translate}}
                 </button>
                 <button class="btn warn-color" (click)="deleteTemplate()">
-                    Smazat
+                    {{"common.remove" | translate}}
                 </button>
             </div>
         </div>

@@ -11,4 +11,9 @@ import { TranslateService } from '@ngx-translate/core';
 export class AppComponent {
   title = 'anakon-frontend';
 
+  constructor(private translate: TranslateService) {
+    let lang = 'cz';
+    this.translate.setDefaultLang('cz');
+    this.translate.use(lang);
+  }
 }

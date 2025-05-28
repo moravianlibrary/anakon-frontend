@@ -7,7 +7,7 @@
     <div class="dropdown-menu" *ngIf="isOpen">
         <ul class="list" [class.align-right]="alignRight">
             <li class="item" *ngFor="let item of items; let i = index">
-                <div class="hover-item" (click)="selectItem(item, $event)" tabindex="0"
+                <div class="hover-item" (click)="onSelectItem(item, $event)" tabindex="0"
                     [class.active]="i === activeIndex">
                     <span class="icon material-symbols-outlined">add</span>
                     <span>{{ item }}</span>

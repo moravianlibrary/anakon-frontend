@@ -68,7 +68,7 @@ export class SubfieldDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -116,7 +116,7 @@ export class SubfieldDropdownComponent implements OnInit, OnDestroy {
   }
 
 
-  selectSubfield(subfield: MARCSearchSubfield, event: Event) {
+  onSelectSubfield(subfield: MARCSearchSubfield, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit({ subfield });
@@ -188,7 +188,7 @@ export class SubfieldDropdownComponent implements OnInit, OnDestroy {
   private selectActiveItem(event: Event) {
     if (this.activeIndex >= 0) {
       const activeSubfield = this.filteredItems[this.activeIndex];
-      this.selectSubfield(activeSubfield, event);
+      this.onSelectSubfield(activeSubfield, event);
     }
   }
 

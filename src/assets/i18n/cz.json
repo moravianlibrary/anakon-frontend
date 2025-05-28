@@ -1,0 +1,51 @@
+{
+    "common": {
+        "search": "Hledat",
+        "search_noun": "Vyhledávání",
+        "show_all": "Zobrazit vše",
+        "apply": "Použít",
+        "remove_all": "Smazat vše",
+        "remove": "Smazat",
+        "chosen": "Vybrané",
+        "page": "strana",
+        "create": "Vytvořit",
+        "save": "Uložit",
+        "saved": "Uložené",
+        "close": "Zavřít",
+        "cancel": "Zrušit",
+        "login": "Přihlášení",
+        "login_action": "Přihlásit se",
+        "logout": "Odhlásit se",
+        "library": "Knihovna",
+        "total": "Celkem",
+        "link": "Odkaz",
+        "email": "E-mail",
+        "password": "Heslo",
+        "title": "název",
+        "code": "kód",
+        "results": "Výsledky"
+    },
+    "dropdown": {
+        "user_management": "Správa uživatelů",
+        "search_management": "Správa uložených dotazů",
+        "logout": "Odhlásit se",
+        "custom_value": "Vlastní hodnota"
+    },
+    "table": {
+        "zero_columns": "nulové sloupce",
+        "choose-libraries": "vybrat knihovny",
+        "manage_columns": "upravit sloupce",
+        "table_aggregations": "Tabulka četností",
+        "add_column": "Přidat sloupec",
+        "records_count": "Počet záznamů"
+    },
+    "kramerius": {
+        "go_to_parent": "přejít na rodiče"
+    },
+    "search": {
+        "show_aggregations": "zobrazit četnosti"
+    },
+    "sentence": {
+        "delete_template": "Opravdu chcete smazat šablonu"
+    }
+}

@@ -44,172 +44,11 @@
                 </div>
             </div>
         </div>
-        <div class="filters">
-            <app-filter-dropdown class="filter" [id]="'kr-root-model'" [items]="rootModelFilterValues"
-                [activeFilters]="krameriusService.activeFilters" (selectionChange)="rootModelMenuItemClicked($event)"
-                [styleClass]="'white-color-border'" [title]="'root.model'" [filterName]="'root.model'"
-                [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-model'" [items]="modelFilterValues"
-                [activeFilters]="krameriusService.activeFilters" (selectionChange)="modelMenuItemClicked($event)"
-                [styleClass]="'white-color-border'" [title]="'model'" [filterName]="'model'" [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-licensesFacets'" [items]="licensesFacetFilterValues"
-                [activeFilters]="krameriusService.activeFilters"
-                (selectionChange)="licensesFacetMenuItemClicked($event)" [styleClass]="'white-color-border'"
-                [title]="'licenses.facet'" [filterName]="'licenses.facet'" [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-licenses'" [items]="licensesFilterValues"
-                [activeFilters]="krameriusService.activeFilters" (selectionChange)="licensesMenuItemClicked($event)"
-                [styleClass]="'white-color-border'" [title]="'licenses'" [filterName]="'licenses'"
-                [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-licenses-of-ancestors'" [items]="licensesContainsFilterValues"
-                [activeFilters]="krameriusService.activeFilters"
-                (selectionChange)="licensesOfAncestorsMenuItemClicked($event)" [styleClass]="'white-color-border'"
-                [title]="'licenses_of_ancestors'" [filterName]="'licenses_of_ancestors'" [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-licenses-contains'" [items]="licensesContainsFilterValues"
-                [activeFilters]="krameriusService.activeFilters"
-                (selectionChange)="licensesContainsMenuItemClicked($event)" [styleClass]="'white-color-border'"
-                [title]="'contains_licenses'" [filterName]="'contains_licenses'" [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-ds-img-full-mime'" [items]="dsImgFullMimeFilterValues"
-                [activeFilters]="krameriusService.activeFilters"
-                (selectionChange)="dsImgFullMimeMenuItemClicked($event)" [styleClass]="'white-color-border'"
-                [title]="'ds.img_full.mime'" [filterName]="'ds.img_full.mime'" [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-accessibility'" [items]="accessibilityFilterValues"
-                [activeFilters]="krameriusService.activeFilters"
-                (selectionChange)="accessibilityMenuItemClicked($event)" [styleClass]="'white-color-border'"
-                [title]="'accessibility'" [filterName]="'accessibility'" [showDefaultIcon]="true">
-            </app-filter-dropdown>
-            <app-filter-dropdown class="filter" [id]="'kr-page-type'" [items]="pageTypeFilterValues"
-                [activeFilters]="krameriusService.activeFilters" (selectionChange)="pageTypeMenuItemClicked($event)"
-                [styleClass]="'white-color-border'" [title]="'page.type'" [filterName]="'page.type'"
-                [showDefaultIcon]="true">
-            </app-filter-dropdown>
 
-            <app-date-dropdown [id]="'kr-date-filter'" [title]="'datum'" [buttonStyleClass]="'primary-color-light'"
-                (dateRangeChange)="onDateRangeChanged($event)">
-            </app-date-dropdown>
-            <div class="user-filter">
-                <input type="text" placeholder="model:page" [(ngModel)]="customFilterInput"
-                    (keyup.enter)="addCustomFilter()" />
-                <button class="btn secondary-color" (click)="addCustomFilter()">
-                    <span class="material-symbols-outlined">
-                        add
-                    </span>
-                </button>
-            </div>
-        </div>
-        <div class="filtered-list">
-            <span *ngFor="let filter of krameriusService.activeFilters; let i = index" class="filtered-item">
-                {{ filter.filterName + ': ' + filter.filterValue}}
-                <span class="material-symbols-outlined remove"
-                    (click)="removeFilter(filter.filterName, filter.filterValue)">
-                    close
-                </span>
-            </span>
-            <span *ngFor="let filter of krameriusService.activeCustomFilters; let i = index" class="filtered-item">
-                {{ filter}}
-                <span class="material-symbols-outlined remove" (click)="removeCustomFilter(filter)">
-                    close
-                </span>
-            </span>
-            <span
-                *ngIf="krameriusService.activeFilters.length !== 0 || krameriusService.activeCustomFilters.length !== 0"
-                class="filtered-item remove-all" (click)="removeAllFilters()">
-                {{ "Odstanit vše"}}
-            </span>
-        </div>
-        <div class="kramerius-search">
-            <div class="query">
-
-                <div class="groups">
-                    <div class="group-container" *ngFor="let group of krameriusService.query.groups">
-                        <span class="material-symbols-outlined icon" (click)="removeGroupClicked(group.id)">
-                            close
-                        </span>
-
-                        <div class="group">
-                            <div class="rows">
-                                <ng-container *ngFor="let rule of group.rules">
-
-                                    <div class="row">
-
-                                        <app-kramerius-dropdown id="{{rule.id}}" [title]="rule.key || '-'"
-                                            [items]="filteredFields" (selectionChange)="onRuleChange($event, rule.id)"
-                                            [changeTitle]="true" [styleClass]="'secondary-color'" class="row-dropdown">
-                                        </app-kramerius-dropdown>
-
-                                        <div class="input">
-                                            <app-kr-autocompleter [id]="'autocompleter-' + rule.id" [field]="rule.key"
-                                                [libraryScope]="krameriusService.chosenLibrariesData"
-                                                [(inputTerm)]="rule.input"
-                                                (autocompleterTermEntered)="onAutocompleterTermEntered($event, rule.id)">
-                                            </app-kr-autocompleter>
-                                        </div>
-
-                                        <!-- <app-dropdown
-                                                *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind') && rule.comparison !== 'neexistuje' && rule.comparison !== 'existuje'"
-                                                [styleClass]="'secondary-color'" id="indicator-{{rule.id}}"
-                                                [title]="rule.input" [items]="marcSearchService.indicatorValues"
-                                                (selectionChange)="onRuleInputChange($event, rule.id)"
-                                                [showDefaultIcon]="true">
-                                            </app-dropdown> -->
-                                        <span class="material-symbols-outlined delete"
-                                            (click)="removeRuleClicked(group.id, rule.id)">
-                                            close
-                                        </span>
-                                    </div>
-                                </ng-container>
-
-                                <div class="add-rule-container">
-                                    <div class="btn secondary-color add-rule-btn" (click)="addRuleClicked(group.id)">
-                                        <span class="material-symbols-outlined add-rule">
-                                            add
-                                        </span>
-                                    </div>
-                                </div>
-
-
-                            </div>
-                            <div *ngIf="group.operator !== undefined" (click)="onOperatorChange(group.id)"
-                                class="group-operator">
-                                {{group.operator}}
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-                <div *ngIf="krameriusService.query.operator !== undefined" (click)="onQueryOperatorChange()"
-                    class="query-operator">
-                    {{krameriusService.query.operator}}
-                </div>
-            </div>
-            <div class="add-group-btn" [class.margin-right]="krameriusService.query.operator !== undefined"
-                [class.invisible]="krameriusService.query.groups.at(-1)?.rules?.length === 0 || (krameriusService.query.groups.at(-1)?.rules?.length === 1 && (krameriusService.query.groups.at(-1)?.rules)?.length === 0)"
-                (click)="addGroupClicked()">
-                <span class="material-symbols-outlined">
-                    add
-                </span>
-            </div>
-        </div>
-
-        <div class="action-btns">
-            <button class="btn big white-color-border" (click)="onDeleteSearchClicked()">
-                Zrušit
-            </button>
-
-            <button class="btn big primary-color" (click)="onSearchClick()">
-                Hledat
-            </button>
-        </div>
+        <app-kramerius-search></app-kramerius-search>
 
         <div class="table-edit">
-            <button class="toggle btn" [class.hide-zero]="hideZeroColumns"
-                (click)="toggleHideZeroColumns(!hideZeroColumns)">
+            <button class="toggle btn" [class.hide-zero]="hideZeroColumns" (click)="onToggleZeroColumns()">
                 <span *ngIf="!hideZeroColumns" class="material-symbols-outlined">
                     visibility
                 </span>
@@ -217,39 +56,39 @@
                     visibility_off
                 </span>
                 <span>
-                    nulové sloupce
+                    {{ "table.zero_columns" | translate }}
                 </span>
             </button>
-            <button class="btn white-color-border" (click)="showLibrariesDialogClicked()">
-                <span>vybrat knihovny</span>
+            <button class="btn white-color-border" (click)="onShowLibrariesDialog()">
+                <span>{{ "table.choose-libraries" | translate }}</span>
             </button>
-            <app-radio-dropdown [id]="'kr-table-add-column'" [title]="'upravit sloupce'"
-                [styleClass]="'white-color-border'" [showDefaultIcon]="true"
-                [items]="['root.model', 'model', 'licenses.facet', 'globální licence', 'licenses', 'contains_licenses', 'licenses_of_ancestors', 'ds.img_full.mime', 'accessibility', 'page.type']"
+            <app-radio-dropdown [id]="'kr-table-add-column'" [title]="'table.manage_columns' | translate"
+                [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalColumnNamesList"
                 [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
                 (selectionChange)="changeColumnsClicked($event)">
             </app-radio-dropdown>
         </div>
+
         <table class="library-table">
             <thead>
                 <tr>
-                    <th (click)="sortByColumn('libraryName', '')">
-                        <span>Knihovna</span>
+                    <th (click)="onSortByColumn('libraryName', '')">
+                        <span>{{ "common.library" | translate }}</span>
                         <span [class.visible]="sortColumn === 'libraryName'" class="material-symbols-outlined icon">
                             {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
                         </span>
                     </th>
-                    <th (click)="sortByColumn('pageCount', '')" class="number-column">
-                        <span>Celkem</span>
+                    <th (click)="onSortByColumn('pageCount', '')" class="number-column">
+                        <span>{{ "common.total" | translate }}</span>
                         <span [class.visible]="sortColumn === 'pageCount'" class="material-symbols-outlined icon">
                             {{ sortDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down' }}
                         </span>
                     </th>
                     <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
                         <th *ngIf="!isColumnHidden(column)"
-                            (click)="sortByColumn(column, krameriusService.additionalColumnsFilterName)"
+                            (click)="onSortByColumn(column, krameriusService.additionalColumnsFilterName)"
                             class="number-column">
-                            <span class="material-symbols-outlined remove icon" (click)="removeColumnClicked(column)">
+                            <span class="material-symbols-outlined remove icon" (click)="onRemoveColumn(column)">
                                 close
                             </span>
                             <span [class.visible]="sortColumn === column" class="material-symbols-outlined icon">
@@ -270,7 +109,7 @@
                         <img [src]="library.logo" alt="{{ library.name }} logo" />
                         <span>{{ library.name }}</span>
                     </td>
-                    <td class="cell" (click)="tableNumberClicked(library, 'Celkem', '')"
+                    <td class="cell" (click)="onClickTableNumber(library, 'Celkem', '')"
                         [class.active]="krameriusService.recordsTableAdditionalFilter && 'Celkem' === krameriusService.recordsTableAdditionalFilter.filterName && library.id === krameriusService.chosenLibrary.id">
                         <app-loader *ngIf="library.loading" class="loader"></app-loader>
                         <div class="monospace" *ngIf="!library.loading">{{ library.pageCount | formatNumber }}</div>
@@ -278,7 +117,7 @@
                     <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
                         <td *ngIf="!isColumnHidden(column)" class="cell"
                             [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.id === krameriusService.chosenLibrary.id"
-                            (click)="tableNumberClicked(library, krameriusService.additionalColumnsFilterName, column)">
+                            (click)="onClickTableNumber(library, krameriusService.additionalColumnsFilterName, column)">
                             <div class="monospace" *ngIf="!library.loading">
                                 {{ (library.aggregations?.[krameriusService.additionalColumnsFilterName]?.[column] || 0)
                                 | formatNumber}}

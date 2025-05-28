@@ -3,13 +3,9 @@
     <input id="autocompleter-input-{{id}}" autocomplete="off" type="text" (click)="onInputClick()" [ngModel]="inputTerm"
         (ngModelChange)="onInputModelChange($event)" name="inputTerm" tabindex="-1">
 
-    <ul class="dropdown-menu" *ngIf="isOpen" (mouseover)="isAutocompleteHovered = true"
-        (mouseleave)="isAutocompleteHovered = false">
+    <ul class="dropdown-menu" *ngIf="isOpen">
         <ng-container *ngIf="!loading">
-            <li *ngFor="let result of items; let i = index" (click)="onSearchTermClicked(result)"
-                [class.hovered]="(i === currentHoveredTermIndex) && isAutocompleteHovered"
-                (mouseover)="currentHoveredTerm = result; currentHoveredTermIndex = i;"
-                (mouseleave)="currentHoveredTerm = ''; currentHoveredTermIndex = -1;"
+            <li *ngFor="let result of items" (click)="onSearchTermClicked(result)"
                 [innerHTML]="getFormattedResult(result)">
             </li>
         </ng-container>

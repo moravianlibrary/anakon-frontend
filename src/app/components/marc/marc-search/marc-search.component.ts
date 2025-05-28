@@ -26,19 +26,37 @@ export class MarcSearchComponent implements OnInit {
   ngOnInit(): void {
   }
 
+  onAddGroup(openDropdown = true) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const newGroup: MARCGroup = {
+      id: this.marcSearchService.generateGroupUniqueId(),
+      fields: [],
+      operator: undefined
+    };
 
+    this.marcSearchService.query.groups.push(newGroup);
 
-  toggleAggregation() {
-    if (this.marcSearchService.searchAgg) {
-      this.marcSearchService.query.aggregations = [];
-      this.marcSearchService.searchAgg = false;
-    } else {
-      this.marcSearchService.searchAgg = true;
-      this.marcSearchService.query.aggregations.push(new MarcRule(this.marcSearchService.generateFieldUniqueId(), '', '', '', ''));
+    const groupWithOperator = this.marcSearchService.query.groups.find(group => group.operator !== undefined);
+    if (groupWithOperator && this.marcSearchService.query.operator === undefined) {
+      this.marcSearchService.query.operator = groupWithOperator.operator === 'AND' ? 'OR' : 'AND';
+    }
+
+    if (this.marcSearchService.query.operator === undefined && this.marcSearchService.query.groups.length > 1) {
+      this.marcSearchService.query.operator = 'OR';
+    }
+
+    this.onAddField(newGroup.id, openDropdown);
+  }
+
+  onRemoveGroup(groupId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.query.groups = this.marcSearchService.query.groups.filter(group => group.id !== groupId);
+    if (this.marcSearchService.query.groups.length <= 1) {
+      this.marcSearchService.query.operator = undefined;
     }
   }
 
-  addFieldClicked(groupId: string, openDropdown = true) {
+  onAddField(groupId: string, openDropdown = true) {
     const fieldId = this.marcSearchService.generateFieldUniqueId();
     this.marcSearchService.query.modifiedAfterSearch = true;
     const newField: MARCField = new MARCField(
@@ -61,188 +79,9 @@ export class MarcSearchComponent implements OnInit {
         this.dropdownService.openDropdown(fieldId);
       }, 0);
     }
-
   }
 
-  addRowToFieldClicked(groupId: string, fieldId: string) {
-    const field = this.findFieldById(fieldId);
-    if (field) {
-      field.rules.push(new MarcRule(
-        this.marcSearchService.generateRuleUniqueId(),
-        field.type + '_' + field.fieldCode + '.' + '',
-        '',
-        '',
-        '',
-        false
-      ))
-    }
-  }
-
-  removeRuleClicked(groupId: string, fieldId: string, ruleId: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
-    const field = this.findFieldById(fieldId);
-    if (group && field) {
-      if (field.rules.length > 1) {
-        field.rules = field.rules.filter(rule => rule.id !== ruleId);
-      }
-      else {
-        group.fields = group.fields.filter(field => field.id !== fieldId);
-        if (group.fields.length <= 1) {
-          group.operator = undefined;
-        }
-      }
-    }
-  }
-
-  removeFieldClicked(groupId: string, fieldId: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
-    const field = this.findFieldById(fieldId);
-    if (group && field) {
-      group.fields = group.fields.filter(field => field.id !== fieldId);
-      if (group.fields.length <= 1) {
-        group.operator = undefined;
-      }
-    }
-  }
-
-  removeAggClicked(aggId: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.query.aggregations = this.marcSearchService.query.aggregations.filter(agg => agg.id !== aggId);
-
-    if (this.marcSearchService.query.aggregations.every(agg => agg.subfieldUserSelected === true) &&
-      this.marcSearchService.query.aggregations.length < this.maxAggCount) {
-      this.marcSearchService.addAggregation();
-    }
-
-  }
-
-  addGroupClicked(openDropdown = true) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    const newGroup: MARCGroup = {
-      id: this.marcSearchService.generateGroupUniqueId(),
-      fields: [],
-      operator: undefined
-    };
-
-    this.marcSearchService.query.groups.push(newGroup);
-
-    const groupWithOperator = this.marcSearchService.query.groups.find(group => group.operator !== undefined);
-    if (groupWithOperator && this.marcSearchService.query.operator === undefined) {
-      this.marcSearchService.query.operator = groupWithOperator.operator === 'AND' ? 'OR' : 'AND';
-    }
-
-    if (this.marcSearchService.query.operator === undefined && this.marcSearchService.query.groups.length > 1) {
-      this.marcSearchService.query.operator = 'OR';
-    }
-
-    this.addFieldClicked(newGroup.id, openDropdown);
-
-  }
-
-  removeGroupClicked(groupId: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.query.groups = this.marcSearchService.query.groups.filter(group => group.id !== groupId);
-    if (this.marcSearchService.query.groups.length <= 1) {
-      this.marcSearchService.query.operator = undefined;
-    }
-  }
-
-  onOperatorChange(groupId: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
-    if (group) {
-      group.operator = group.operator === 'AND' ? 'OR' : 'AND';
-    }
-  }
-
-  onQueryOperatorChange() {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.query.operator = this.marcSearchService.query.operator === 'AND' ? 'OR' : 'AND';
-  }
-
-  // onQuantifierChange(value: string, ruleId: string) {
-  //   this.marcSearchService.query.modifiedAfterSearch = true;
-  //   const rule = this.findRuleById(ruleId);
-  //   if (rule) {
-  //     rule.quantifier = value;
-  //   }
-  // }
-
-
-  onAggChange(value: any, aggId: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    const aggregation = this.findAggregationById(aggId);
-
-    if (aggregation) {
-      aggregation.fullCode = 'df' + '_' + value.item.code + '.' + value.subfield.code;
-      aggregation.subfieldCode = value.subfield.code;
-      aggregation.subfieldUserSelected = true;
-    }
-    if (this.marcSearchService.query.aggregations.every(agg => agg.subfieldUserSelected === true) &&
-      this.marcSearchService.query.aggregations.length < this.maxAggCount) {
-      this.marcSearchService.addAggregation();
-    }
-  }
-
-
-  onComparisonChange(value: string, ruleId: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    const rule = this.findRuleById(ruleId);
-    if (rule) {
-      rule.comparison = value;
-    }
-  }
-
-  findRuleById(ruleId: string): MarcRule | undefined {
-    for (const group of this.marcSearchService.query.groups) {
-      for (const field of group.fields) {
-        const rule = field.rules.find(r => r.id === ruleId);
-        if (rule) {
-          return rule;
-        }
-      }
-    }
-    return undefined;
-  }
-
-  findFieldById(fieldId: string): MARCField | undefined {
-    for (const group of this.marcSearchService.query.groups) {
-      const field = group.fields.find(f => f.id === fieldId);
-      if (field) {
-        return field;
-      }
-    }
-    return undefined;
-  }
-
-  findAggregationById(aggregationId: string): MarcRule | undefined {
-    if (this.marcSearchService.query.aggregations) {
-      return this.marcSearchService.query.aggregations.find(aggregation => aggregation.id === aggregationId);
-    }
-    return undefined;
-  }
-
-
-  onSearchClick() {
-    this.marcSearchService.sortFieldFullCode = '';
-    this.marcSearchService.sortOrder = undefined;
-    this.marcSearchService.page = 1;
-    this.marcSearchService.visibleView = 'results';
-    this.marcSearchService.search().subscribe(() => { });
-  }
-
-  onLibraryChange(value: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.onLibraryChange(value);
-  }
-  onBaseChange(value: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.onBaseChange(value);
-  }
-
-  onFieldChange(value: any, fieldId: string) {
+  onChangeField(value: any, fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const field = this.findFieldById(fieldId);
 
@@ -281,7 +120,7 @@ export class MarcSearchComponent implements OnInit {
 
   }
 
-  onSubfieldChange(subfieldValue: any, fieldId: string, ruleId: string) {
+  onChangeSubfield(subfieldValue: any, fieldId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const field = this.findFieldById(fieldId);
     const rule = this.findRuleById(ruleId);
@@ -298,7 +137,33 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onRuleInputChange(event: any, ruleId: string) {
+  onRemoveField(groupId: string, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+    const field = this.findFieldById(fieldId);
+    if (group && field) {
+      group.fields = group.fields.filter(field => field.id !== fieldId);
+      if (group.fields.length <= 1) {
+        group.operator = undefined;
+      }
+    }
+  }
+
+  onAddRuleToField(groupId: string, fieldId: string) {
+    const field = this.findFieldById(fieldId);
+    if (field) {
+      field.rules.push(new MarcRule(
+        this.marcSearchService.generateRuleUniqueId(),
+        field.type + '_' + field.fieldCode + '.' + '',
+        '',
+        '',
+        '',
+        false
+      ))
+    }
+  }
+
+  onChangeRuleInput(event: any, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
@@ -307,7 +172,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  onAutocompleterTermEntered(inputTerm: string, ruleId: string) {
+  onEnterAutocompleterTerm(inputTerm: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
@@ -316,7 +181,7 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-  expandRuleClicked(groupId: string, ruleId: string) {
+  onToggleExpandRule(groupId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
@@ -339,8 +204,131 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+  onRemoveRule(groupId: string, fieldId: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+    const field = this.findFieldById(fieldId);
+    if (group && field) {
+      if (field.rules.length > 1) {
+        field.rules = field.rules.filter(rule => rule.id !== ruleId);
+      }
+      else {
+        group.fields = group.fields.filter(field => field.id !== fieldId);
+        if (group.fields.length <= 1) {
+          group.operator = undefined;
+        }
+      }
+    }
+  }
 
-  onDeleteSearchClicked() {
+  onChangeComparison(value: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+    if (rule) {
+      rule.comparison = value;
+    }
+  }
+
+  onChangeOperator(groupId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+    if (group) {
+      group.operator = group.operator === 'AND' ? 'OR' : 'AND';
+    }
+  }
+
+  onChangeQueryOperator() {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.query.operator = this.marcSearchService.query.operator === 'AND' ? 'OR' : 'AND';
+  }
+
+  onToggleAgg() {
+    if (this.marcSearchService.searchAgg) {
+      this.marcSearchService.query.aggregations = [];
+      this.marcSearchService.searchAgg = false;
+    } else {
+      this.marcSearchService.searchAgg = true;
+      this.marcSearchService.query.aggregations.push(new MarcRule(this.marcSearchService.generateFieldUniqueId(), '', '', '', ''));
+    }
+  }
+
+  onRemoveAgg(aggId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.query.aggregations = this.marcSearchService.query.aggregations.filter(agg => agg.id !== aggId);
+
+    if (this.marcSearchService.query.aggregations.every(agg => agg.subfieldUserSelected === true) &&
+      this.marcSearchService.query.aggregations.length < this.maxAggCount) {
+      this.marcSearchService.addAggregation();
+    }
+
+  }
+
+  onChangeAgg(value: any, aggId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const aggregation = this.findAggregationById(aggId);
+
+    if (aggregation) {
+      aggregation.fullCode = 'df' + '_' + value.item.code + '.' + value.subfield.code;
+      aggregation.subfieldCode = value.subfield.code;
+      aggregation.subfieldUserSelected = true;
+    }
+    if (this.marcSearchService.query.aggregations.every(agg => agg.subfieldUserSelected === true) &&
+      this.marcSearchService.query.aggregations.length < this.maxAggCount) {
+      this.marcSearchService.addAggregation();
+    }
+  }
+
+  findRuleById(ruleId: string): MarcRule | undefined {
+    for (const group of this.marcSearchService.query.groups) {
+      for (const field of group.fields) {
+        const rule = field.rules.find(r => r.id === ruleId);
+        if (rule) {
+          return rule;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  findFieldById(fieldId: string): MARCField | undefined {
+    for (const group of this.marcSearchService.query.groups) {
+      const field = group.fields.find(f => f.id === fieldId);
+      if (field) {
+        return field;
+      }
+    }
+    return undefined;
+  }
+
+  findAggregationById(aggregationId: string): MarcRule | undefined {
+    if (this.marcSearchService.query.aggregations) {
+      return this.marcSearchService.query.aggregations.find(aggregation => aggregation.id === aggregationId);
+    }
+    return undefined;
+  }
+
+  onChangeLibrary(value: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.changeLibrary(value);
+  }
+  onChangeBase(value: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    this.marcSearchService.changeBase(value);
+  }
+
+  onChooseSavedQuery(selectedQuery: any) {
+    this.marcSearchService.selectSavedQuery(selectedQuery.id);
+  }
+
+  onSearch() {
+    this.marcSearchService.sortFieldFullCode = '';
+    this.marcSearchService.sortOrder = undefined;
+    this.marcSearchService.page = 1;
+    this.marcSearchService.visibleView = 'results';
+    this.marcSearchService.search().subscribe(() => { });
+  }
+
+  onCancelSearch() {
     this.marcSearchService.query = {
       id: 'new-query',
       created: '',
@@ -367,7 +355,7 @@ export class MarcSearchComponent implements OnInit {
       tableFields: this.marcSearchService.tableFieldFullCodes,
       modifiedAfterSearch: false
     };
-    this.addGroupClicked(false);
+    this.onAddGroup(false);
     this.marcSearchService.itemsPerPage = 50;
     this.marcSearchService.showResults = false;
     this.marcSearchService.showAggResults = false;
@@ -375,10 +363,6 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.searchAgg = false;
     this.marcSearchService.aggResults = [];
     this.marcSearchService.results = [];
-  }
-
-  onSavedQueryClicked(selectedQuery: any) {
-    this.marcSearchService.onSavedQuerySelected(selectedQuery.id);
   }
 
 }

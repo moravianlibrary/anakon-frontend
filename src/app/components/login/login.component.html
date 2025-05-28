@@ -1,20 +1,20 @@
 <div class="container">
     <div class="window">
 
-        <div class="title">Přihlášení</div>
+        <div class="title">{{ "common.login" | translate }}</div>
 
         <div class="content">
-
             <div *ngIf="state === 'failure'" class="app-error">{{ message }}</div>
-            <input type="email" [disabled]="state == 'loading'" [(ngModel)]="email" placeholder="E-mail" name="email">
-            <input type="password" [disabled]="state == 'loading'" [(ngModel)]="password" placeholder="Heslo"
-                name="password">
+            <input type="email" [disabled]="state == 'loading'" [(ngModel)]="email"
+                [placeholder]="'common.email' | translate" name="email">
+            <input type="password" [disabled]="state == 'loading'" [(ngModel)]="password"
+                [placeholder]="'common.password' | translate" name="password">
         </div>
 
         <div class="actions">
             <div class="btn primary-color" [class.disabled]="state == 'loading' || !email || !password"
                 (click)="onLogin()">
-                Přihlásit
+                {{ "common.login_action" | translate }}
             </div>
         </div>
 

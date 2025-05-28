@@ -1,5 +1,5 @@
 <div class="dropdown">
-    <button [ngClass]="styleClass" (click)="toggleDropdown($event)" class="btn">
+    <button [ngClass]="styleClass" (click)="onToggleDropdown($event)" class="btn">
         <span *ngIf="showIcon" class="material-symbols-outlined">{{ icon }}</span>
         {{ title }}
         <span *ngIf="showDefaultIcon" class="material-symbols-outlined">keyboard_arrow_down</span>
@@ -11,14 +11,14 @@
                 <div class="field hover-item">
                     <span class="material-symbols-outlined radio">{{ customItemChosen? 'radio_button_checked' :
                         'radio_button_unchecked' }}</span>
-                    <input [(ngModel)]="customItem" type="text" placeholder="Vlastní hodnota" />
-                    <button class="btn confirm-btn" (click)="selectCustomItem($event)">
+                    <input [(ngModel)]="customItem" type="text" [placeholder]="'dropdown.custom_value' | translate" />
+                    <button class="btn confirm-btn" (click)="onSelectCustomItem($event)">
                         <span class="material-symbols-outlined">check</span>
                     </button>
                 </div>
             </li>
             <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex">
-                <div class="field hover-item" (click)="selectItem(item, $event)">
+                <div class="field hover-item" (click)="onSelectItem(item, $event)">
                     <span class="material-symbols-outlined radio">{{ item === chosenItem && !customItemChosen?
                         'radio_button_checked' :
                         'radio_button_unchecked' }}</span>

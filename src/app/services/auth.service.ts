@@ -8,16 +8,13 @@ import { EnvironmentService } from './environment.service';
 @Injectable({
   providedIn: 'root'
 })
-export class AuthService implements OnInit {
+export class AuthService {
 
   public user: User | undefined;
-  private anakonApiServiceBaseUrl = this.envService.get('anakonApiServiceBaseUrl');
 
   constructor(private envService: EnvironmentService, private http: HttpClient, private router: Router) {
   }
 
-  ngOnInit(): void {
-  }
 
   isLoggedIn(): boolean {
     return !!this.user;
@@ -54,7 +51,7 @@ export class AuthService implements OnInit {
       'Authorization': 'Basic ' + btoa(`${username}:${password}`)
     });
 
-    return this.http.get<any>(this.anakonApiServiceBaseUrl + `/user`, { headers })
+    return this.http.get<any>(this.envService.get('anakonApiServiceBaseUrl') + `/user`, { headers })
   }
 
   private redirectToLogin(): void {

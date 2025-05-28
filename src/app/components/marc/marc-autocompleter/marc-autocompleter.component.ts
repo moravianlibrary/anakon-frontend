@@ -63,13 +63,13 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     }
   }
 
-  onInputModelChange(value: string): void {
+  onChangeInputModel(value: string): void {
     this.inputTerm = value;
     this.inputTermChange.emit(value);
     this.fetchAutocomplete();
   }
 
-  onInputClick(): void {
+  onClickInput(): void {
     if (this.inputTerm.length >= this.threshold) {
       this.dropdownService.openDropdown(this.id);
       this.fetchAutocomplete();
@@ -86,7 +86,7 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     });
   }
 
-  onSearchTermClicked(term: string): void {
+  onClickSearchTerm(term: string): void {
     this.autocompleterTermEntered.emit(term);
     this.inputTerm = term;
     this.inputTermChange.emit(term);

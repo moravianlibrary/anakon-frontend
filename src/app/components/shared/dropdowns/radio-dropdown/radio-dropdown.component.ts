@@ -39,8 +39,7 @@ export class RadioDropdownComponent implements OnInit, OnDestroy {
     });
   }
 
-
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -60,7 +59,7 @@ export class RadioDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  selectItem(item: any, event: Event) {
+  onSelectItem(item: any, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit(item);
@@ -70,7 +69,7 @@ export class RadioDropdownComponent implements OnInit, OnDestroy {
     this.customItemChosen = false;
   }
 
-  selectCustomItem(event: Event) {
+  onSelectCustomItem(event: Event) {
     event.stopPropagation();
 
     let item = this.customItem.trim();
@@ -80,7 +79,6 @@ export class RadioDropdownComponent implements OnInit, OnDestroy {
     }
     this.customItemChosen = true;
   }
-
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
@@ -108,11 +106,10 @@ export class RadioDropdownComponent implements OnInit, OnDestroy {
       } else if (event.key === 'ArrowUp') {
         this.moveUp();
       } else if (event.key === 'Enter' && this.activeIndex > -1) {
-        this.selectItem(this.items[this.activeIndex], event);
+        this.onSelectItem(this.items[this.activeIndex], event);
       }
     }
   }
-
 
   private moveDown() {
     if (this.activeIndex < this.items.length - 1) {
@@ -129,8 +126,6 @@ export class RadioDropdownComponent implements OnInit, OnDestroy {
       this.activeIndex = this.items.length - 1;
     }
   }
-
-
 
   ngOnDestroy() {
     if (this.subscription) {

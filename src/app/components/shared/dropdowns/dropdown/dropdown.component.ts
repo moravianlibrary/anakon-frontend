@@ -49,7 +49,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
     return text;
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -70,7 +70,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  selectItem(item: any, event: Event) {
+  onSelectItem(item: any, event: Event) {
     event.stopPropagation();
 
     this.selectionChange.emit(item);
@@ -104,7 +104,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
         this.moveRight();
       } else if (event.key === 'Enter' && this.activeIndex > -1) {
         const items = this.getActiveItems();
-        this.selectItem(items[this.activeIndex], event);
+        this.onSelectItem(items[this.activeIndex], event);
       }
     }
   }

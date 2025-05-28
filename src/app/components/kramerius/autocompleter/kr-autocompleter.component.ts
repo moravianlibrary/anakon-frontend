@@ -40,9 +40,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   loading: boolean = false;
 
   isOpen: boolean = false;
-  isAutocompleteHovered = false;
-  currentHoveredTerm: string = '';
-  currentHoveredTermIndex: number = -1;
 
   private subscription!: Subscription;
 
@@ -74,6 +71,13 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
       this.dropdownService.openDropdown(this.id);
       this.fetchAutocomplete();
     }
+  }
+
+  onSearchTermClicked(term: string): void {
+    this.autocompleterTermEntered.emit(term);
+    this.inputTerm = term;
+    this.inputTermChange.emit(term);
+    this.dropdownService.closeDropdown(this.id);
   }
 
   fetchAutocomplete(): void {
@@ -120,13 +124,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
       this.items = results;
       this.loading = false;
     });
-  }
-
-  onSearchTermClicked(term: string): void {
-    this.autocompleterTermEntered.emit(term);
-    this.inputTerm = term;
-    this.inputTermChange.emit(term);
-    this.dropdownService.closeDropdown(this.id);
   }
 
   getFormattedResult(result: string): SafeHtml {

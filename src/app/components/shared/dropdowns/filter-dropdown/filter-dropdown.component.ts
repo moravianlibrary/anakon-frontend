@@ -35,7 +35,7 @@ export class FilterDropdownComponent implements OnInit, OnDestroy {
     });
   }
 
-  toggleDropdown(event: Event) {
+  onToggleDropdown(event: Event) {
     event.stopPropagation();
 
     if (!this.isOpen) {
@@ -45,7 +45,7 @@ export class FilterDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleFilter(item: string, event: Event) {
+  onToggleFilter(item: string, event: Event) {
     event.stopPropagation();
     this.selectionChange.emit(item);
 
