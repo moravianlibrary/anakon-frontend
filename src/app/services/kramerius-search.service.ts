@@ -604,22 +604,25 @@ export class KrameriusSearchService {
 
     const params = new HttpParams()
       .set('q', query)
-      .set('rows', '0')
-      .set('facet', 'true')
-      .set('facet.mincount', '1')
-      .set('facet.limit', '10')
-      .append('facet.contains', field);
+      .set('rows', '40')
+      .set('fl', field);
 
     return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params }).pipe(
       map(response => {
-        const facetData = response.facet_counts?.facet_fields?.[field] || [];
-        const result: string[] = [];
+        const data = response.response.docs || [];
+        const results: string[] = [];
 
-        for (let i = 0; i < facetData.length; i += 2) {
-          result.push(facetData[i]);
+        for (const result of data) {
+          const authors: string[] = result[field] || [];
+
+          for (const author of authors) {
+            if (author.toLowerCase().startsWith(searchTerm.toLowerCase())) {
+              results.push(author);
+            }
+          }
         }
 
-        return result;
+        return [...new Set(results)];
       }),
       catchError(err => {
         console.error(`Autocomplete selhal pro ${library.code}`, err);

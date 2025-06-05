@@ -81,7 +81,8 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   }
 
   fetchAutocomplete(): void {
-    if (this.inputTerm.length < this.threshold) {
+    const inputTerm = this.inputTerm;
+    if (inputTerm.length < this.threshold) {
       this.items = [];
       return;
     }
@@ -89,42 +90,61 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     this.loading = true;
 
     const prioritizedCodes = ['cdk', 'mzk'];
-    const prioritizedLibraries = this.libraryScope
-      .filter(lib => prioritizedCodes.includes(lib.code))
-      .sort((a, b) => prioritizedCodes.indexOf(a.code) - prioritizedCodes.indexOf(b.code));
-    const otherLibraries = this.libraryScope.filter(lib => !prioritizedCodes.includes(lib.code));
-    const allLibraries = [...prioritizedLibraries, ...otherLibraries];
+    const sortedLibraries = [...this.libraryScope];
+    const priorityLibrary =
+      sortedLibraries.find(lib => lib.code === 'cdk') ||
+      sortedLibraries.find(lib => lib.code === 'mzk') ||
+      sortedLibraries[0];
+
+    const librariesToTry = [
+      priorityLibrary,
+      ...sortedLibraries.filter(lib => lib !== priorityLibrary),
+    ];
 
     let regex: RegExp | null = null;
-    if (this.inputTerm.trim() !== '' && this.inputTerm.trim() !== '*') {
-      const parts = this.inputTerm.toLowerCase().split('*').map(p => p.trim()).filter(Boolean);
+    if (inputTerm.trim() !== '' && inputTerm.trim() !== '*') {
+      const parts = inputTerm.toLowerCase().split('*').map(p => p.trim()).filter(Boolean);
       const escapedParts = parts.map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
       const regexPattern = escapedParts.join('.*');
       regex = new RegExp(regexPattern, 'i');
     }
 
-    from(allLibraries).pipe(
-      concatMap(library =>
-        this.krameriusService.getAutocompleteResults(this.inputTerm, library, this.field).pipe(
-          catchError(() => of([])),
-          map(results => (!regex ? results : results.filter(term => regex!.test(term))))
-        )
-      ),
-      toArray(),
-      map(resultsArray => {
-        const flat = resultsArray.flat();
-        const seen = new Set<string>();
-        return flat.filter(term => {
-          if (seen.has(term)) return false;
-          seen.add(term);
-          return true;
-        });
-      })
-    ).subscribe(results => {
-      this.items = results;
-      this.loading = false;
-    });
+    const tryNextLibrary = (remainingLibs: KrameriusLibrary[]): void => {
+      if (remainingLibs.length === 0) {
+        this.items = [];
+        this.loading = false;
+        return;
+      }
+
+      const library = remainingLibs[0];
+
+      this.krameriusService.getAutocompleteResults(inputTerm, library, this.field).pipe(
+        catchError(() => of([])),
+        map(results => (!regex ? results : results.filter(term => regex!.test(term))))
+      ).subscribe(results => {
+
+        if (this.inputTerm !== inputTerm) {
+          this.loading = false;
+          return;
+        }
+
+        if (results.length > 0) {
+          const seen = new Set<string>();
+          this.items = results.filter(term => {
+            if (seen.has(term)) return false;
+            seen.add(term);
+            return true;
+          });
+          this.loading = false;
+        } else {
+          tryNextLibrary(remainingLibs.slice(1));
+        }
+      });
+    };
+
+    tryNextLibrary(librariesToTry);
   }
+
 
   getFormattedResult(result: string): SafeHtml {
     if (!this.inputTerm || this.inputTerm.trim() === '') {
