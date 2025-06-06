@@ -608,7 +608,7 @@ export class KrameriusSearchService {
       .set('facet', 'true')
       .set('facet.mincount', '1')
       .set('facet.limit', '10')
-      .append('facet.field', field);
+      .append('facet.contains', field);
 
     return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params }).pipe(
       map(response => {

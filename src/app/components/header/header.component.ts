@@ -11,9 +11,9 @@ import { EnvironmentService } from '../../services/environment.service';
 export class HeaderComponent implements OnInit {
 
   dropdownMenuItems = [
-    'user_management',
-    'search_management',
-    'logout'
+    'Správa uživatelů',
+    'Správa uložených dotazů',
+    'Odhlásit se'
   ];
 
   constructor(
@@ -27,13 +27,13 @@ export class HeaderComponent implements OnInit {
   }
 
   menuItemClicked(item: string) {
-    if (item === 'user_management') {
+    if (item === 'Správa uživatelů') {
       this.router.navigate(['/', 'users']);
     }
-    else if (item === 'search_management') {
+    else if (item === 'Správa uložených dotazů') {
       this.router.navigate(['/', 'templates']);
     }
-    else if (item === 'logout') {
+    else if (item === 'Odhlásit se') {
       this.logout();
     }
   }
