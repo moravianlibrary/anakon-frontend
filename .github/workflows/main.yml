@@ -108,6 +108,20 @@ jobs:
       if:
         github.ref == 'refs/heads/dev'
 
+    - name: Set docker names for main branch
+      uses: jsdaniell/create-json@v1.2.3
+      with:
+        name: 'docker_names.json'
+        json:
+          '{"include": [
+            {
+              "name": "anakon_frontend_${{ steps.set_vars.outputs.ref_name }}",
+              "domain": "anakon.app.trinera.cloud"
+            }
+          ]}'
+      if:
+        github.ref == 'refs/heads/main'
+
     - name: "Set docker names for tag v*"
       uses: jsdaniell/create-json@v1.2.3
       with:
@@ -145,7 +159,7 @@ jobs:
 
   build:
     if:
-      github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/v')
+      github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     needs: set_variables
     runs-on: ubuntu-latest
     environment: ${{ needs.set_environment.outputs.environment }}
