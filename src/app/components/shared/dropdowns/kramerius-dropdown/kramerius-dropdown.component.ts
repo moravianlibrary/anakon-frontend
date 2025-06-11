@@ -143,14 +143,12 @@ export class KrameriusDropdownComponent implements OnInit, OnDestroy {
         this.moveUp();
       } else if (event.key === 'Enter') {
         if (this.activeIndex === -1) {
-          console.log('this.searchText', this.searchText);
           this.selectionChange.emit(this.searchText);
 
 
           this.closeThisDropdown();
         } else {
           const activeItem = this.filteredItems[this.activeIndex];
-          console.log('activeItem', activeItem);
           this.onSelectItem(activeItem, event);
         }
       }

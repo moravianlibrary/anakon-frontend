@@ -510,8 +510,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
-    // console.log('Filtered results: ', this.marcSearchService.filteredResults);
-
   }
 
   private getControlFieldValue(fullFieldCode: string, value: string): { [subfieldCode: string]: string } {

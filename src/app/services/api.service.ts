@@ -281,9 +281,6 @@ export class ApiService {
     // }
 
     let modifiedQuery = this.modifyQueryForSearch(query);
-    console.log(query);
-
-    console.log(modifiedQuery);
 
     const body = this.buildMARCElasticSearchQuery(modifiedQuery, sortField, sortOrder, searchAgg, size, from, aggRules);
     return this.http.post(this.anakonApiServiceBaseUrl + '/search', body, { headers: headers });

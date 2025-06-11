@@ -5,7 +5,7 @@ import { KrameriusLibrary } from '../../models/kramerius-library.model';
 import { KrameriusGroup, KrameriusQuery, KrameriusRule } from '../../models/kramerius-query.model';
 import { DropdownService } from '../../services/dropdown.service';
 import { forkJoin, from, of } from 'rxjs';
-import { map, catchError, concatMap, mergeMap, toArray } from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, toArray, tap } from 'rxjs/operators';
 import { ApiKrameriusService } from '../../services/api-kramerius.service';
 
 
@@ -19,16 +19,6 @@ export class KrameriusComponent implements OnInit {
   @ViewChild('libraryFilterInput') libraryFilterInputElement!: ElementRef<HTMLInputElement>;
 
   versionToFilter = '7.0.39';
-
-  rootModelFilterValues: string[] = [];
-  modelFilterValues: string[] = [];
-  licensesFacetFilterValues: string[] = [];
-  licensesFilterValues: string[] = [];
-  licensesOfAncestorsFilterValues: string[] = [];
-  licensesContainsFilterValues: string[] = [];
-  dsImgFullMimeFilterValues: string[] = [];
-  accessibilityFilterValues: string[] = [];
-  pageTypeFilterValues: string[] = [];
 
   customFilterInput: string = '';
 
@@ -70,6 +60,7 @@ export class KrameriusComponent implements OnInit {
       this.sortTableData();
       this.hiddenColumns = [];
     });
+
     this.krameriusService.getLibraries().subscribe((libraries) => {
       this.krameriusService.allLoadedLibraries = libraries.map((library) => ({
         ...library,
@@ -77,11 +68,10 @@ export class KrameriusComponent implements OnInit {
         aggregations: {},
         loading: true,
       }));
-
       this.loadLibrariesFromLocalStorage();
+      this.krameriusService.allLibrariesLoadedSubject.next();
 
-      this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
-      this.krameriusService.updateLibrariesDataSearch();
+
     });
   }
 
@@ -97,37 +87,7 @@ export class KrameriusComponent implements OnInit {
     }
   }
 
-  loadLibraryFilters(library: any): void {
-    this.krameriusService.getFilters(library.url).subscribe((filters) => {
-      library.filters = filters;
-      library.loadingFilters = false;
 
-      this.updateFilterItems(filters);
-    });
-  }
-
-  updateFilterItems(filters: any): void {
-    const rootModels = filters['rootModel'] || [];
-    const models = filters['model'] || [];
-    const licensesFacet = filters['licensesFacet'] || [];
-    const licenses = filters['licenses'] || [];
-    const licensesOfAncestor = filters['licensesOfAncestor'] || [];
-    const licensesContains = filters['licensesContains'] || [];
-    const dsImgFullMime = filters['dsImgFullMime'] || [];
-    const accessibility = filters['accessibility'] || [];
-    const pageType = filters['pageType'] || [];
-
-    this.rootModelFilterValues = Array.from(new Set([...this.rootModelFilterValues, ...rootModels]));
-    this.modelFilterValues = Array.from(new Set([...this.modelFilterValues, ...models]));
-    this.licensesFacetFilterValues = Array.from(new Set([...this.licensesFacetFilterValues, ...licensesFacet]));
-    this.licensesFilterValues = Array.from(new Set([...this.licensesFilterValues, ...licenses]));
-    this.licensesOfAncestorsFilterValues = Array.from(new Set([...this.licensesOfAncestorsFilterValues, ...licensesOfAncestor]));
-    this.licensesContainsFilterValues = Array.from(new Set([...this.licensesContainsFilterValues, ...licensesContains]));
-    this.dsImgFullMimeFilterValues = Array.from(new Set([...this.dsImgFullMimeFilterValues, ...dsImgFullMime]));
-    this.accessibilityFilterValues = Array.from(new Set([...this.accessibilityFilterValues, ...accessibility]));
-    this.pageTypeFilterValues = Array.from(new Set([...this.pageTypeFilterValues, ...pageType]));
-
-  }
 
   rootModelMenuItemClicked(filter: string) {
     this.krameriusService.toggleFilter('root.model', filter);
@@ -354,15 +314,9 @@ export class KrameriusComponent implements OnInit {
     this.showLibrariesDialog = false;
   }
 
-  saveLibraryDialogSelection(): void {
-    this.krameriusService.chosenLibrariesData = [...this.libraryDialogChosenLibrariesCopy];
-
-    const chosenLibraryCodes = this.krameriusService.chosenLibrariesData.map(library => library.code).join(',');
-    LocalStorage.setStringProperty('chosenLibraryCodes', chosenLibraryCodes);
+  onSaveLibraryDialogSelection(): void {
+    this.krameriusService.saveLibraryDialogSelection(this.libraryDialogChosenLibrariesCopy);
     this.closeAnyDialog();
-
-    this.krameriusService.chosenLibrariesData.forEach((library) => this.loadLibraryFilters(library));
-    this.krameriusService.updateLibrariesDataSearch();
   }
 
   @HostListener('click', ['$event'])

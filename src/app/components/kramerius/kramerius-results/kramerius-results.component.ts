@@ -55,6 +55,7 @@ export class KrameriusResultsComponent {
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
     this.krameriusService.itemsPerPage = count;
+    this.krameriusService.page = 1;
     this.krameriusService.tableRecordsLoading = true;
     let filters: ActiveFilter[] = [];
 

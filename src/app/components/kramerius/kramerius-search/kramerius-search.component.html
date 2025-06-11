@@ -19,21 +19,30 @@
                                         [changeTitle]="true" [styleClass]="'secondary-color'" class="row-dropdown">
                                     </app-kramerius-dropdown>
 
-                                    <div class="input">
-                                        <app-kr-autocompleter [id]="'autocompleter-' + rule.id" [field]="rule.key"
-                                            [libraryScope]="krameriusService.chosenLibrariesData"
-                                            [(inputTerm)]="rule.input"
-                                            (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
-                                        </app-kr-autocompleter>
+                                    <div *ngIf="rule.userSelected" class="input-type-container">
+                                        <div *ngIf="!dropdownFieldsNames.includes(rule.key)" class="input">
+                                            <app-kr-autocompleter [id]="'autocompleter-' + rule.id" [field]="rule.key"
+                                                [libraryScope]="krameriusService.chosenLibrariesData"
+                                                [(inputTerm)]="rule.input"
+                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
+                                            </app-kr-autocompleter>
+                                        </div>
+
+                                        <app-kramerius-dropdown *ngIf="dropdownFieldsNames.includes(rule.key)"
+                                            id="kr-rule-input-{{rule.id}}" [title]="rule.key || '-'"
+                                            [items]="getDropdownItems(rule.key)"
+                                            (selectionChange)="onEnterDropdownTerm($event, rule.id)"
+                                            [changeTitle]="true" [styleClass]="'secondary-color'" class="row-dropdown">
+                                        </app-kramerius-dropdown>
                                     </div>
 
-                                    <!-- <app-dropdown
-                                            *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind') && rule.comparison !== 'neexistuje' && rule.comparison !== 'existuje'"
-                                            [styleClass]="'secondary-color'" id="indicator-{{rule.id}}"
-                                            [title]="rule.input" [items]="marcSearchService.indicatorValues"
-                                            (selectionChange)="onRuleInputChange($event, rule.id)"
-                                            [showDefaultIcon]="true">
-                                        </app-dropdown> -->
+                                    <!-- 
+                                    <app-dropdown [styleClass]="'secondary-color'" id="kr-rule-input-{{rule.id}}"
+                                        [title]="rule.input" [items]="['1', '2', '3']"
+                                        (selectionChange)="onEnterAutocompleterTerm($event, rule.id)"
+                                        [showDefaultIcon]="true">
+                                    </app-dropdown> -->
+
                                     <span class="material-symbols-outlined delete"
                                         (click)="onRemoveRule(group.id, rule.id)">
                                         close

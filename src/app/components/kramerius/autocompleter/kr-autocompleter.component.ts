@@ -101,14 +101,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
       ...sortedLibraries.filter(lib => lib !== priorityLibrary),
     ];
 
-    let regex: RegExp | null = null;
-    if (inputTerm.trim() !== '' && inputTerm.trim() !== '*') {
-      const parts = inputTerm.toLowerCase().split('*').map(p => p.trim()).filter(Boolean);
-      const escapedParts = parts.map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      const regexPattern = escapedParts.join('.*');
-      regex = new RegExp(regexPattern, 'i');
-    }
-
     const tryNextLibrary = (remainingLibs: KrameriusLibrary[]): void => {
       if (remainingLibs.length === 0) {
         this.items = [];
@@ -119,8 +111,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
       const library = remainingLibs[0];
 
       this.krameriusService.getAutocompleteResults(inputTerm, library, this.field).pipe(
-        catchError(() => of([])),
-        map(results => (!regex ? results : results.filter(term => regex!.test(term))))
+        catchError(() => of([]))
       ).subscribe(results => {
 
         if (this.inputTerm !== inputTerm) {

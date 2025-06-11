@@ -3,6 +3,7 @@ import { KrameriusSearchService } from '../../../services/kramerius-search.servi
 import { KrameriusGroup, KrameriusRule } from '../../../models/kramerius-query.model';
 import { DropdownService } from '../../../services/dropdown.service';
 import { ApiKrameriusService } from '../../../services/api-kramerius.service';
+import { forkJoin, map, tap } from 'rxjs';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -13,6 +14,28 @@ export class KrameriusSearchComponent implements OnInit {
 
   filteredFields: string[] = [];
 
+  rootModelFilterValues: string[] = [];
+  modelFilterValues: string[] = [];
+  licensesFacetFilterValues: string[] = [];
+  licensesFilterValues: string[] = [];
+  licensesOfAncestorsFilterValues: string[] = [];
+  licensesContainsFilterValues: string[] = [];
+  dsImgFullMimeFilterValues: string[] = [];
+  accessibilityFilterValues: string[] = [];
+  pageTypeFilterValues: string[] = [];
+
+  dropdownFieldsNames: string[] = [
+    'rootModel',
+    'model',
+    'licensesFacet',
+    'licenses',
+    'licensesOfAncestor',
+    'licensesContains',
+    'dsImgFullMime',
+    'accessibility',
+    'pageType'
+  ];
+
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
@@ -20,10 +43,115 @@ export class KrameriusSearchComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
-      this.filteredFields = Object.keys(this.apiKramerius.allFieldTypes);
+    this.filteredFields = Object.keys(this.apiKramerius.allFieldTypes);
+
+    this.krameriusService.allLibrariesLoaded$.subscribe(() => {
+      this.krameriusService.searchQuery();
+    });
+
+    this.krameriusService.librariesSelectionChanged$.subscribe(() => {
+      this.loadFiltersForChosenLibraries();
+    });
+
+    this.loadFiltersForChosenLibraries();
+  }
+
+
+  loadFiltersForChosenLibraries(): void {
+    console.log('here');
+
+    const librariesToLoad = this.krameriusService.chosenLibrariesData.filter(
+      (library) => !library.filters
+    );
+    console.log('librariesToLoad: ', librariesToLoad);
+
+
+    const filterObservables = librariesToLoad.map((library) =>
+      this.krameriusService.getFilters(library.url).pipe(
+        tap((filters) => {
+          library.filters = filters;
+          library.loading = false;
+        }),
+        map((filters) => filters)
+      )
+    );
+
+    if (filterObservables.length) {
+      forkJoin(filterObservables).subscribe((filtersArray) => {
+        filtersArray.forEach((filters) => {
+          this.updateFilterItems(filters);
+        });
+
+        this.krameriusService.searchQuery(); // spustíme až po načtení filtrů
+      });
+    } else {
+      this.krameriusService.searchQuery(); // když už všechno máme
+    }
+  }
+
+
+  loadLibraryFilters(library: any): void {
+    this.krameriusService.getFilters(library.url).subscribe((filters) => {
+      library.filters = filters;
+      library.loadingFilters = false;
+
+      this.updateFilterItems(filters);
     });
   }
+
+  updateFilterItems(filters: any): void {
+    const rootModels = filters['rootModel'] || [];
+    const models = filters['model'] || [];
+    const licensesFacet = filters['licensesFacet'] || [];
+    const licenses = filters['licenses'] || [];
+    const licensesOfAncestor = filters['licensesOfAncestor'] || [];
+    const licensesContains = filters['licensesContains'] || [];
+    const dsImgFullMime = filters['dsImgFullMime'] || [];
+    const accessibility = filters['accessibility'] || [];
+    const pageType = filters['pageType'] || [];
+
+    this.rootModelFilterValues = Array.from(new Set([...this.rootModelFilterValues, ...rootModels]));
+    this.modelFilterValues = Array.from(new Set([...this.modelFilterValues, ...models]));
+    this.licensesFacetFilterValues = Array.from(new Set([...this.licensesFacetFilterValues, ...licensesFacet]));
+    this.licensesFilterValues = Array.from(new Set([...this.licensesFilterValues, ...licenses]));
+    this.licensesOfAncestorsFilterValues = Array.from(new Set([...this.licensesOfAncestorsFilterValues, ...licensesOfAncestor]));
+    this.licensesContainsFilterValues = Array.from(new Set([...this.licensesContainsFilterValues, ...licensesContains]));
+    this.dsImgFullMimeFilterValues = Array.from(new Set([...this.dsImgFullMimeFilterValues, ...dsImgFullMime]));
+    this.accessibilityFilterValues = Array.from(new Set([...this.accessibilityFilterValues, ...accessibility]));
+    this.pageTypeFilterValues = Array.from(new Set([...this.pageTypeFilterValues, ...pageType]));
+
+  }
+
+  getDropdownItems(fieldName: string): string[] {
+    switch (fieldName) {
+      case 'rootModel':
+        console.log(this.rootModelFilterValues);
+        return this.rootModelFilterValues;
+      case 'model':
+        console.log(this.modelFilterValues);
+        return this.modelFilterValues;
+      case 'licensesFacet':
+        console.log(this.licensesFacetFilterValues);
+        return this.licensesFacetFilterValues;
+      case 'licenses':
+        console.log(this.licensesFilterValues);
+        return this.licensesFilterValues;
+      case 'licensesOfAncestor':
+        console.log(this.licensesOfAncestorsFilterValues);
+        return this.licensesOfAncestorsFilterValues;
+      case 'licensesContains':
+        return this.licensesContainsFilterValues;
+      case 'dsImgFullMime':
+        return this.dsImgFullMimeFilterValues;
+      case 'accessibility':
+        return this.accessibilityFilterValues;
+      case 'pageType':
+        return this.pageTypeFilterValues;
+      default:
+        return [];
+    }
+  }
+
 
   findRuleById(ruleId: string): KrameriusRule | undefined {
     for (const group of this.krameriusService.query.groups) {
@@ -127,6 +255,15 @@ export class KrameriusSearchComponent implements OnInit {
   }
 
   onEnterAutocompleterTerm(inputTerm: string, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.input = inputTerm;
+    }
+  }
+
+  onEnterDropdownTerm(inputTerm: string, ruleId: string) {
     this.krameriusService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 

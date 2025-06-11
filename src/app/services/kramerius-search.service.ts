@@ -6,6 +6,7 @@ import { ActiveFilter } from '../models/kramerius-active-filter.model';
 import { KrameriusLibrary } from '../models/kramerius-library.model';
 import { KrameriusQuery } from '../models/kramerius-query.model';
 import { ApiKrameriusService } from './api-kramerius.service';
+import { LocalStorage } from '../utils/local-storage.service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +15,13 @@ export class KrameriusSearchService {
 
   allLoadedLibraries: KrameriusLibrary[] = [];
   chosenLibrariesData: KrameriusLibrary[] = [];
+
+
+  private librariesSelectionChangedSubject = new Subject<void>();
+  librariesSelectionChanged$ = this.librariesSelectionChangedSubject.asObservable();
+
+  allLibrariesLoadedSubject = new Subject<void>();
+  allLibrariesLoaded$ = this.allLibrariesLoadedSubject.asObservable();
 
   private allLibrariesDataLoadedSubject = new Subject<void>();
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
@@ -112,6 +120,16 @@ export class KrameriusSearchService {
     );
   }
 
+  saveLibraryDialogSelection(libraryDialogChosenLibrariesCopy: any[]) {
+    this.chosenLibrariesData = [...libraryDialogChosenLibrariesCopy];
+
+    const chosenLibraryCodes = this.chosenLibrariesData.map(library => library.code).join(',');
+    LocalStorage.setStringProperty('chosenLibraryCodes', chosenLibraryCodes);
+
+    this.librariesSelectionChangedSubject.next();
+    this.searchQuery();
+  }
+
   searchQuery(): void {
     this.chosenLibrariesData.forEach(library => {
       library.loading = true;
@@ -122,11 +140,7 @@ export class KrameriusSearchService {
       const rows = 0;
       const start = 0;
 
-      console.log('library: ', library.code);
-
-      console.log('searching, query: ', query);
-
-      this.apiKramerius.search(library.url, query, sortField, sortOrder, rows, start).subscribe({
+      this.apiKramerius.search(library.url, query, this.additionalColumnsFilterName, sortField, sortOrder, rows, start).subscribe({
         next: (response: any) => {
           const facetFields = response.facet_counts?.facet_fields || {};
           const facetData = facetFields[this.additionalColumnsFilterName] || [];
@@ -160,7 +174,7 @@ export class KrameriusSearchService {
 
   updateLibrariesDataSearch(): void {
     this.chosenLibrariesData.forEach(library => {
-      library.loading = true;
+      library.loading = false;
       this.searchLibraryData(library.url, this.additionalColumnsFilterName, this.additionalColumns).subscribe((result) => {
         library.pageCount = result.totalCount;
         library.aggregations = result.aggregations;
@@ -197,7 +211,7 @@ export class KrameriusSearchService {
       this.activeFilters.splice(index, 1);
     }
 
-    this.updateLibrariesDataSearch();
+    this.searchQuery();
   }
 
   toggleCustomFilter(customFilter: string): void {
@@ -210,13 +224,13 @@ export class KrameriusSearchService {
     else {
       this.activeCustomFilters.splice(index, 1);
     }
-    this.updateLibrariesDataSearch();
+    this.searchQuery();
   }
 
   removeAllFilters() {
     this.activeFilters = [];
     this.activeCustomFilters = [];
-    this.updateLibrariesDataSearch();
+    this.searchQuery();
   }
 
   dateRangeChanged(event: { from: number | null; to: number | null; }, activeFilter: string): void {
@@ -234,7 +248,7 @@ export class KrameriusSearchService {
       this.activeFilters.splice(index, 1);
     }
 
-    this.updateLibrariesDataSearch();
+    this.searchQuery();
   }
 
   addColumns(filterName: string): void {
@@ -242,7 +256,7 @@ export class KrameriusSearchService {
       this.additionalColumnsFilterName = filterName;
       this.additionalColumnsValueList = [];
     }
-    this.updateLibrariesDataSearch();
+    this.searchQuery();
   }
 
 
@@ -327,8 +341,8 @@ export class KrameriusSearchService {
 
     if (additionalColumnsFilterName !== '') {
       params = params.append('facet.field', additionalColumnsFilterName);
-
     }
+
     fqFilters.forEach(filter => {
       params = params.append('fq', filter);
     });
@@ -374,19 +388,11 @@ export class KrameriusSearchService {
 
     let filters: ActiveFilter[] = [];
 
-    if (this.recordsTableAdditionalFilter.filterName !== 'Celkem') {
-      filters = [...this.activeFilters, this.recordsTableAdditionalFilter];
-    }
-    else {
-      filters = [...this.activeFilters];
-    }
-
-
     this.lastFormattedFilters = filters
       .filter(filter => filter.filterName !== 'year')
       .map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
 
-    this.apiKramerius.searchResults(this.chosenLibrary.url, this.query, this.recordsTableSortingColumn, this.sortOrder, this.itemsPerPage, 0).subscribe({
+    this.apiKramerius.searchResults(this.chosenLibrary.url, this.query, this.recordsTableAdditionalFilter, this.recordsTableSortingColumn, this.sortOrder, this.itemsPerPage, this.page - 1).subscribe({
       next: (response: any) => {
 
         this.solrDataForTable = response.docs.map((doc: any) => {
@@ -598,8 +604,7 @@ export class KrameriusSearchService {
     const baseUrl = library.url;
     const field = fullCode;
 
-    const escaped = this.escapeSolrQuery(searchTerm);
-    const query = `${field}:${escaped}*`;
+    const query = `${field}:${searchTerm}*`;
 
 
     const params = new HttpParams()
@@ -607,17 +612,29 @@ export class KrameriusSearchService {
       .set('rows', '40')
       .set('fl', field);
 
+    const isMultivalued = this.apiKramerius.allFieldTypes[field]?.multivalued ?? false;
+
+
     return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params }).pipe(
       map(response => {
-        const data = response.response.docs || [];
+        const docs = response.response.docs || [];
         const results: string[] = [];
 
-        for (const result of data) {
-          const authors: string[] = result[field] || [];
+        for (const doc of docs) {
+          let values: string[] = [];
 
-          for (const author of authors) {
-            if (author.toLowerCase().startsWith(searchTerm.toLowerCase())) {
-              results.push(author);
+          if (isMultivalued) {
+            values = Array.isArray(doc[field]) ? doc[field] : [];
+          } else {
+            const singleValue = doc[field];
+            if (typeof singleValue === 'string') {
+              values = [singleValue];
+            }
+          }
+
+          for (const result of values) {
+            if (result.toLowerCase().startsWith(searchTerm.toLowerCase())) {
+              results.push(result);
             }
           }
         }
