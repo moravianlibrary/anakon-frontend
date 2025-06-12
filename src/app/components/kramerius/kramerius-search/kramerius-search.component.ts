@@ -3,7 +3,7 @@ import { KrameriusSearchService } from '../../../services/kramerius-search.servi
 import { KrameriusGroup, KrameriusRule } from '../../../models/kramerius-query.model';
 import { DropdownService } from '../../../services/dropdown.service';
 import { ApiKrameriusService } from '../../../services/api-kramerius.service';
-import { forkJoin, map, tap } from 'rxjs';
+import { catchError, forkJoin, map, of, tap } from 'rxjs';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -14,26 +14,26 @@ export class KrameriusSearchComponent implements OnInit {
 
   filteredFields: string[] = [];
 
-  rootModelFilterValues: string[] = [];
-  modelFilterValues: string[] = [];
-  licensesFacetFilterValues: string[] = [];
-  licensesFilterValues: string[] = [];
-  licensesOfAncestorsFilterValues: string[] = [];
-  licensesContainsFilterValues: string[] = [];
-  dsImgFullMimeFilterValues: string[] = [];
-  accessibilityFilterValues: string[] = [];
-  pageTypeFilterValues: string[] = [];
+  rootModelValues: string[] = [];
+  modelValues: string[] = [];
+  licensesFacetValues: string[] = [];
+  licensesValues: string[] = [];
+  licensesOfAncestorsValues: string[] = [];
+  licensesContainsValues: string[] = [];
+  dsImgFullMimeValues: string[] = [];
+  accessibilityValues: string[] = [];
+  pageTypeValues: string[] = [];
 
   dropdownFieldsNames: string[] = [
-    'rootModel',
+    'root.model',
     'model',
-    'licensesFacet',
+    'licenses.facet',
     'licenses',
-    'licensesOfAncestor',
-    'licensesContains',
-    'dsImgFullMime',
+    'licenses_of_ancestors',
+    'contains_licenses',
+    'ds.img_full.mime',
     'accessibility',
-    'pageType'
+    'page.type'
   ];
 
   constructor(
@@ -45,56 +45,46 @@ export class KrameriusSearchComponent implements OnInit {
   ngOnInit(): void {
     this.filteredFields = Object.keys(this.apiKramerius.allFieldTypes);
 
-    this.krameriusService.allLibrariesLoaded$.subscribe(() => {
-      this.krameriusService.searchQuery();
-    });
-
     this.krameriusService.librariesSelectionChanged$.subscribe(() => {
-      this.loadFiltersForChosenLibraries();
+      this.loadFiltersForSelectedLibraries();
     });
 
-    this.loadFiltersForChosenLibraries();
+    this.loadFiltersForSelectedLibraries();
   }
 
 
-  loadFiltersForChosenLibraries(): void {
-    console.log('here');
-
-    const librariesToLoad = this.krameriusService.chosenLibrariesData.filter(
-      (library) => !library.filters
+  loadFiltersForSelectedLibraries(): void {
+    const librariesToLoad = this.krameriusService.selectedLibrariesData.filter(
+      (library) => !library.filtersLoaded
     );
-    console.log('librariesToLoad: ', librariesToLoad);
 
+    if (!librariesToLoad.length) return;
 
     const filterObservables = librariesToLoad.map((library) =>
       this.krameriusService.getFilters(library.url).pipe(
         tap((filters) => {
-          library.filters = filters;
-          library.loading = false;
+          library.filtersLoaded = true;
+          this.updateFilterItems(filters);
         }),
-        map((filters) => filters)
+        catchError((err) => {
+          console.error(`Chyba při načítání filtrů z ${library.url}`, err);
+          return of(null);
+        })
       )
     );
 
-    if (filterObservables.length) {
-      forkJoin(filterObservables).subscribe((filtersArray) => {
-        filtersArray.forEach((filters) => {
-          this.updateFilterItems(filters);
-        });
-
-        this.krameriusService.searchQuery(); // spustíme až po načtení filtrů
-      });
-    } else {
-      this.krameriusService.searchQuery(); // když už všechno máme
-    }
+    forkJoin(filterObservables).subscribe((filtersArray) => {
+      const successfulFilters = filtersArray.filter((filters) => filters !== null);
+      if (!successfulFilters.length) {
+        console.warn('Žádné filtry nebyly úspěšně načteny.');
+      }
+    });
   }
 
 
   loadLibraryFilters(library: any): void {
     this.krameriusService.getFilters(library.url).subscribe((filters) => {
-      library.filters = filters;
       library.loadingFilters = false;
-
       this.updateFilterItems(filters);
     });
   }
@@ -110,43 +100,47 @@ export class KrameriusSearchComponent implements OnInit {
     const accessibility = filters['accessibility'] || [];
     const pageType = filters['pageType'] || [];
 
-    this.rootModelFilterValues = Array.from(new Set([...this.rootModelFilterValues, ...rootModels]));
-    this.modelFilterValues = Array.from(new Set([...this.modelFilterValues, ...models]));
-    this.licensesFacetFilterValues = Array.from(new Set([...this.licensesFacetFilterValues, ...licensesFacet]));
-    this.licensesFilterValues = Array.from(new Set([...this.licensesFilterValues, ...licenses]));
-    this.licensesOfAncestorsFilterValues = Array.from(new Set([...this.licensesOfAncestorsFilterValues, ...licensesOfAncestor]));
-    this.licensesContainsFilterValues = Array.from(new Set([...this.licensesContainsFilterValues, ...licensesContains]));
-    this.dsImgFullMimeFilterValues = Array.from(new Set([...this.dsImgFullMimeFilterValues, ...dsImgFullMime]));
-    this.accessibilityFilterValues = Array.from(new Set([...this.accessibilityFilterValues, ...accessibility]));
-    this.pageTypeFilterValues = Array.from(new Set([...this.pageTypeFilterValues, ...pageType]));
+    this.rootModelValues = Array.from(new Set([...this.rootModelValues, ...rootModels]));
+    this.modelValues = Array.from(new Set([...this.modelValues, ...models]));
+    this.licensesFacetValues = Array.from(new Set([...this.licensesFacetValues, ...licensesFacet]));
+    this.licensesValues = Array.from(new Set([...this.licensesValues, ...licenses]));
+    this.licensesOfAncestorsValues = Array.from(new Set([...this.licensesOfAncestorsValues, ...licensesOfAncestor]));
+    this.licensesContainsValues = Array.from(new Set([...this.licensesContainsValues, ...licensesContains]));
+    this.dsImgFullMimeValues = Array.from(new Set([...this.dsImgFullMimeValues, ...dsImgFullMime]));
+    this.accessibilityValues = Array.from(new Set([...this.accessibilityValues, ...accessibility]));
+    this.pageTypeValues = Array.from(new Set([...this.pageTypeValues, ...pageType]));
 
+  }
+
+  onDateRangeChanged(event: { from: number | null; to: number | null; }) {
+    this.krameriusService.dateRangeChanged(event, 'year');
   }
 
   getDropdownItems(fieldName: string): string[] {
     switch (fieldName) {
-      case 'rootModel':
-        console.log(this.rootModelFilterValues);
-        return this.rootModelFilterValues;
+      case 'root.model':
+        console.log(this.rootModelValues);
+        return this.rootModelValues;
       case 'model':
-        console.log(this.modelFilterValues);
-        return this.modelFilterValues;
-      case 'licensesFacet':
-        console.log(this.licensesFacetFilterValues);
-        return this.licensesFacetFilterValues;
+        console.log(this.modelValues);
+        return this.modelValues;
+      case 'licenses.facet':
+        console.log(this.licensesFacetValues);
+        return this.licensesFacetValues;
       case 'licenses':
-        console.log(this.licensesFilterValues);
-        return this.licensesFilterValues;
-      case 'licensesOfAncestor':
-        console.log(this.licensesOfAncestorsFilterValues);
-        return this.licensesOfAncestorsFilterValues;
-      case 'licensesContains':
-        return this.licensesContainsFilterValues;
-      case 'dsImgFullMime':
-        return this.dsImgFullMimeFilterValues;
+        console.log(this.licensesValues);
+        return this.licensesValues;
+      case 'licenses_of_ancestors':
+        console.log(this.licensesOfAncestorsValues);
+        return this.licensesOfAncestorsValues;
+      case 'contains_licenses':
+        return this.licensesContainsValues;
+      case 'ds.img_full.mime':
+        return this.dsImgFullMimeValues;
       case 'accessibility':
-        return this.accessibilityFilterValues;
-      case 'pageType':
-        return this.pageTypeFilterValues;
+        return this.accessibilityValues;
+      case 'page.type':
+        return this.pageTypeValues;
       default:
         return [];
     }

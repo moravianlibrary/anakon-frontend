@@ -672,7 +672,7 @@ export class ApiKrameriusService {
     return field ?? null;
   }
 
-  getLibraries(): Observable<any[]> {
+  getLibrariesFromRegistr(): Observable<any[]> {
     return this.http.get<any[]>(this.registrURL);
   }
 

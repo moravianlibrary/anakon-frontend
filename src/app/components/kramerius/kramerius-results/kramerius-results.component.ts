@@ -68,10 +68,10 @@ export class KrameriusResultsComponent {
 
     let formattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.krameriusService.activeCustomFilters);
 
-    this.krameriusService.searchTableRecords(this.krameriusService.chosenLibrary.url, formattedFilters).subscribe({
+    this.krameriusService.searchTableRecords(this.krameriusService.selectedLibrary.url, formattedFilters).subscribe({
       next: (response: any) => {
         this.krameriusService.solrDataForTable = response.docs.map((doc: any) => {
-          const baseUrl = `https://dk.kramerius.org/${this.krameriusService.chosenLibrary.code}/`;
+          const baseUrl = `https://dk.kramerius.org/${this.krameriusService.selectedLibrary.code}/`;
           const url = `${baseUrl}uuid/${doc['pid']}`;
 
           return {

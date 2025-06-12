@@ -13,11 +13,13 @@ import { LocalStorage } from '../utils/local-storage.service';
 })
 export class KrameriusSearchService {
 
+  versionToFilter = '7';
+
   allLoadedLibraries: KrameriusLibrary[] = [];
-  chosenLibrariesData: KrameriusLibrary[] = [];
+  selectedLibrariesData: KrameriusLibrary[] = [];
 
 
-  private librariesSelectionChangedSubject = new Subject<void>();
+  librariesSelectionChangedSubject = new Subject<void>();
   librariesSelectionChanged$ = this.librariesSelectionChangedSubject.asObservable();
 
   allLibrariesLoadedSubject = new Subject<void>();
@@ -37,7 +39,7 @@ export class KrameriusSearchService {
   fYearTo: string | null = null;
 
   showRecordsTable: boolean = false;
-  chosenLibrary: any;
+  selectedLibrary: any;
   recordsTableAdditionalFilter: ActiveFilter;
   recordsTableSortingColumn: string = '';
   sortOrder: 'asc' | 'desc' | undefined;
@@ -109,30 +111,30 @@ export class KrameriusSearchService {
 
   constructor(private http: HttpClient, public apiKramerius: ApiKrameriusService) { }
 
-  getLibraries(): Observable<any[]> {
-    return this.apiKramerius.getLibraries().pipe(
+  loadAllLibraries(): Observable<any[]> {
+    return this.apiKramerius.getLibrariesFromRegistr().pipe(
       map((libraries: any[]) =>
         libraries.filter(
           (library) =>
-            library.version && library.version.split('.')[0] === '7'
+            library.version && library.version.split('.')[0] === this.versionToFilter
         )
       )
     );
   }
 
-  saveLibraryDialogSelection(libraryDialogChosenLibrariesCopy: any[]) {
-    this.chosenLibrariesData = [...libraryDialogChosenLibrariesCopy];
+  saveLibraryDialogSelection(libraryDialogSelectedLibrariesCopy: any[]) {
+    this.selectedLibrariesData = [...libraryDialogSelectedLibrariesCopy];
 
-    const chosenLibraryCodes = this.chosenLibrariesData.map(library => library.code).join(',');
-    LocalStorage.setStringProperty('chosenLibraryCodes', chosenLibraryCodes);
+    const selectedLibraryCodes = this.selectedLibrariesData.map(library => library.code).join(',');
+    LocalStorage.setStringProperty('selectedLibraryCodes', selectedLibraryCodes);
 
     this.librariesSelectionChangedSubject.next();
     this.searchQuery();
   }
 
   searchQuery(): void {
-    this.chosenLibrariesData.forEach(library => {
-      library.loading = true;
+    this.selectedLibrariesData.forEach(library => {
+      library.loadingAggs = true;
 
       const query = this.query;
       const sortField = this.recordsTableSortingColumn;
@@ -151,7 +153,7 @@ export class KrameriusSearchService {
 
           const totalCount = response.response?.numFound || 0;
           library.pageCount = totalCount;
-          library.loading = false;
+          library.loadingAggs = false;
 
           const newKeys = Object.keys(library.aggregations[this.additionalColumnsFilterName] || {});
           newKeys.forEach(key => {
@@ -163,7 +165,7 @@ export class KrameriusSearchService {
           this.checkIfAllLibrariesDataLoaded();
         },
         error: () => {
-          library.loading = false;
+          library.loadingAggs = false;
           console.error(`Chyba při načítání agregací z ${library.url}`);
           this.checkIfAllLibrariesDataLoaded();
         }
@@ -173,12 +175,12 @@ export class KrameriusSearchService {
 
 
   updateLibrariesDataSearch(): void {
-    this.chosenLibrariesData.forEach(library => {
-      library.loading = false;
+    this.selectedLibrariesData.forEach(library => {
+      library.loadingAggs = false;
       this.searchLibraryData(library.url, this.additionalColumnsFilterName, this.additionalColumns).subscribe((result) => {
         library.pageCount = result.totalCount;
         library.aggregations = result.aggregations;
-        library.loading = false;
+        library.loadingAggs = false;
 
         const newKeys = Object.keys(result.aggregations[this.additionalColumnsFilterName] || {});
         newKeys.forEach(key => {
@@ -193,7 +195,7 @@ export class KrameriusSearchService {
   }
 
   checkIfAllLibrariesDataLoaded() {
-    const allLoaded = this.chosenLibrariesData.every((library) => !library.loading);
+    const allLoaded = this.selectedLibrariesData.every((library) => !library.loadingAggs);
 
     if (allLoaded) {
       this.allLibrariesDataLoadedSubject.next();
@@ -392,11 +394,11 @@ export class KrameriusSearchService {
       .filter(filter => filter.filterName !== 'year')
       .map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
 
-    this.apiKramerius.searchResults(this.chosenLibrary.url, this.query, this.recordsTableAdditionalFilter, this.recordsTableSortingColumn, this.sortOrder, this.itemsPerPage, this.page - 1).subscribe({
+    this.apiKramerius.searchResults(this.selectedLibrary.url, this.query, this.recordsTableAdditionalFilter, this.recordsTableSortingColumn, this.sortOrder, this.itemsPerPage, this.page - 1).subscribe({
       next: (response: any) => {
 
         this.solrDataForTable = response.docs.map((doc: any) => {
-          const baseUrl = `https://dk.kramerius.org/${this.chosenLibrary.code}/`;
+          const baseUrl = `https://dk.kramerius.org/${this.selectedLibrary.code}/`;
           const url = `${baseUrl}uuid/${doc['pid']}`;
 
           return {
@@ -499,7 +501,7 @@ export class KrameriusSearchService {
         if (type === 'potomci') {
           this.solrFamilyResults = response.response.docs;
           responseModified = response.response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.chosenLibrary.code}/`;
+            const baseUrl = `https://dk.kramerius.org/${this.selectedLibrary.code}/`;
             const url = `${baseUrl}uuid/${doc['pid']}`;
 
             return {
@@ -527,7 +529,7 @@ export class KrameriusSearchService {
   }
 
   getViewUrl(type: string, pid: string): string {
-    const baseUrl = this.chosenLibrary.url;
+    const baseUrl = this.selectedLibrary.url;
 
     const urlMap: any = {
       image: `${baseUrl}/search/api/client/v7.0/items/${pid}/image`,
@@ -544,12 +546,12 @@ export class KrameriusSearchService {
 
 
   getRecordByPid(pid: string): Observable<any> {
-    if (!this.chosenLibrary || !this.chosenLibrary.url) {
+    if (!this.selectedLibrary || !this.selectedLibrary.url) {
       console.error('Library URL není definováno');
       return of({ docs: [] });
     }
 
-    const libraryUrl = this.chosenLibrary.url;
+    const libraryUrl = this.selectedLibrary.url;
 
     const params = new HttpParams()
       .set('q', '*:*')

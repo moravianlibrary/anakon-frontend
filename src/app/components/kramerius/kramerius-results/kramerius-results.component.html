@@ -4,9 +4,10 @@
     <div class="table-actions" *ngIf="krameriusService.showRecordsTable">
         <div class="row first">
             <div class="library-name">
-                <img [src]="krameriusService.chosenLibrary.logo" alt="{{ krameriusService.chosenLibrary.name }} logo" />
+                <img [src]="krameriusService.selectedLibrary.logo"
+                    alt="{{ krameriusService.selectedLibrary.name }} logo" />
                 <span>
-                    {{krameriusService.chosenLibrary.name}}
+                    {{krameriusService.selectedLibrary.name}}
                 </span>
             </div>
             <div class="right">

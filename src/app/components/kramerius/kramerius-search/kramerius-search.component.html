@@ -22,17 +22,17 @@
                                     <div *ngIf="rule.userSelected" class="input-type-container">
                                         <div *ngIf="!dropdownFieldsNames.includes(rule.key)" class="input">
                                             <app-kr-autocompleter [id]="'autocompleter-' + rule.id" [field]="rule.key"
-                                                [libraryScope]="krameriusService.chosenLibrariesData"
+                                                [libraryScope]="krameriusService.selectedLibrariesData"
                                                 [(inputTerm)]="rule.input"
                                                 (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
                                             </app-kr-autocompleter>
                                         </div>
 
                                         <app-kramerius-dropdown *ngIf="dropdownFieldsNames.includes(rule.key)"
-                                            id="kr-rule-input-{{rule.id}}" [title]="rule.key || '-'"
+                                            class="value-dropdown" id="kr-rule-input-{{rule.id}}" [title]="'-'"
                                             [items]="getDropdownItems(rule.key)"
                                             (selectionChange)="onEnterDropdownTerm($event, rule.id)"
-                                            [changeTitle]="true" [styleClass]="'secondary-color'" class="row-dropdown">
+                                            [changeTitle]="true" [styleClass]="'secondary-color'">
                                         </app-kramerius-dropdown>
                                     </div>
 

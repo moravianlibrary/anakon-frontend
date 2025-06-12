@@ -108,7 +108,7 @@ export class KrameriusResultComponent {
       pid = pidInput
     }
 
-    const baseUrl = this.krameriusSearchService.chosenLibrary.url;
+    const baseUrl = this.krameriusSearchService.selectedLibrary.url;
 
     this.loading = true;
     this.metadataError = null;
@@ -190,7 +190,7 @@ export class KrameriusResultComponent {
     const result = this.viewedResultsPidsAndStates.pop();
 
     this.krameriusSearchService.getRecordByPid(result?.pid || '').subscribe((response) => {
-      const baseUrl = `https://dk.kramerius.org/${this.krameriusSearchService.chosenLibrary.code}/`;
+      const baseUrl = `https://dk.kramerius.org/${this.krameriusSearchService.selectedLibrary.code}/`;
       const url = `${baseUrl}uuid/${response['pid']}`;
       this.krameriusSearchService.currentSolrRecord = response.docs[0];
       this.krameriusSearchService.currentRecordPid = result?.pid || '';

@@ -9,8 +9,8 @@ export class KrameriusLibrary {
     version: string;
     web: string;
     aggregations: any;
-    filters: any;
-    loading: boolean;
+    filtersLoaded: boolean;
+    loadingAggs: boolean;
     pageCount: number;
 
     static fromJson(library: any): KrameriusLibrary {
@@ -24,6 +24,7 @@ export class KrameriusLibrary {
         item.sigla = library['sigla'];
         item.version = library['version'];
         item.web = library['web'];
+        item.filtersLoaded = false;
         // item.aggregations = {};
         // item.loading = false;
         return item;

@@ -95,6 +95,14 @@
                                     }
                                 }
 
+                                .input-type-container {
+                                    min-width: 180px;
+
+                                    .value-dropdown {
+                                        min-width: 180px;
+                                    }
+                                }
+
                                 .add-btn {
                                     display: flex;
                                     flex-direction: row;

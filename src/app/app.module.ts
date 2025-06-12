@@ -41,6 +41,7 @@ import { EnvironmentService } from './services/environment.service';
 import { TranslateHttpLoader } from "@ngx-translate/http-loader";
 import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
 import { KrameriusSearchComponent } from './components/kramerius/kramerius-search/kramerius-search.component';
+import { KrameriusAggregationsComponent } from './components/kramerius/kramerius-aggregations/kramerius-aggregations.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -85,7 +86,8 @@ export function createTranslateLoader(http: HttpClient) {
         AutocompleterComponent,
         KrameriusDropdownComponent,
         MarcAutocompleterComponent,
-        KrameriusSearchComponent
+        KrameriusSearchComponent,
+        KrameriusAggregationsComponent
     ],
     imports: [
         BrowserModule,
