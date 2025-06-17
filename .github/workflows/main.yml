@@ -131,10 +131,6 @@ jobs:
             {
               name: "anakon_frontend_${{ steps.set_vars.outputs.docker_container_suffix }}",
               domain: "${{ steps.set_vars.outputs.ref_name }}.anakon.app.trinera.cloud"
-            },
-            {
-              name: "anakon_frontend_release",
-              domain: "anakon.app.trinera.cloud"
             }
           ]}'
       if:
