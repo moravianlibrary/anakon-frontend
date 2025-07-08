@@ -28,7 +28,6 @@ export class KrameriusComponent implements OnInit {
         loadingAggs: true,
       }));
       this.loadSelectedLibrariesFromLS();
-      this.krameriusService.searchQuery();
     });
   }
 

@@ -33,7 +33,7 @@
                     <div class="top-container">
                         <div class="left">
                             <app-dropdown [styleClass]="'secondary-color'" id="library"
-                                [title]="marcSearchService.query.library.toUpperCase()"
+                                [title]="(marcSearchService.query.library || '').toUpperCase()"
                                 [items]="marcSearchService.libraries" (selectionChange)="onChangeLibrary($event)"
                                 [showDefaultIcon]="true">
                             </app-dropdown>

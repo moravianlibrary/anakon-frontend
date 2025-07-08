@@ -3,6 +3,34 @@
 .results-container {
     display: flex;
     flex-direction: column;
+
+    .left {
+        display: flex;
+        flex-direction: row;
+        padding: $gap-2;
+
+        .breadcrumbs {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            height: 36px;
+            gap: $gap-1;
+
+            .breadcrumb {
+                font-size: $font-size-200;
+                color: $text-color-850;
+
+                &.clickable {
+                    text-decoration: underline;
+                    cursor: pointer;
+
+                    &:hover {
+                        color: $text-color-900;
+                    }
+                }
+            }
+        }
+    }
 }
 
 .table-actions {
@@ -20,6 +48,8 @@
 
         &.first {
             background-color: $primary-color-200;
+
+
         }
 
         .library-name {

@@ -29,11 +29,14 @@ export class KrameriusSearchService {
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
 
   additionalColumnsFilterName: string = '';
+  additionalRowsFilterName: string = '';
   additionalColumns: string[] = [];
   additionalColumn: string = '';
   additionalColumnsValueList: string[] = [];
   activeFilters: ActiveFilter[] = [];
   activeCustomFilters: string[] = [];
+
+  doubleAggsLibrary: KrameriusLibrary;
 
   fYearFrom: string | null = null;
   fYearTo: string | null = null;
@@ -59,6 +62,8 @@ export class KrameriusSearchService {
   currentRecordPid: string = '';
 
   lastFormattedFilters: any[] = [];
+
+  visibleView: 'search' | 'aggs' | 'results' = 'search';
 
   query: KrameriusQuery = {
     id: 'new-kr-query',
@@ -133,6 +138,7 @@ export class KrameriusSearchService {
   }
 
   searchQuery(): void {
+    this.visibleView = 'aggs';
     this.selectedLibrariesData.forEach(library => {
       library.loadingAggs = true;
 
@@ -261,6 +267,13 @@ export class KrameriusSearchService {
     this.searchQuery();
   }
 
+  addRows(filterName: string): void {
+    if (filterName !== this.additionalRowsFilterName) {
+      this.additionalRowsFilterName = filterName;
+      this.additionalColumnsValueList = [];
+    }
+    this.searchQuery();
+  }
 
   getFilters(url: string): Observable<any> {
     const params = new HttpParams()

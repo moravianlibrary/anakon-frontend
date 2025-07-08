@@ -1,13 +1,66 @@
 <section class="search-section">
 
+    <div *ngIf="showLibrariesDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title">Řádky tabulky</div>
+                    <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
+            [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
+            [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
+            (selectionChange)="onChangeRows($event)">
+        </app-radio-dropdown> -->
+                </div>
+            </div>
+
+            <div class="dialog-actions">
+                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
+                    (input)="onLibraryDialogInputChange($event)">
+                <button class="btn white-color-background" (click)="allDialogLibraryClicked()">
+                    <span class="material-symbols-outlined">
+                        {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
+                    </span>
+                    <span>
+                        vše
+                    </span>
+                </button>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-line" *ngFor="let library of filteredLibraries"
+                    (click)="toggleDialogLibrary(library)">
+                    <span class="material-symbols-outlined">
+                        {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
+                    </span>
+                    <img [src]="library.logo" alt="{{ library.name }} logo" />
+                    <span>{{ library.name }}</span>
+                    <span class="library-code">{{ library.code }}</span>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn big white-color-border" (click)="closeAnyDialog()">
+                    Zrušit
+                </button>
+                <button class="btn big primary-color-light" (click)="onSaveLibraryDialogSelection()">
+                    Uložit
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="kramerius-search">
+        <div class="query-btns">
+            <button class="btn white-color-border" (click)="onShowLibrariesDialog()">
+                <span>{{ "table.choose-libraries" | translate }}</span>
+            </button>
+        </div>
+
 
         <div class="query">
             <div class="groups">
                 <div class="group-container" *ngFor="let group of krameriusService.query.groups">
-                    <span class="material-symbols-outlined icon" (click)="onRemoveGroup(group.id)">
-                        close
-                    </span>
+
 
                     <div class="group">
                         <div class="rules">
@@ -65,6 +118,9 @@
                             {{group.operator}}
                         </div>
                     </div>
+                    <span class="material-symbols-outlined icon" (click)="onRemoveGroup(group.id)">
+                        close
+                    </span>
                 </div>
 
             </div>
@@ -81,16 +137,16 @@
                 add
             </span>
         </div>
+        <div class="action-btns">
+            <button class="btn big white-color-border" (click)="onCancelQuery()">
+                {{ "common.cancel" | translate }}
+            </button>
 
+            <button class="btn big primary-color" (click)="onSearch()">
+                {{ "common.search" | translate }}
+            </button>
+        </div>
     </div>
 
-    <div class="action-btns">
-        <button class="btn big white-color-border" (click)="onCancelQuery()">
-            {{ "common.cancel" | translate }}
-        </button>
 
-        <button class="btn big primary-color" (click)="onSearch()">
-            {{ "common.search" | translate }}
-        </button>
-    </div>
 </section>

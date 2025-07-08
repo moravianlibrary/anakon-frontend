@@ -31,9 +31,9 @@ export class LoginComponent {
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
-    event.preventDefault();
-    event.stopPropagation();
     if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
       this.onLogin();
     }
   }

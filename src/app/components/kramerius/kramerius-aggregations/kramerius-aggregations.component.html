@@ -1,52 +1,25 @@
 <div class="libraries-container">
 
-    <div *ngIf="showLibrariesDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <div class="dialog-title">
-                    <div class="title">Knihovny</div>
-                </div>
-            </div>
+    <div class="table-edit">
+        <div class="left">
+            <div class="breadcrumbs">
 
-            <div class="dialog-actions">
-                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
-                    (input)="onLibraryDialogInputChange($event)">
-                <button class="btn white-color-background" (click)="allDialogLibraryClicked()">
+                <span class="breadcrumb clickable" (click)="onBackToSearch()">
+                    {{ 'common.search_noun' | translate}}
+                </span>
+
+
+                <ng-container>
                     <span class="material-symbols-outlined">
-                        {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
+                        chevron_right
                     </span>
-                    <span>
-                        vše
+                    <span class="breadcrumb ">
+                        {{ "table.table_aggregations" | translate }}
                     </span>
-                </button>
-            </div>
+                </ng-container>
 
-            <div class="dialog-content">
-                <div class="dialog-line" *ngFor="let library of filteredLibraries"
-                    (click)="toggleDialogLibrary(library)">
-                    <span class="material-symbols-outlined">
-                        {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
-                    </span>
-                    <img [src]="library.logo" alt="{{ library.name }} logo" />
-                    <span>{{ library.name }}</span>
-                    <span class="library-code">{{ library.code }}</span>
-                </div>
-            </div>
-
-            <div class="dialog-btns">
-                <button class="btn big white-color-border" (click)="closeAnyDialog()">
-                    Zrušit
-                </button>
-                <button class="btn big primary-color-light" (click)="onSaveLibraryDialogSelection()">
-                    Uložit
-                </button>
             </div>
         </div>
-    </div>
-
-    <app-kramerius-search></app-kramerius-search>
-
-    <div class="table-edit">
         <!-- <button class="toggle btn" [class.hide-zero]="hideZeroColumns" (click)="onToggleZeroColumns()">
             <span *ngIf="!hideZeroColumns" class="material-symbols-outlined">
                 visibility
@@ -58,14 +31,17 @@
                 {{ "table.zero_columns" | translate }}
             </span>
         </button> -->
-        <button class="btn white-color-border" (click)="onShowLibrariesDialog()">
-            <span>{{ "table.choose-libraries" | translate }}</span>
-        </button>
+
         <app-radio-dropdown [id]="'kr-table-add-column'" [title]="'table.manage_columns' | translate"
             [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalColumnNamesList"
             [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
-            (selectionChange)="changeColumnsClicked($event)">
+            (selectionChange)="onChangeColumns($event)">
         </app-radio-dropdown>
+        <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
+            [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
+            [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
+            (selectionChange)="onChangeRows($event)">
+        </app-radio-dropdown> -->
     </div>
 
     <table class="library-table">

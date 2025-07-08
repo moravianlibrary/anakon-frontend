@@ -1,5 +1,6 @@
 <div class="container">
-    <app-kramerius-aggregations></app-kramerius-aggregations>
-    <app-kramerius-results></app-kramerius-results>
+    <app-kramerius-search *ngIf="krameriusService.visibleView === 'search'"></app-kramerius-search>
+    <app-kramerius-aggregations *ngIf="krameriusService.visibleView === 'aggs'"></app-kramerius-aggregations>
+    <app-kramerius-results *ngIf="krameriusService.visibleView === 'results'"></app-kramerius-results>
 
 </div>

@@ -28,6 +28,15 @@ export class KrameriusResultsComponent {
 
   constructor(public krameriusService: KrameriusSearchService) { }
 
+
+  onBackToSearch() {
+    this.krameriusService.visibleView = 'search';
+  }
+
+  onBackToAgg() {
+    this.krameriusService.visibleView = 'aggs';
+  }
+
   onChangeResultsPage(index: number) {
     this.krameriusService.onPageChanged(index);
   }

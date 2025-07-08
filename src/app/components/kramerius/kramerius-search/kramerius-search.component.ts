@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusGroup, KrameriusRule } from '../../../models/kramerius-query.model';
 import { DropdownService } from '../../../services/dropdown.service';
 import { ApiKrameriusService } from '../../../services/api-kramerius.service';
 import { catchError, forkJoin, map, of, tap } from 'rxjs';
+import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -11,6 +12,15 @@ import { catchError, forkJoin, map, of, tap } from 'rxjs';
   styleUrl: './kramerius-search.component.scss'
 })
 export class KrameriusSearchComponent implements OnInit {
+
+  @ViewChild('libraryFilterInput') libraryFilterInputElement!: ElementRef<HTMLInputElement>;
+
+  showLibrariesDialog: boolean = false;
+  libraryDialogSelectedLibrariesCopy: any[] = [];
+  allLibrariesSelected: boolean = true;
+  librariesDialogFilterInput: string = '';
+  filteredLibraries: KrameriusLibrary[] = [];
+
 
   filteredFields: string[] = [];
 
@@ -295,6 +305,86 @@ export class KrameriusSearchComponent implements OnInit {
 
   onSearch() {
     this.krameriusService.searchQuery();
+  }
+
+  isSelectedLibrary(library: any) {
+    return this.libraryDialogSelectedLibrariesCopy.some((l) => library.code === l.code);
+  }
+
+  toggleDialogLibrary(library: any) {
+    const index = this.libraryDialogSelectedLibrariesCopy.findIndex((l: any) => l.code === library.code);
+
+    if (index === -1) {
+      this.libraryDialogSelectedLibrariesCopy.push(library);
+    }
+    else {
+      this.libraryDialogSelectedLibrariesCopy.splice(index, 1);
+    }
+  }
+
+  onLibraryDialogInputChange(event: any) {
+    let input = event.target.value;
+    this.filterLibrariesInLibraryDialog(input);
+  }
+
+  filterLibrariesInLibraryDialog(input: string) {
+    const lowerInput = input.toLowerCase().trim();
+
+    this.filteredLibraries = this.krameriusService.allLoadedLibraries
+      .filter((library) => {
+        return (
+          library.name?.toLowerCase().includes(lowerInput) ||
+          library.sigla?.toLowerCase().includes(lowerInput) ||
+          library.code?.toLowerCase().includes(lowerInput)
+        );
+      })
+      .sort((a, b) => {
+        const nameA = a.name?.toLowerCase() || '';
+        const nameB = b.name?.toLowerCase() || '';
+        return nameA.localeCompare(nameB);
+      });
+  }
+
+  allDialogLibraryClicked() {
+    if (this.allLibrariesSelected) {
+      this.libraryDialogSelectedLibrariesCopy = [];
+      this.allLibrariesSelected = false;
+    } else {
+      this.libraryDialogSelectedLibrariesCopy = [...this.krameriusService.allLoadedLibraries];
+      this.allLibrariesSelected = true;
+    }
+  }
+
+  onShowLibrariesDialog() {
+    this.libraryDialogSelectedLibrariesCopy = [...this.krameriusService.selectedLibrariesData];
+    this.filteredLibraries = ([...this.krameriusService.allLoadedLibraries]).sort((a, b) => {
+      const nameA = a.name?.toLowerCase() || '';
+      const nameB = b.name?.toLowerCase() || '';
+      return nameA.localeCompare(nameB);
+    });
+    this.librariesDialogFilterInput = '';
+    this.showLibrariesDialog = true;
+
+    setTimeout(() => {
+      this.libraryFilterInputElement?.nativeElement.focus();
+    }, 0);
+  }
+
+  closeAnyDialog() {
+    this.showLibrariesDialog = false;
+  }
+
+  onSaveLibraryDialogSelection(): void {
+    this.krameriusService.saveLibraryDialogSelection(this.libraryDialogSelectedLibrariesCopy);
+    this.closeAnyDialog();
+  }
+
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const clickedElement = event.target as HTMLElement;
+    if (clickedElement.classList.contains('dialog-background')) {
+      this.closeAnyDialog();
+    }
   }
 
 }

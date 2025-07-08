@@ -1,8 +1,35 @@
 <div class="results-container">
+    <div class="left">
+        <div class="breadcrumbs">
 
+            <span class="breadcrumb clickable" (click)="onBackToSearch()">
+                {{ 'common.search_noun' | translate}}
+            </span>
+
+            <ng-container>
+                <span class="material-symbols-outlined">
+                    chevron_right
+                </span>
+                <span class="breadcrumb clickable" (click)="onBackToAgg()">
+                    {{ "table.table_aggregations" | translate }}
+                </span>
+            </ng-container>
+
+            <ng-container>
+                <span class="material-symbols-outlined">
+                    chevron_right
+                </span>
+                <span class="breadcrumb">
+                    {{ "common.results" | translate }}
+                </span>
+            </ng-container>
+        </div>
+    </div>
 
     <div class="table-actions" *ngIf="krameriusService.showRecordsTable">
         <div class="row first">
+
+
             <div class="library-name">
                 <img [src]="krameriusService.selectedLibrary.logo"
                     alt="{{ krameriusService.selectedLibrary.name }} logo" />
