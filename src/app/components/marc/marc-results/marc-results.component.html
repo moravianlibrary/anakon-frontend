@@ -328,7 +328,7 @@
                 </app-paginator>
                 <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults"
                     class="set-results-count">
-                    <app-dropdown [id]="'set-results-count'" [styleClass]="'white-color'"
+                    <app-dropdown [id]="'set-results-count'" [btnStyleClasses]="['white-color']"
                         [title]="marcSearchService.itemsPerPage.toString()" [items]="itemsPerPageList"
                         (selectionChange)="onChangeItemsPerPage($event)" [showDefaultIcon]="true" [formatNumbers]="true"
                         [alignRight]="true" [alignTop]="true"></app-dropdown>

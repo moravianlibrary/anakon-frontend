@@ -4,6 +4,7 @@
         <a class="title" routerLink="/marc">
             ANAKON
         </a>
+
         <div class="features" *ngIf="auth.isLoggedIn()">
             <a class="feature" routerLink="/marc" routerLinkActive="active">
                 MARC Scanner
@@ -12,10 +13,12 @@
                 Kramerius
             </a>
         </div>
+
+
     </div>
     <div class="right" *ngIf="auth.isLoggedIn()">
         <app-dropdown [id]="'navbar-menu'" [items]="dropdownMenuItems" [alignRight]="true"
-            (selectionChange)="menuItemClicked($event)" [styleClass]="'white-color'" [showIcon]="true"
+            (selectionChange)="menuItemClicked($event)" [btnStyleClasses]="['white-color']" [showIcon]="true"
             [icon]="'menu'"></app-dropdown>
     </div>
 </div>

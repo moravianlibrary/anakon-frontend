@@ -13,16 +13,15 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() icon: string = '';
   @Input() showIcon: boolean = false;
   @Input() items: string[] = [];
-  @Input() positiveItems: string[] = [];
-  @Input() negativeItems: string[] = [];
   @Input() isComparisonDropdown: boolean = false;
   @Input() showDefaultIcon: boolean = false;
   @Input() changeTitle: boolean = false;
-  @Input() dualColumns: boolean = false;
   @Input() alignRight: boolean = false;
   @Input() alignTop: boolean = false;
   @Input() formatNumbers: boolean = false;
-  @Input() styleClass: string;
+  @Input() btnStyleClasses: string[];
+  @Input() listStyleClasses: string[];
+  @Input() sizeClass: string;
   @Output() selectionChange = new EventEmitter<any>();
 
   @ViewChild('dropdownBtn') dropdownBtn: ElementRef;
@@ -30,7 +29,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
   isOpen: boolean = false;
   private subscription!: Subscription;
   activeIndex: number = -1;
-  activeColumn: 'positive' | 'negative' = 'positive';
 
   constructor(
     private dropdownService: DropdownService,
@@ -57,7 +55,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
     if (!this.isOpen) {
       this.dropdownService.openDropdown(this.id);
       this.activeIndex = -1;
-      this.activeColumn = 'positive';
 
       (event.target as HTMLElement).blur();
 
@@ -100,10 +97,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
         this.moveDown();
       } else if (event.key === 'ArrowUp') {
         this.moveUp();
-      } else if (event.key === 'ArrowLeft' && this.dualColumns) {
-        this.moveLeft();
-      } else if (event.key === 'ArrowRight' && this.dualColumns) {
-        this.moveRight();
       } else if (event.key === 'Enter' && this.activeIndex > -1) {
         const items = this.getActiveItems();
         this.onSelectItem(items[this.activeIndex], event);
@@ -129,27 +122,9 @@ export class DropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  private moveLeft() {
-    if (this.dualColumns && this.activeColumn === 'negative') {
-      this.activeColumn = 'positive';
-      this.activeIndex = Math.min(this.activeIndex, this.positiveItems.length - 1);
-    }
-  }
-
-  private moveRight() {
-    if (this.dualColumns && this.activeColumn === 'positive') {
-      this.activeColumn = 'negative';
-      this.activeIndex = Math.min(this.activeIndex, this.negativeItems.length - 1);
-    }
-  }
 
   private getActiveItems() {
-    if (!this.dualColumns) {
-      return this.items;
-    }
-    return this.dualColumns && this.activeColumn === 'negative'
-      ? this.negativeItems
-      : this.positiveItems;
+    return this.items;
   }
 
 

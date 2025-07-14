@@ -1,0 +1,189 @@
+@import './../../../variables';
+
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-24;
+    width: 100%;
+    padding: $gap-24 0;
+    height: 100%;
+
+    &__header {
+        .logo {
+            height: $gap-32;
+            padding: $gap-4 $gap-16;
+
+            a {
+                height: 100%;
+                width: auto;
+
+                img {
+                    height: 100%;
+                    width: auto;
+                }
+            }
+        }
+    }
+
+    &__dropdown {
+        padding: 0 $gap-16;
+
+        button {
+            // styl pro dropdown button
+        }
+
+        ul {
+            li {
+                a {
+                    // styl pro odkazy v dropdownu
+                }
+            }
+        }
+    }
+
+    &__menu,
+    &__admin {
+        display: flex;
+        flex-direction: column;
+        padding: 0 $gap-8;
+
+
+        li {
+            a {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: $gap-16;
+                color: $text-secondary;
+                border-radius: $border-radius;
+                background-color: transparent;
+                cursor: pointer;
+                transition:
+                    background-color 0.2s ease-in-out 0s,
+                    color 0.1s ease-out 0.1s;
+
+                span {
+                    text-decoration: none;
+                }
+
+                .nav {
+                    display: flex;
+                    align-items: center;
+                    gap: $gap-12;
+                }
+
+                .icon {
+                    width: $gap-20;
+                    height: $gap-20;
+                    color: $text-secondary;
+                    transition:
+                        color 0.1s ease-out 0.1s;
+                }
+
+                .icon-arrow {
+                    width: $gap-16;
+                    height: $gap-16;
+                }
+
+                &:hover {
+                    color: $text-base;
+                    background-color: $bg-main-light;
+
+                    span {
+                        text-decoration: none;
+                    }
+                }
+
+                &.active {
+                    background-color: $icon-primary-default;
+                    color: $text-on-color;
+
+                    span {
+                        text-decoration: none;
+                    }
+
+                    &:hover {
+
+                        span {
+                            text-decoration: none;
+                        }
+
+                    }
+
+                    .icon {
+                        color: $icon-on-color;
+                    }
+                }
+            }
+
+
+        }
+    }
+
+
+
+    &__user {
+        display: flex;
+        flex-direction: column;
+        gap: $gap-8;
+        padding: 0 $gap-8;
+        margin-top: auto;
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            padding: $gap-8 $gap-16;
+            gap: $gap-12;
+            box-shadow: inset 0 0 0 1px $border-light;
+            border-radius: $border-radius;
+
+            .avatar {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 $gap-20;
+                width: $gap-20;
+                height: $gap-20;
+                border-radius: 18px;
+                background-color: $bg-main-tetriary-dark-default;
+                color: $text-on-color;
+            }
+
+            .user-info {
+                display: flex;
+                flex-direction: column;
+                flex: 1 1 auto;
+                min-width: 0;
+                gap: $gap-2;
+
+                .user-name {
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                    color: $text-base;
+                }
+
+                .user-email {
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                    color: $text-tertiary;
+                }
+            }
+
+            mat-icon {
+                flex: 0 0 $gap-16;
+                width: $gap-16;
+                height: $gap-16;
+                color: $icon-tertiary-default;
+                cursor: pointer;
+            }
+        }
+
+        .side-nav__admin {
+            padding: 0;
+        }
+    }
+
+}

@@ -1,61 +1,658 @@
+/* SPACING */
+$gap-2: 0.125rem;
+$gap-4: 0.25rem;
+$gap-8: 0.5rem;
+$gap-12: 0.75rem;
+$gap-14: 0.875rem;
+$gap-16: 1rem;
+$gap-20: 1.25rem;
+$gap-24: 1.5rem;
+$gap-28: 1.75rem;
+$gap-32: 2rem;
+$gap-36: 2.25rem;
+$gap-40: 2.5rem;
+$gap-44: 2.75rem;
+$gap-48: 3rem;
+$gap-56: 3.5rem;
+$gap-64: 4rem;
+$gap-72: 4.5rem;
+$gap-80: 5rem;
+$gap-88: 5.5rem;
+$gap-96: 6rem;
+$gap-128: 8rem;
+$gap-160: 10rem;
+$gap-200: 12.5rem;
+$gap-240: 15rem;
+
+/* LEFT MENU */
+$left-menu-width: $gap-240;
+
+
+/* TYPOGRAPHY */
+$font-family: "IBM Plex Sans";
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-bold: 700;
+
+/* Heading */
+$font-size-h1: 2.5rem;
+$font-size-h2: 2rem;
+$font-size-h3: 1.75rem;
+$font-size-h4: 1.5rem;
+$font-size-h5: 1.375rem;
+
+/* Text */
+$font-size-xl: 1.25rem;
+$font-size-l: 1.125rem;
+$font-size-m: 1rem;
+$font-size-s: 0.875rem;
+$font-size-xs: 0.813rem;
+$font-size-xxs: 0.625rem;
+
+/* COLORS PRIMITIVES */
+
+$color-base-white: #ffffff;
+$color-base-black: #000000;
+
+/* COLORS Day */
+
+$color-day-brand-50: #e6f2f0;
+$color-day-brand-100: #d4e9e6;
+$color-day-brand-200: #c0ddd9;
+$color-day-brand-300: #a9d0cb;
+$color-day-brand-400: #92c3bc;
+$color-day-brand-500: #79b5ac;
+$color-day-brand-600: #56978a;
+$color-day-brand-700: #4e867b;
+$color-day-brand-800: #417266;
+$color-day-brand-900: #345d52;
+$color-day-brand-1000: #274842;
+
+$color-day-gray-35: #fafbfc;
+$color-day-gray-50: #f6f7f9;
+$color-day-gray-75: #f1f3f5;
+$color-day-gray-100: #eff2f5;
+$color-day-gray-200: #dfe5ec;
+$color-day-gray-300: #bfccd9;
+$color-day-gray-400: #9fb2c6;
+$color-day-gray-500: #8099b3;
+$color-day-gray-600: #4c6580;
+$color-day-gray-700: #394c60;
+$color-day-gray-800: #263340;
+$color-day-gray-900: #131920;
+$color-day-gray-1000: #0a0d10;
+
+$color-day-blue-25: #f5faff;
+$color-day-blue-50: #e5f2ff;
+$color-day-blue-100: #cce5ff;
+$color-day-blue-200: #99caff;
+$color-day-blue-300: #66b0ff;
+$color-day-blue-400: #3396ff;
+$color-day-blue-500: #007bff;
+$color-day-blue-600: #0063cc;
+$color-day-blue-700: #004d9e;
+$color-day-blue-800: #003a79;
+$color-day-blue-900: #001933;
+$color-day-blue-1000: #000c1a;
+
+$color-day-brown-50: #f6f3ef;
+$color-day-brown-100: #ece6df;
+$color-day-brown-200: #dacebe;
+$color-day-brown-300: #c7b59e;
+$color-day-brown-400: #b49d7e;
+$color-day-brown-500: #a2855e;
+$color-day-brown-600: #816a4b;
+$color-day-brown-700: #614f38;
+$color-day-brown-800: #413525;
+$color-day-brown-900: #201a13;
+$color-day-brown-1000: #100d09;
+
+$color-day-cyan-50: #e8f6fc;
+$color-day-cyan-100: #d2edf9;
+$color-day-cyan-200: #a4dbf4;
+$color-day-cyan-300: #77c8ee;
+$color-day-cyan-400: #49b6e9;
+$color-day-cyan-500: #32ade6;
+$color-day-cyan-600: #1683b6;
+$color-day-cyan-700: #116288;
+$color-day-cyan-800: #0b425b;
+$color-day-cyan-900: #06212d;
+$color-day-cyan-1000: #031017;
+
+$color-day-green-50: #ebfaef;
+$color-day-green-100: #d7f4de;
+$color-day-green-200: #aeeabd;
+$color-day-green-300: #86df9c;
+$color-day-green-400: #5dd57b;
+$color-day-green-500: #34c759;
+$color-day-green-600: #2aa248;
+$color-day-green-700: #207936;
+$color-day-green-800: #155124;
+$color-day-green-900: #0b2812;
+$color-day-green-1000: #051409;
+
+$color-day-indigo-50: #ebeafa;
+$color-day-indigo-100: #d6d6f5;
+$color-day-indigo-200: #aeadeb;
+$color-day-indigo-300: #8584e1;
+$color-day-indigo-400: #5d5bd7;
+$color-day-indigo-500: #5856d6;
+$color-day-indigo-600: #2a28a4;
+$color-day-indigo-700: #1f1e7b;
+$color-day-indigo-800: #151452;
+$color-day-indigo-900: #0a0a29;
+$color-day-indigo-1000: #050515;
+
+$color-day-orange-50: #fff4e5;
+$color-day-orange-100: #ffeacc;
+$color-day-orange-200: #ffd599;
+$color-day-orange-300: #ffbf66;
+$color-day-orange-400: #ffaa33;
+$color-day-orange-500: #ff9500;
+$color-day-orange-600: #cc7700;
+$color-day-orange-700: #995900;
+$color-day-orange-800: #663c00;
+$color-day-orange-900: #331e00;
+$color-day-orange-1000: #1a0f00;
+
+$color-day-pink-50: #ffe5ea;
+$color-day-pink-100: #ffccd5;
+$color-day-pink-200: #ff99ac;
+$color-day-pink-300: #ff6682;
+$color-day-pink-400: #ff3358;
+$color-day-pink-500: #ff2d53;
+$color-day-pink-600: #cc0025;
+$color-day-pink-700: #99001c;
+$color-day-pink-800: #660013;
+$color-day-pink-900: #330009;
+$color-day-pink-1000: #1a0005;
+
+$color-day-purple-50: #f5eafb;
+$color-day-purple-100: #ebd4f7;
+$color-day-purple-200: #d8a9ef;
+$color-day-purple-300: #c47ee7;
+$color-day-purple-400: #b054de;
+$color-day-purple-500: #af52de;
+$color-day-purple-600: #7d21ab;
+$color-day-purple-700: #5e1881;
+$color-day-purple-800: #3f1056;
+$color-day-purple-900: #1f082b;
+$color-day-purple-1000: #100415;
+
+$color-day-red-50: #ffe7e5;
+$color-day-red-100: #ffcfcc;
+$color-day-red-200: #ff9e99;
+$color-day-red-300: #ff6e66;
+$color-day-red-400: #ff3d33;
+$color-day-red-500: #ff3a30;
+$color-day-red-600: #cc0a00;
+$color-day-red-700: #990800;
+$color-day-red-800: #800700;
+$color-day-red-900: #660500;
+$color-day-red-1000: #330300;
+
+$color-day-teal-50: #eaf8fa;
+$color-day-teal-100: #d6f0f5;
+$color-day-teal-200: #ade2eb;
+$color-day-teal-300: #84d3e1;
+$color-day-teal-400: #5bc5d7;
+$color-day-teal-500: #30b0c7;
+$color-day-teal-600: #2892a4;
+$color-day-teal-700: #1e6d7b;
+$color-day-teal-800: #144952;
+$color-day-teal-900: #0a2429;
+$color-day-teal-1000: #051215;
+
+$color-day-yellow-50: #fffae5;
+$color-day-yellow-100: #fff5cc;
+$color-day-yellow-200: #ffeb99;
+$color-day-yellow-300: #ffe066;
+$color-day-yellow-400: #ffd633;
+$color-day-yellow-500: #ffcc00;
+$color-day-yellow-600: #cca300;
+$color-day-yellow-700: #997a00;
+$color-day-yellow-800: #665200;
+$color-day-yellow-900: #332900;
+$color-day-yellow-1000: #1a1400;
+
+/* COLORS Night */
+
+
+$color-night-brand-50: #14211f;
+$color-night-brand-100: #1c2b29;
+$color-night-brand-200: #223432;
+$color-night-brand-300: #2e403d;
+$color-night-brand-400: #36514b;
+$color-night-brand-500: #3f6860;
+$color-night-brand-600: #56978a;
+$color-night-brand-700: #6ba79b;
+$color-night-brand-800: #85bcb1;
+$color-night-brand-900: #a4d1c7;
+$color-night-brand-1000: #cfe8e4;
+
+$color-night-gray-35: #10151a;
+$color-night-gray-50: #12171c;
+$color-night-gray-75: #151a1f;
+$color-night-gray-100: #171e26;
+$color-night-gray-200: #263340;
+$color-night-gray-300: #394c60;
+$color-night-gray-400: #4c6580;
+$color-night-gray-500: #8099b3;
+$color-night-gray-600: #9fb2c6;
+$color-night-gray-700: #bfccd9;
+$color-night-gray-800: #dfe5ec;
+$color-night-gray-900: #eff2f5;
+$color-night-gray-1000: #ffffff;
+
+$color-night-purple-50: #100218;
+$color-night-purple-100: #21042f;
+$color-night-purple-200: #42075f;
+$color-night-purple-300: #620b8e;
+$color-night-purple-400: #830fbd;
+$color-night-purple-500: #bf5af2;
+$color-night-purple-600: #b642f0;
+$color-night-purple-700: #c871f4;
+$color-night-purple-800: #dba0f8;
+$color-night-purple-900: #edd0fb;
+$color-night-purple-1000: #f6e7fd;
+
+$color-night-cyan-50: #00121a;
+$color-night-cyan-100: #002533;
+$color-night-cyan-200: #004966;
+$color-night-cyan-300: #006e99;
+$color-night-cyan-400: #0092cc;
+$color-night-cyan-500: #64d3ff;
+$color-night-cyan-600: #33c5ff;
+$color-night-cyan-700: #66d4ff;
+$color-night-cyan-800: #99e2ff;
+$color-night-cyan-900: #ccf1ff;
+$color-night-cyan-1000: #e5f8ff;
+
+$color-night-red-50: #1a0100;
+$color-night-red-100: #330300;
+$color-night-red-200: #660500;
+$color-night-red-300: #990800;
+$color-night-red-400: #cc0a00;
+$color-night-red-500: #ff443a;
+$color-night-red-600: #ff3d33;
+$color-night-red-700: #ff6e66;
+$color-night-red-800: #ff9e99;
+$color-night-red-900: #ffcfcc;
+$color-night-red-1000: #ffe7e5;
+
+$color-night-green-50: #051509;
+$color-night-green-100: #092a11;
+$color-night-green-200: #135323;
+$color-night-green-300: #1c7d34;
+$color-night-green-400: #25a746;
+$color-night-green-500: #30d158;
+$color-night-green-600: #58da79;
+$color-night-green-700: #82e39a;
+$color-night-green-800: #acecbc;
+$color-night-green-900: #d5f6dd;
+$color-night-green-1000: #eafaee;
+
+$color-night-orange-50: #1a0f00;
+$color-night-orange-100: #331f00;
+$color-night-orange-200: #663d00;
+$color-night-orange-300: #995c00;
+$color-night-orange-400: #cc7a00;
+$color-night-orange-500: #ff9d0a;
+$color-night-orange-600: #ffad33;
+$color-night-orange-700: #ffc266;
+$color-night-orange-800: #ffd699;
+$color-night-orange-900: #ffebcc;
+$color-night-orange-1000: #fff5e5;
+
+$color-night-blue-25: #000d1a;
+$color-night-blue-50: #07121d;
+$color-night-blue-100: #001933;
+$color-night-blue-200: #003366;
+$color-night-blue-300: #004c99;
+$color-night-blue-400: #0066cc;
+$color-night-blue-500: #0a85ff;
+$color-night-blue-600: #3399ff;
+$color-night-blue-700: #66b2ff;
+$color-night-blue-800: #99ccff;
+$color-night-blue-900: #cce5ff;
+$color-night-blue-1000: #e5f2ff;
+
+$color-night-brown-50: #100d09;
+$color-night-brown-100: #211a12;
+$color-night-brown-200: #423524;
+$color-night-brown-300: #634f36;
+$color-night-brown-400: #846a48;
+$color-night-brown-500: #ac8e68;
+$color-night-brown-600: #b79d7b;
+$color-night-brown-700: #c9b59c;
+$color-night-brown-800: #dbcebd;
+$color-night-brown-900: #ede6de;
+$color-night-brown-1000: #f6f3ef;
+
+$color-night-indigo-50: #040316;
+$color-night-indigo-100: #07072c;
+$color-night-indigo-200: #0f0e58;
+$color-night-indigo-300: #161485;
+$color-night-indigo-400: #1e1bb1;
+$color-night-indigo-500: #5e5ce6;
+$color-night-indigo-600: #514ee4;
+$color-night-indigo-700: #7c7aeb;
+$color-night-indigo-800: #a8a7f1;
+$color-night-indigo-900: #d3d3f8;
+$color-night-indigo-1000: #e9e9fc;
+
+$color-night-pink-50: #1a0005;
+$color-night-pink-100: #33000a;
+$color-night-pink-200: #660014;
+$color-night-pink-300: #99001f;
+$color-night-pink-400: #cc0029;
+$color-night-pink-500: #ff375f;
+$color-night-pink-600: #ff335c;
+$color-night-pink-700: #ff6685;
+$color-night-pink-800: #ff99ad;
+$color-night-pink-900: #ffccd6;
+$color-night-pink-1000: #ffe5eb;
+
+$color-night-teal-50: #041316;
+$color-night-teal-100: #07262c;
+$color-night-teal-200: #0e4d58;
+$color-night-teal-300: #157384;
+$color-night-teal-400: #1c99b0;
+$color-night-teal-500: #40c8e0;
+$color-night-teal-600: #4fcce3;
+$color-night-teal-700: #7bd9ea;
+$color-night-teal-800: #a7e6f1;
+$color-night-teal-900: #d3f2f8;
+$color-night-teal-1000: #e9f9fb;
+
+$color-night-yellow-50: #1a1500;
+$color-night-yellow-100: #332b00;
+$color-night-yellow-200: #665500;
+$color-night-yellow-300: #998000;
+$color-night-yellow-400: #ccaa00;
+$color-night-yellow-500: #ffd60a;
+$color-night-yellow-600: #ffdd33;
+$color-night-yellow-700: #ffe666;
+$color-night-yellow-800: #ffee99;
+$color-night-yellow-900: #fff6cc;
+$color-night-yellow-1000: #fffbe5;
+
+$color-day-gray-25: #ffffff;
+$color-day-cyan-25: #f1fafd;
+$color-day-red-25: #fff1f0;
+$color-day-green-25: #f3fcf5;
+$color-day-orange-25: #fff9f0;
+$color-day-purple-25: #f9f2fd;
+$color-day-brown-25: #f9f8f5;
+$color-day-indigo-25: #f3f3fc;
+$color-day-brand-25: #f4faf9;
+$color-day-pink-25: #fff0f3;
+$color-day-teal-25: #f3fbfc;
+$color-day-yellow-25: #fffcf0;
+
+$color-night-gray-25: #0e1216;
+$color-night-cyan-25: #030d11;
+$color-night-red-25: #120302;
+$color-night-green-25: #050f08;
+$color-night-orange-25: #110b03;
+$color-night-purple-25: #0c0410;
+$color-night-brown-25: #0c0a08;
+$color-night-indigo-25: #050410;
+$color-night-brand-25: #0f1a19;
+$color-night-pink-25: #100406;
+$color-night-teal-25: #050e0f;
+$color-night-yellow-25: #120f02;
+
+// /* OLD */
+
 $header-height: 50px;
 
-/* COLORS */
-$primary-color-0: #e9f6f3;
+// /* COLORS */
+// $primary-color-0: #e9f6f3;
 
-$primary-color-100: #e4f0ee;
-$primary-color-150: #d0dbd8;
-$primary-color-200: #D4E8E4;
-$primary-color-300: #afd3cb;
-$primary-color-400: #56978a;
-$primary-color-800: #2a6d5f;
-$primary-color-900: #175146;
+// $primary-color-100: #e4f0ee;
+// $primary-color-150: #d0dbd8;
+// $primary-color-200: #D4E8E4;
+// $primary-color-300: #afd3cb;
+// $primary-color-400: #56978a;
+// $primary-color-800: #2a6d5f;
+// $primary-color-900: #175146;
 
-$secondary-color-0: #f4f4f4;
-$secondary-color-100: #dedede;
-$secondary-color-200: #cccccc;
-$secondary-color-300: #acacac;
-$secondary-color-400: #808080;
-$secondary-color-800: #3f3f3f;
-$secondary-color-900: #2a2a2a;
+// $secondary-color-0: #f4f4f4;
+// $secondary-color-100: #dedede;
+// $secondary-color-200: #cccccc;
+// $secondary-color-300: #acacac;
+// $secondary-color-400: #808080;
+// $secondary-color-800: #3f3f3f;
+// $secondary-color-900: #2a2a2a;
 
-$background-color-0: #fff;
-$background-color-25: #f9f9f9;
-$background-color-50: #f3f3f3;
-$background-color-100: #eee;
-$background-color-200: #d0d0d0;
+// $background-color-0: #fff;
+// $background-color-25: #f9f9f9;
+// $background-color-50: #f3f3f3;
+// $background-color-100: #eee;
+// $background-color-200: #d0d0d0;
 
-$warn-color: #cb4141;
-$warn-color-0: #f2e6e6;
-$warn-color-500: #b34444;
-$success-color: #255a30;
-$highlight-color: #ffbc85;
-$disabled-color: $secondary-color-200;
+// $warn-color: #cb4141;
+// $warn-color-0: #f2e6e6;
+// $warn-color-500: #b34444;
+// $success-color: #255a30;
+// $highlight-color: #ffbc85;
+// $-Disabled-color: $secondary-color-200;
 
-/* PADDING */
-$gap: 4px;
-$gap-1: 8px;
-$gap-2: 16px;
-$gap-3: 24px;
-$gap-4: 32px;
-$gap-5: 40px;
-$gap-6: 64px;
 
-/* TEXT */
-$font-size-100: 1rem;
-$font-size-200: 1.2rem;
-$font-size-400: 1.6rem;
-$font-size-500: 1.8rem;
-$font-size-800: 2.2rem;
 
-$text-color-0: #fff;
-$text-color-200: #d0d0d0;
-$text-color-400: #a8a8a8;
-$text-color-800: #7b7b7b;
-$text-color-850: #4b4b4b;
-$text-color-900: #202020;
-$text-color-1000: #000;
+// $text-color-0: #fff;
+// $text-color-200: #d0d0d0;
+// $text-color-400: #a8a8a8;
+// $text-color-800: #7b7b7b;
+// $text-color-850: #4b4b4b;
+// $text-color-900: #202020;
+// $text-color-1000: #000;
 
 
 /* BORDER RADIUS */
-$border-radius: 5px;
+$border-radius: 4px;
+
+
+/* COLORS */
+
+/* COLORS Text */
+$text-base: $color-day-gray-1000;
+$text-light: $color-day-gray-500;
+$text-on-color: $color-base-white;
+$text-link: $color-day-brand-600;
+$text-error: $color-day-red-500;
+$text-warning: $color-day-orange-500;
+$text-success: $color-day-green-600;
+$text-disable: $color-day-gray-400;
+
+$text-secondary: $color-day-gray-800;
+$text-tertiary: $color-day-gray-600;
+$text-accent: $color-day-red-600;
+
+$text-base2: $color-day-gray-1000;
+$text-secondary2: $color-day-gray-800;
+$text-tertiary2: $color-day-gray-600;
+
+$text-btn-primary-default: $color-day-brand-600;
+$text-btn-primary-hover: $color-day-brand-700;
+$text-btn-primary-pressed: $color-day-brand-800;
+$text-btn-primary-disable: $color-base-white;
+
+$text-btn-secondary-default: $color-day-blue-900;
+$text-btn-secondary-hover: $color-day-blue-1000;
+$text-btn-secondary-pressed: $color-day-blue-1000;
+$text-btn-secondary-disable: $color-day-gray-300;
+
+$text-btn-tertiary-default: $color-day-gray-700;
+$text-btn-tertiary-pressed: $color-day-gray-900;
+$text-btn-tertiary-disable: $color-day-gray-300;
+$text-btn-tertiary-hover: $color-day-gray-800;
+
+$text-btn-accent-disable: $color-day-gray-300;
+$text-btn-accent-pressed: $color-day-gray-900;
+$text-btn-accent-hover: $color-day-gray-800;
+$text-btn-accent-default: $color-day-gray-700;
+
+/* COLORS Background */
+$bg-main-primary-default: $color-day-brand-700;
+$bg-main-primary-hover: $color-day-brand-800;
+$bg-main-primary-pressed: $color-day-brand-900;
+$bg-main-primary-disable: $color-day-brand-100;
+
+$bg-main-secondary-default: $color-base-white;
+$bg-main-secondary-hover: $color-day-gray-50;
+$bg-main-secondary-pressed: $color-day-gray-25;
+$bg-main-secondary-disable: $color-day-gray-50;
+
+$bg-main-tertiary-default: $color-day-gray-100;
+$bg-main-tertiary-hover: $color-day-gray-200;
+$bg-main-tertiary-pressed: $color-day-gray-300;
+$bg-main-tertiary-disable: $color-day-gray-50;
+
+$bg-main-accent-default: $color-day-red-100;
+$bg-main-accent-hover: $color-day-red-200;
+$bg-main-accent-pressed: $color-day-red-300;
+$bg-main-accent-disable: $color-day-red-50;
+
+$bg-main-base: $color-day-gray-25;
+$bg-main-light: $color-day-gray-100;
+$bg-main-bright: $color-day-gray-200;
+$bg-main-contrast: $color-day-gray-300;
+$bg-main-additionally1: $color-day-brand-50;
+$bg-main-error: $color-day-red-500;
+
+$bg-main-tetriary-dark-default: $color-day-gray-600;
+$bg-main-tetriary-dark-hover: $color-day-gray-700;
+$bg-main-tetriary-dark-pressed: $color-day-gray-800;
+$bg-main-tetriary-dark-disable: $color-day-gray-200;
+
+/* COLORS Background Table */
+$bg-table-grey: $color-day-gray-50;
+$bg-table-base-hover: $color-day-gray-35;
+$bg-table-base: $color-day-gray-25;
+$bg-table-grey-hover: $color-day-gray-75;
+$bg-table-header: $color-day-gray-300;
+$bg-table-accent: $color-day-red-50;
+$bg-table-select: $color-day-gray-200;
+
+/* COLORS Background Badge */
+$bg-badge-red: $color-day-red-800;
+$bg-badge-grey: $color-day-gray-200;
+$bg-badge-black: $color-day-gray-800;
+$bg-badge-lightblue: $color-day-cyan-100;
+$bg-badge-darkblue: $color-day-cyan-700;
+$bg-badge-green: $color-day-brand-100;
+$bg-badge-pink: $color-day-pink-25;
+$bg-badge-yellow: $color-day-yellow-50;
+$bg-badge-white: $color-day-gray-25;
+$border-badge-red: $color-day-red-800;
+$border-badge-grey: $color-day-gray-200;
+$border-badge-white: $color-day-gray-300;
+$border-badge-yellow: $color-day-yellow-200;
+$border-badge-green: $color-day-brand-700;
+$border-badge-black: $color-day-gray-800;
+$border-badge-lightblue: $color-day-cyan-300;
+$border-badge-darkblue: $color-day-cyan-700;
+$border-badge-pink: $color-day-pink-600;
+
+
+$bg-other-strong-cyan: $color-day-cyan-500;
+$bg-other-strong-red: $color-day-red-500;
+$bg-other-strong-green: $color-day-green-500;
+$bg-other-strong-orange: $color-day-orange-500;
+$bg-other-strong-purple: $color-day-purple-500;
+$bg-other-strong-brown: $color-day-brown-500;
+$bg-other-strong-indigo: $color-day-indigo-500;
+$bg-other-strong-pink: $color-day-pink-500;
+$bg-other-strong-teal: $color-day-teal-500;
+$bg-other-strong-yellow: $color-day-yellow-500;
+$bg-other-strong-blue: $color-day-blue-500;
+
+$bg-other-subdued-cyan500-10: rgba(50, 173, 230, 0.1);
+$bg-other-subdued-red500-10: rgba(255, 58, 48, 0.1);
+$bg-other-subdued-green500-10: rgba(52, 199, 89, 0.1);
+$bg-other-subdued-orange50020: rgba(255, 149, 0, 0.2);
+$bg-other-subdued-purple500-10: rgba(175, 82, 222, 0.1);
+$bg-other-subdued-brown500-10: rgba(162, 133, 94, 0.1);
+$bg-other-subdued-indigo500-10: rgba(88, 86, 214, 0.1);
+$bg-other-subdued-mint500-10: rgba(0, 199, 189, 0.1);
+$bg-other-subdued-pink500-10: rgba(255, 45, 83, 0.1);
+$bg-other-subdued-teal500-10: rgba(48, 176, 199, 0.1);
+$bg-other-subdued-yellow500-10: rgba(255, 204, 0, 0.1);
+$bg-other-subdued-blue500-10: rgba(0, 123, 255, 0.1);
+$bg-other-subdued-gray500-10: rgba(128, 153, 179, 0.1);
+$bg-other-subdued-black500-10: rgba(0, 0, 0, 0.1);
+
+$bg-other-subdued-gray500-5: rgba(128, 153, 179, 0.05);
+
+/* COLORS Icons */
+
+$icon-primary-default: $color-day-brand-700;
+$icon-primary-hover: $color-day-brand-800;
+$icon-primary-pressed: $color-day-brand-900;
+$icon-primary-disable: $color-base-white;
+
+$icon-secondary-default: $color-day-blue-900;
+$icon-secondary-hover: $color-day-blue-1000;
+$icon-secondary-pressed: $color-day-blue-1000;
+$icon-secondary-disable: $color-day-gray-300;
+
+$icon-tertiary-default: $color-day-gray-700;
+$icon-tertiary-hover: $color-day-gray-800;
+$icon-tertiary-pressed: $color-day-gray-900;
+$icon-tertiary-disable: $color-day-gray-300;
+
+$icon-accent-default: $color-day-gray-700;
+$icon-accent-disable: $color-day-gray-300;
+$icon-accent-pressed: $color-day-gray-900;
+$icon-accent-hover: $color-day-gray-800;
+
+$icon-accent-red-pressed: $color-day-red-700;
+$icon-accent-red-disable: $color-day-red-100;
+$icon-accent-red-hover: $color-day-red-700;
+$icon-accent-red-default: $color-day-red-600;
+
+$icon-base: $color-day-gray-1000;
+$icon-secondary: $color-day-gray-800;
+$icon-tertiary: $color-day-gray-600;
+$icon-light: $color-day-gray-500;
+$icon-link: $color-day-brand-700;
+$icon-error: $color-day-red-500;
+$icon-warning: $color-day-orange-500;
+$icon-black: $color-day-gray-1000;
+$icon-blackonly: $color-base-black;
+$icon-grey: $color-day-gray-400;
+$icon-success: $color-day-green-600;
+$icon-on-color: $color-base-white;
+
+
+/* COLORS Border */
+
+$border-base: $color-day-gray-25;
+$border-light: $color-day-gray-100;
+$border-bright: $color-day-gray-200;
+$border-contrast: $color-day-gray-300;
+$border-additionally1: $color-day-gray-400;
+$border-succes: $color-day-green-500;
+$border-error: $color-day-red-500;
+
+$border-primary-default: $color-day-brand-700;
+$border-primary-hover: $color-day-brand-800;
+$border-primary-pressed: $color-day-brand-900;
+$border-primary-disable: $color-day-brand-200;
+
+$border-secondary-default: $color-day-gray-200;
+$border-secondary-hover: $color-day-gray-200;
+$border-secondary-pressed: $color-day-gray-400;
+$border-secondary-disable: $color-day-gray-200;
+
+$border-tertiary-default: $color-day-gray-200;
+$border-tertiary-hover: $color-day-gray-200;
+$border-tertiary-pressed: $color-day-gray-400;
+$border-tertiary-disable: $color-day-gray-200;
+
+$border-tetriary-dark-disable: $color-day-gray-200;
+$border-tetriary-dark-default: $color-day-gray-600;
+$border-tetriary-dark-hover: $color-day-gray-700;
+$border-tetriary-dark-pressed: $color-day-gray-800;

@@ -1,0 +1,33 @@
+@import './../../../variables';
+
+
+.container {
+    display: flex;
+    flex-direction: column;
+    padding: $gap-16;
+    gap: $gap-24;
+
+    .dropdown {
+        width: 150px;
+    }
+
+    .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: $gap-16;
+
+        .btn-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: start;
+            gap: $gap-16;
+
+            &.btn-tabs {
+                border-bottom: 1px solid $border-bright;
+                width: max-content;
+
+            }
+        }
+    }
+}

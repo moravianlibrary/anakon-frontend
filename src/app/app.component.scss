@@ -2,10 +2,10 @@
 
 .content {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
 
-    .header {
-        height: $header-height;
-        width: 100%;
+    .menu-left {
+        width: $left-menu-width;
+        height: 100vh;
     }
 }

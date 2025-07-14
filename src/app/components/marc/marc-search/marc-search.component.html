@@ -32,15 +32,16 @@
 
                     <div class="top-container">
                         <div class="left">
-                            <app-dropdown [styleClass]="'secondary-color'" id="library"
+                            <app-dropdown [btnStyleClasses]="['secondary-color']" id="library"
                                 [title]="(marcSearchService.query.library || '').toUpperCase()"
                                 [items]="marcSearchService.libraries" (selectionChange)="onChangeLibrary($event)"
                                 [showDefaultIcon]="true">
                             </app-dropdown>
 
-                            <app-dropdown *ngIf="marcSearchService.bases.length > 1" [styleClass]="'secondary-color'"
-                                id="base" [title]="marcSearchService.query.base" [items]="marcSearchService.bases"
-                                (selectionChange)="onChangeBase($event)" [showDefaultIcon]="true">
+                            <app-dropdown *ngIf="marcSearchService.bases.length > 1"
+                                [btnStyleClasses]="['secondary-color']" id="base" [title]="marcSearchService.query.base"
+                                [items]="marcSearchService.bases" (selectionChange)="onChangeBase($event)"
+                                [showDefaultIcon]="true">
                             </app-dropdown>
 
                         </div>
@@ -89,7 +90,7 @@
                                                                 class="row-dropdown">
                                                             </app-subfield-dropdown>
 
-                                                            <app-dropdown
+                                                            <!-- <app-dropdown
                                                                 *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && !rule.subfieldCode.startsWith('ind')"
                                                                 id="comparison-{{rule.id}}" [title]="rule.comparison"
                                                                 [positiveItems]="marcSearchService.comparisonValuesPositive"
@@ -106,7 +107,7 @@
                                                                 [dualColumns]="true" [changeTitle]="true"
                                                                 (selectionChange)="onChangeComparison($event, rule.id)"
                                                                 [styleClass]="'secondary-color'" class="row-dropdown">
-                                                            </app-dropdown>
+                                                            </app-dropdown> -->
                                                             <span class="text"
                                                                 *ngIf="(field.fieldUserSelected && field.type === 'cf')">je
                                                                 rovno </span>
@@ -139,7 +140,7 @@
 
                                                             <app-dropdown
                                                                 *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind') && rule.comparison !== 'neexistuje' && rule.comparison !== 'existuje'"
-                                                                [styleClass]="'secondary-color'"
+                                                                [btnStyleClasses]="['secondary-color']"
                                                                 id="indicator-{{rule.id}}" [title]="rule.input"
                                                                 [items]="marcSearchService.indicatorValues"
                                                                 (selectionChange)="onChangeRuleInput($event, rule.id)"

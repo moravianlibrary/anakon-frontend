@@ -61,7 +61,7 @@
             </div>
 
             <div *ngIf="krameriusService.showRecordsTable" class="set-results-count">
-                <app-dropdown [id]="'set-results-count'" [styleClass]="'secondary-color'"
+                <app-dropdown [id]="'set-results-count'" [btnStyleClasses]="['secondary-color']"
                     [title]="krameriusService.itemsPerPage.toString()" [items]="itemsPerPageList"
                     (selectionChange)="onChangeItemsPerPage($event)" [showDefaultIcon]="true" [formatNumbers]="true"
                     [alignRight]="true">
