@@ -10,9 +10,15 @@ import { DropdownService } from '../../../../services/dropdown.service';
 export class DropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
   @Input() title: string = '';
+  @Input() selectedItem: string = '';
+  @Input() showSelectedItem: boolean = false;
   @Input() icon: string = '';
   @Input() showIcon: boolean = false;
-  @Input() items: string[] = [];
+  @Input() items: any[] = [];
+  @Input() displayWith?: (item: any) => string;
+
+  @Input() loading: boolean = false;
+
   @Input() isComparisonDropdown: boolean = false;
   @Input() showDefaultIcon: boolean = false;
   @Input() changeTitle: boolean = false;
@@ -37,16 +43,12 @@ export class DropdownComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
-      console.log(state);
-
+      console.log(this.selectedItem);
+      console.log(this.items);
     });
-  }
 
-  overwriteAll(text: string) {
-    if (text === '_all') {
-      return 'vše';
-    }
-    return text;
+
+
   }
 
   onToggleDropdown(event: Event) {
@@ -72,6 +74,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   onSelectItem(item: any, event: Event) {
     event.stopPropagation();
 
+    this.selectedItem = item;
     this.selectionChange.emit(item);
     if (this.changeTitle) {
       this.title = item;

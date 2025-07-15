@@ -11,6 +11,21 @@
     .dropdown-menu {
         .list {
 
+            .item {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+
+                &.selected {
+                    background-color: $bg-main-light;
+
+                    .icon {
+                        color: $icon-primary-default;
+                    }
+                }
+            }
+
             &.align-right {
                 left: unset;
                 right: 0;

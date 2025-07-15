@@ -58,7 +58,10 @@ export class MarcSearchService {
   private savedQueriesSubject = new BehaviorSubject<MARCQuery[]>([]);
   public savedQueries$: Observable<MARCQuery[]> = this.savedQueriesSubject.asObservable();
   savedQuerySelected = new EventEmitter<any>();
-  private queriesLoaded = false;
+
+  private queriesLoadedSubject = new BehaviorSubject<boolean>(false);
+  public queriesLoaded$ = this.queriesLoadedSubject.asObservable();
+
 
   query: MARCQuery = {
     id: 'new-query',
@@ -67,7 +70,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: '_all',
+    base: 'VŠE',
     library: 'mzk',
     aggregations: [],
     tableFields: [],
@@ -81,7 +84,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: '_all',
+    base: 'VŠE',
     library: 'mzk',
     aggregations: [],
     tableFields: [],
@@ -186,7 +189,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: '_all',
+      base: 'VŠE',
       library: 'MZK',
       aggregations: [],
       tableFields: this.tableFieldFullCodes,
@@ -214,7 +217,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: '_all',
+      base: 'VŠE',
       library: 'mzk',
       aggregations: [],
       tableFields: [],
@@ -338,7 +341,7 @@ export class MarcSearchService {
 
         this.libraries.forEach(library => {
           if (this.librariesWithBases[library].length > 2) {
-            this.librariesWithBases[library].unshift('_all');
+            this.librariesWithBases[library].unshift('VŠE');
           }
         });
 
@@ -353,7 +356,7 @@ export class MarcSearchService {
         } else if (this.bases.length === 1) {
           this.query.base = this.bases[0];
         } else {
-          this.query.base = '_all';
+          this.query.base = 'VŠE';
         }
       }),
       catchError(error => {
@@ -376,7 +379,7 @@ export class MarcSearchService {
     } else if (this.bases.length === 1) {
       this.query.base = this.bases[0];
     } else {
-      this.query.base = '_all';
+      this.query.base = 'VŠE';
     }
   }
 
@@ -453,6 +456,7 @@ export class MarcSearchService {
 
         const queries = MARCQuery.fromJsonArray(response);
         this.savedQueriesSubject.next(queries);
+        this.queriesLoadedSubject.next(true);
       })
     );
   }
@@ -466,11 +470,6 @@ export class MarcSearchService {
     } else {
       alert('Dotaz nebyl nalezen.');
     }
-  }
-
-  clearSavedQueries() {
-    this.queriesLoaded = false;
-    this.savedQueriesSubject.next([]);
   }
 
   calculateRowCount(buckets: any[]): number {

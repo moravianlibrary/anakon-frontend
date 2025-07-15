@@ -3,6 +3,7 @@
 .content {
     display: flex;
     flex-direction: row;
+    background-color: $bg-main-light;
 
     .menu-left {
         width: $left-menu-width;

@@ -7,6 +7,8 @@
     width: 100%;
     padding: $gap-24 0;
     height: 100%;
+    background-color: $bg-main-base;
+    border-radius: 0 $border-radius $border-radius 0;
 
     &__header {
         .logo {

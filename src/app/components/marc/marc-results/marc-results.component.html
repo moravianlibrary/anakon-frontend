@@ -101,12 +101,12 @@
                     <div class="btn white-color csv" (click)="onDownloadTableAsCSV()">
                         <span>Stáhnout tabulku jako CSV</span>
                     </div>
-                    <app-structured-dropdown id="add-table-column-field"
+                    <!-- <app-structured-dropdown id="add-table-column-field"
                         [blackTitle]="'+ ' + ('table.add_column' | translate)" [alignRight]="true"
                         [items]="marcSearchService.allFieldValues" [showDropdownDataInput]="false"
                         (selectionChange)="onChangeTableField($event)" [changeTitle]="false"
                         [styleClass]="'white-color '">
-                    </app-structured-dropdown>
+                    </app-structured-dropdown> -->
                 </div>
 
                 <div class="btn big white-color" (click)="onOpenSaveQueryDialog()">

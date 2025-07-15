@@ -1,31 +1,89 @@
-<div class="content">
-    <div class="main-content">
-        <div class="selection-bar">
-            <div class="left">
-
+<section class="content">
+    <div class="search-window">
+        <div class="search-window__header">
+            <div class="title">
+                <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
+                <h3 class="title-text medium l">Hledání</h3>
             </div>
-
-            <div class="right">
-                <div class="switch-view">
-                    <button class="switch-btn-left" [class.active]="!marcSearchService.showCodes"
+            <div class="selection-container">
+                <div class="switch">
+                    <button class="switch-btn left" [class.active]="!marcSearchService.showCodes"
                         (click)="marcSearchService.onViewChange('name')">
-                        {{ "common.title" | translate }}
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="text"></mat-icon>
+                        <span class="text s-small">Název</span>
                     </button>
-                    <span>|</span>
-
-                    <button class="switch-btn-right" [class.active]="marcSearchService.showCodes"
+                    <button class="switch-btn right" [class.active]="marcSearchService.showCodes"
                         (click)="marcSearchService.onViewChange('code')">
-                        {{ "common.code" | translate }}
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="code-1"></mat-icon>
+                        <span class="text s-small">Kód</span>
                     </button>
                 </div>
-                <app-marc-query-dropdown [id]="'saved-queries1'" [styleClass]="'white-color-border'" id="savedQuery"
-                    [title]="'common.saved' | translate" [alignRight]="true" [showDefaultIcon]="true"
-                    [items]="(marcSearchService.savedQueries$ | async) ?? []"
-                    (selectionChange)="onChooseSavedQuery($event)">
-                </app-marc-query-dropdown>
+                <button class="btn-secondary btn-m">
+                    <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
+                    <span>Nápověda k vyhledávání</span>
+                </button>
+                <div class="saved-queries">
+                    <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
+                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']" [alignRight]="true"
+                        [listStyleClasses]="['dropdown-list-secondary']"
+                        [items]="(marcSearchService.savedQueries$ | async) ?? []"
+                        [loading]="!(marcSearchService.queriesLoaded$ | async)" [displayWith]="displaySavedQuery"
+                        (selectionChange)="onChooseSavedQuery($event)">
+                    </app-dropdown>
+
+                </div>
+            </div>
+        </div>
+        <div class="search-window__query">
+            <div class="properties">
+                <div class="library">
+                    <h5 class="medium m-small">Knihovna</h5>
+                    <div class="dropdowns">
+                        <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
+                            [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                            [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                            [title]="(marcSearchService.query.library || '').toUpperCase()"
+                            [selectedItem]="(marcSearchService.query.library || '').toUpperCase()"
+                            [displayWith]="displayLibrary" [showSelectedItem]="true"
+                            [items]="marcSearchService.libraries" (selectionChange)="onChangeLibrary($event)">
+                        </app-dropdown>
+
+                        <app-dropdown *ngIf="marcSearchService.bases.length > 1" [id]="'marc-bases'"
+                            [title]="marcSearchService.query.base"
+                            [selectedItem]="(marcSearchService.query.base || '').toUpperCase()"
+                            [displayWith]="displayBase" [showSelectedItem]="true" [showDefaultIcon]="true"
+                            [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                            [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                            [items]="marcSearchService.bases" (selectionChange)="onChangeBase($event)">
+                        </app-dropdown>
+                    </div>
+
+                </div>
+
+                <div class="aggregations">
+                    <h5 class="medium m-small">Četnosti</h5>
+                </div>
+            </div>
+            <div class="filters">
 
             </div>
         </div>
+        <div class="search-window__actions">
+            <button class="btn-secondary btn-m" (click)="onCancelSearch()">
+                <span>Smazat vše</span>
+            </button>
+
+            <button class="btn-primary btn-m" (click)="onSearch()">
+                <span>Hledat</span>
+            </button>
+
+        </div>
+    </div>
+</section>
+
+<div class="content">
+    <div class="main-content">
+
         <div class="container">
             <div class="advanced-search">
                 <div class="search">
@@ -67,14 +125,14 @@
                                                             add
                                                         </span>
                                                     </div>
-                                                    <app-structured-dropdown id="{{field.id}}" [showGreyTitle]="false"
+                                                    <!-- <app-structured-dropdown id="{{field.id}}" [showGreyTitle]="false"
                                                         [blackTitle]="marcTranslateService.getFieldName(field.type + '_' + field.fieldCode, marcSearchService.showCodes)"
                                                         [items]="marcSearchService.allFieldValues"
                                                         [titleFieldClickable]="true"
                                                         (selectionChange)="onChangeField($event, field.id)"
                                                         [changeTitle]="true" [styleClass]="'secondary-color'"
                                                         class="row-dropdown">
-                                                    </app-structured-dropdown>
+                                                    </app-structured-dropdown> -->
                                                 </div>
 
                                                 <div class="rule-rows">
@@ -211,27 +269,18 @@
                             close
                         </span>
 
-                        <app-structured-dropdown [class.dropdown]="agg.subfieldUserSelected" [showGreyTitle]="true"
+                        <!-- <app-structured-dropdown [class.dropdown]="agg.subfieldUserSelected" [showGreyTitle]="true"
                             *ngIf="marcSearchService.searchAgg" id="{{agg.id}}"
                             [greyTitle]="marcTranslateService.getFieldName(agg.subfieldUserSelected? agg.fullCode : '', marcSearchService.showCodes)"
                             [blackTitle]="marcTranslateService.getSubfieldName(agg.subfieldUserSelected? agg.fullCode : '+', marcSearchService.showCodes)"
                             [items]="marcSearchService.dataFieldValues" (selectionChange)="onChangeAgg($event, agg.id)"
                             [changeTitle]="true" [styleClass]="'secondary-color'">
-                        </app-structured-dropdown>
+                        </app-structured-dropdown> -->
 
                     </div>
                 </ng-container>
             </div>
 
-            <div class="action-btns">
-                <button class="btn big white-color-border" (click)="onCancelSearch()">
-                    {{ "common.cancel" | translate }}
-                </button>
-
-                <button class="btn big primary-color" (click)="onSearch()">
-                    {{ "common.search" | translate}}
-                </button>
-            </div>
         </div>
     </div>
 

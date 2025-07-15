@@ -6,6 +6,9 @@
     flex-direction: column;
     padding: $gap-16;
     gap: $gap-24;
+    height: 100vh;
+    overflow: auto;
+    width: calc(100vw - $left-menu-width);
 
     .dropdown {
         width: 150px;

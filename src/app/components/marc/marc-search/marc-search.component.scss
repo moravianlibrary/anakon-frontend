@@ -1,4 +1,128 @@
-// @import './../../../../variables';
+@import './../../../../variables';
+
+.content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+
+    .search-window {
+        background-color: $bg-main-base;
+        border-radius: $border-radius;
+        width: 100%;
+        margin: $gap-16;
+
+        &__header {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: $gap-16;
+            border-bottom: 1px solid $border-bright;
+
+            .title {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-8;
+
+                .icon {
+                    width: $gap-24;
+                    height: $gap-24;
+                    color: $icon-secondary;
+                }
+
+                .title-text {
+                    color: $text-secondary;
+                }
+            }
+
+            .selection-container {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-8;
+
+                .switch {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    background-color: $bg-main-light;
+                    padding: $gap-4;
+                    border-radius: $border-radius;
+
+                    .switch-btn {
+                        display: flex;
+                        flex-direction: row;
+                        align-items: center;
+                        gap: $gap-8;
+                        border-radius: 2px;
+
+                        .icon {
+                            width: $gap-16;
+                            height: $gap-16;
+                            color: $icon-tertiary-default;
+                        }
+
+                        .text {
+                            color: $text-tertiary;
+                        }
+
+                        &.active {
+                            background-color: $bg-main-base;
+
+                            .icon {
+                                color: $icon-secondary-default;
+                            }
+
+                            .text {
+                                color: $text-btn-secondary-default;
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+
+        &__query {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            padding: 0 $gap-16;
+
+            .properties {
+                display: flex;
+                flex-direction: column;
+                padding: $gap-16 $gap-24 $gap-16 0;
+                width: calc(100% - $gap-24);
+                gap: $gap-40;
+                border-right: 1px solid $border-bright;
+
+                .library {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-16;
+
+                    .dropdowns {
+                        display: flex;
+                        flex-direction: column;
+                        width: 100%;
+                        gap: $gap-8;
+                    }
+                }
+            }
+        }
+
+        &__actions {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: $gap-8;
+            padding: $gap-16;
+            border-top: 1px solid $border-bright;
+        }
+    }
+}
 
 // .input.invisible {
 //     visibility: hidden;

@@ -230,6 +230,11 @@ button {
     }
 }
 
+.btn-width-fill {
+    justify-content: space-between;
+    width: 100%;
+}
+
 .btn-s {
     padding: $gap-8 $gap-12;
     gap: $gap-8;
@@ -914,14 +919,14 @@ button {
         }
 
         &.active {
-            background-color: $bg-main-light;
+            background-color: $bg-table-base-hover;
 
             mat-icon {
-                color: $icon-secondary-pressed;
+                color: $icon-secondary-hover;
             }
 
             span {
-                color: $text-btn-secondary-pressed;
+                color: $text-btn-secondary-hover;
             }
         }
     }
@@ -968,7 +973,7 @@ button {
     }
 
     &:hover {
-        box-shadow: inset 0 0 0 1px $border-primary-hover;
+        box-shadow: inset 0 0 0 1px $border-primary-default;
 
         mat-icon {
             color: $icon-secondary-hover;
@@ -980,7 +985,7 @@ button {
     }
 
     &:active {
-        box-shadow: inset 0 0 0 1px $border-primary-pressed;
+        box-shadow: inset 0 0 0 1px $border-primary-default;
 
         mat-icon {
             color: $icon-secondary-pressed;
@@ -992,7 +997,7 @@ button {
     }
 
     &.open {
-        box-shadow: inset 0 0 0 1px $border-primary-pressed;
+        box-shadow: inset 0 0 0 1px $border-primary-hover;
 
         mat-icon {
             color: $icon-secondary-pressed;
@@ -1019,7 +1024,7 @@ button {
 
 .dropdown-list-primary {
     background-color: $bg-main-secondary-default;
-    border: 1px solid $border-primary-pressed;
+    border: 1px solid $border-primary-default;
     max-height: 300px;
     height: max-content;
     overflow: auto;

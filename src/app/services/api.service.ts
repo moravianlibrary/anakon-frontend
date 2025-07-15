@@ -23,7 +23,7 @@ export class ApiService {
 
     const mainMust: any = [libraryCondition]; // Přidání podmínky na library
 
-    if (MARCQuery.base !== '_all' && MARCQuery.base !== '') {
+    if (MARCQuery.base !== 'VŠE' && MARCQuery.base !== '') {
       const baseCondition = {
         match: { base: MARCQuery.base }
       };
@@ -527,7 +527,7 @@ export class ApiService {
     const fieldPath = `${field}.keyword`;
 
     const baseConditions: any[] = [{ match: { library } }];
-    if (base !== '_all' && base !== '') {
+    if (base !== 'VŠE' && base !== '') {
       baseConditions.push({ match: { base } });
     }
 

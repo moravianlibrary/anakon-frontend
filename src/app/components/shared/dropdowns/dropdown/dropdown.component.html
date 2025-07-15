@@ -1,7 +1,7 @@
 <div class="dropdown">
     <button [ngClass]="btnStyleClasses" (click)="onToggleDropdown($event)" [class.open]="isOpen">
         <mat-icon *ngIf="showIcon" svgIcon="arrow-down-1"></mat-icon>
-        <span *ngIf="!formatNumbers"> {{ overwriteAll(title) }}</span>
+        <span *ngIf="!formatNumbers"> {{ title }}</span>
         <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
         <mat-icon *ngIf="showDefaultIcon && !isOpen" svgIcon="arrow-down-1"></mat-icon>
         <mat-icon *ngIf="showDefaultIcon && isOpen" svgIcon="arrow-up-1"></mat-icon>
@@ -9,15 +9,25 @@
     </button>
 
     <div class="dropdown-menu" *ngIf="isOpen">
-        <ul [ngClass]="listStyleClasses" class="list" [class.align-right]="alignRight" [class.align-top]="alignTop"
-            [class.text-right]="formatNumbers">
+        <div *ngIf="loading" class="dropdown-loading">
+            <span>Načítám...</span>
+        </div>
+        <ul *ngIf="!loading" [ngClass]="listStyleClasses" class="list" [class.align-right]="alignRight"
+            [class.align-top]="alignTop" [class.text-right]="formatNumbers">
             <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex"
+                [class.selected]="showSelectedItem && (item.toUpperCase() === selectedItem.toUpperCase())"
                 (click)="onSelectItem(item, $event)">
                 <div class="field hover-item">
-                    <span *ngIf="!formatNumbers">{{ item }}</span>
-                    <span class="monospace" *ngIf="formatNumbers">{{ item | formatNumber }}</span>
+                    <span *ngIf="!formatNumbers">{{ displayWith ? displayWith(item) : item }}</span>
+                    <span class="monospace" *ngIf="formatNumbers">{{ displayWith ? displayWith(item) : item |
+                        formatNumber }}</span>
                 </div>
+                <mat-icon
+                    *ngIf="showSelectedItem && !formatNumbers && (item.toUpperCase() === selectedItem.toUpperCase())"
+                    class="icon" svgIcon="check"></mat-icon>
             </li>
         </ul>
     </div>
+
+
 </div>

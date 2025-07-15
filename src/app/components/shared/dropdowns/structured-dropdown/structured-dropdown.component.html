@@ -1,5 +1,5 @@
-<div class="dropdown">
-    <input #inputField class="input" *ngIf="isOpen" type="text" [(ngModel)]="searchText" (input)="filterItems()" />
+<!-- <div class="dropdown">
+    <input #inputField class="input" *ngIf="isOpen" type="text" [(ngModel)]="inputText" (input)="filterItems()" />
 
     <button [ngClass]="styleClass" (click)="onToggleDropdown($event)" *ngIf="!isOpen" class="btn">
         <span *ngIf="greyTitle !== '' && showGreyTitle" class="pretitle">{{ greyTitle }}</span>
@@ -17,19 +17,112 @@
                 [class.active]="i === activeFieldIndex">
                 <div class="field title-field" [class.clickable]="titleFieldClickable"
                     (click)="titleFieldClickable && onSelectItem(item, $event)">
-                    <span [innerHTML]="item.name | highlight: searchText"></span>
-                    <span [innerHTML]="item.code | highlight: searchText" class="code"></span>
+                    <span [innerHTML]="item.name | highlight: inputText"></span>
+                    <span [innerHTML]="item.code | highlight: inputText" class="code"></span>
                 </div>
 
                 <ul class="subfield-list" *ngIf="item.subfields">
                     <li #subfieldItem class="item hover-item" *ngFor="let subfield of item.subfields; let j = index"
                         tabindex="0" [class.active]="i === activeFieldIndex && j === activeSubfieldIndex"
                         (click)="onSelectSubfield(item, subfield, $event)">
-                        <span [innerHTML]="subfield.name | highlight: searchText"></span>
-                        <span [innerHTML]="subfield.code | highlight: searchText" class="code"></span>
+                        <span [innerHTML]="subfield.name | highlight: inputText"></span>
+                        <span [innerHTML]="subfield.code | highlight: inputText" class="code"></span>
                     </li>
                 </ul>
             </li>
+        </ul>
+    </div>
+</div> -->
+
+<!-- <div class="dropdown">
+    <button [ngClass]="btnStyleClasses" (click)="onToggleDropdown($event)" [class.open]="isOpen">
+        <mat-icon *ngIf="showIcon" svgIcon="arrow-down-1"></mat-icon>
+        <span> {{ title }}</span>
+        <mat-icon *ngIf="showDefaultIcon && !isOpen" svgIcon="arrow-down-1"></mat-icon>
+        <mat-icon *ngIf="showDefaultIcon && isOpen" svgIcon="arrow-up-1"></mat-icon>
+
+    </button>
+
+    <div class="dropdown-menu" *ngIf="isOpen">
+        <div *ngIf="loading" class="dropdown-loading">
+            <span>Načítám...</span>
+        </div>
+        <ul *ngIf="!loading" [ngClass]="listStyleClasses" class="list wide field-list" [class.align-right]="alignRight">
+
+            <div *ngIf="filteredItems.length === 0" class="no-results-message">
+                <span><span class="bold">Enter</span> přidá zadaný kód</span>
+            </div>
+
+            <li class="item" #fieldItem *ngFor="let item of filteredItems; let i = index" tabindex="0"
+                [class.active]="i === activeFieldIndex">
+                <div class="field title-field" [class.clickable]="titleFieldClickable"
+                    (click)="titleFieldClickable && onSelectItem(item, $event)">
+                    <span [innerHTML]="item.name | highlight: inputText"></span>
+                    <span [innerHTML]="item.code | highlight: inputText" class="code"></span>
+                </div>
+
+                <ul class="subfield-list" *ngIf="item.subfields">
+                    <li #subfieldItem class="item hover-item" *ngFor="let subfield of item.subfields; let j = index"
+                        tabindex="0" [class.active]="i === activeFieldIndex && j === activeSubfieldIndex"
+                        (click)="onSelectSubfield(item, subfield, $event)">
+                        <span [innerHTML]="subfield.name | highlight: inputText"></span>
+                        <span [innerHTML]="subfield.code | highlight: inputText" class="code"></span>
+                    </li>
+                </ul>
+            </li>
+
+        </ul>
+
+    </div>
+
+
+</div> -->
+
+<div class="dropdown">
+
+    <div class="dropdown-trigger" (click)="onToggleDropdown($event)" [class.open]="isOpen">
+        <mat-icon class="icon" *ngIf="showInputIcon" svgIcon="square"></mat-icon>
+
+        <input #inputField type="text" [(ngModel)]="inputText" [placeholder]="placeholder" (input)="filterItems()"
+            [class.open]="isOpen" class="m-big" />
+
+        <span class="code-span s-big" *ngIf="selectedDisplay === 'both' && selectedCode && !isOpen">
+            {{ selectedCode }}
+        </span>
+
+        <mat-icon class="icon" *ngIf="showDefaultIcon && !isOpen" svgIcon="arrow-down-1"></mat-icon>
+        <mat-icon class="icon" *ngIf="showDefaultIcon && isOpen" svgIcon="arrow-up-1"></mat-icon>
+    </div>
+
+    <div class="dropdown-menu" *ngIf="isOpen">
+        <ul class="list">
+            <ng-container *ngFor="let group of filteredItems; let i = index">
+                <li #groupTitle class="group-title" *ngIf="group.groupTitle || group.groupCode"
+                    [class.clickable]="groupTitlesClickable"
+                    (click)="groupTitlesClickable && onSelectGroup(group, $event)">
+                    <mat-icon *ngIf="showIconsLeft && group.iconLeft" class="icon-left"
+                        [svgIcon]="group.iconLeft"></mat-icon>
+                    <span class="group-text m-small medium">
+                        {{ group.groupTitle }}
+                    </span>
+                    <span *ngIf="showCodesRight && group.groupCode" class="code-right m-small">
+                        {{ group.groupCode }}
+                    </span>
+                </li>
+
+                <li #groupItem class="item" *ngFor="let item of group.groupItems; let j = index"
+                    [class.active]="i === activeGroupIndex && j === activeGroupItemIndex"
+                    (click)="onSelectItem(group, item, $event)">
+                    <mat-icon *ngIf="showIconsLeft && item.iconLeft" class="icon-left"
+                        [svgIcon]="item.iconLeft"></mat-icon>
+                    <span class="item-title s-big">
+                        {{ item.groupItemTitle }}
+                    </span>
+                    <span *ngIf="showCodesRight && item.groupItemCode" class="code-right s-big">
+                        {{ item.groupItemCode }}
+                    </span>
+                </li>
+            </ng-container>
         </ul>
     </div>
 </div>

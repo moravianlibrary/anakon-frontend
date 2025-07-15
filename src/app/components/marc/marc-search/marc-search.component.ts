@@ -16,6 +16,12 @@ export class MarcSearchComponent implements OnInit {
 
   maxAggCount = 3;
 
+  displaySavedQuery = (query: MARCQuery) => query.label;
+  trackSavedQuery = (query: MARCQuery) => query.id;
+
+  displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
+  displayBase = (libraryBase: string) => libraryBase.toUpperCase();
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -336,7 +342,7 @@ export class MarcSearchComponent implements OnInit {
       label: '',
       groups: [],
       operator: undefined,
-      base: '_all',
+      base: 'VŠE',
       library: 'MZK',
       aggregations: [],
       tableFields: this.marcSearchService.tableFieldFullCodes,
@@ -349,7 +355,7 @@ export class MarcSearchComponent implements OnInit {
       label: '',
       groups: [],
       operator: undefined,
-      base: '_all',
+      base: 'VŠE',
       library: 'MZK',
       aggregations: [],
       tableFields: this.marcSearchService.tableFieldFullCodes,
