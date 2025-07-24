@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StructuredDropdownGroup } from '../../models/structured-dropdown-group.model';
 
 @Component({
@@ -6,7 +6,7 @@ import { StructuredDropdownGroup } from '../../models/structured-dropdown-group.
   templateUrl: './style.component.html',
   styleUrl: './style.component.scss'
 })
-export class StyleComponent {
+export class StyleComponent implements OnInit {
 
   btnAccentIsRed = false;
   currentTab = 0;
@@ -14,6 +14,10 @@ export class StyleComponent {
   isCheckboxDisabled = false;
   checkbox2Checked = false;
   isCheckbox2Disabled = true;
+
+  showDropdownButtonValue: "groupTitle" | "groupCode" | "groupBoth" | "itemTitle" | "itemCode" | "itemBoth" = 'groupTitle';
+
+  isDropdownDisabled: boolean = true;
 
   testItems: StructuredDropdownGroup[] = [
     {
@@ -50,6 +54,20 @@ export class StyleComponent {
       ]
     }
   ];
+
+  ngOnInit(): void {
+    // setTimeout(() => {
+    //   this.showDropdownButtonValue = 'groupCode';
+    //   console.log('changed');
+
+    // }, 3000);
+
+    // setTimeout(() => {
+    //   this.isDropdownDisabled = false;
+    //   console.log('changed');
+
+    // }, 3000);
+  }
 
   onDropdownSelect(dropdownId: string, event: any) {
     console.log(`Výběr v dropdownu ${dropdownId}:`, event);

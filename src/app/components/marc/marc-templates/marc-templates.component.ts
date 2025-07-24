@@ -128,29 +128,29 @@ export class MarcTemplatesComponent implements OnInit {
   }
 
   editTemplateNameClicked(template: MARCQuery) {
-    this.selectedTemplate = this.marcSearchService.deepCopyQuery(template);
-    this.editingTemplateName = this.selectedTemplate.label;
+    // this.selectedTemplate = this.marcSearchService.deepCopyQuery(template);
+    // this.editingTemplateName = this.selectedTemplate.label;
     this.showChangeNameInput = true;
   }
 
   changeTemplateNameClicked() {
     if (this.selectedTemplate) {
-      const requestTemplate = this.marcSearchService.deepCopyQuery(this.selectedTemplate);
-      this.selectedTemplate = undefined;
-      const queryCopy = {
-        name: requestTemplate.label,
-        query: {
-          ...requestTemplate
-        }
-      };
-      this.api.updateUserQuery(this.editingTemplateName, JSON.stringify(queryCopy), requestTemplate.id).subscribe({
-        next: (response) => {
-          this.updateTemplateLabel(requestTemplate.id, this.editingTemplateName);
-        },
-        error: (error) => {
-          this.handleUpdateError(error);
-        }
-      })
+      // const requestTemplate = this.marcSearchService.deepCopyQuery(this.selectedTemplate);
+      // this.selectedTemplate = undefined;
+      // const queryCopy = {
+      //   name: requestTemplate.label,
+      //   query: {
+      //     ...requestTemplate
+      //   }
+      // };
+      // this.api.updateUserQuery(this.editingTemplateName, JSON.stringify(queryCopy), requestTemplate.id).subscribe({
+      //   next: (response) => {
+      //     this.updateTemplateLabel(requestTemplate.id, this.editingTemplateName);
+      //   },
+      //   error: (error) => {
+      //     this.handleUpdateError(error);
+      //   }
+      // })
     }
   }
 
@@ -168,7 +168,7 @@ export class MarcTemplatesComponent implements OnInit {
 
   onDeleteTemplateClicked(template: MARCQuery) {
     this.closeAnyDialog();
-    this.selectedTemplate = this.marcSearchService.deepCopyQuery(template);
+    // this.selectedTemplate = this.marcSearchService.deepCopyQuery(template);
     this.showArchiveConfirmationDialog = true;
 
   }
@@ -177,29 +177,29 @@ export class MarcTemplatesComponent implements OnInit {
     this.showArchiveConfirmationDialog = false;
     this.showLoadingDialog = true;
     if (this.selectedTemplate) {
-      const requestTemplate = this.marcSearchService.deepCopyQuery(this.selectedTemplate);
+      // const requestTemplate = this.marcSearchService.deepCopyQuery(this.selectedTemplate);
       this.selectedTemplate = undefined;
 
-      this.api.deleteUserQuery(requestTemplate.id).pipe(
-        tap(() => {
-          this.showLoadingDialog = false;
+      // this.api.deleteUserQuery(requestTemplate.id).pipe(
+      //   tap(() => {
+      //     this.showLoadingDialog = false;
 
-          this.templates = this.templates.filter(template => template.id !== requestTemplate.id);
-          this.sortedTemplates = this.sortedTemplates.filter(template => template.id !== requestTemplate.id);
-        }),
-        catchError((error) => {
-          this.showLoadingDialog = false;
-          this.handleDeleteError(error);
-          return of(null);
-        })
-      ).subscribe();
+      //     this.templates = this.templates.filter(template => template.id !== requestTemplate.id);
+      //     this.sortedTemplates = this.sortedTemplates.filter(template => template.id !== requestTemplate.id);
+      //   }),
+      //   catchError((error) => {
+      //     this.showLoadingDialog = false;
+      //     this.handleDeleteError(error);
+      //     return of(null);
+      //   })
+      // ).subscribe();
     }
   }
 
   onOpenTemplateClicked(template: MARCQuery) {
     this.router.navigate(['/', 'marc']).then(() => {
       this.marcSearchService.getSavedQueries().subscribe(() => {
-        this.marcSearchService.selectSavedQuery(template.id);
+        // this.marcSearchService.selectSavedQuery(template.id);
       });
     });
   }

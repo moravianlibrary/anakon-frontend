@@ -27,7 +27,7 @@ export class PaginatorComponent implements OnInit {
 
   pagesList() {
     let pages = [];
-    for (let i = (this.page - 5); i <= (this.page + 5); i++) {
+    for (let i = (this.page - 1); i <= (this.page + 1); i++) {
       if (i > 0 && i <= this.getNumberOfPages()) {
         pages.push(i);
       }
@@ -52,12 +52,13 @@ export class PaginatorComponent implements OnInit {
   }
 
   hasPreviousPage() {
-    return (this.page - 1 < 1);
+    return this.page > 1;
   }
 
   hasNextPage() {
-    return (this.page + 1 > this.getNumberOfPages());
+    return this.page < this.getNumberOfPages();
   }
+
 
   onChangePage(pageNumber: number) {
     this.page = pageNumber;

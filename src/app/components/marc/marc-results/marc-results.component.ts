@@ -45,6 +45,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   queryName: string = '';
   isQuerySaved = false;
 
+  displayAggData = (aggResult: AggregationTableData) => aggResult.keyValuePairs.toString();
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -123,7 +125,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
   getFieldValues(result: any, fieldFullCode: string): string[] {
-    const fieldType = this.marcTranslateService.parseFieldType(fieldFullCode);
+    const fieldType = determineFieldType(extractFieldCode(fieldFullCode));
     const { fieldCode, subfieldCode } = this.marcTranslateService.parseFullCode(fieldFullCode);
     const fieldData = result._source?.[fieldType + '_' + fieldCode];
 
@@ -196,16 +198,16 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const count = Number(value.replace(/\s+/g, ''));
     this.marcSearchService.itemsPerPage = count;
     if (this.marcSearchService.showBackToAggResults) {
-      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
+      // this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
     }
     else {
-      this.marcSearchService.search(false).subscribe(() => { });
+      // this.marcSearchService.search(false).subscribe(() => { });
     }
   }
 
 
   onSort(sortField: string) {
-    const fieldType = this.marcTranslateService.parseFieldType(sortField);
+    const fieldType = determineFieldType(extractFieldCode(sortField));
     if (fieldType === 'cf' && (this.marcTranslateService.parseFullCode(sortField).subfieldCode)) {
       return;
     }
@@ -219,7 +221,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.sortFieldFullCode = sortField;
       this.marcSearchService.sortOrder = 'asc';
     }
-    this.marcSearchService.search(false).subscribe(() => { });
+    // this.marcSearchService.search(false).subscribe(() => { });
   }
 
   onSortAgg(aggField: string) {
@@ -256,10 +258,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }
   }
 
+  onChangeAggResult(aggResult: AggregationTableData) {
+    const newIndex = this.marcSearchService.aggResults.findIndex(result => result.keyValuePairs === aggResult.keyValuePairs);
+    this.onClickAggRow(aggResult, newIndex);
+  }
+
   onClickAggRow(row: AggregationTableData, index: number) {
     this.marcSearchService.page = 1;
-    this.marcSearchService.searchInAgg(row, index).subscribe(() => {
-    });
+    // this.marcSearchService.searchInAgg(row, index).subscribe(() => {
+    // });
   }
 
   onBackToAgg() {
@@ -273,12 +280,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.sortAggField = sortField;
       this.marcSearchService.sortAggOrder = 'asc';
     }
-    this.marcSearchService.search(false).subscribe(() => { });
+    // this.marcSearchService.search(false).subscribe(() => { });
   }
 
 
   onPageChanged(index: number) {
-    this.marcSearchService.onPageChanged(index).subscribe(() => { });
+    // this.marcSearchService.onPageChanged(index).subscribe(() => { });
   }
 
 
@@ -584,46 +591,46 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
-    let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
+    // let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
 
-    deepCopyQuery.aggregations = deepCopyQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
-    const queryCopy = {
-      name: this.queryName,
-      query: {
-        ...deepCopyQuery
-      }
-    };
+    // deepCopyQuery.aggregations = deepCopyQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
+    // const queryCopy = {
+    //   name: this.queryName,
+    //   query: {
+    //     ...deepCopyQuery
+    //   }
+    // };
 
-    this.api.saveQuery(queryName, JSON.stringify(queryCopy)).subscribe({
-      next: (response: any) => {
-        if (response && response.id) {
-          this.isQuerySaved = true;
-          this.marcSearchService.getSavedQueries().subscribe();
-          setTimeout(() => {
-            this.isQuerySaved = false;
-            this.showSaveQueryDialog = false;
-          }, 2000);
-        } else {
-          console.error("Nesprávná odpověď od serveru", response);
-          alert("Nastala chyba při ukládání dotazu.");
-        }
-      },
-      error: (err) => {
-        if (err.status === 400) {
-          console.error("Nesprávná vstupní data:", err);
-          alert("Nastala chyba: Nesprávná vstupní data.");
-        } else if (err.status === 403) {
-          console.error("Neplatné nebo chybějící pověření:", err);
-          alert("Nemáš oprávnění k této operaci.");
-        } else if (err.status === 500) {
-          console.error("Interní chyba serveru:", err);
-          alert("Došlo k chybě na serveru. Zkus to prosím znovu později.");
-        } else {
-          console.error("Neočekávaná chyba:", err);
-          alert("Nastala neočekávaná chyba.");
-        }
-      }
-    });
+    // this.api.saveQuery(queryName, JSON.stringify(queryCopy)).subscribe({
+    //   next: (response: any) => {
+    //     if (response && response.id) {
+    //       this.isQuerySaved = true;
+    //       this.marcSearchService.getSavedQueries().subscribe();
+    //       setTimeout(() => {
+    //         this.isQuerySaved = false;
+    //         this.showSaveQueryDialog = false;
+    //       }, 2000);
+    //     } else {
+    //       console.error("Nesprávná odpověď od serveru", response);
+    //       alert("Nastala chyba při ukládání dotazu.");
+    //     }
+    //   },
+    //   error: (err) => {
+    //     if (err.status === 400) {
+    //       console.error("Nesprávná vstupní data:", err);
+    //       alert("Nastala chyba: Nesprávná vstupní data.");
+    //     } else if (err.status === 403) {
+    //       console.error("Neplatné nebo chybějící pověření:", err);
+    //       alert("Nemáš oprávnění k této operaci.");
+    //     } else if (err.status === 500) {
+    //       console.error("Interní chyba serveru:", err);
+    //       alert("Došlo k chybě na serveru. Zkus to prosím znovu později.");
+    //     } else {
+    //       console.error("Neočekávaná chyba:", err);
+    //       alert("Nastala neočekávaná chyba.");
+    //     }
+    //   }
+    // });
   }
 
 

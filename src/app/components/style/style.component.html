@@ -19,51 +19,80 @@
 
         <span>Test 1 - jednoduchý dropdown, jen názvy, bez kódů</span>
         <app-structured-dropdown [id]="'test-1'" [placeholder]="'Vyber položku...'" [items]="testItems"
-            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="false" [selectedDisplay]="'title'"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="false" [displayCode]="true"
             [btnStyleClasses]="['btn', 'btn-primary']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
             (selectionChange)="onDropdownSelect('test-1', $event)">
         </app-structured-dropdown>
 
         <span>Test 2 - s ikonami vlevo</span>
         <app-structured-dropdown [id]="'test-2'" [placeholder]="'Vyber položku...'" [items]="testItems"
-            [groupTitlesClickable]="true" [showIconsLeft]="true" [showCodesRight]="false" [selectedDisplay]="'title'"
+            [groupTitlesClickable]="true" [showIconsLeft]="true" [showCodesRight]="false" [displayCode]="true"
             [btnStyleClasses]="['btn', 'btn-secondary']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
             (selectionChange)="onDropdownSelect('test-2', $event)">
         </app-structured-dropdown>
 
         <span>Test 3 - s kódy, zobrazí TITLE</span>
         <app-structured-dropdown [id]="'test-3'" [placeholder]="'Vyber položku...'" [items]="testItems"
-            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [selectedDisplay]="'title'"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
             [btnStyleClasses]="['btn', 'btn-success']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
             (selectionChange)="onDropdownSelect('test-3', $event)">
         </app-structured-dropdown>
 
         <span>Test 3a - s kódy, zobrazí CODE</span>
         <app-structured-dropdown [id]="'test-3a'" [placeholder]="'Vyber položku...'" [items]="testItems"
-            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [selectedDisplay]="'code'"
-            [btnStyleClasses]="['btn', 'btn-success']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
             (selectionChange)="onDropdownSelect('test-3', $event)">
         </app-structured-dropdown>
 
         <span>Test 3b - s kódy, zobrazí se BOTH</span>
         <app-structured-dropdown [id]="'test-3b'" [placeholder]="'Vyber položku...'" [items]="testItems"
-            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [selectedDisplay]="'both'"
-            [btnStyleClasses]="['btn', 'btn-success']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
             (selectionChange)="onDropdownSelect('test-3', $event)">
         </app-structured-dropdown>
 
         <span>Test 4 - skupina bez názvu (jen groupItems)</span>
         <app-structured-dropdown [id]="'test-4'" [placeholder]="'Vyber položku...'" [items]="testItemsWithoutGroupTitle"
-            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [selectedDisplay]="'title'"
-            [btnStyleClasses]="['btn', 'btn-warning']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-4', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 4a - skupina bez názvu (jen groupItems), zobrazí se code</span>
+        <app-structured-dropdown [id]="'test-4a'" [placeholder]="'Vyber položku...'"
+            [items]="testItemsWithoutGroupTitle" [groupTitlesClickable]="false" [showIconsLeft]="false"
+            [showCodesRight]="true" [displayCode]="true" [btnStyleClasses]="['btn']"
+            [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
             (selectionChange)="onDropdownSelect('test-4', $event)">
         </app-structured-dropdown>
 
         <span>Test 5 - ikony vlevo, kódy vpravo, groupTitles nejsou klikatelné</span>
         <app-structured-dropdown [id]="'test-5'" [placeholder]="'Vyber položku...'" [items]="testItems"
-            [groupTitlesClickable]="false" [showIconsLeft]="true" [showCodesRight]="true" [selectedDisplay]="'both'"
-            [btnStyleClasses]="['btn', 'btn-danger']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            [groupTitlesClickable]="false" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
             (selectionChange)="onDropdownSelect('test-5', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 6 - kódy vpravo, groupTitles nejsou klikatelné, zobrazí se BOTHTitle</span>
+        <app-structured-dropdown [id]="'test-6'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-5', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 7 - ikony vlevo, kódy vpravo, groupTitles nejsou klikatelné, zobrazí se BOTHCode</span>
+        <app-structured-dropdown [id]="'test-7'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-5', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 8 - disabled</span>
+        <app-structured-dropdown [id]="'test-8'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            [disabled]="isDropdownDisabled" (selectionChange)="onDropdownSelect('test-5', $event)">
         </app-structured-dropdown>
 
     </div>

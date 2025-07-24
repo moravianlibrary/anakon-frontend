@@ -55,17 +55,17 @@ export class MarcResultComponent implements OnChanges {
       if (this.index > this.marcSearchService.searchFrom()) {
         this.changePageClicked.emit(this.index - 1);
       } else {
-        this.marcSearchService.onPageChanged(this.marcSearchService.page - 1).subscribe(() => {
-          this.changePageClicked.emit(this.index - 1);
-        })
+        // this.marcSearchService.onPageChanged(this.marcSearchService.page - 1).subscribe(() => {
+        //   this.changePageClicked.emit(this.index - 1);
+        // })
       }
     } else if (direction === 'next' && this.index < this.resultsCount - 1) {
       if (this.index < this.marcSearchService.searchFrom() + this.marcSearchService.itemsPerPage - 1) {
         this.changePageClicked.emit(this.index + 1);
       } else {
-        this.marcSearchService.onPageChanged(this.marcSearchService.page + 1).subscribe(() => {
-          this.changePageClicked.emit(this.index + 1);
-        })
+        // this.marcSearchService.onPageChanged(this.marcSearchService.page + 1).subscribe(() => {
+        //   this.changePageClicked.emit(this.index + 1);
+        // })
       }
 
     }

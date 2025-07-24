@@ -1,0 +1,15 @@
+<div class="input-dropdown">
+    <div class="input-wrapper" [ngClass]="btnStyleClasses" (click)="onToggleDropdown($event)">
+        <input #inputField type="text" [(ngModel)]="title" [placeholder]="placeholder" />
+        <mat-icon *ngIf="isOpen" svgIcon="arrow-up-1"></mat-icon>
+        <mat-icon *ngIf="!isOpen" svgIcon="arrow-down-1"></mat-icon>
+    </div>
+
+    <ul class="dropdown-list" [ngClass]="listStyleClasses" *ngIf="isOpen">
+        <li class="item" *ngFor="let item of items; let i = index" (click)="onSelectItem(item, $event)"
+            [class.active]="i === activeIndex" [class.selected]="item === selectedItem">
+            {{ item }}
+            <mat-icon *ngIf="item === selectedItem" svgIcon="check"></mat-icon>
+        </li>
+    </ul>
+</div>

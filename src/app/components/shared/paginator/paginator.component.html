@@ -1,27 +1,30 @@
 <div class="paginator-container" *ngIf="getNumberOfPages() > 1">
-    <button (click)="onPreviousPage()" [disabled]="hasPreviousPage()">
-        <span class="material-symbols-outlined">chevron_left</span>
+
+    <button type="button" (click)="onPreviousPage()" [disabled]="!hasPreviousPage()"
+        class="btn-secondary btn-s-icon-only">
+        <mat-icon svgIcon="arrow-left-1"></mat-icon>
     </button>
 
     <ul class="pages-list">
-        <li *ngIf="this.firstPageListed > 1" class="page-number" (click)="onChangePage(1)">
-            {{ "1" }}
+        <li *ngIf="firstPageListed > 1">
+            <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(1)">1</button>
         </li>
-        <span *ngIf="this.firstPageListed > 2">...</span>
+        <li *ngIf="firstPageListed > 2" class="ellipsis">…</li>
 
-        <li class="page-number" *ngFor="let i of pagesList()" [ngClass]="{'active': i === page}"
-            (click)="onChangePage(i)">
-            {{ i | formatNumber }}
+        <li *ngFor="let i of pagesList()">
+            <button class="btn-tertiary btn-s" [class.active]="i === page" type="button" (click)="onChangePage(i)">{{ i
+                | formatNumber }}</button>
         </li>
 
-        <span *ngIf="this.lastPageListed < this.getNumberOfPages() - 1">...</span>
-        <li *ngIf="this.lastPageListed < this.getNumberOfPages()" class="page-number"
-            (click)="onChangePage(this.getNumberOfPages())">
-            {{ this.getNumberOfPages() | formatNumber }}
+        <li *ngIf="lastPageListed < getNumberOfPages() - 1" class="ellipsis xs medium">…</li>
+        <li *ngIf="lastPageListed < getNumberOfPages()">
+            <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(getNumberOfPages())">{{
+                getNumberOfPages() | formatNumber }}</button>
         </li>
     </ul>
-    <button type="button" (click)="onNextPage()" [disabled]="hasNextPage()">
-        <span class="material-symbols-outlined">chevron_right</span>
+
+    <button type="button" (click)="onNextPage()" [disabled]="!hasNextPage()" class="btn-secondary btn-s-icon-only">
+        <mat-icon svgIcon="arrow-right-1"></mat-icon>
     </button>
 
 </div>

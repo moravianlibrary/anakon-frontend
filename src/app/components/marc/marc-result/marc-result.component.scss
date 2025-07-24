@@ -1,191 +1,191 @@
-@import './../../../../variables';
+// @import './../../../../variables';
 
-.marc-modal {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 800px;
-    height: 100vh;
-    background-color: white;
-    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
-    transform: translateX(100%);
-    transition: transform 0.3s ease-in-out;
-    z-index: 1000;
+// .marc-modal {
+//     position: fixed;
+//     top: 0;
+//     right: 0;
+//     width: 800px;
+//     height: 100vh;
+//     background-color: white;
+//     box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
+//     transform: translateX(100%);
+//     transition: transform 0.3s ease-in-out;
+//     z-index: 1000;
 
-    &.visible {
-        transform: translateX(0);
-    }
+//     &.visible {
+//         transform: translateX(0);
+//     }
 
-    .marc-modal-content {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
+//     .marc-modal-content {
+//         display: flex;
+//         flex-direction: column;
+//         height: 100%;
 
-        .view-navigation {
-            background-color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: $gap 0 $gap-2 0;
-            gap: $gap-1;
+//         .view-navigation {
+//             background-color: white;
+//             display: flex;
+//             align-items: center;
+//             justify-content: center;
+//             padding: $gap 0 $gap-2 0;
+//             gap: $gap-1;
 
-            button {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: $text-color-400;
+//             button {
+//                 display: flex;
+//                 align-items: center;
+//                 justify-content: center;
+//                 color: $text-color-400;
 
-                .material-symbols-outlined {
-                    height: $font-size-500;
-                    width: $font-size-500;
-                    font-size: $font-size-500;
-                }
+//                 .material-symbols-outlined {
+//                     height: $font-size-500;
+//                     width: $font-size-500;
+//                     font-size: $font-size-500;
+//                 }
 
-                &.active {
-                    color: $text-color-800;
-                    cursor: pointer;
+//                 &.active {
+//                     color: $text-color-800;
+//                     cursor: pointer;
 
-                    :hover {
-                        color: $text-color-1000;
-                    }
-                }
-            }
-        }
-    }
+//                     :hover {
+//                         color: $text-color-1000;
+//                     }
+//                 }
+//             }
+//         }
+//     }
 
-    .marc-modal-top {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        background-color: white;
-        padding: $gap-1;
-        margin-bottom: $gap-1;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        justify-content: center;
+//     .marc-modal-top {
+//         position: sticky;
+//         top: 0;
+//         z-index: 2;
+//         background-color: white;
+//         padding: $gap-1;
+//         margin-bottom: $gap-1;
+//         display: flex;
+//         flex-direction: row;
+//         align-items: center;
+//         justify-content: center;
 
-        .close-btn {
-            position: absolute;
-            top: $gap-2;
-            left: $gap-2;
-            cursor: pointer;
+//         .close-btn {
+//             position: absolute;
+//             top: $gap-2;
+//             left: $gap-2;
+//             cursor: pointer;
 
-            .material-symbols-outlined {
-                height: $font-size-800;
-                width: $font-size-800;
-                font-size: $font-size-800;
-            }
-        }
+//             .material-symbols-outlined {
+//                 height: $font-size-800;
+//                 width: $font-size-800;
+//                 font-size: $font-size-800;
+//             }
+//         }
 
-        .id-title {
-            font-size: $font-size-200;
-            font-weight: 400;
-            display: flex;
-            justify-content: center;
-            gap: $gap-1;
+//         .id-title {
+//             font-size: $font-size-200;
+//             font-weight: 400;
+//             display: flex;
+//             justify-content: center;
+//             gap: $gap-1;
 
-            .copy {
-                color: $text-color-200;
-                cursor: pointer;
+//             .copy {
+//                 color: $text-color-200;
+//                 cursor: pointer;
 
-                &:hover {
-                    color: $text-color-400;
+//                 &:hover {
+//                     color: $text-color-400;
 
-                }
-            }
-        }
-    }
+//                 }
+//             }
+//         }
+//     }
 
-    .view-switcher {
-        position: sticky;
-        top: 48px;
-        z-index: 1;
-        background-color: white;
-        margin-bottom: $gap-2;
-        display: flex;
-        gap: $gap-2;
-        border-bottom: 1px solid $primary-color-200;
-        margin: $gap-2;
-        padding: 0 $gap-1;
+//     .view-switcher {
+//         position: sticky;
+//         top: 48px;
+//         z-index: 1;
+//         background-color: white;
+//         margin-bottom: $gap-2;
+//         display: flex;
+//         gap: $gap-2;
+//         border-bottom: 1px solid $primary-color-200;
+//         margin: $gap-2;
+//         padding: 0 $gap-1;
 
-        .switch-btn {
-            padding-bottom: $gap;
-            cursor: pointer;
+//         .switch-btn {
+//             padding-bottom: $gap;
+//             cursor: pointer;
 
-            &.active {
-                border-bottom: 2px solid $primary-color-400;
-            }
-        }
-    }
+//             &.active {
+//                 border-bottom: 2px solid $primary-color-400;
+//             }
+//         }
+//     }
 
-    .view-content {
-        flex-grow: 1;
-        overflow-y: auto;
-        padding: $gap-2;
+//     .view-content {
+//         flex-grow: 1;
+//         overflow-y: auto;
+//         padding: $gap-2;
 
-        pre {
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
+//         pre {
+//             white-space: pre-wrap;
+//             word-wrap: break-word;
+//         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
+//         table {
+//             width: 100%;
+//             border-collapse: collapse;
 
-            td {
-                padding: $gap-1 $gap-2;
-                word-break: break-all;
-            }
+//             td {
+//                 padding: $gap-1 $gap-2;
+//                 word-break: break-all;
+//             }
 
-            tr:nth-child(odd) {
-                background-color: $background-color-50;
-            }
+//             tr:nth-child(odd) {
+//                 background-color: $background-color-50;
+//             }
 
-            .marc-tag {
-                width: 15%;
-            }
+//             .marc-tag {
+//                 width: 15%;
+//             }
 
-            .marc-ind {
-                width: 5%;
-            }
+//             .marc-ind {
+//                 width: 5%;
+//             }
 
-            .subfield {
-                padding-right: $gap;
-            }
+//             .subfield {
+//                 padding-right: $gap;
+//             }
 
-            th {
-                text-align: left;
-                font-weight: bold;
-            }
-        }
+//             th {
+//                 text-align: left;
+//                 font-weight: bold;
+//             }
+//         }
 
-        .html-view {
-            .title {
-                font-size: $font-size-400;
-                margin: $gap-2 0 0 0;
-            }
+//         .html-view {
+//             .title {
+//                 font-size: $font-size-400;
+//                 margin: $gap-2 0 0 0;
+//             }
 
-            .subtitle {
-                font-size: $font-size-200;
-                margin: 0 0 $gap-3 0;
-            }
+//             .subtitle {
+//                 font-size: $font-size-200;
+//                 margin: 0 0 $gap-3 0;
+//             }
 
-            .author {
-                font-size: $font-size-200;
-                margin: $gap-3 0;
-            }
+//             .author {
+//                 font-size: $font-size-200;
+//                 margin: $gap-3 0;
+//             }
 
-            p {
-                font-size: $font-size-200;
-                margin: 0 0 $gap-1 0;
+//             p {
+//                 font-size: $font-size-200;
+//                 margin: 0 0 $gap-1 0;
 
-                strong {
-                    margin-right: $gap-1;
-                }
-            }
-        }
-    }
+//                 strong {
+//                     margin-right: $gap-1;
+//                 }
+//             }
+//         }
+//     }
 
 
-}
+// }

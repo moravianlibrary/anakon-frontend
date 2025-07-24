@@ -1,12 +1,13 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { MARCSearchField, MARCSearchSubfield, FilteredResult } from '../models/marc-search.model';
-import { MarcRule, MARCQuery, MARCField, MARCGroup } from '../models/marc-query.model';
+import { MarcRule, MARCQuery, MARCField, MARCGroup, MarcAggregation } from '../models/marc-query.model';
 import { ApiService } from './api.service';
 import { BehaviorSubject, Observable, catchError, map, of, tap, throwError } from 'rxjs';
 import { MARCTranslateService } from './marc-translate.service';
 import { AggregationTableData } from '../models/marc-aggregation-result.model';
 import { LocalStorage } from '../utils/local-storage.service';
 import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
+import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,7 @@ export class MarcSearchService {
   showBackToAggResults = false;
   private showResultsSubject = new BehaviorSubject<boolean>(false);
   showResults$ = this.showResultsSubject.asObservable();
-  visibleView: 'search' | 'results' = 'search';
+  visibleView: 'search' | 'results' = 'results';
 
   showCodes: boolean = false;
 
@@ -72,7 +73,9 @@ export class MarcSearchService {
     operator: undefined,
     base: 'VŠE',
     library: 'mzk',
-    aggregations: [],
+    aggregation1: new MarcAggregation('agg-1', '', '', false),
+    aggregation2: new MarcAggregation('agg-2', '', '', false),
+    aggregation3: new MarcAggregation('agg-3', '', '', false),
     tableFields: [],
     modifiedAfterSearch: false
   };
@@ -86,7 +89,9 @@ export class MarcSearchService {
     operator: undefined,
     base: 'VŠE',
     library: 'mzk',
-    aggregations: [],
+    aggregation1: new MarcAggregation('agg-1', '', '', false),
+    aggregation2: new MarcAggregation('agg-2', '', '', false),
+    aggregation3: new MarcAggregation('agg-3', '', '', false),
     tableFields: [],
     modifiedAfterSearch: false
   };
@@ -97,9 +102,9 @@ export class MarcSearchService {
 
   private currentIndex = 0;
 
-  dataFieldValues: MARCSearchField[] = [];
-  controlFieldValues: MARCSearchField[] = [];
-  allFieldValues: MARCSearchField[] = [];
+  structuredDataFields: StructuredDropdownGroup[] = [];
+  structuredAllFields: StructuredDropdownGroup[] = [];
+
 
   indicatorValues: string[] = [
     "0",
@@ -122,13 +127,16 @@ export class MarcSearchService {
     'Právě'
   ];
 
-  private fieldCodes = [
+  private dataCodes = [
     { field: '100', subfields: ['a', 'd', '4', '7'] },
     { field: '700', subfields: ['a', 'd', '4', '7'] },
     { field: '245', subfields: ['a', 'b', 'n', 'p'] },
     { field: '910', subfields: ['a', 'b'] },
     { field: '856', subfields: ['u', 'y', 'z'] },
-    { field: '260', subfields: ['a', 'b', 'c'] },
+    { field: '260', subfields: ['a', 'b', 'c'] }
+  ];
+
+  private controlCodes = [
     { field: '001', subfields: [] },
     { field: '008', subfields: ['0-5', '6', '7-10', '11-14', '15-17', '18-34', '35-37', '38', '39'] }
   ];
@@ -175,11 +183,104 @@ export class MarcSearchService {
     private api: ApiService,
     private marcTranslateService: MARCTranslateService
   ) {
-    this.generateFieldValues();
+    this.generateStructuredDropdownValues();
     this.query.tableFields = this.tableFieldFullCodes;
     this.searchedQuery.tableFields = this.tableFieldFullCodes;
     this.getSavedQueries();
   }
+
+  search(searchVisibleQuery = true): Observable<any> {
+    this.showResults = false;
+    this.showAggResults = false;
+    this.showBackToAggResults = false;
+    this.aggResults = [];
+    this.isLoading = true;
+
+    if (searchVisibleQuery) {
+      this.query.modifiedAfterSearch = false;
+    }
+
+    let requestQuery = searchVisibleQuery
+      ? this.deepCopyQuery(this.query)
+      : this.deepCopyQuery(this.searchedQuery);
+
+    // Nový způsob kontroly platných agregací
+    const validAggregations = [requestQuery.aggregation1, requestQuery.aggregation2, requestQuery.aggregation3]
+      .filter(agg => agg.fieldCode?.trim() && agg.subfieldCode?.trim() && agg.userSelected);
+
+    if (validAggregations.length === 0) {
+      this.searchedAgg = false;
+    }
+
+    requestQuery.groups.forEach(group => {
+      group.fields.forEach(field => {
+        field.rules.forEach(rule => {
+          const fullCode = field.fieldCode + rule.subfieldCode;
+          if (
+            !(determineFieldType(field.fieldCode) === 'df' && (!rule.subfieldCode)) &&
+            !requestQuery.tableFields.includes(fullCode) &&
+            field.fieldUserSelected
+          ) {
+            requestQuery.tableFields.push(fullCode);
+          }
+        });
+      });
+    });
+
+    this.searchedQuery.tableFields.forEach(tableField => {
+      if (!requestQuery.tableFields.includes(tableField)) {
+        requestQuery.tableFields.push(tableField);
+      }
+    });
+
+    requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
+
+    if (searchVisibleQuery) {
+      this.searchedQuery = this.deepCopyQuery(requestQuery);
+      this.searchedAggKeys = validAggregations.map(agg => agg.fieldCode + '.' + agg.subfieldCode);
+      this.searchedAgg = this.searchAgg;
+    }
+
+    if (validAggregations.length === 0) {
+      this.searchedAgg = false;
+    }
+
+    if (this.searchedAgg) {
+      const searchedAggKeys = this.searchedAggKeys;
+
+      return this.api.search(requestQuery, '_count', this.sortAggOrder, true, this.itemsPerPage, this.searchFrom()).pipe(
+        tap(response => {
+          this.isLoading = false;
+
+          if (response.aggregations) {
+            const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
+            this.aggResults = processedRows;
+            this.sortAggField = 'count';
+            this.sortAggOrder = 'desc';
+            this.sortAggTable();
+            this.showAggResults = true;
+            this.showResultsSubject.next(true);
+          } else {
+            this.setResults(response.hits.hits);
+            this.resultsCount = response.hits.total.value;
+            this.showResults = true;
+          }
+        }),
+        catchError(error => this.handleError(error))
+      );
+    } else {
+      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
+        tap(response => {
+          this.isLoading = false;
+          this.setResults(response.hits.hits);
+          this.resultsCount = response.hits.total.value;
+          this.showResults = true;
+        }),
+        catchError(error => this.handleError(error))
+      );
+    }
+  }
+
 
   resetData(): void {
     this.query = {
@@ -190,9 +291,11 @@ export class MarcSearchService {
       groups: [],
       operator: undefined,
       base: 'VŠE',
-      library: 'MZK',
-      aggregations: [],
-      tableFields: this.tableFieldFullCodes,
+      library: 'mzk',
+      aggregation1: new MarcAggregation('agg-1', '', '', false),
+      aggregation2: new MarcAggregation('agg-2', '', '', false),
+      aggregation3: new MarcAggregation('agg-3', '', '', false),
+      tableFields: [],
       modifiedAfterSearch: false
     };
     this.setResults([]);
@@ -219,7 +322,9 @@ export class MarcSearchService {
       operator: undefined,
       base: 'VŠE',
       library: 'mzk',
-      aggregations: [],
+      aggregation1: new MarcAggregation('agg-1', '', '', false),
+      aggregation2: new MarcAggregation('agg-2', '', '', false),
+      aggregation3: new MarcAggregation('agg-3', '', '', false),
       tableFields: [],
       modifiedAfterSearch: false
     };
@@ -248,41 +353,21 @@ export class MarcSearchService {
           field.rules.map((rule: MarcRule) => Number(rule.id.split('-').pop()) || 0)
         )
       ),
-      ...query.aggregations.map((field: MarcRule) => Number(field.id.split('-').pop()) || 0),
       0
     );
 
-
-    this.query.aggregations.forEach((aggregation: MarcRule) => {
-      aggregation.subfieldUserSelected = true;
+    [query.aggregation1, query.aggregation2, query.aggregation3].forEach((aggregation: MarcAggregation) => {
+      if (aggregation?.fieldCode) {
+        aggregation.userSelected = true;
+        this.searchAgg = true;
+      }
     });
-
-    if (query.aggregations.length !== 0) {
-      this.searchAgg = true;
-    } else {
-      this.searchAgg = false;
-      this.query.aggregations = [];
-    }
 
     this.idGroupCounter = maxGroupId + 1;
     this.idRuleCounter = maxRuleId + 1;
     this.idFieldCounter = maxFieldId + 1;
-
-    if (this.query.aggregations.length > 0 && this.query.aggregations.length < 3 && this.query.aggregations.every(agg => agg.subfieldUserSelected === true)) {
-      this.addAggregation();
-    }
   }
 
-  addAggregation() {
-    this.query.aggregations.push(new MarcRule(
-      this.generateFieldUniqueId(),
-      '',
-      '',
-      '',
-      '',
-      false
-    ));
-  }
 
   generateFieldUniqueId(): string {
     this.idFieldCounter++;
@@ -307,29 +392,40 @@ export class MarcSearchService {
       LocalStorage.setBoolProperty('showCodes', true);
       this.showCodes = true;
     }
+    console.log(this.query);
+
   }
 
-  getSubfieldsOptionsForField(fieldType: 'cf' | 'df' | undefined, fieldCode: string): MARCSearchSubfield[] {
-    if (fieldType === undefined) {
-      return [];
-    }
-    const field = this.allFieldValues.find(f => f.code === fieldCode && f.type === fieldType);
+  getDropdownGroupItemsList(groupCode: string): StructuredDropdownGroup[] {
+    const group = this.structuredAllFields.find(g => g.groupCode === groupCode);
 
-    if (!field) {
+    if (!group) {
       return [];
     }
 
-    const subfields: MARCSearchSubfield[] = field.subfields.map(subfield =>
-      new MARCSearchSubfield(subfield.code, subfield.name)
-    );
+    const isDataField = Number(groupCode) >= 100;
 
-    if (fieldType === 'df') {
-      subfields.push(new MARCSearchSubfield('ind_1', 'indikátor 1'));
-      subfields.push(new MARCSearchSubfield('ind_2', 'indikátor 2'));
+    const extendedGroupItems: StructuredDropdownItem[] = [...group.groupItems];
+
+    if (isDataField) {
+      extendedGroupItems.push(
+        {
+          groupItemTitle: 'indikátor 1',
+          groupItemCode: 'ind_1',
+          iconLeft: ''
+        },
+        {
+          groupItemTitle: 'indikátor 2',
+          groupItemCode: 'ind_2',
+          iconLeft: ''
+        }
+      );
     }
 
-
-    return subfields;
+    return [{
+      ...group,
+      groupItems: extendedGroupItems
+    }];
   }
 
 
@@ -389,10 +485,14 @@ export class MarcSearchService {
     LocalStorage.setStringProperty('selectedBase', base);
   }
 
-  private generateFieldValues(): void {
-    this.allFieldValues = this.marcTranslateService.generateFieldValues(this.fieldCodes);
-    this.dataFieldValues = this.allFieldValues.filter((fieldValue) => fieldValue.type !== 'cf');
+  private generateStructuredDropdownValues(): void {
+    const dataGroups = this.marcTranslateService.generateStructuredGroups(this.dataCodes);
+    const controlGroups = this.marcTranslateService.generateStructuredGroups(this.controlCodes);
+
+    this.structuredDataFields = dataGroups;
+    this.structuredAllFields = [...dataGroups, ...controlGroups];
   }
+
 
   setResults(results: any[]): void {
     this.results = results;
@@ -420,19 +520,19 @@ export class MarcSearchService {
     return this.results[this.currentIndex - this.searchFrom()];
   }
 
-  onPageChanged(page: number): Observable<any> {
-    this.page = page;
+  // onPageChanged(page: number): Observable<any> {
+  //   this.page = page;
 
-    if (!this.searchedAgg) {
-      /// opravit
-      return this.search(false).pipe(
-        tap(() => {
-        }));
-    }
-    return this.searchInAgg(this.currentAggResultRow, this.currentAggResultIndex).pipe(
-      tap(() => {
-      }));
-  }
+  //   if (!this.searchedAgg) {
+  //     /// opravit
+  //     return this.search(false).pipe(
+  //       tap(() => {
+  //       }));
+  //   }
+  //   // return this.searchInAgg(this.currentAggResultRow, this.currentAggResultIndex).pipe(
+  //   //   tap(() => {
+  //   //   }));
+  // }
 
   navigate(direction: 'previous' | 'next') {
     if (direction === 'previous' && this.currentIndex > 0) {
@@ -461,16 +561,16 @@ export class MarcSearchService {
     );
   }
 
-  selectSavedQuery(queryId: any) {
-    const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
+  // selectSavedQuery(queryId: any) {
+  //   const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
 
-    if (selectedQuery) {
-      const deepCopiedQuery = this.deepCopyQuery(selectedQuery);
-      this.savedQuerySelected.emit(deepCopiedQuery);
-    } else {
-      alert('Dotaz nebyl nalezen.');
-    }
-  }
+  //   if (selectedQuery) {
+  //     const deepCopiedQuery = this.deepCopyQuery(selectedQuery);
+  //     this.savedQuerySelected.emit(deepCopiedQuery);
+  //   } else {
+  //     alert('Dotaz nebyl nalezen.');
+  //   }
+  // }
 
   calculateRowCount(buckets: any[]): number {
     let rowCount = 0;
@@ -488,91 +588,7 @@ export class MarcSearchService {
     return rowCount;
   }
 
-  search(searchVisibleQuery = true): Observable<any> {
-    this.showResults = false;
-    this.showAggResults = false;
-    this.showBackToAggResults = false;
-    this.aggResults = [];
-    this.isLoading = true;
 
-
-    if (searchVisibleQuery) {
-      this.query.modifiedAfterSearch = false;
-    }
-
-    let requestQuery = searchVisibleQuery ? this.deepCopyQuery(this.query) : this.deepCopyQuery(this.searchedQuery);
-
-    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
-    if (requestQuery.aggregations.length === 0) {
-      this.searchedAgg = false;
-    }
-
-    requestQuery.groups.forEach(group => {
-      group.fields.forEach(field => {
-        field.rules.forEach(rule => {
-          if (!(field.type === 'df' && (rule.subfieldCode === undefined || rule.subfieldCode === '')) &&
-            !requestQuery.tableFields.includes(rule.fullCode) && field.fieldUserSelected) {
-            requestQuery.tableFields.push(rule.fullCode);
-          }
-        })
-
-      });
-    });
-    this.searchedQuery.tableFields.forEach((tableField) => {
-      if (!requestQuery.tableFields.includes(tableField)) {
-        requestQuery.tableFields.push(tableField);
-      }
-    })
-
-    requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
-
-    if (searchVisibleQuery) {
-      this.searchedQuery = this.deepCopyQuery(requestQuery);
-      this.searchedAggKeys = requestQuery.aggregations.map(agg => agg.fullCode);
-      this.searchedAgg = this.searchAgg;
-    }
-
-    if (requestQuery.aggregations.length === 0) {
-      this.searchedAgg = false;
-    }
-
-    if (this.searchedAgg) {
-
-      let searchedAggKeys = this.searchedAggKeys;
-
-      return this.api.search(requestQuery, '_count', this.sortAggOrder, true, this.itemsPerPage, this.searchFrom()).pipe(
-        tap(response => {
-          this.isLoading = false;
-
-          if (response.aggregations) {
-            const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
-            this.aggResults = processedRows;
-            this.sortAggField = 'count';
-            this.sortAggOrder = 'desc';
-            this.sortAggTable();
-            this.showAggResults = true;
-            this.showResultsSubject.next(true);
-          }
-          else {
-            this.setResults(response.hits.hits);
-            this.resultsCount = response.hits.total.value;
-            this.showResults = true;
-          }
-        }),
-        catchError(error => this.handleError(error))
-      );
-    } else {
-      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
-        tap(response => {
-          this.isLoading = false;
-          this.setResults(response.hits.hits);
-          this.resultsCount = response.hits.total.value;
-          this.showResults = true;
-        }),
-        catchError(error => this.handleError(error))
-      );
-    }
-  }
 
 
   private handleError(error: any): Observable<never> {
@@ -733,128 +749,139 @@ export class MarcSearchService {
   //   );
   // }
 
-  searchInAgg(row: AggregationTableData, index: number): Observable<any> {
-    this.showResults = false;
-    this.showAggResults = false;
-    this.searchInAggValues = [];
-    this.isLoading = true;
-    this.searchedQuery.modifiedAfterSearch = false;
+  // searchInAgg(row: AggregationTableData, index: number): Observable<any> {
+  //   this.showResults = false;
+  //   this.showAggResults = false;
+  //   this.searchInAggValues = [];
+  //   this.isLoading = true;
+  //   this.searchedQuery.modifiedAfterSearch = false;
 
-    const requestQuery = this.deepCopyQuery(this.searchedQuery);
+  //   const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
-    requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
+  //   requestQuery.aggregations = requestQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
 
-    requestQuery.groups.forEach(group => {
-      group.fields.forEach(field => {
-        field.rules.forEach(rule => {
-          if (!requestQuery.tableFields.includes(rule.fullCode) && field.fieldUserSelected) {
-            requestQuery.tableFields.push(rule.fullCode);
-          }
-        })
-      });
-    });
+  //   requestQuery.groups.forEach(group => {
+  //     group.fields.forEach(field => {
+  //       field.rules.forEach(rule => {
+  //         if (!requestQuery.tableFields.includes(rule.fullCode) && field.fieldUserSelected) {
+  //           requestQuery.tableFields.push(rule.fullCode);
+  //         }
+  //       })
+  //     });
+  //   });
 
-    let aggFields: MARCField[] = [];
+  //   let aggFields: MARCField[] = [];
 
-    for (let agg of requestQuery.aggregations) {
-      const aggType = determineFieldType(agg.fullCode);
-      const fieldCode = extractFieldCode(agg.fullCode);
+  //   for (let agg of requestQuery.aggregations) {
+  //     const aggType = determineFieldType(agg.fullCode);
+  //     const fieldCode = extractFieldCode(agg.fullCode);
 
-      if (aggType !== 'cf' && !requestQuery.tableFields.includes(agg.fullCode)) {
-        requestQuery.tableFields.push(agg.fullCode);
-      }
-
-
-      if (aggType !== 'cf') {
-        this.searchInAggValues.push(row.keyValuePairs[agg.fullCode]);
-
-        let existingAggField = aggFields.find(field => field.fieldCode === fieldCode);
-        let existingAggFieldIndex = aggFields.findIndex(field => field.fieldCode === fieldCode);
-
-        const newRule = {
-          id: `agg-rule-${agg.id}`,
-          fullCode: agg.fullCode,
-          subfieldCode: agg.subfieldCode,
-          subfieldUserSelected: agg.subfieldUserSelected,
-          _indexFrom: 0,
-          _indexTo: 0,
-          indexFrom: "0",
-          indexTo: "0",
-          comparison: row.keyValuePairs[agg.fullCode] !== 'N/A' ? 'je rovno' : 'neexistuje',
-          input: row.keyValuePairs[agg.fullCode],
-          expanded: false
-        };
-
-        if (existingAggFieldIndex === aggFields.length - 1 && existingAggField) {
-          existingAggField.rules.push(newRule);
-        } else {
-          aggFields.push({
-            id: `agg-field-${agg.id}`,
-            quantifier: 'Alespoň jedno',
-            type: aggType,
-            fieldCode: fieldCode,
-            fieldUserSelected: true,
-            rules: [newRule]
-          });
-        }
-      }
-    }
+  //     if (aggType !== 'cf' && !requestQuery.tableFields.includes(agg.fullCode)) {
+  //       requestQuery.tableFields.push(agg.fullCode);
+  //     }
 
 
-    return this.api.search(requestQuery, '_count', this.sortOrder, false, this.itemsPerPage, this.searchFrom(), aggFields).pipe(
-      tap(response => {
-        this.currentAggResultIndex = index;
-        this.currentAggResultRow = row;
-        this.setResults(response.hits.hits);
-        this.resultsCount = response.hits.total.value;
-        this.showResults = true;
-        this.showAggResults = false;
-        this.showBackToAggResults = true;
-        this.isLoading = false;
-      }),
-      catchError(error => this.handleError(error))
-    );
-  }
+  //     if (aggType !== 'cf') {
+  //       this.searchInAggValues.push(row.keyValuePairs[agg.fullCode]);
 
+  //       let existingAggField = aggFields.find(field => field.fieldCode === fieldCode);
+  //       let existingAggFieldIndex = aggFields.findIndex(field => field.fieldCode === fieldCode);
+
+  //       const newRule = {
+  //         id: `agg-rule-${agg.id}`,
+  //         fullCode: agg.fullCode,
+  //         subfieldCode: agg.subfieldCode,
+  //         subfieldUserSelected: agg.subfieldUserSelected,
+  //         _indexFrom: 0,
+  //         _indexTo: 0,
+  //         indexFrom: "0",
+  //         indexTo: "0",
+  //         comparison: row.keyValuePairs[agg.fullCode] !== 'N/A' ? 'je rovno' : 'neexistuje',
+  //         input: row.keyValuePairs[agg.fullCode],
+  //         expanded: false
+  //       };
+
+  //       if (existingAggFieldIndex === aggFields.length - 1 && existingAggField) {
+  //         existingAggField.rules.push(newRule);
+  //       } else {
+  //         aggFields.push({
+  //           id: `agg-field-${agg.id}`,
+  //           quantifier: 'Alespoň jedno',
+  //           type: aggType,
+  //           fieldCode: fieldCode,
+  //           fieldUserSelected: true,
+  //           rules: [newRule]
+  //         });
+  //       }
+  //     }
+  //   }
+
+
+  //   return this.api.search(requestQuery, '_count', this.sortOrder, false, this.itemsPerPage, this.searchFrom(), aggFields).pipe(
+  //     tap(response => {
+  //       this.currentAggResultIndex = index;
+  //       this.currentAggResultRow = row;
+  //       this.setResults(response.hits.hits);
+  //       this.resultsCount = response.hits.total.value;
+  //       this.showResults = true;
+  //       this.showAggResults = false;
+  //       this.showBackToAggResults = true;
+  //       this.isLoading = false;
+  //     }),
+  //     catchError(error => this.handleError(error))
+  //   );
+  // }
 
 
   deepCopyQuery(query: MARCQuery): MARCQuery {
-    return {
-      ...query,
-      groups: query.groups.map(group => ({
-        ...group,
-        fields: group.fields.map(field => ({
-          id: field.id,
-          quantifier: field.quantifier,
-          type: field.type,
-          fieldCode: field.fieldCode,
-          fieldUserSelected: field.fieldUserSelected,
-          rules: field.rules.map(rule => ({
-            id: rule.id,
-            fullCode: rule.fullCode,
-            subfieldCode: rule.subfieldCode,
-            subfieldUserSelected: rule.subfieldUserSelected,
-            comparison: rule.comparison,
-            input: rule.input,
-            expanded: rule.expanded
-          }))
-        }))
-      })),
-      aggregations: query.aggregations ? query.aggregations.map(agg => {
-
-        let newAgg = MarcRule.fromJson(agg);
-        newAgg.subfieldUserSelected = agg.subfieldUserSelected;
-        return newAgg;
-      }
-      ) : [],
-      tableFields: query.tableFields ? [...query.tableFields] : [],
-      modifiedAfterSearch: false,
-      id: query.id,
-      created: query.created,
-      lastModified: query.lastModified,
-      label: query.label
-    };
+    return new MARCQuery(
+      query.id,
+      query.created,
+      query.lastModified,
+      query.label,
+      query.groups.map(group => new MARCGroup(
+        group.id,
+        group.fields.map(field => new MARCField(
+          field.id,
+          field.fieldCode,
+          field.fieldUserSelected,
+          field.rules.map(rule => new MarcRule(
+            rule.id,
+            rule.subfieldCode,
+            rule.comparison,
+            rule.input,
+            rule.subfieldUserSelected,
+            rule.expanded
+          ))
+        )),
+        group.operator
+      )),
+      query.operator,
+      query.base,
+      query.library,
+      new MarcAggregation(
+        query.aggregation1.id,
+        query.aggregation1.fieldCode,
+        query.aggregation1.subfieldCode,
+        query.aggregation1.userSelected
+      ),
+      new MarcAggregation(
+        query.aggregation2.id,
+        query.aggregation2.fieldCode,
+        query.aggregation2.subfieldCode,
+        query.aggregation2.userSelected
+      ),
+      new MarcAggregation(
+        query.aggregation3.id,
+        query.aggregation3.fieldCode,
+        query.aggregation3.subfieldCode,
+        query.aggregation3.userSelected
+      ),
+      [...(query.tableFields || [])],
+      false
+    );
   }
+
 
 
   searchFrom(): number {

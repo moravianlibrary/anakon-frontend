@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
-import { extractFieldCode } from '../utils/marc-utils';
+import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
 import { EnvironmentService } from './environment.service';
 
 @Injectable({
@@ -37,12 +37,12 @@ export class ApiService {
         let nestedConditions: any[] = [];
 
         field.rules.forEach(rule => {
-          nestedConditions.push(this.createDfCondition(rule));
+          nestedConditions.push(this.createDfCondition(rule, field.fieldCode));
         })
 
         condition = {
           nested: {
-            path: field.type + '_' + field.fieldCode,
+            path: determineFieldType(field.fieldCode) + '_' + field.fieldCode,
             query: {
               bool: {
                 must: nestedConditions
@@ -66,7 +66,7 @@ export class ApiService {
         let condition: any;
         let nestedConditions: any[] = [];
 
-        if (field.type === 'cf') {
+        if (determineFieldType(field.fieldCode) === 'cf') {
           const rule = field.rules[0];
           const indexFrom = (Number(rule.subfieldCode.split('-')[0]));
           const elasticField = `cf_${field.fieldCode}.keyword`;
@@ -87,13 +87,13 @@ export class ApiService {
             //   });
             // }
             // else {
-            nestedConditions.push(this.createDfCondition(rule));
+            nestedConditions.push(this.createDfCondition(rule, field.fieldCode));
             // }
           })
 
           condition = {
             nested: {
-              path: field.type + '_' + field.fieldCode,
+              path: determineFieldType(field.fieldCode) + '_' + field.fieldCode,
               query: {
                 bool: {
                   must: nestedConditions
@@ -139,17 +139,19 @@ export class ApiService {
     const aggregations: any = {};
 
     if (searchAgg) {
+      const selectedAggs = [MARCQuery.aggregation1, MARCQuery.aggregation2, MARCQuery.aggregation3]
+        .filter(agg => agg && agg.userSelected && agg.fieldCode && agg.subfieldCode);
+
       let lastAgg = aggregations;
       let lastNestedPath = '';
 
-      MARCQuery.aggregations.forEach((aggregation: MarcRule, index: number) => {
-        const fieldCode = extractFieldCode(aggregation.fullCode);
-        const elasticField = `${aggregation.fullCode}.keyword`;
-        const nestedPath = `df_${fieldCode}`;
-
+      selectedAggs.forEach((aggregation, index) => {
+        const fieldType = determineFieldType(aggregation.fieldCode);
+        const nestedPath = `${fieldType}_${aggregation.fieldCode}`;
+        const fullCode = `${nestedPath}.${aggregation.subfieldCode}`;
         const baseAgg = {
           terms: {
-            field: elasticField,
+            field: `${fullCode}.keyword`,
             size: limit
           }
         };
@@ -158,13 +160,12 @@ export class ApiService {
           lastAgg[nestedPath + '_nested'] = {
             nested: { path: nestedPath },
             aggs: {
-              [aggregation.fullCode]: baseAgg
+              [fullCode]: baseAgg
             }
           };
-          lastAgg = lastAgg[nestedPath + '_nested'].aggs[aggregation.fullCode];
+          lastAgg = lastAgg[nestedPath + '_nested'].aggs[fullCode];
           lastNestedPath = nestedPath;
         } else {
-          // pokud měníme nested pole, přidáme reverse_nested
           if (nestedPath !== lastNestedPath) {
             lastAgg.aggs = lastAgg.aggs || {};
             lastAgg.aggs['to_root'] = {
@@ -173,22 +174,21 @@ export class ApiService {
                 [nestedPath + '_nested']: {
                   nested: { path: nestedPath },
                   aggs: {
-                    [aggregation.fullCode]: baseAgg
+                    [fullCode]: baseAgg
                   }
                 }
               }
             };
-            lastAgg = lastAgg.aggs['to_root'].aggs[nestedPath + '_nested'].aggs[aggregation.fullCode];
+            lastAgg = lastAgg.aggs['to_root'].aggs[nestedPath + '_nested'].aggs[fullCode];
             lastNestedPath = nestedPath;
           } else {
             lastAgg.aggs = lastAgg.aggs || {};
-            lastAgg.aggs[aggregation.fullCode] = baseAgg;
-            lastAgg = lastAgg.aggs[aggregation.fullCode];
+            lastAgg.aggs[fullCode] = baseAgg;
+            lastAgg = lastAgg.aggs[fullCode];
           }
         }
 
-        // Pokud jsme na poslední agregaci – přidáme reverse_nested pro získání počtu záznamů
-        const isLast = index === MARCQuery.aggregations.length - 1;
+        const isLast = index === selectedAggs.length - 1;
         if (isLast) {
           lastAgg.aggs = {
             to_root: {
@@ -200,28 +200,38 @@ export class ApiService {
     }
 
 
+
     const size = searchAgg ? 0 : limit;
 
-    const sort = sortField && sortOrder && !MARCQuery.aggregations.length ? [
-      {
-        [`${sortField}.keyword`]: {
-          order: sortOrder,
-          ...(sortField.startsWith('df_')
-            ? {
-              nested: {
-                path: `df_${sortField.split('.')[0].split('_')[1]}`,
-                filter: {
-                  exists: {
-                    field: sortField
+    let sort: any = undefined;
+
+    if (sortField && sortOrder && !searchAgg) {
+
+      const fieldCode = sortField.slice(0, 3);
+      const subfieldCode = sortField.slice(3);
+      const fieldType = determineFieldType(extractFieldCode(sortField));
+      const elasticField = `${fieldType}_${fieldCode}.${subfieldCode}.keyword`;
+
+      sort = [
+        {
+          [elasticField]: {
+            order: sortOrder,
+            ...(fieldType === 'df'
+              ? {
+                nested: {
+                  path: `${fieldType}_${fieldCode}`,
+                  filter: {
+                    exists: { field: `${fieldType}_${fieldCode}.${subfieldCode}` }
                   }
                 }
               }
-            }
-            : {})
+              : {})
+          }
         }
-      }
-    ]
-      : undefined;
+      ];
+
+    }
+
 
     return {
       size: size,
@@ -306,7 +316,6 @@ export class ApiService {
             for (const value of values) {
               const newRule = new MarcRule(
                 `mod-rule-${ruleCounter++}`,
-                rule.fullCode,
                 rule.subfieldCode,
                 rule.comparison,
                 value,
@@ -316,13 +325,10 @@ export class ApiService {
 
               const newField = new MARCField(
                 `mod-field-${fieldCounter++}`,
-                field.quantifier,
                 field.fieldCode,
                 field.fieldUserSelected,
                 [newRule]
               );
-
-              newField.type = field.type;
 
               newFields.push(newField);
             }
@@ -336,10 +342,7 @@ export class ApiService {
         }
       }
 
-      return {
-        ...group,
-        fields: newFields
-      };
+      return new MARCGroup(group.id, newFields, group.operator);
     });
 
     return {
@@ -348,8 +351,6 @@ export class ApiService {
       modifiedAfterSearch: true
     };
   }
-
-
 
 
   saveQuery(label: string, query: string): Observable<any> {
@@ -393,71 +394,40 @@ export class ApiService {
     return this.http.get(this.anakonApiServiceBaseUrl + `/user-queries`, { headers: headers });
   }
 
-  private createDfCondition(rule: MarcRule): any {
-    let elasticField = `${rule.fullCode}.keyword`;
-    let ruleInput = rule.input;
+  private createDfCondition(rule: MarcRule, fieldCode: string): any {
+    const fieldPath = `df_${fieldCode}.${rule.subfieldCode}.keyword`;
+    let ruleInput = rule.input?.trim() ?? '';
+
     if (rule.subfieldCode === 'ind_1' || rule.subfieldCode === 'ind_2') {
       ruleInput = '_' + ruleInput;
     }
 
-    let condition: any;
+    const isWildcard = ruleInput.includes('*');
+    const isEmpty = ruleInput === '';
 
-    switch (rule.comparison) {
-      case 'je rovno':
-        condition = { wildcard: { [elasticField]: ruleInput } };
-        break;
-      // case 'obsahuje':
-      //   condition = { wildcard: { [elasticField]: `*${ruleInput}*` } };
-      //   break;
-      // case 'začíná na':
-      //   condition = { prefix: { [elasticField]: ruleInput } };
-      //   break;
-      // case 'končí na':
-      //   condition = { wildcard: { [elasticField]: `*${ruleInput}` } };
-      //   break;
-      case 'existuje':
-        condition = { exists: { field: elasticField } };
-        break;
-      case 'regEx':
-        condition = {
-          regexp: {
-            [elasticField]: { value: ruleInput, flags: 'ALL' }
-          }
-        };
-        break;
-      case 'není rovno':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: ruleInput } } } };
-        break;
-      // case 'neobsahuje':
-      //   condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}*` } } } };
-      //   break;
-      // case 'nezačíná na':
-      //   condition = { bool: { must_not: { prefix: { [elasticField]: ruleInput } } } };
-      //   break;
-      // case 'nekončí na':
-      //   condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}` } } } };
-      //   break;
-      case 'neexistuje':
-        condition = { bool: { must_not: { exists: { field: elasticField } } } };
-        break;
-      case 'negRegEx':
-        condition = {
-          bool: {
-            must_not: {
-              regexp: {
-                [elasticField]: { value: ruleInput, flags: 'ALL' }
-              }
-            }
-          }
-        };
-        break;
-      default:
-        throw new Error(`Unsupported comparison: ${rule.comparison}`);
+    if (rule.comparison === 'equals') {
+      if (isEmpty) {
+        return { exists: { field: fieldPath } };
+      } else if (isWildcard) {
+        return { wildcard: { [fieldPath]: ruleInput } };
+      } else {
+        return { wildcard: { [fieldPath]: `*${ruleInput}*` } };
+      }
     }
 
-    return condition;
+    if (rule.comparison === 'not-equals') {
+      if (isEmpty) {
+        return { bool: { must_not: { exists: { field: fieldPath } } } };
+      } else if (isWildcard) {
+        return { bool: { must_not: { wildcard: { [fieldPath]: ruleInput } } } };
+      } else {
+        return { bool: { must_not: { wildcard: { [fieldPath]: `*${ruleInput}*` } } } };
+      }
+    }
 
+    throw new Error(`Unsupported comparison type: ${rule.comparison}`);
   }
+
 
 
 
@@ -518,13 +488,14 @@ export class ApiService {
       'Authorization': 'Basic ' + this.getAuth()
     });
 
-    const isControlField = fullCode.startsWith('cf_');
-    const isDataField = fullCode.startsWith('df_');
+
+    const isControlField = determineFieldType(fullCode) === 'cf';
+    const isDataField = determineFieldType(fullCode) === 'df';
 
     const fieldParts = fullCode.split('.');
     const field = fieldParts[0];
     const subfieldCode = fieldParts[1];
-    const fieldPath = `${field}.keyword`;
+    const fieldPath = `df_${field}.keyword`;
 
     const baseConditions: any[] = [{ match: { library } }];
     if (base !== 'VŠE' && base !== '') {
@@ -575,7 +546,7 @@ export class ApiService {
 
     const termsAgg = {
       terms: {
-        field: isDataField ? fullCode + '.keyword' : fieldPath,
+        field: isDataField ? 'df_' + fullCode + '.keyword' : fieldPath,
         size: 20,
         order: { _count: 'desc' },
         ...(isDataField ? { include: `${searchRegex}.*` } : {})
@@ -583,11 +554,11 @@ export class ApiService {
     };
 
     if (isDataField) {
-      const nestedPath = `df_${field.split('_')[1]}`;
+      const nestedPath = `df_${field}`;
       body.aggs[nestedPath + '_nested'] = {
         nested: { path: nestedPath },
         aggs: {
-          [fullCode]: termsAgg
+          ['df_' + fullCode]: termsAgg
         }
       };
     } else {
@@ -599,8 +570,8 @@ export class ApiService {
         let buckets;
 
         if (isDataField) {
-          const nestedPath = `df_${field.split('_')[1]}`;
-          buckets = response.aggregations?.[nestedPath + '_nested']?.[fullCode]?.buckets;
+          const nestedPath = `df_${field}`;
+          buckets = response.aggregations?.[nestedPath + '_nested']?.['df_' + fullCode]?.buckets;
           return (buckets ?? []).map((b: any) => b.key);
         } else {
           buckets = response.aggregations?.[field]?.buckets;

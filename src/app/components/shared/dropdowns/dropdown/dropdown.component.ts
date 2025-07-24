@@ -43,12 +43,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
-      console.log(this.selectedItem);
-      console.log(this.items);
     });
-
-
-
   }
 
   onToggleDropdown(event: Event) {

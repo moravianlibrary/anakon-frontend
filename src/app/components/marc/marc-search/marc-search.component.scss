@@ -5,13 +5,16 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: 100%;
+    height: 100vh;
 
     .search-window {
+        display: flex;
+        flex-direction: column;
         background-color: $bg-main-base;
         border-radius: $border-radius;
         width: 100%;
-        margin: $gap-16;
+        height: calc(100% - 2* $gap-32);
+        margin: $gap-32 $gap-16;
 
         &__header {
             display: flex;
@@ -87,13 +90,13 @@
         &__query {
             display: grid;
             grid-template-columns: 1fr 3fr;
-            padding: 0 $gap-16;
+            flex: 1 1 auto;
 
             .properties {
                 display: flex;
                 flex-direction: column;
-                padding: $gap-16 $gap-24 $gap-16 0;
-                width: calc(100% - $gap-24);
+                padding: $gap-16 $gap-24;
+                width: 100%;
                 gap: $gap-40;
                 border-right: 1px solid $border-bright;
 
@@ -109,7 +112,177 @@
                         gap: $gap-8;
                     }
                 }
+
+                .aggs {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-16;
+
+                    .aggs-list {
+                        display: flex;
+                        flex-direction: column;
+                        gap: $gap-16;
+
+                        .agg {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-8;
+
+                            .label {
+                                color: $text-tertiary;
+                            }
+                        }
+                    }
+                }
             }
+
+            .filters {
+                display: flex;
+                flex-direction: column;
+                padding: $gap-20;
+                gap: $gap-16;
+                overflow: auto;
+                height: calc(100vh - 2* $gap-32 - 2* 73px);
+
+                .query {
+                    display: flex;
+                    flex-direction: row;
+                    gap: $gap-8;
+
+                    .groups {
+                        flex: 1 1 auto;
+                        display: flex;
+                        flex-direction: column;
+                        gap: $gap-16;
+
+                        .group {
+                            display: flex;
+                            flex-direction: row;
+                            border: 1px solid $border-primary-default;
+                            border-radius: $border-radius;
+                            min-width: 100%;
+
+                            .group-filters {
+                                display: flex;
+                                flex-direction: column;
+                                padding: $gap-20;
+                                gap: $gap-16;
+                                width: 100%;
+
+                                .field {
+                                    display: flex;
+                                    flex-direction: row;
+                                    gap: $gap-8;
+
+                                    .field-dropdown-wrapper {
+                                        min-width: 230px;
+                                        max-width: 230px;
+                                    }
+
+
+                                    .rule-rows {
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: $gap-8;
+                                        width: 100%;
+                                        align-items: flex-start;
+
+                                        .rule-row {
+                                            display: flex;
+                                            flex-direction: row;
+                                            align-items: flex-start;
+                                            gap: $gap-8;
+                                            width: 100%;
+
+                                            .subfield-dropdown-wrapper {
+                                                min-width: 230px;
+                                                max-width: 230px;
+
+                                            }
+
+                                            .input-wrapper {
+                                                flex: 1 1 0; // může růst, může se zmenšit, počáteční šířka 0
+                                                min-width: 0; // dovolí zmenšování pod implicitní min-content
+                                                width: 100%;
+                                            }
+
+                                            .input-wrapper app-marc-autocompleter {
+                                                width: 100%; // ať komponenta vyplní wrapper
+                                            }
+                                        }
+                                    }
+                                }
+
+                                .add-rule {
+                                    margin-left: calc(230px + $gap-8);
+
+                                    &.invisible {
+                                        display: none;
+                                    }
+                                }
+
+                                .group-actions {
+                                    display: flex;
+                                    flex-direction: row;
+                                    gap: $gap-24;
+                                }
+                            }
+
+                            .group-operator {
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                background-color: $bg-main-primary-default;
+                                padding: $gap-12 $gap-16;
+                                color: $text-on-color;
+                                height: 100%;
+                                width: $gap-64;
+                                min-width: $gap-64;
+                                max-width: $gap-64;
+                                user-select: none;
+                                cursor: pointer;
+                            }
+                        }
+                    }
+
+                    .query-operator {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background-color: $bg-main-primary-default;
+                        padding: $gap-12 $gap-16;
+                        color: $text-on-color;
+                        border-radius: $border-radius;
+                        height: 100%;
+                        width: $gap-64;
+                        min-width: $gap-64;
+                        max-width: $gap-64;
+                        user-select: none;
+                        cursor: pointer;
+                    }
+                }
+
+                .add-group-btn {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    justify-content: flex-start;
+                    padding: $gap-20;
+                    width: 100%;
+                    border: 1px solid $border-primary-default;
+
+                    .add-group-btn-text {
+                        display: flex;
+                        flex-direction: row;
+                        align-items: center;
+                    }
+
+                    &:hover .add-group-btn-text {
+                        text-decoration: underline;
+                    }
+                }
+            }
+
         }
 
         &__actions {

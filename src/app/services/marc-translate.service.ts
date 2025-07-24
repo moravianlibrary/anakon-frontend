@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MARCSearchField, MARCSearchSubfield } from '../models/marc-search.model';
+import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
+import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
 
 interface MARCDefinition {
   [key: string]: {
@@ -82,46 +84,13 @@ export class MARCTranslateService {
 
   constructor() { }
 
-  parseFieldType(fullCode: string): string {
-    const fieldType = fullCode.split('_');
-    return fieldType[0];
-  }
-
   parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
-    const parts = this.splitFirstUnderscoreThenDot(fullCode);
+    const parts = fullCode.split('.');
     return {
-      fieldCode: parts[1],
-      subfieldCode: parts[2]
+      fieldCode: parts[0],
+      subfieldCode: parts[1]
     };
   }
-
-  splitFirstUnderscoreThenDot(fullCode: string): string[] {
-    const firstUnderscoreIndex = fullCode.indexOf('_');
-    const firstDotIndex = fullCode.indexOf('.');
-
-    // Pokud tečka je před podtržítkem, rozdělíme pouze podle ní
-    if (firstDotIndex !== -1 && (firstUnderscoreIndex === -1 || firstDotIndex < firstUnderscoreIndex)) {
-      return fullCode.split('.');
-    }
-
-    // Pokud máme podtržítko, rozdělíme nejprve podle něj
-    if (firstUnderscoreIndex !== -1) {
-      const beforeUnderscore = fullCode.substring(0, firstUnderscoreIndex);
-      const afterUnderscore = fullCode.substring(firstUnderscoreIndex + 1);
-
-      // Pokud je v části za podtržítkem ještě tečka, rozdělíme i podle ní
-      if (afterUnderscore.includes('.')) {
-        return [beforeUnderscore, ...afterUnderscore.split('.')];
-      }
-
-      return [beforeUnderscore, afterUnderscore];
-    }
-
-    // Pokud nic nesedí, vrátíme původní string v poli
-    return [fullCode];
-  }
-
-
 
   getFieldName(fullCode: string, returnCode: boolean): string {
     const { fieldCode } = this.parseFullCode(fullCode);
@@ -132,7 +101,7 @@ export class MARCTranslateService {
   }
 
   getSubfieldName(fullCode: string, returnCode: boolean): string {
-    const fieldType = this.parseFieldType(fullCode);
+    const fieldType = determineFieldType((extractFieldCode(fullCode)));
     const { fieldCode, subfieldCode } = this.parseFullCode(fullCode);
 
     if (fieldType && fieldType === 'df' && subfieldCode) {
@@ -180,16 +149,32 @@ export class MARCTranslateService {
     return subfieldCode ? `${fieldCode}$${subfieldCode}` : fieldCode;
   }
 
-  generateFieldValues(fieldCodes: { field: string, subfields: string[] }[]): MARCSearchField[] {
-    return fieldCodes.map(({ field, subfields }) => {
-      const fieldName = this.marcData[field]?.field || '';
+  generateStructuredGroups(codes: { field: string; subfields: string[] }[]): StructuredDropdownGroup[] {
+    return codes.map(({ field, subfields }) => {
+      const groupTitle = this.marcData[field]?.field || field;
 
-      const marcSubfields = subfields.map(subfieldCode => {
-        const subfieldName = this.marcData[field]?.[subfieldCode] || subfieldCode;
-        return new MARCSearchSubfield(subfieldCode, subfieldName);
+      const groupItems: StructuredDropdownItem[] = subfields.map(subfieldCode => {
+        const itemTitle = this.marcData[field]?.[subfieldCode] || `$${subfieldCode}`;
+        return {
+          groupItemTitle: itemTitle,
+          groupItemCode: subfieldCode,
+          iconLeft: ''
+        };
       });
+      if (groupItems.length === 0) {
+        groupItems.push({
+          groupItemTitle: groupTitle,
+          groupItemCode: undefined,
+          iconLeft: ''
+        });
+      }
 
-      return new MARCSearchField(field, fieldName, marcSubfields);
+      return {
+        groupTitle: groupTitle,
+        groupCode: field,
+        iconLeft: '',
+        groupItems: groupItems
+      };
     });
   }
 }

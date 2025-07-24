@@ -23,13 +23,13 @@
                     <span>Nápověda k vyhledávání</span>
                 </button>
                 <div class="saved-queries">
-                    <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
+                    <!-- <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
                         [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']" [alignRight]="true"
                         [listStyleClasses]="['dropdown-list-secondary']"
                         [items]="(marcSearchService.savedQueries$ | async) ?? []"
                         [loading]="!(marcSearchService.queriesLoaded$ | async)" [displayWith]="displaySavedQuery"
                         (selectionChange)="onChooseSavedQuery($event)">
-                    </app-dropdown>
+                    </app-dropdown> -->
 
                 </div>
             </div>
@@ -60,12 +60,168 @@
 
                 </div>
 
-                <div class="aggregations">
+                <div class="aggs">
                     <h5 class="medium m-small">Četnosti</h5>
+                    <div class="aggs-list">
+                        <ng-container
+                            *ngFor="let agg of [marcSearchService.query.aggregation1, marcSearchService.query.aggregation2, marcSearchService.query.aggregation3]; let i = index">
+                            <div class="agg">
+                                <span class="label xs regular">{{ i + 1 }}. sloupec</span>
+                                <app-structured-dropdown [id]="agg.id"
+                                    [placeholder]="isAggregationDisabled(i)? '-' : 'Vyberte pole'"
+                                    [items]="marcSearchService.structuredDataFields" [groupTitlesClickable]="false"
+                                    [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+                                    [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                    [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                    [title]="marcTranslateService.getFieldName(agg.fieldCode + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
+                                    [code]="marcTranslateService.getSubfieldName(agg.fieldCode  + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
+                                    [showDefaultIcon]="true" [disabled]="isAggregationDisabled(i)"
+                                    [showDeleteIcon]="true" (clearSelection)="onClearAgg(agg)"
+                                    [resetKey]="resetKeys['aggregation' + (i + 1)]" [isMarcDropdown]="true"
+                                    (selectionChange)="onChangeAgg($event, agg)">
+                                </app-structured-dropdown>
+                            </div>
+                        </ng-container>
+                    </div>
                 </div>
             </div>
             <div class="filters">
+                <div class="query">
 
+                    <div class="groups">
+
+                        <div class="group" *ngFor="let group of marcSearchService.query.groups">
+                            <div class="group-filters">
+                                <ng-container *ngFor="let field of group.fields">
+                                    <div class="field">
+
+                                        <div class="field-dropdown-wrapper">
+                                            <app-structured-dropdown class="field-dropdown" [id]="field.id"
+                                                [placeholder]="'Vyberte pole'"
+                                                [items]="marcSearchService.structuredAllFields"
+                                                [groupTitlesClickable]="true" [showIconsLeft]="false"
+                                                [showCodesRight]="true" [displayCode]="false"
+                                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                [title]="marcTranslateService.getFieldName(field.fieldCode + '.', marcSearchService.showCodes)"
+                                                [showDefaultIcon]="true" [isMarcDropdown]="true"
+                                                (selectionChange)="onChangeField($event, field.id)">
+                                            </app-structured-dropdown>
+                                        </div>
+                                        <div class="rule-rows">
+                                            <div *ngFor="let rule of field.rules" class="rule-row">
+                                                <div class="subfield-dropdown-wrapper">
+
+
+                                                    <app-structured-dropdown class="subfield-dropdown"
+                                                        [id]="rule.id + '-subfield'"
+                                                        [placeholder]="determineFieldType(field.fieldCode) === 'cf'? 'Zadejte indexy' : 'Vyberte podpole'"
+                                                        [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
+                                                        [groupTitlesClickable]="false" [showIconsLeft]="false"
+                                                        [showCodesRight]="true" [displayCode]="false"
+                                                        [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                        [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                        [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
+                                                        [showDefaultIcon]="true" [isMarcDropdown]="true"
+                                                        (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
+                                                    </app-structured-dropdown>
+                                                </div>
+                                                <button class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                    [class.red]="rule.comparison === 'not-equals'"
+                                                    (click)="onChangeComparison(rule.id)">
+                                                    <mat-icon
+                                                        [svgIcon]="rule.comparison === 'not-equals'? 'not-equals' : 'equals'"></mat-icon>
+                                                </button>
+
+                                                <div class="input-wrapper">
+
+
+                                                    <app-marc-autocompleter class="input"
+                                                        *ngIf="!rule.expanded && ! rule.subfieldCode.startsWith('ind')"
+                                                        [id]="'autocompleter-' + rule.id"
+                                                        [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
+                                                        [(inputTerm)]="rule.input"
+                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
+                                                    </app-marc-autocompleter>
+
+                                                    <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
+                                                        [id]="'indicator-{{rule.id}}'" [showDefaultIcon]="true"
+                                                        [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-m', 'btn-width-fill']"
+                                                        [listStyleClasses]="['dropdown-list-tertiary']"
+                                                        [title]="rule.input" [selectedItem]="rule.input"
+                                                        [showSelectedItem]="true"
+                                                        [items]="marcSearchService.indicatorValues"
+                                                        (selectionChange)="onChangeRuleInput($event, rule.id)">
+                                                    </app-input-dropdown>
+                                                </div>
+
+                                                <button class="btn-tertiary btn-m-icon-only"
+                                                    (click)="onRemoveRule(group.id, field.id, rule.id)">
+                                                    <mat-icon svgIcon="trash"></mat-icon>
+                                                </button>
+                                            </div>
+                                            <button class="btn-tertiary btn-m-icon-only"
+                                                *ngIf="field.rules.length === 0"
+                                                (click)="onRemoveField(group.id, field.id)">
+                                                <mat-icon svgIcon="trash"></mat-icon>
+                                            </button>
+                                        </div>
+
+                                    </div>
+                                    <a class="link-black link-s add-rule"
+                                        [class.invisible]="!field.fieldUserSelected || determineFieldType(field.fieldCode) === 'cf'"
+                                        (click)="onAddRuleToField(group.id, field.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                        <span>
+                                            {{ 'Přidat k "' + marcTranslateService.getFieldName(field.fieldCode +
+                                            '.', marcSearchService.showCodes) + '"'}}
+                                        </span>
+                                    </a>
+                                </ng-container>
+
+                                <div class="group-actions">
+                                    <a class="link-black link-s"
+                                        [class.invisible]="group.fields.at(-1)?.rules?.length === 0"
+                                        (click)="onAddField(group.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                        <span>Další podmínka</span>
+                                    </a>
+                                    <a class="link-black link-s" (click)="onRemoveGroup(group.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
+                                        <span>Smazat skupinu</span>
+                                    </a>
+                                </div>
+
+
+                            </div>
+                            <div *ngIf="group.operator !== undefined" (click)="onChangeOperator(group.id)"
+                                class="group-operator">
+                                <span class="s-small medium">
+                                    {{group.operator}}
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onChangeQueryOperator()"
+                        class="query-operator">
+                        <span class="s-small medium">
+                            {{marcSearchService.query.operator}}
+                        </span>
+                    </div>
+                </div>
+                <button class="add-group-btn"
+                    [class.invisible]="marcSearchService.query.groups.at(-1)?.fields?.length === 0 || (marcSearchService.query.groups.at(-1)?.fields?.length === 1 && (marcSearchService.query.groups.at(-1)?.fields)?.at(0)?.rules?.length === 0)"
+                    (click)="onAddGroup()">
+                    <div class="link-black link-s add-group-btn-text">
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+
+                        <span>
+                            {{ marcSearchService.query.groups.length === 0? 'Přidat podmínku' : 'Přidat skupinu'}}
+                        </span>
+                    </div>
+
+                </button>
             </div>
         </div>
         <div class="search-window__actions">
@@ -80,208 +236,3 @@
         </div>
     </div>
 </section>
-
-<div class="content">
-    <div class="main-content">
-
-        <div class="container">
-            <div class="advanced-search">
-                <div class="search">
-
-                    <div class="top-container">
-                        <div class="left">
-                            <app-dropdown [btnStyleClasses]="['secondary-color']" id="library"
-                                [title]="(marcSearchService.query.library || '').toUpperCase()"
-                                [items]="marcSearchService.libraries" (selectionChange)="onChangeLibrary($event)"
-                                [showDefaultIcon]="true">
-                            </app-dropdown>
-
-                            <app-dropdown *ngIf="marcSearchService.bases.length > 1"
-                                [btnStyleClasses]="['secondary-color']" id="base" [title]="marcSearchService.query.base"
-                                [items]="marcSearchService.bases" (selectionChange)="onChangeBase($event)"
-                                [showDefaultIcon]="true">
-                            </app-dropdown>
-
-                        </div>
-
-                    </div>
-                    <div class="query">
-
-                        <div class="groups">
-                            <div class="group-container" *ngFor="let group of marcSearchService.query.groups">
-                                <span class="material-symbols-outlined icon" (click)="onRemoveGroup(group.id)">
-                                    close
-                                </span>
-
-                                <div class="group">
-                                    <div class="rows">
-                                        <ng-container *ngFor="let field of group.fields">
-                                            <div class="field">
-                                                <div class="row">
-
-                                                    <div class="btn secondary-color add-row-in-row-btn">
-                                                        <span class="material-symbols-outlined add-row-in-row"
-                                                            (click)="onAddRuleToField(group.id, field.id)">
-                                                            add
-                                                        </span>
-                                                    </div>
-                                                    <!-- <app-structured-dropdown id="{{field.id}}" [showGreyTitle]="false"
-                                                        [blackTitle]="marcTranslateService.getFieldName(field.type + '_' + field.fieldCode, marcSearchService.showCodes)"
-                                                        [items]="marcSearchService.allFieldValues"
-                                                        [titleFieldClickable]="true"
-                                                        (selectionChange)="onChangeField($event, field.id)"
-                                                        [changeTitle]="true" [styleClass]="'secondary-color'"
-                                                        class="row-dropdown">
-                                                    </app-structured-dropdown> -->
-                                                </div>
-
-                                                <div class="rule-rows">
-                                                    <div *ngFor="let rule of field.rules" class="rule-row">
-                                                        <div class="rule-row-wrapper">
-                                                            <app-subfield-dropdown
-                                                                [class.visible]="field.fieldUserSelected"
-                                                                id="{{rule.id}}-subfield"
-                                                                [title]="marcTranslateService.getSubfieldName(rule.fullCode, marcSearchService.showCodes)"
-                                                                [items]="marcSearchService.getSubfieldsOptionsForField(field.type, field.fieldCode)"
-                                                                (selectionChange)="onChangeSubfield($event, field.id, rule.id)"
-                                                                [changeTitle]="true" [styleClass]="'secondary-color'"
-                                                                class="row-dropdown">
-                                                            </app-subfield-dropdown>
-
-                                                            <!-- <app-dropdown
-                                                                *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && !rule.subfieldCode.startsWith('ind')"
-                                                                id="comparison-{{rule.id}}" [title]="rule.comparison"
-                                                                [positiveItems]="marcSearchService.comparisonValuesPositive"
-                                                                [negativeItems]="marcSearchService.comparisonValuesNegative"
-                                                                [dualColumns]="true" [changeTitle]="true"
-                                                                (selectionChange)="onChangeComparison($event, rule.id)"
-                                                                [styleClass]="'secondary-color'" class="row-dropdown">
-                                                            </app-dropdown>
-                                                            <app-dropdown
-                                                                *ngIf="(field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
-                                                                id="comparison-{{rule.id}}" [title]="rule.comparison"
-                                                                [positiveItems]="marcSearchService.indicatorComparisonValuesPositive"
-                                                                [negativeItems]="marcSearchService.indicatorComparisonValuesNegative"
-                                                                [dualColumns]="true" [changeTitle]="true"
-                                                                (selectionChange)="onChangeComparison($event, rule.id)"
-                                                                [styleClass]="'secondary-color'" class="row-dropdown">
-                                                            </app-dropdown> -->
-                                                            <span class="text"
-                                                                *ngIf="(field.fieldUserSelected && field.type === 'cf')">je
-                                                                rovno </span>
-
-                                                            <div class="input hidden"
-                                                                *ngIf="(!(rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
-                                                            (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))))"
-                                                                [class.visible]="(field.fieldUserSelected && (rule.subfieldUserSelected || field.type === 'cf')) && !(field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))"
-                                                                [class.invisible]="rule.comparison === 'neexistuje' || rule.comparison === 'existuje' || 
-                                                (field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind'))">
-
-                                                                <textarea cols="30" rows="10" *ngIf="rule.expanded"
-                                                                    type="text" [(ngModel)]="rule.input">
-                                                                </textarea>
-                                                                <app-marc-autocompleter *ngIf="!rule.expanded"
-                                                                    [id]="'autocompleter-' + rule.id"
-                                                                    [fullCode]="rule.fullCode"
-                                                                    [(inputTerm)]="rule.input"
-                                                                    (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
-                                                                </app-marc-autocompleter>
-                                                                <!-- <input *ngIf="!rule.expanded" type="text"
-                                                                    [(ngModel)]="rule.input"> -->
-                                                                <span class="material-symbols-outlined"
-                                                                    (click)="onToggleExpandRule(group.id, rule.id)">
-                                                                    {{ rule.expanded? 'keyboard_arrow_up' :
-                                                                    'keyboard_arrow_down'}}
-                                                                </span>
-                                                            </div>
-
-
-                                                            <app-dropdown
-                                                                *ngIf="field.fieldUserSelected && rule.subfieldUserSelected && field.type === 'df' && rule.subfieldCode.startsWith('ind') && rule.comparison !== 'neexistuje' && rule.comparison !== 'existuje'"
-                                                                [btnStyleClasses]="['secondary-color']"
-                                                                id="indicator-{{rule.id}}" [title]="rule.input"
-                                                                [items]="marcSearchService.indicatorValues"
-                                                                (selectionChange)="onChangeRuleInput($event, rule.id)"
-                                                                [showDefaultIcon]="true">
-                                                            </app-dropdown>
-                                                        </div>
-                                                        <span class="material-symbols-outlined delete"
-                                                            (click)="onRemoveRule(group.id, field.id, rule.id)">
-                                                            close
-                                                        </span>
-                                                    </div>
-                                                    <span *ngIf="field.rules.length === 0"
-                                                        class="material-symbols-outlined delete"
-                                                        (click)="onRemoveField(group.id, field.id)">
-                                                        close
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </ng-container>
-
-                                        <div class="add-field-container">
-                                            <div class="btn secondary-color add-field-btn"
-                                                [class.invisible]="group.fields.at(-1)?.rules?.length === 0"
-                                                (click)="onAddField(group.id)">
-                                                <span class="material-symbols-outlined add-field">
-                                                    add
-                                                </span>
-                                            </div>
-                                        </div>
-
-
-                                    </div>
-                                    <div *ngIf="group.operator !== undefined" (click)="onChangeOperator(group.id)"
-                                        class="group-operator">
-                                        {{group.operator}}
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                        <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onChangeQueryOperator()"
-                            class="query-operator">
-                            {{marcSearchService.query.operator}}
-                        </div>
-                    </div>
-                    <div class="add-group-btn" [class.margin-right]="marcSearchService.query.operator !== undefined"
-                        [class.invisible]="marcSearchService.query.groups.at(-1)?.fields?.length === 0 || (marcSearchService.query.groups.at(-1)?.fields?.length === 1 && (marcSearchService.query.groups.at(-1)?.fields)?.at(0)?.rules?.length === 0)"
-                        (click)="onAddGroup()">
-                        <span class="material-symbols-outlined">
-                            add
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div class="aggregations">
-                <button (click)="onToggleAgg()" class="toggle-btn">
-                    <span class="material-symbols-outlined">
-                        {{marcSearchService.searchAgg? 'check_box' : 'check_box_outline_blank'}}
-                    </span>
-                    <span>{{ "search.show_aggregations" | translate }}</span>
-                </button>
-
-                <ng-container *ngFor="let agg of marcSearchService.query.aggregations; let i = index">
-                    <div class="aggregations-list">
-
-                        <span [class.visible]="agg.subfieldUserSelected" class="material-symbols-outlined icon"
-                            (click)="onRemoveAgg(agg.id)">
-                            close
-                        </span>
-
-                        <!-- <app-structured-dropdown [class.dropdown]="agg.subfieldUserSelected" [showGreyTitle]="true"
-                            *ngIf="marcSearchService.searchAgg" id="{{agg.id}}"
-                            [greyTitle]="marcTranslateService.getFieldName(agg.subfieldUserSelected? agg.fullCode : '', marcSearchService.showCodes)"
-                            [blackTitle]="marcTranslateService.getSubfieldName(agg.subfieldUserSelected? agg.fullCode : '+', marcSearchService.showCodes)"
-                            [items]="marcSearchService.dataFieldValues" (selectionChange)="onChangeAgg($event, agg.id)"
-                            [changeTitle]="true" [styleClass]="'secondary-color'">
-                        </app-structured-dropdown> -->
-
-                    </div>
-                </ng-container>
-            </div>
-
-        </div>
-    </div>
-
-</div>

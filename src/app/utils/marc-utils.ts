@@ -3,6 +3,6 @@ export function determineFieldType(code: string): 'df' | 'cf' {
     return numericCode < 10 ? 'cf' : 'df';
 }
 export function extractFieldCode(fullCode: string): string {
-    const match = fullCode.match(/_(\d+)(?:\.|$)/);
-    return match ? match[1] : '';
+    const match = fullCode.match(/^(.{3})\.(.*)$/);
+    return match ? match[0] : '';
 }

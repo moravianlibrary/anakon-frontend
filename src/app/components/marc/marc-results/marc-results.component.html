@@ -36,83 +36,63 @@
 </div>
 <div class="results">
 
-    <div class="table-actions"
-        *ngIf="marcSearchService.showResults || marcSearchService.showBackToAggResults || marcSearchService.showAggResults">
+    <div class="table-actions">
         <div class="row first">
-            <div class="breadcrumbs">
+            <div class="left">
+                <button class="btn-secondary btn-m-icon-only" (click)="onBackToSearch()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
+                </button>
+                <div class="add-column-dropdown-wrapper">
+                    <app-structured-dropdown class="field-dropdown" [id]="'add-marc-table-column-dropdown'"
+                        [placeholder]="'Přidat sloupec'" [items]="marcSearchService.structuredAllFields"
+                        [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
+                        [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
+                        [title]="'Přidat sloupec'" [listStyleClasses]="['structured-dropdown-menu-secondary']"
+                        [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
+                        [isMarcDropdown]="true" (selectionChange)="onChangeTableField($event)">
+                    </app-structured-dropdown>
+                </div>
 
-                <span class="breadcrumb clickable" (click)="onBackToSearch()">
-                    {{ 'common.search_noun' | translate}}
-                </span>
-
-                <ng-container *ngIf="marcSearchService.showBackToAggResults || marcSearchService.showAggResults">
-                    <span class="material-symbols-outlined">
-                        chevron_right
-                    </span>
-                    <span class="breadcrumb" [class.clickable]="marcSearchService.showBackToAggResults"
-                        (click)="onBackToAgg()">
-                        {{ "table.table_aggregations" | translate }}
-                    </span>
-                </ng-container>
-
-                <ng-container *ngIf="marcSearchService.showResults">
-                    <span class="material-symbols-outlined">
-                        chevron_right
-                    </span>
-                    <span class="breadcrumb">
-                        {{ "common.results" | translate }}
-                    </span>
-                </ng-container>
             </div>
 
-            <div>
-                <div class="agg" *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
-                    <span [class.active]="marcSearchService.currentAggResultIndex > 0"
-                        class="material-symbols-outlined icon" (click)="onClickPrevAggResult()">
-                        arrow_back_ios
-                    </span>
+
+            <div class="agg">
+                <ng-container *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
+                    <button [class.active]="marcSearchService.currentAggResultIndex > 0"
+                        class="btn-secondary btn-m-icon-only" (click)="onClickPrevAggResult()">
+                        <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                    </button>
+
+                    <app-dropdown [id]="'marc-agg-values-dropdown'" [title]="marcSearchService.query.base"
+                        [selectedItem]="(marcSearchService.query.base || '').toUpperCase()"
+                        [displayWith]="displayAggData" [showSelectedItem]="true" [showDefaultIcon]="true"
+                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']"
+                        [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.aggResults"
+                        (selectionChange)="onChangeAggResult($event)">
+                    </app-dropdown>
+
                     <div class="key">
                         <span *ngFor="let aggValue of marcSearchService.searchInAggValues">
                             {{ aggValue }}
                         </span>
                     </div>
-                    <span
+
+                    <button
                         [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 1)"
-                        class="material-symbols-outlined icon" (click)="onClickNextAggResult()">
-                        arrow_forward_ios
-                    </span>
-                </div>
+                        class="btn-secondary btn-m-icon-only" (click)="onClickNextAggResult()">
+                        <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                    </button>
+                </ng-container>
+
             </div>
 
             <div class="right">
-                <div class="switch-view">
-                    <button class="switch-btn-left" [class.active]="!marcSearchService.showCodes"
-                        (click)="marcSearchService.onViewChange('name')">
-                        {{ "common.title" | translate }}
-                    </button>
-                    <span>|</span>
-
-                    <button class="switch-btn-right" [class.active]="marcSearchService.showCodes"
-                        (click)="marcSearchService.onViewChange('code')">
-                        {{ "common.code" | translate }}
-                    </button>
-                </div>
-                <div class="right" *ngIf="marcSearchService.showResults">
-                    <div class="btn white-color csv" (click)="onDownloadTableAsCSV()">
-                        <span>Stáhnout tabulku jako CSV</span>
-                    </div>
-                    <!-- <app-structured-dropdown id="add-table-column-field"
-                        [blackTitle]="'+ ' + ('table.add_column' | translate)" [alignRight]="true"
-                        [items]="marcSearchService.allFieldValues" [showDropdownDataInput]="false"
-                        (selectionChange)="onChangeTableField($event)" [changeTitle]="false"
-                        [styleClass]="'white-color '">
-                    </app-structured-dropdown> -->
-                </div>
-
-                <div class="btn big white-color" (click)="onOpenSaveQueryDialog()">
-                    {{ "common.save" | translate }}
-                </div>
-
+                <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
+                    <span>Uložit</span>
+                </button>
+                <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
+                    <span>Stáhnout CSV</span>
+                </button>
             </div>
 
         </div>
@@ -304,7 +284,7 @@
             <div class="down-section">
 
                 <div class="counts">
-                    <div *ngIf="marcSearchService.showResults" class="results-count">
+                    <div *ngIf="marcSearchService.showResults" class="results-count xs regular">
                         <span>{{ (marcSearchService.resultsCount === 0? 0 :
                             (marcSearchService.searchFrom() + 1) | formatNumber) + " - " +
                             (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
@@ -312,27 +292,36 @@
                                 ((marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) | formatNumber)
                                 + " / " + ( marcSearchService.resultsCount | formatNumber )}}</span>
                     </div>
-                    <div *ngIf="marcSearchService.showAggResults" class="results-count">
+
+                    <div *ngIf="marcSearchService.showAggResults" class="results-count xs regular">
                         <span>{{ (marcSearchService.aggResults.length === 0? 0 :
                             (marcSearchService.searchFrom() + 1)) + " - " +
                             marcSearchService.aggResults.length}}</span>
                     </div>
-                    <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
-                        class="results-info">
-                        <span>{{ marcSearchService.filteredResults.length }}</span>
-                    </div>
 
+                    <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
+                        class="results-info xs regular">
+                        <span>{{ marcSearchService.filteredResults.length + " řádků" }}</span>
+                    </div>
                 </div>
-                <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
-                    [total]="marcSearchService.resultsCount" (change)="onPageChanged($event)">
-                </app-paginator>
-                <div *ngIf="marcSearchService.showResults || marcSearchService.showAggResults"
-                    class="set-results-count">
-                    <app-dropdown [id]="'set-results-count'" [btnStyleClasses]="['white-color']"
-                        [title]="marcSearchService.itemsPerPage.toString()" [items]="itemsPerPageList"
-                        (selectionChange)="onChangeItemsPerPage($event)" [showDefaultIcon]="true" [formatNumbers]="true"
-                        [alignRight]="true" [alignTop]="true"></app-dropdown>
+
+                <div class="paginator">
+                    <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
+                        [total]="marcSearchService.resultsCount" (change)="onPageChanged($event)">
+                    </app-paginator>
                 </div>
+
+                <div class="items-per-page-dropdown">
+                    <app-dropdown [id]="'marc-results-count-dropdown'"
+                        [title]="marcSearchService.itemsPerPage.toString()"
+                        [selectedItem]="marcSearchService.itemsPerPage.toString()" [showSelectedItem]="true"
+                        [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
+                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
+                        [listStyleClasses]="['dropdown-list-secondary']" [items]="itemsPerPageList"
+                        (selectionChange)="onChangeItemsPerPage($event)">
+                    </app-dropdown>
+                </div>
+
             </div>
         </div>
     </div>

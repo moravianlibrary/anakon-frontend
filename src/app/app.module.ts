@@ -20,7 +20,6 @@ import { PaginatorComponent } from './components/shared/paginator/paginator.comp
 import { LoaderComponent } from './components/shared/loader/loader.component';
 import { StructuredDropdownComponent } from './components/shared/dropdowns/structured-dropdown/structured-dropdown.component';
 import { MarcQueryDropdownComponent } from './components/shared/dropdowns/marc-query-dropdown/marc-query-dropdown.component';
-import { AddFieldDropdownComponent } from './components/shared/dropdowns/add-field-dropdown/add-field-dropdown.component';
 import { MarcTemplatesComponent } from './components/marc/marc-templates/marc-templates.component';
 import { SnackBarComponent } from './components/shared/snack-bar/snack-bar.component';
 import { KrameriusComponent } from './components/kramerius/kramerius.component';
@@ -45,6 +44,8 @@ import { KrameriusAggregationsComponent } from './components/kramerius/kramerius
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { StyleComponent } from './components/style/style.component';
 import { MenuLeftComponent } from './components/menu-left/menu-left.component';
+import { InputDropdownComponent } from './components/shared/dropdowns/input-dropdown/input-dropdown.component';
+import { MarcAagregationsComponent } from './components/marc/marc-aagregations/marc-aagregations.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -357,6 +358,7 @@ export function initializeIcons(
             'eraser',
             'ethereum-(eth)',
             'ethereum-classic-(etc)',
+            'expand-input',
             'export-1',
             'export-2',
             'export-3',
@@ -945,7 +947,6 @@ export function initializeIcons(
         LoaderComponent,
         StructuredDropdownComponent,
         MarcQueryDropdownComponent,
-        AddFieldDropdownComponent,
         MarcTemplatesComponent,
         SnackBarComponent,
         KrameriusComponent,
@@ -963,7 +964,9 @@ export function initializeIcons(
         KrameriusSearchComponent,
         KrameriusAggregationsComponent,
         StyleComponent,
-        MenuLeftComponent
+        MenuLeftComponent,
+        InputDropdownComponent,
+        MarcAagregationsComponent
     ],
     imports: [
         BrowserModule,
