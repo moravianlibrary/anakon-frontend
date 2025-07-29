@@ -18,7 +18,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() title: string = '';
   @Input() code: string = '';
 
-  @Input() titleFieldClickable: boolean = false;
   @Input() groupTitlesClickable: boolean = false;
 
   @Input() showIconsLeft: boolean = false;
@@ -38,7 +37,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() disabled: boolean = false;
   @Input() resetKey: any;
 
-  @Input() isMarcDropdown: any;
+  @Input() isMarcDropdown: boolean = false;
 
   @Output() selectionChange = new EventEmitter<{
     groupCode: string;

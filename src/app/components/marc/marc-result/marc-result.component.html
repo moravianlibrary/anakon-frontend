@@ -1,123 +1,179 @@
 <div class="marc-modal" [class.visible]="isVisible">
     <div class="marc-modal-content">
         <div class="marc-modal-top">
-            <button class="close-btn" (click)="closeModal()">
-                <span class="material-symbols-outlined">
-                    close
-                </span>
-            </button>
-            <h1 class="id-title">
-                {{ result?._source?.['cf_001'] }}
+            <div class="marc-modal-tools">
+                <button class="close-btn" (click)="closeModal()">
+                    <mat-icon svgIcon="x"></mat-icon>
+                </button>
+                <div class="view-navigation">
+                    <button class="btn-secondary btn-s-icon-only" (click)="navigateRecord('previous')"
+                        [class.disabled]="index > 0">
+                        <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                    </button>
 
-                <span class="material-symbols-outlined copy" (click)="copyResultId(result?._source?.['cf_001'])">
-                    content_copy
-                </span>
-            </h1>
-        </div>
-        <div class="view-navigation">
-            <button (click)="navigateRecord('previous')" [class.active]="index > 0">
-                <span class="material-symbols-outlined">
-                    arrow_back_ios
-                </span>
-            </button>
-            <span>{{ ((index + 1) | formatNumber) + " " }}/{{ " " + (resultsCount | formatNumber ) }}</span>
-            <button (click)="navigateRecord('next')" [class.active]="index < marcSearchService.resultsCount">
-                <span class="material-symbols-outlined">
-                    arrow_forward_ios
-                </span>
-            </button>
-        </div>
+                    <span class="xs regular page">{{ ((index + 1) | formatNumber) + " " }}/{{ " " + (resultsCount |
+                        formatNumber ) }}</span>
 
-        <div class="view-switcher">
-            <button class="switch-btn" (click)="switchView('json')"
-                [class.active]="currentView === 'json'">JSON</button>
-            <button class="switch-btn" (click)="switchView('marc')"
-                [class.active]="currentView === 'marc'">MARC</button>
-            <button class="switch-btn" (click)="switchView('html')"
-                [class.active]="currentView === 'html'">HTML</button>
-        </div>
+                    <button class="btn-secondary btn-s-icon-only" (click)="navigateRecord('next')"
+                        [class.disabled]="index === marcSearchService.resultsCount">
+                        <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                    </button>
+                </div>
+                <div class="id-title">
+                    <span class="xs regular text">
+                        {{ result?._source?.['cf_001'] }}
+                    </span>
 
-        <div class="view-content">
-            <div *ngIf="currentView === 'json'" [innerHTML]="formattedData">
-            </div>
-
-            <div *ngIf="currentView === 'marc'">
-                <table class="marc-table">
-                    <tbody>
-                        <tr>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td class="poppins-bold">LEADER</td>
-                            <td colspan="3">{{ result._source?.leader}}</td>
-                        </tr>
-                        <ng-container *ngFor="let data of marcResult">
-                            <tr *ngIf="data.dataType === 'df'">
-                                <td class="marc-tag poppins-bold">{{ data.code }}</td>
-                                <td class="marc-ind">{{ data.ind1 }}</td>
-                                <td class="marc-ind">{{ data.ind2 }}</td>
-                                <td>
-
-                                    <ng-container *ngFor="let subfield of data.subfields">
-                                        <span class="poppins-bold subfield">{{ '|' + subfield.code }}</span>
-                                        <span class="subfield">{{ subfield.value }}</span>
-                                    </ng-container>
-
-                                </td>
-                            </tr>
-                            <tr *ngIf="data.dataType === 'cf'">
-                                <td class="marc-tag poppins-bold">{{ data.code }}</td>
-                                <td colspan="3" class="marc-ind">{{ data.cfValue }}</td>
-
-                            </tr>
-                        </ng-container>
-                    </tbody>
-                </table>
-            </div>
-
-            <div *ngIf="currentView === 'html'">
-                <div class="html-view">
-                    <h1 class="poppins-regular title">
-                        <span *ngFor="let title of result?._source?.df_245">{{ title?.a }}</span>
-                    </h1>
-                    <h4 class="poppins-regular subtitle">
-                        <span *ngFor="let subtitle of result?._source?.df_245">{{ subtitle?.b }}</span>
-                    </h4>
-
-                    <h2 class="poppins-regular author">
-                        <span *ngFor="let author of result?._source?.df_100">{{ author?.a }}</span>
-                    </h2>
-
-                    <p><strong>Nakladatel:</strong>
-                        <span *ngFor="let nakladatel of result?._source?.df_260">{{ nakladatel?.b }}</span>
-                    </p>
-                    <p><strong>Datum vydání:</strong>
-                        <span *ngFor="let datum of result?._source?.df_260">{{ datum?.c }}</span>
-                    </p>
-
-                    <p><strong>Sigla:</strong>
-                        <span *ngFor="let sigla of result?._source?.df_910">{{ sigla?.a }}</span>
-                    </p>
-
-                    <p><strong>Signatura:</strong>
-                        <span *ngFor="let signatura of result?._source?.df_910">{{ signatura?.b }}</span>
-                    </p>
-
-                    <ul>
-                        <li *ngFor="let link of result?._source?.df_856">
-                            <a [href]="link.u" target="_blank">{{ link.u }}</a>
-                        </li>
-                    </ul>
-
-                    <a [href]="getVufindLink()" target="_blank">{{ getVufindLink() }}</a>
+                    <button class="btn-secondary btn-s-icon-only" (click)="copyResultId(result?._source?.['cf_001'])">
+                        <mat-icon svgIcon="copy"></mat-icon>
+                    </button>
 
                 </div>
             </div>
+            <div class="view-switcher">
+                <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'json'"
+                    (click)="switchView('json')">
+                    <span>JSON</span>
+                </button>
+                <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'marc'"
+                    (click)="switchView('marc')">
+                    <span>MARC</span>
+                </button>
+                <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'info'"
+                    (click)="switchView('info')">
+                    <span>INFO</span>
+                </button>
+            </div>
         </div>
 
+        <div class="view-content">
+            <div class="view-content-wrapper">
+                <div *ngIf="currentView === 'json'" [innerHTML]="formattedData">
+                </div>
+
+                <div *ngIf="currentView === 'marc'">
+                    <table class="marc-table">
+                        <tbody>
+
+                            <tr>
+                                <td class="s-big bold">LEADER</td>
+                                <td class="s-big regular" colspan="3">{{ result._source?.leader}}</td>
+                            </tr>
+                            <ng-container *ngFor="let data of marcResult">
+                                <tr *ngIf="data.dataType === 'df'">
+                                    <td class="marc-tag s-big bold">{{ data.code }}</td>
+                                    <td class="marc-ind s-big regular">{{ data.ind1 }}</td>
+                                    <td class="marc-ind s-big regular">{{ data.ind2 }}</td>
+                                    <td>
+
+                                        <ng-container *ngFor="let subfield of data.subfields">
+                                            <span class="s-big bold subfield-code">{{ '|' + subfield.code }}</span>
+                                            <span class="subfield-value s-big regular">{{ subfield.value }}</span>
+                                        </ng-container>
+
+                                    </td>
+                                </tr>
+                                <tr *ngIf="data.dataType === 'cf'">
+                                    <td class="marc-tag s-big bold">{{ data.code }}</td>
+                                    <td colspan="3" class="marc-ind s-big regular">{{ data.cfValue }}</td>
+
+                                </tr>
+                            </ng-container>
+                        </tbody>
+                    </table>
+                </div>
+
+
+                <div *ngIf="currentView === 'info'" class="info-view">
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Název
+                        </span>
+                        <span class="l medium value">
+                            <span *ngFor="let title of result?._source?.df_245">{{ title?.a || '-' }}</span>
+                        </span>
+                    </div>
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Podtitul
+                        </span>
+                        <span class="m-big regular value">
+                            <span *ngFor="let subtitle of result?._source?.df_245">{{ subtitle?.b || '-' }}</span>
+                        </span>
+                    </div>
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Autor
+                        </span>
+                        <span class="m-big regular value">
+                            <span *ngFor="let author of result?._source?.df_100">{{ author?.a }}</span>
+                        </span>
+                    </div>
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Další autoři
+                        </span>
+                        <span class="m-big regular value">
+                            <span *ngFor="let other of result?._source?.df_700">{{ other?.b }}</span>
+                        </span>
+                    </div>
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Nakladatel
+                        </span>
+                        <span class="m-big regular value">
+                            <span *ngFor="let nakladatel of result?._source?.df_260">{{ nakladatel?.b }}</span>
+                        </span>
+                    </div>
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Datum vydání
+                        </span>
+                        <span class="m-big regular value">
+                            <span *ngFor="let datum of result?._source?.df_260">{{ datum?.c }}</span>
+                        </span>
+                    </div>
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Sigla
+                        </span>
+                        <span class="m-big regular value">
+                            <span *ngFor="let sigla of result?._source?.df_910">{{ sigla?.a }}</span>
+                        </span>
+                    </div>
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Signatura
+                        </span>
+                        <span class="m-big regular value">
+                            <span *ngFor="let signatura of result?._source?.df_910">{{ signatura?.b }}</span>
+                        </span>
+                    </div>
+
+
+                    <div class="info-wrapper">
+                        <span class="label xs regular">
+                            Odkaz
+                        </span>
+
+                        <a *ngFor="let link of result?._source?.df_856" class="m-big regular link-value" [href]="link.u"
+                            target="_blank">{{ link.u }}</a>
+
+                        <a class="m-big regular link-value" [href]="getVufindLink()" target="_blank">
+                            {{ getVufindLink() }}
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
 
     </div>
     <app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>

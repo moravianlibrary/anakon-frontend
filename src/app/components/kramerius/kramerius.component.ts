@@ -4,6 +4,7 @@ import { LocalStorage } from '../../utils/local-storage.service';
 import { KrameriusLibrary } from '../../models/kramerius-library.model';
 import { DropdownService } from '../../services/dropdown.service';
 import { ApiKrameriusService } from '../../services/api-kramerius.service';
+import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
@@ -16,9 +17,17 @@ export class KrameriusComponent implements OnInit {
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
-    public apiKramerius: ApiKrameriusService) { }
+    public apiKramerius: ApiKrameriusService,
+    private route: ActivatedRoute) { }
 
   ngOnInit(): void {
+
+    this.route.url.subscribe(segments => {
+      const path = segments.map(s => s.path).join('/');
+      if (path.endsWith('aggregations')) this.krameriusService.visibleView = 'aggs';
+      else if (path.endsWith('results')) this.krameriusService.visibleView = 'results';
+      else this.krameriusService.visibleView = 'search';
+    });
 
     this.krameriusService.loadAllLibraries().subscribe((libraries) => {
       this.krameriusService.allLoadedLibraries = libraries.map((library) => ({

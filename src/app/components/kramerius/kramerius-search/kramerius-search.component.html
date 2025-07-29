@@ -1,53 +1,308 @@
-<section class="search-section">
-
-    <div *ngIf="showLibrariesDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <div class="dialog-title">
-                    <div class="title">Řádky tabulky</div>
-                    <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
-            [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
-            [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
-            (selectionChange)="onChangeRows($event)">
-        </app-radio-dropdown> -->
-                </div>
+<div *ngIf="showLibrariesDialog" class="dialog-background">
+    <div class="dialog">
+        <div class="dialog-header">
+            <div class="dialog-title">
+                <div class="title m-small medium">Řádky tabulky</div>
+                <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
+                    [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
+                    [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
+                    (selectionChange)="onChangeRows($event)">
+                </app-radio-dropdown> -->
             </div>
+            <mat-icon class="close" svgIcon="x" (click)="closeAnyDialog()"></mat-icon>
+        </div>
 
-            <div class="dialog-actions">
-                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
-                    (input)="onLibraryDialogInputChange($event)">
-                <button class="btn white-color-background" (click)="allDialogLibraryClicked()">
-                    <span class="material-symbols-outlined">
-                        {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
-                    </span>
-                    <span>
-                        vše
-                    </span>
-                </button>
-            </div>
+        <div class="dialog-actions">
+            <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
+                (input)="onLibraryDialogInputChange($event)">
 
-            <div class="dialog-content">
-                <div class="dialog-line" *ngFor="let library of filteredLibraries"
-                    (click)="toggleDialogLibrary(library)">
-                    <span class="material-symbols-outlined">
-                        {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
-                    </span>
-                    <img [src]="library.logo" alt="{{ library.name }} logo" />
-                    <span>{{ library.name }}</span>
-                    <span class="library-code">{{ library.code }}</span>
-                </div>
-            </div>
+            <label (click)="allDialogLibraryClicked()" class="checkbox-m checkbox-primary"
+                [class.checked]="allLibrariesSelected">
+                <input type="checkbox" [attr.aria-checked]="allLibrariesSelected">
+                <mat-icon *ngIf="allLibrariesSelected" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!allLibrariesSelected" svgIcon="checkbox-empty"></mat-icon>
+                <span>vše</span>
+            </label>
+            <!-- <button class="btn white-color-background" (click)="allDialogLibraryClicked()">
+            <span class="material-symbols-outlined">
+                {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
+            </span>
+            <span>
+                vše
+            </span>
+        </button> -->
+        </div>
 
-            <div class="dialog-btns">
-                <button class="btn big white-color-border" (click)="closeAnyDialog()">
-                    Zrušit
-                </button>
-                <button class="btn big primary-color-light" (click)="onSaveLibraryDialogSelection()">
-                    Uložit
-                </button>
+        <div class="dialog-content">
+            <div class="dialog-line" *ngFor="let library of filteredLibraries" (click)="toggleDialogLibrary(library)">
+
+                <label class=" checkbox-m checkbox-primary" [class.checked]="isSelectedLibrary(library)">
+                    <input type="checkbox" [attr.aria-checked]="isSelectedLibrary(library)">
+                    <mat-icon *ngIf="isSelectedLibrary(library)" svgIcon="checkbox"></mat-icon>
+                    <mat-icon *ngIf="!isSelectedLibrary(library)" svgIcon="checkbox-empty"></mat-icon>
+
+                </label>
+                <img [src]="library.logo" alt="{{ library.name }} logo" />
+
+                <span class="s-big regular name">{{ library.name }}</span>
+                <span class="s-big regular code">{{ library.code }}</span>
+
+
             </div>
         </div>
+
+        <div class="dialog-btns">
+            <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                <span>
+                    Zrušit
+                </span>
+            </button>
+            <button class="btn-primary btn-m" (click)="onSaveLibraryDialogSelection()">
+                <span>
+                    Uložit
+                </span>
+            </button>
+        </div>
     </div>
+</div>
+
+<section class="content">
+    <div class="search-window">
+        <div class="search-window__header">
+            <div class="title">
+                <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
+                <h3 class="title-text medium l">Hledání</h3>
+            </div>
+            <div class="selection-container">
+
+                <button class="btn-secondary btn-m">
+                    <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
+                    <span>Nápověda k vyhledávání</span>
+                </button>
+                <div class="saved-queries">
+                    <!-- <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
+                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']" [alignRight]="true"
+                        [listStyleClasses]="['dropdown-list-secondary']"
+                        [items]="(marcSearchService.savedQueries$ | async) ?? []"
+                        [loading]="!(marcSearchService.queriesLoaded$ | async)" [displayWith]="displaySavedQuery"
+                        (selectionChange)="onChooseSavedQuery($event)">
+                    </app-dropdown> -->
+
+                </div>
+            </div>
+        </div>
+        <div class="search-window__query">
+            <div class="properties">
+                <div class="library">
+                    <h5 class="medium m-small">Index Krameria</h5>
+                    <div class="dropdowns">
+
+                        <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
+                            [placeholder]="'Vyberte index'" [items]="structuredLibraries" [groupTitlesClickable]="true"
+                            [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
+                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                            [listStyleClasses]="['structured-dropdown-menu-primary']"
+                            [title]="krameriusService.query.libraryCode === ''? '-' : krameriusService.query.libraryCode"
+                            [groupTitlesClickable]="false" [showDefaultIcon]="true"
+                            (selectionChange)="onChangeIndex($event)">
+                        </app-structured-dropdown>
+
+                    </div>
+
+                </div>
+
+                <div class="aggs">
+                    <h5 class="medium m-small">Četnosti</h5>
+                    <div class="aggs-list">
+
+                        <span class="label xs regular">řádky</span>
+                        <app-dropdown [id]="'kramerius-rows-dropdown'" [showDefaultIcon]="true"
+                            [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-m', 'btn-width-fill']"
+                            [listStyleClasses]="['dropdown-list-tertiary']"
+                            [title]="krameriusService.query.rows === ''? '-' : krameriusService.query.rows"
+                            [selectedItem]="krameriusService.query.rows" [displayWith]="displayRows"
+                            [showSelectedItem]="true" [items]="['indexy krameriů', 'licenses']"
+                            (selectionChange)="onChangeRows($event)">
+                        </app-dropdown>
+
+                        <button class="btn-secondary btn-m indexes-btn" (click)="onShowLibrariesDialog()">
+                            <span class="text">Vybrané indexy</span>
+                            <span class="text" *ngIf="allLibrariesSelected">
+                                vše
+                            </span>
+                            <span *ngIf="!allLibrariesSelected" class="number xs regular">
+                                {{krameriusService.selectedLibrariesData.length}}
+                            </span>
+                        </button>
+
+                        <span class="label xs regular">sloupce</span>
+                        <app-dropdown [id]="'kramerius-cols-dropdown'" [showDefaultIcon]="true"
+                            [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-m', 'btn-width-fill']"
+                            [listStyleClasses]="['dropdown-list-tertiary']"
+                            [title]="krameriusService.query.columns === ''? '-' : krameriusService.query.columns"
+                            [selectedItem]="krameriusService.query.columns" [displayWith]="displayRows"
+                            [showSelectedItem]="true" [items]="[ 'licenses']" (selectionChange)="onChangeCols($event)">
+                        </app-dropdown>
+
+
+                    </div>
+                </div>
+            </div>
+            <div class="filters">
+                <div class="query">
+
+                    <div class="groups">
+
+                        <!-- <div class="group" *ngFor="let group of marcSearchService.query.groups">
+                            <div class="group-filters">
+                                <ng-container *ngFor="let field of group.fields">
+                                    <div class="field">
+
+                                        <div class="field-dropdown-wrapper">
+                                            <app-structured-dropdown class="field-dropdown" [id]="field.id"
+                                                [placeholder]="'Vyberte pole'"
+                                                [items]="marcSearchService.structuredAllFields"
+                                                [groupTitlesClickable]="true" [showIconsLeft]="false"
+                                                [showCodesRight]="true" [displayCode]="false"
+                                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                [title]="marcTranslateService.getFieldName(field.fieldCode + '.', marcSearchService.showCodes)"
+                                                [showDefaultIcon]="true" [isMarcDropdown]="true"
+                                                (selectionChange)="onChangeField($event, field.id)">
+                                            </app-structured-dropdown>
+                                        </div>
+                                        <div class="rule-rows">
+                                            <div *ngFor="let rule of field.rules" class="rule-row">
+                                                <div class="subfield-dropdown-wrapper">
+
+
+                                                    <app-structured-dropdown class="subfield-dropdown"
+                                                        [id]="rule.id + '-subfield'"
+                                                        [placeholder]="determineFieldType(field.fieldCode) === 'cf'? 'Zadejte indexy' : 'Vyberte podpole'"
+                                                        [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
+                                                        [groupTitlesClickable]="false" [showIconsLeft]="false"
+                                                        [showCodesRight]="true" [displayCode]="false"
+                                                        [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                        [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                        [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
+                                                        [showDefaultIcon]="true" [isMarcDropdown]="true"
+                                                        (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
+                                                    </app-structured-dropdown>
+                                                </div>
+                                                <button class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                    [class.red]="rule.comparison === 'not-equals'"
+                                                    (click)="onChangeComparison(rule.id)">
+                                                    <mat-icon
+                                                        [svgIcon]="rule.comparison === 'not-equals'? 'not-equals' : 'equals'"></mat-icon>
+                                                </button>
+
+                                                <div class="input-wrapper">
+
+
+                                                    <app-marc-autocompleter class="input"
+                                                        *ngIf="!rule.expanded && ! rule.subfieldCode.startsWith('ind')"
+                                                        [id]="'autocompleter-' + rule.id"
+                                                        [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
+                                                        [(inputTerm)]="rule.input"
+                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
+                                                    </app-marc-autocompleter>
+
+                                                    <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
+                                                        [id]="'indicator-{{rule.id}}'" [showDefaultIcon]="true"
+                                                        [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-m', 'btn-width-fill']"
+                                                        [listStyleClasses]="['dropdown-list-tertiary']"
+                                                        [title]="rule.input" [selectedItem]="rule.input"
+                                                        [showSelectedItem]="true"
+                                                        [items]="marcSearchService.indicatorValues"
+                                                        (selectionChange)="onChangeRuleInput($event, rule.id)">
+                                                    </app-input-dropdown>
+                                                </div>
+
+                                                <button class="btn-tertiary btn-m-icon-only"
+                                                    (click)="onRemoveRule(group.id, field.id, rule.id)">
+                                                    <mat-icon svgIcon="trash"></mat-icon>
+                                                </button>
+                                            </div>
+                                            <button class="btn-tertiary btn-m-icon-only"
+                                                *ngIf="field.rules.length === 0"
+                                                (click)="onRemoveField(group.id, field.id)">
+                                                <mat-icon svgIcon="trash"></mat-icon>
+                                            </button>
+                                        </div>
+
+                                    </div>
+                                    <a class="link-black link-s add-rule"
+                                        [class.invisible]="!field.fieldUserSelected || determineFieldType(field.fieldCode) === 'cf'"
+                                        (click)="onAddRuleToField(group.id, field.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                        <span>
+                                            {{ 'Přidat k "' + marcTranslateService.getFieldName(field.fieldCode +
+                                            '.', marcSearchService.showCodes) + '"'}}
+                                        </span>
+                                    </a>
+                                </ng-container>
+
+                                <div class="group-actions">
+                                    <a class="link-black link-s"
+                                        [class.invisible]="group.fields.at(-1)?.rules?.length === 0"
+                                        (click)="onAddField(group.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                        <span>Další podmínka</span>
+                                    </a>
+                                    <a class="link-black link-s" (click)="onRemoveGroup(group.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
+                                        <span>Smazat skupinu</span>
+                                    </a>
+                                </div>
+
+
+                            </div>
+                            <div *ngIf="group.operator !== undefined" (click)="onChangeOperator(group.id)"
+                                class="group-operator">
+                                <span class="s-small medium">
+                                    {{group.operator}}
+                                </span>
+                            </div>
+                        </div> -->
+
+                    </div>
+                    <!-- <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onChangeQueryOperator()"
+                        class="query-operator">
+                        <span class="s-small medium">
+                            {{marcSearchService.query.operator}}
+                        </span>
+                    </div> -->
+                </div>
+                <!-- <button class="add-group-btn"
+                    [class.invisible]="marcSearchService.query.groups.at(-1)?.fields?.length === 0 || (marcSearchService.query.groups.at(-1)?.fields?.length === 1 && (marcSearchService.query.groups.at(-1)?.fields)?.at(0)?.rules?.length === 0)"
+                    (click)="onAddGroup()">
+                    <div class="link-black link-s add-group-btn-text">
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+
+                        <span>
+                            {{ marcSearchService.query.groups.length === 0? 'Přidat podmínku' : 'Přidat skupinu'}}
+                        </span>
+                    </div>
+
+                </button> -->
+            </div>
+        </div>
+        <div class="search-window__actions">
+            <!-- <button class="btn-secondary btn-m" (click)="onCancelSearch()">
+                <span>Smazat vše</span>
+            </button> -->
+
+            <button class="btn-primary btn-m" (click)="onSearch()">
+                <span>Hledat</span>
+            </button>
+
+        </div>
+    </div>
+</section>
+
+<!-- <section class="search-section">
+
+   
 
     <div class="kramerius-search">
         <div class="query-btns">
@@ -89,12 +344,12 @@
                                         </app-kramerius-dropdown>
                                     </div>
 
-                                    <!-- 
+
                                     <app-dropdown [styleClass]="'secondary-color'" id="kr-rule-input-{{rule.id}}"
                                         [title]="rule.input" [items]="['1', '2', '3']"
                                         (selectionChange)="onEnterAutocompleterTerm($event, rule.id)"
                                         [showDefaultIcon]="true">
-                                    </app-dropdown> -->
+                                    </app-dropdown>
 
                                     <span class="material-symbols-outlined delete"
                                         (click)="onRemoveRule(group.id, rule.id)">
@@ -149,4 +404,4 @@
     </div>
 
 
-</section>
+</section>  -->

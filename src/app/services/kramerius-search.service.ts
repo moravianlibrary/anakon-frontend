@@ -72,22 +72,29 @@ export class KrameriusSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    libraries: [],
+    libraryCode: '',
+    rows: '',
+    librariesCodes: [],
+    columns: '',
     tableFields: [],
     modifiedAfterSearch: false
   };
 
-  searchedQuery = {
+  searchedQuery: KrameriusQuery = {
     id: 'new-query',
     created: '',
     lastModified: '',
     label: '',
     groups: [],
     operator: undefined,
-    libraries: [],
+    libraryCode: '',
+    rows: '',
+    librariesCodes: [],
+    columns: '',
     tableFields: [],
     modifiedAfterSearch: false
   };
+
 
   private idRuleCounter = 0;
   private idGroupCounter = 0;

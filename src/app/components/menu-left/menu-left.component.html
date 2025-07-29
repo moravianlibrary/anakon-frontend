@@ -7,19 +7,14 @@
         </h1>
     </header>
 
-    <div class="side-nav__dropdown">
-        <a href="/marc" aria-expanded="false" aria-controls="marc-menu">
-            MARC Scanner
-        </a>
-        <ul id="marc-menu" hidden>
-            <li><a href="#">Option 1</a></li>
-            <li><a href="#">Option 2</a></li>
-        </ul>
+    <div class="side-nav__switcher">
+        <app-switcher-dropdown [id]="'dropdown-switcher'"></app-switcher-dropdown>
     </div>
+
 
     <ul class="side-nav__menu">
         <li>
-            <a routerLink="/marc/search" routerLinkActive="active">
+            <a [routerLink]="[basePath + '/search']" routerLinkActive="active">
                 <span class="nav">
                     <mat-icon class="icon" aria-hidden="true" svgIcon="receipt-search"></mat-icon>
                     <span class="nav-text s-big">Vyhledávání</span>
@@ -28,7 +23,7 @@
             </a>
         </li>
         <li>
-            <a routerLink="/marc/saved-queries" routerLinkActive="active">
+            <a [routerLink]="[basePath + '/saved-queries']" routerLinkActive="active">
                 <span class="nav">
                     <mat-icon class="icon" aria-hidden="true" svgIcon="directbox-receive"></mat-icon>
                     <span class="nav-text s-big">Uložené dotazy</span>
@@ -37,7 +32,7 @@
             </a>
         </li>
         <li>
-            <a routerLink="/marc/help" routerLinkActive="active">
+            <a [routerLink]="[basePath + '/help']" routerLinkActive="active">
                 <span class="nav">
                     <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
                     <span class="nav-text s-big">Nápověda</span>

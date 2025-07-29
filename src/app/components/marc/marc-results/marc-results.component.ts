@@ -198,10 +198,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const count = Number(value.replace(/\s+/g, ''));
     this.marcSearchService.itemsPerPage = count;
     if (this.marcSearchService.showBackToAggResults) {
-      // this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
+      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
     }
     else {
-      // this.marcSearchService.search(false).subscribe(() => { });
+      this.marcSearchService.search(false).subscribe(() => { });
     }
   }
 
@@ -221,7 +221,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.sortFieldFullCode = sortField;
       this.marcSearchService.sortOrder = 'asc';
     }
-    // this.marcSearchService.search(false).subscribe(() => { });
+    this.marcSearchService.search(false).subscribe(() => { });
   }
 
   onSortAgg(aggField: string) {
@@ -265,8 +265,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onClickAggRow(row: AggregationTableData, index: number) {
     this.marcSearchService.page = 1;
-    // this.marcSearchService.searchInAgg(row, index).subscribe(() => {
-    // });
+    this.marcSearchService.searchInAgg(row, index).subscribe(() => {
+    });
   }
 
   onBackToAgg() {
@@ -280,12 +280,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.sortAggField = sortField;
       this.marcSearchService.sortAggOrder = 'asc';
     }
-    // this.marcSearchService.search(false).subscribe(() => { });
+    this.marcSearchService.search(false).subscribe(() => { });
   }
 
 
   onPageChanged(index: number) {
-    // this.marcSearchService.onPageChanged(index).subscribe(() => { });
+    this.marcSearchService.onPageChanged(index).subscribe(() => { });
   }
 
 
@@ -384,8 +384,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return regex;
   }
 
-
-
   prepareFilteredResults(): void {
     this.marcSearchService.filteredResults = [];
 
@@ -394,9 +392,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
     const updatedTableFields = this.marcSearchService.searchedQuery.tableFields.map(field => {
       const [fieldCode, subfield] = field.split('.');
-      return determineFieldType(extractFieldCode(fieldCode)) === 'cf' && !subfield
-        ? `${field}.fullValue`
-        : field;
+      if (determineFieldType(extractFieldCode(fieldCode)) === 'cf') {
+        if (!subfield) {
+          return `${field}.fullValue`;
+        } else {
+          return field;
+        }
+      } else {
+        return field;
+      }
     });
 
     this.marcSearchService.results.forEach((result, originalIndex) => {
@@ -517,6 +521,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
+    console.log(this.marcSearchService.filteredResults);
+
   }
 
   private getControlFieldValue(fullFieldCode: string, value: string): { [subfieldCode: string]: string } {

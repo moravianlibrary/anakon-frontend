@@ -27,20 +27,12 @@
         }
     }
 
-    &__dropdown {
-        padding: 0 $gap-16;
+    &__switcher {
+        padding: 0 $gap-8;
 
-        button {
-            // styl pro dropdown button
-        }
 
-        ul {
-            li {
-                a {
-                    // styl pro odkazy v dropdownu
-                }
-            }
-        }
+
+
     }
 
     &__menu,

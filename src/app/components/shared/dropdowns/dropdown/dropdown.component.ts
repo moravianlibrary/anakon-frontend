@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 
@@ -19,7 +19,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
   @Input() loading: boolean = false;
 
-  @Input() isComparisonDropdown: boolean = false;
   @Input() showDefaultIcon: boolean = false;
   @Input() changeTitle: boolean = false;
   @Input() alignRight: boolean = false;
@@ -44,6 +43,10 @@ export class DropdownComponent implements OnInit, OnDestroy {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
     });
+
+    console.log('selectedItem:', this.selectedItem);
+    console.log('items:', this.items);
+    console.log('displayWith(selectedItem):', this.displayWith?.(this.selectedItem));
   }
 
   onToggleDropdown(event: Event) {

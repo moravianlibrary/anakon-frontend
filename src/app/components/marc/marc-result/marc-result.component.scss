@@ -1,191 +1,167 @@
-// @import './../../../../variables';
+@import './../../../../variables';
 
-// .marc-modal {
-//     position: fixed;
-//     top: 0;
-//     right: 0;
-//     width: 800px;
-//     height: 100vh;
-//     background-color: white;
-//     box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
-//     transform: translateX(100%);
-//     transition: transform 0.3s ease-in-out;
-//     z-index: 1000;
+.marc-modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 800px;
+    height: 100vh;
+    background-color: white;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+    z-index: 1000;
 
-//     &.visible {
-//         transform: translateX(0);
-//     }
+    &.visible {
+        transform: translateX(0);
+    }
 
-//     .marc-modal-content {
-//         display: flex;
-//         flex-direction: column;
-//         height: 100%;
+    .marc-modal-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
 
-//         .view-navigation {
-//             background-color: white;
-//             display: flex;
-//             align-items: center;
-//             justify-content: center;
-//             padding: $gap 0 $gap-2 0;
-//             gap: $gap-1;
+        .marc-modal-top {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: $bg-main-base;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
 
-//             button {
-//                 display: flex;
-//                 align-items: center;
-//                 justify-content: center;
-//                 color: $text-color-400;
+            .marc-modal-tools {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                align-items: center;
 
-//                 .material-symbols-outlined {
-//                     height: $font-size-500;
-//                     width: $font-size-500;
-//                     font-size: $font-size-500;
-//                 }
+                .close-btn {
+                    padding: $gap-16;
+                    justify-self: flex-start;
 
-//                 &.active {
-//                     color: $text-color-800;
-//                     cursor: pointer;
+                    mat-icon {
+                        width: $gap-20;
+                        height: $gap-20;
+                        color: $icon-tertiary-default;
+                    }
 
-//                     :hover {
-//                         color: $text-color-1000;
-//                     }
-//                 }
-//             }
-//         }
-//     }
+                    &:hover mat-icon {
+                        color: $icon-tertiary-hover;
+                    }
 
-//     .marc-modal-top {
-//         position: sticky;
-//         top: 0;
-//         z-index: 2;
-//         background-color: white;
-//         padding: $gap-1;
-//         margin-bottom: $gap-1;
-//         display: flex;
-//         flex-direction: row;
-//         align-items: center;
-//         justify-content: center;
+                }
 
-//         .close-btn {
-//             position: absolute;
-//             top: $gap-2;
-//             left: $gap-2;
-//             cursor: pointer;
+                .view-navigation {
+                    justify-self: center;
+                    background-color: white;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: $gap-8;
 
-//             .material-symbols-outlined {
-//                 height: $font-size-800;
-//                 width: $font-size-800;
-//                 font-size: $font-size-800;
-//             }
-//         }
+                    .page {
+                        color: $text-tertiary;
+                    }
+                }
 
-//         .id-title {
-//             font-size: $font-size-200;
-//             font-weight: 400;
-//             display: flex;
-//             justify-content: center;
-//             gap: $gap-1;
+                .id-title {
+                    display: flex;
+                    flex-direction: row;
+                    justify-self: flex-end;
+                    align-items: center;
+                    padding-right: $gap-16;
+                    gap: $gap-8;
 
-//             .copy {
-//                 color: $text-color-200;
-//                 cursor: pointer;
+                    .text {
+                        color: $text-tertiary;
+                    }
+                }
+            }
 
-//                 &:hover {
-//                     color: $text-color-400;
+            .view-switcher {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-8;
+                width: 100%;
+                border-bottom: $border-bright 1px solid;
+            }
+        }
 
-//                 }
-//             }
-//         }
-//     }
+        .view-content {
+            height: calc(100vh - 101px);
+            overflow: auto;
+            width: 100%;
 
-//     .view-switcher {
-//         position: sticky;
-//         top: 48px;
-//         z-index: 1;
-//         background-color: white;
-//         margin-bottom: $gap-2;
-//         display: flex;
-//         gap: $gap-2;
-//         border-bottom: 1px solid $primary-color-200;
-//         margin: $gap-2;
-//         padding: 0 $gap-1;
-
-//         .switch-btn {
-//             padding-bottom: $gap;
-//             cursor: pointer;
-
-//             &.active {
-//                 border-bottom: 2px solid $primary-color-400;
-//             }
-//         }
-//     }
-
-//     .view-content {
-//         flex-grow: 1;
-//         overflow-y: auto;
-//         padding: $gap-2;
-
-//         pre {
-//             white-space: pre-wrap;
-//             word-wrap: break-word;
-//         }
-
-//         table {
-//             width: 100%;
-//             border-collapse: collapse;
-
-//             td {
-//                 padding: $gap-1 $gap-2;
-//                 word-break: break-all;
-//             }
-
-//             tr:nth-child(odd) {
-//                 background-color: $background-color-50;
-//             }
-
-//             .marc-tag {
-//                 width: 15%;
-//             }
-
-//             .marc-ind {
-//                 width: 5%;
-//             }
-
-//             .subfield {
-//                 padding-right: $gap;
-//             }
-
-//             th {
-//                 text-align: left;
-//                 font-weight: bold;
-//             }
-//         }
-
-//         .html-view {
-//             .title {
-//                 font-size: $font-size-400;
-//                 margin: $gap-2 0 0 0;
-//             }
-
-//             .subtitle {
-//                 font-size: $font-size-200;
-//                 margin: 0 0 $gap-3 0;
-//             }
-
-//             .author {
-//                 font-size: $font-size-200;
-//                 margin: $gap-3 0;
-//             }
-
-//             p {
-//                 font-size: $font-size-200;
-//                 margin: 0 0 $gap-1 0;
-
-//                 strong {
-//                     margin-right: $gap-1;
-//                 }
-//             }
-//         }
-//     }
+            .view-content-wrapper {
+                display: flex;
+                flex-direction: column;
+                padding: $gap-16;
 
 
-// }
+                .info-view {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-12;
+
+                    .info-wrapper {
+                        display: flex;
+                        flex-direction: column;
+                        gap: $gap-4;
+
+                        .label {
+                            color: $text-tertiary;
+                        }
+
+                        .value {
+                            color: $text-secondary;
+                        }
+
+                        .link-value {
+                            color: $text-link;
+
+                            &:hover {
+                                color: $text-btn-primary-hover;
+                                text-decoration: underline;
+                            }
+                        }
+
+                    }
+
+                }
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    color: $text-secondary;
+
+                    td {
+                        padding: $gap-12 $gap-4;
+                        word-break: break-all;
+                    }
+
+                    tr:nth-child(even) {
+                        background-color: $bg-table-grey;
+                        border-bottom: $border-light 1px solid;
+                        border-top: $border-light 1px solid;
+                    }
+
+                    .marc-tag {
+                        width: 15%;
+                    }
+
+                    .marc-ind {
+                        width: 5%;
+                    }
+
+                    .subfield-value {
+                        padding-right: $gap-8;
+                    }
+
+                    .subfield-code {
+                        padding-right: $gap-4;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -38,105 +38,113 @@
         </div>
     </div>
     <div class="info-container">
+
         <div class="left">
             <div class="search">
-                <label for="template-name-input" class="search-icon-label">
-                    <span class="material-symbols-outlined search-icon icon">search</span>
-                </label>
-                <input id="template-name-input" type="text" autocomplete="off" (input)="onTemplateSearchInputChange()"
-                    [(ngModel)]="templateSearchInputTerm" placeholder="Hledat">
+                <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                <input class="m-big regular" id="template-name-input" type="text" autocomplete="off"
+                    (input)="onTemplateSearchInputChange()" [(ngModel)]="templateSearchInputTerm" placeholder="Hledat">
             </div>
-            <h2 *ngIf="templates.length === sortedTemplates.length" class="info-count">
-                {{ "Celkem " + templates.length + " šablon" }}
-            </h2>
-            <h2 *ngIf="templates.length !== sortedTemplates.length" class="info-count">
-                {{ "Zobrazeno " + sortedTemplates.length + " z " + templates.length }}
-            </h2>
         </div>
 
         <div class="right">
-            <div class="archived-menu">
-                <!-- <app-dropdown [id]="'activity-btn'" [styleClass]="'secondary-color'" [title]="filterArchived"
-                    [items]="filterArchivedOptions" [alignRight]="true">
-                </app-dropdown> -->
-            </div>
+            <span *ngIf="templates.length === sortedTemplates.length" class="info-count s-small regular">
+                {{ templates.length + " celkem" }}
+            </span>
+            <span *ngIf="templates.length !== sortedTemplates.length" class="info-count s-small regular">
+                {{ "Zobrazeno " + sortedTemplates.length + " z " + templates.length }}
+            </span>
         </div>
+
     </div>
 
     <div class="table-container">
-        <table class="table">
-            <thead class="sticky-header">
-                <tr>
-                    <th (click)="changeSorting('name')" class="sortable">
-                        <span class="col-name">Název</span>
-                        <span *ngIf="sortingColumn === 'name'" class="material-symbols-outlined">
-                            {{sortingDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'}}
-                        </span>
-                    </th>
-                    <th (click)="changeSorting('created')" class="sortable">
-                        <span class="col-name">Vytvořeno</span>
-                        <span *ngIf="sortingColumn === 'created'" class="material-symbols-outlined">
-                            {{sortingDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'}}
-                        </span>
-                    </th>
-                    <th (click)="changeSorting('lastModified')" class="sortable">
-                        <span class="col-name">Naposledy změněno</span>
-                        <span *ngIf="sortingColumn === 'lastModified'" class="material-symbols-outlined">
-                            {{sortingDirection === 'asc' ? 'arrow_drop_up' : 'arrow_drop_down'}}
-                        </span>
-                    </th>
-                    <th>
-                        <span></span>
-                    </th>
-                    <th>
-                        <span></span>
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let template of sortedTemplates">
-                    <td *ngIf="showChangeNameInput && selectedTemplate && selectedTemplate.id === template.id; else defaultTD"
-                        class="data data-input clickable">
-                        <input type="text" [(ngModel)]="editingTemplateName">
-                        <div class="btn primary-color-light" (click)="changeTemplateNameClicked()">
-                            <span class="material-symbols-outlined">
-                                check
-                            </span>
-                        </div>
-                    </td>
+        <div class="table-wrapper">
+            <table class="table">
+                <thead class="main-head">
+                    <tr>
+                        <th (click)="changeSorting('name')" class="sortable first">
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">Název</span>
 
-                    <ng-template #defaultTD>
-                        <td class="data clickable" (click)="editTemplateNameClicked(template)">
-                            <span [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
-                            <span class="material-symbols-outlined icon">
-                                edit
-                            </span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'name'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+
+                        <th (click)="changeSorting('created')" class="sortable">
+                            <div class="main-header">
+                                <span class="header-text s-small medium">Vytvořeno</span>
+
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'created'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+
+                        <th (click)="changeSorting('lastModified')" class="sortable">
+                            <div class="main-header">
+                                <span class="header-text s-small medium">Naposledy změněno</span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'lastModified'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+                        <th>
+                            <span></span>
+                        </th>
+                        <th class="last">
+                            <span></span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let template of sortedTemplates">
+                        <td *ngIf="showChangeNameInput && selectedTemplate && selectedTemplate.id === template.id; else defaultTD"
+                            class="data data-input clickable">
+                            <input type="text" [(ngModel)]="editingTemplateName">
+                            <div class="btn primary-color-light" (click)="changeTemplateNameClicked()">
+                                <span class="material-symbols-outlined">
+                                    check
+                                </span>
+                            </div>
                         </td>
-                    </ng-template>
-                    <td>
-                        <span class="date">{{ template.created | date:'d.M.yyyy' }}</span>
-                        <span class="text-light">{{ template.created | date:'HH:mm:ss' }}</span>
-                    </td>
-                    <td>
-                        <span class="date">{{ template.lastModified | date:'d.M.yyyy' }}</span>
-                        <span class="text-light">{{ template.lastModified | date:'HH:mm:ss' }}</span>
-                    </td>
-                    <td>
-                        <div class="editable center" (click)="onOpenTemplateClicked(template)">
-                            <span class="icon visible material-symbols-outlined">
-                                open_in_new
-                            </span>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="editable center warn" (click)="onDeleteTemplateClicked(template)">
-                            <span class="delete icon visible material-symbols-outlined">
-                                delete
-                            </span>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+
+                        <ng-template #defaultTD>
+                            <td class="data clickable" (click)="editTemplateNameClicked(template)">
+                                <span [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
+                                <span class="material-symbols-outlined icon">
+                                    edit
+                                </span>
+                            </td>
+                        </ng-template>
+                        <td>
+                            <span class="date">{{ template.created | date:'d.M.yyyy' }}</span>
+                            <span class="text-light">{{ template.created | date:'HH:mm:ss' }}</span>
+                        </td>
+                        <td>
+                            <span class="date">{{ template.lastModified | date:'d.M.yyyy' }}</span>
+                            <span class="text-light">{{ template.lastModified | date:'HH:mm:ss' }}</span>
+                        </td>
+                        <td>
+                            <div class="editable center" (click)="onOpenTemplateClicked(template)">
+                                <span class="icon visible material-symbols-outlined">
+                                    open_in_new
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="editable center warn" (click)="onDeleteTemplateClicked(template)">
+                                <span class="delete icon visible material-symbols-outlined">
+                                    delete
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
     </div>
 </div>

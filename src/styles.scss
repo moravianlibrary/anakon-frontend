@@ -4,7 +4,7 @@
 
 * {
     font-family: $font-family, sans-serif;
-    font-weight: $font-weight-regular, 400;
+    font-weight: $font-weight-regular;
     font-style: normal;
     font-optical-sizing: auto;
     font-variation-settings: "wdth" 100;
@@ -173,18 +173,20 @@ ul {
 
 /* INPUT */
 input {
-    // height: 32px;
-    // border-radius: $border-radius;
-    // border: $text-color-900 1px solid;
-    // padding: 0 $gap-1;
-    // outline: none;
-    // font-family: "Poppins", sans-serif;
-    // font-weight: 400;
-    // font-style: normal;
+    height: $gap-40;
+    border-radius: $border-radius;
+    border: $border-primary-default 1px solid;
+    background-color: $bg-main-light;
+    color: $text-secondary;
+    padding: $gap-8 $gap-12;
+    outline: none;
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-style: normal;
 
-    // &:focus {
-    //     border: $text-color-900 2px solid;
-    // }
+    &:focus {
+        border: $border-primary-pressed 1px solid;
+    }
 }
 
 /* IKONY */

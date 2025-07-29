@@ -15,7 +15,7 @@
         <ul *ngIf="!loading" [ngClass]="listStyleClasses" class="list" [class.align-right]="alignRight"
             [class.align-top]="alignTop" [class.text-right]="formatNumbers">
             <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex"
-                [class.selected]="showSelectedItem && (item.toUpperCase() === selectedItem.toUpperCase())"
+                [class.selected]="showSelectedItem && displayWith && ( displayWith(item).toUpperCase() === displayWith(selectedItem).toUpperCase())"
                 (click)="onSelectItem(item, $event)">
                 <div class="field hover-item">
                     <span *ngIf="!formatNumbers">{{ displayWith ? displayWith(item) : item }}</span>
@@ -23,8 +23,10 @@
                         formatNumber }}</span>
                 </div>
                 <mat-icon
-                    *ngIf="showSelectedItem && !formatNumbers && (item.toUpperCase() === selectedItem.toUpperCase())"
-                    class="icon" svgIcon="check"></mat-icon>
+                    *ngIf="showSelectedItem && !formatNumbers && displayWith && (displayWith(item)?.toUpperCase() === displayWith(selectedItem)?.toUpperCase())"
+                    class="icon" svgIcon="check">
+                </mat-icon>
+
             </li>
         </ul>
     </div>

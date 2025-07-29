@@ -8,20 +8,27 @@ import { LoginComponent } from "./components/login/login.component";
 import { MarcTemplatesComponent } from "./components/marc/marc-templates/marc-templates.component";
 import { KrameriusComponent } from "./components/kramerius/kramerius.component";
 import { StyleComponent } from "./components/style/style.component";
+import { KrameriusTemplatesComponent } from "./components/kramerius/kramerius-templates/kramerius-templates.component";
 
 const routes: Routes = [
-    { path: '', component: MarcComponent, canActivate: [AuthGuard] },
-    { path: 'marc', component: MarcComponent, canActivate: [AuthGuard] },
+    { path: '', redirectTo: '/marc/search', pathMatch: 'full' },
+    { path: 'marc', redirectTo: '/marc/search', pathMatch: 'full' },
     { path: 'marc/search', component: MarcComponent, canActivate: [AuthGuard] },
     { path: 'marc/saved-queries', component: MarcTemplatesComponent, canActivate: [AuthGuard] },
     { path: 'marc/help', component: MarcComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius', component: KrameriusComponent, canActivate: [AuthGuard] },
-    { path: 'templates', component: MarcTemplatesComponent, canActivate: [AuthGuard] },
+
+    { path: 'kramerius', redirectTo: '/kramerius/search', pathMatch: 'full' },
+    { path: 'kramerius/search', component: KrameriusComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/aggregations', component: KrameriusComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/results', component: KrameriusComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/saved-queries', component: KrameriusTemplatesComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/help', component: KrameriusComponent, canActivate: [AuthGuard] },
+
     { path: 'users', component: UsersComponent, canActivate: [AuthAdminGuard] },
     { path: 'style', component: StyleComponent, canActivate: [AuthAdminGuard] },
-    { path: 'login', component: LoginComponent },
-
+    { path: 'login', component: LoginComponent }
 ];
+
 
 @NgModule({
     imports: [RouterModule.forRoot(routes, {

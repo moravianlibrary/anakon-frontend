@@ -1,4 +1,3 @@
-import { determineFieldType } from "../utils/marc-utils";
 
 export class KrameriusQuery {
     id: string;
@@ -7,7 +6,10 @@ export class KrameriusQuery {
     label: string;
     groups: KrameriusGroup[];
     operator: 'AND' | 'OR' | undefined;
-    libraries: string[];
+    libraryCode: string;
+    rows: string;
+    librariesCodes: string[];
+    columns: string;
     tableFields: string[];
     modifiedAfterSearch: boolean;
 
@@ -18,7 +20,10 @@ export class KrameriusQuery {
         label: string,
         groups: KrameriusGroup[],
         operator: 'AND' | 'OR' | undefined,
-        libraries: string[],
+        libraryCode: string,
+        rows: string,
+        librariesCodes: string[],
+        columns: string,
         tableFields: string[],
         modifiedAfterSearch: boolean = false
     ) {
@@ -28,7 +33,10 @@ export class KrameriusQuery {
         this.label = label;
         this.groups = groups;
         this.operator = operator;
-        this.libraries = libraries;
+        this.libraryCode = libraryCode;
+        this.rows = rows;
+        this.librariesCodes = librariesCodes;
+        this.columns = columns;
         this.tableFields = tableFields;
         this.modifiedAfterSearch = modifiedAfterSearch;
     }
@@ -37,7 +45,7 @@ export class KrameriusQuery {
         const parsedQuery = JSON.parse(json?.query);
         const groups = parsedQuery?.query?.groups ? parsedQuery?.query?.groups : [];
         const tableFields = parsedQuery?.query?.tableFields;
-        const libraries = parsedQuery.query.libraries ? parsedQuery.query.libraries : [];
+        const librariesCodes = parsedQuery.query.librariesCodes ? parsedQuery.query.librariesCodes : [];
         return new KrameriusQuery(
             json.id,
             json.created,
@@ -45,7 +53,10 @@ export class KrameriusQuery {
             json.label,
             groups,
             parsedQuery.query.operator,
-            libraries,
+            json.libraryCode,
+            json.rows,
+            librariesCodes,
+            json.columns,
             tableFields
         );
     }
@@ -76,26 +87,29 @@ export class KrameriusGroup {
     }
 }
 
+export type KrameriusValueType = 'string' | 'number' | 'boolean' | 'date' | 'range:number' | 'range:date' | 'string[]';
+
+
 export class KrameriusRule {
     id: string;
-    quantifier: string;
     key: string;
-    values: string[];
-    userSelected: boolean;
+    valueType: KrameriusValueType;
+    value: any;
     input: string;
+    userSelected: boolean;
 
     constructor(
         id: string,
-        quantifier: string,
         key: string,
-        values: string[],
+        valueType: KrameriusValueType,
+        value: any,
         input: string,
-        userSelected = false
+        userSelected: boolean = false
     ) {
         this.id = id;
-        this.quantifier = quantifier;
         this.key = key;
-        this.values = values;
+        this.valueType = valueType;
+        this.value = value;
         this.input = input;
         this.userSelected = userSelected;
     }
@@ -103,14 +117,15 @@ export class KrameriusRule {
     static fromJson(json: any): KrameriusRule {
         return new KrameriusRule(
             json.id,
-            json.quantifier,
             json.key,
-            json.values,
+            json.valueType,
+            json.value,
             json.input,
             json.userSelected
         );
     }
 }
+
 
 
 

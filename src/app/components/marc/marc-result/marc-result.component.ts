@@ -11,7 +11,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 })
 export class MarcResultComponent implements OnChanges {
 
-  currentView: 'json' | 'marc' | 'html' = 'html';
+  currentView: 'json' | 'marc' | 'info' = 'info';
   isVisible: boolean = false;
 
   snackBarVisible: boolean = false;
@@ -46,7 +46,7 @@ export class MarcResultComponent implements OnChanges {
     this.modalClosed.emit();
   }
 
-  switchView(view: 'json' | 'marc' | 'html') {
+  switchView(view: 'json' | 'marc' | 'info') {
     this.currentView = view;
   }
 

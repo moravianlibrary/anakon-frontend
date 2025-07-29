@@ -104,26 +104,29 @@
             <div class="table-wrapper">
 
                 <table class="results-table">
-                    <thead>
+                    <thead class="main-head">
                         <tr>
-                            <th [class.sort]="marcSearchService.sortAggField === aggKey"
-                                *ngFor="let aggKey of marcSearchService.searchedAggKeys" (click)="onSortAgg(aggKey)">
-                                <span class="text">
-                                    {{marcTranslateService.getCombinedName(aggKey, marcSearchService.showCodes) }}
-                                </span>
-                                <span class="material-symbols-outlined"
-                                    *ngIf="marcSearchService.sortAggField === aggKey ">
-                                    {{ marcSearchService.sortAggOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
-                                </span>
+                            <th [class.first]="i === 0" [class.sort]="marcSearchService.sortAggField === aggKey"
+                                *ngFor="let aggKey of marcSearchService.searchedAggKeys; let i = index"
+                                (click)="onSortAgg(aggKey)">
+                                <div class="main-header">
+                                    <span class="header-text s-small medium">
+                                        {{marcTranslateService.getCombinedName(aggKey, marcSearchService.showCodes) }}
+                                    </span>
+                                    <mat-icon class="col-icon" *ngIf="marcSearchService.sortAggField === aggKey"
+                                        [svgIcon]="marcSearchService.sortAggOrder === 'asc'? 'arrow-up' : 'arrow-down'"></mat-icon>
+                                </div>
                             </th>
-                            <th (click)="onSortAgg('count')" [class.sort]="marcSearchService.sortAggField === 'count'">
-                                <span class="text">
-                                    {{ "table.records_count" | translate }}
-                                </span>
-                                <span class="material-symbols-outlined"
-                                    *ngIf="marcSearchService.sortAggField === 'count'">
-                                    {{marcSearchService.sortAggOrder === 'asc'? 'arrow_drop_up' : 'arrow_drop_down'}}
-                                </span>
+                            <th class="last" (click)="onSortAgg('count')"
+                                [class.sort]="marcSearchService.sortAggField === 'count'">
+                                <div class="main-header">
+                                    <span class="header-text s-small medium">
+                                        {{ "table.records_count" | translate }}
+                                    </span>
+                                    <mat-icon class="col-icon" *ngIf="marcSearchService.sortAggField === 'count'"
+                                        [svgIcon]="marcSearchService.sortAggOrder === 'asc'? 'arrow-up' : 'arrow-down'">
+                                    </mat-icon>
+                                </div>
                             </th>
                         </tr>
                     </thead>
@@ -133,12 +136,18 @@
                         <tbody>
                             <ng-container *cdkVirtualFor="let row of marcSearchService.aggResults; let i = index">
                                 <tr class="table-row" (click)="onClickAggRow(row,  i + marcSearchService.searchFrom())">
-                                    <td *ngFor="let key of marcSearchService.searchedAggKeys">{{ row.keyValuePairs[key]
-                                        ||
-                                        'NaN'
-                                        }}
+                                    <td *ngFor="let key of marcSearchService.searchedAggKeys">
+                                        <span class="s-small regular cell">
+                                            {{ row.keyValuePairs[key] || 'NaN' }}
+                                        </span>
+
                                     </td>
-                                    <td>{{ row.count | formatNumber }}</td>
+                                    <td>
+                                        <span class="s-small regular cell">
+                                            {{ row.count | formatNumber }}
+                                        </span>
+
+                                    </td>
                                 </tr>
                             </ng-container>
                         </tbody>
@@ -159,21 +168,20 @@
                                 [class.last]="i === marcSearchService.searchedQuery.tableFields.length - 1"
                                 (mouseover)="onHoverHeader(i)" (mouseleave)="onLeaveHeader()">
                                 <div class="main-header">
-                                    <span class="text">
+                                    <span class="header-text s-small medium">
                                         {{ marcTranslateService.getCombinedName(field, marcSearchService.showCodes) }}
                                     </span>
-                                    <span
+                                    <mat-icon class="col-icon"
                                         *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
-                                        class="material-symbols-outlined action-icon rotate">
-                                        call_split
-                                    </span>
-                                    <span class="material-symbols-outlined action-icon"
-                                        *ngIf="marcSearchService.sortFieldFullCode === field">
-                                        {{ marcSearchService.sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward' }}
-                                    </span>
-                                    <span *ngIf="columnRegexes[field]" class="material-symbols-outlined action-icon">
-                                        edit_square
-                                    </span>
+                                        svgIcon="split">
+                                    </mat-icon>
+
+                                    <mat-icon class="col-icon" *ngIf="marcSearchService.sortFieldFullCode === field"
+                                        [svgIcon]="marcSearchService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
+                                    </mat-icon>
+
+                                    <mat-icon class="col-icon" *ngIf="columnRegexes[field]" svgIcon="filter-edit">
+                                    </mat-icon>
 
                                 </div>
 
@@ -185,57 +193,51 @@
                                         </button>
                                     </div>
                                     <ng-container *ngIf="editingField !== field">
-                                        <span class="material-symbols-outlined action-icon" (click)="onMoveFieldLeft(i)"
+                                        <button class="btn-secondary btn-s-icon-only" (click)="onMoveFieldLeft(i)"
                                             [class.disabled]="i === 0">
-                                            arrow_back_ios
-                                        </span>
-                                        <span class="material-symbols-outlined action-icon"
-                                            (click)="onToggleEditField(field)">
-                                            edit_square
-                                        </span>
+                                            <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                                        </button>
 
-                                        <span *ngIf="marcSearchService.splitByFullCode === field"
-                                            class="material-symbols-outlined action-icon rotate"
-                                            (click)="onMergeValues()">
-                                            merge_type
-                                        </span>
-                                        <span *ngIf="marcSearchService.splitByFullCode !== field"
-                                            class="material-symbols-outlined action-icon rotate"
-                                            (click)="onSplitValues(i, field)">
-                                            call_split
-                                        </span>
-                                        <span *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
-                                            class="material-symbols-outlined action-icon"
-                                            (click)="onToggleShowFullUrl(true)">
-                                            title
-                                        </span>
-                                        <span *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
-                                            class="material-symbols-outlined action-icon"
-                                            (click)="onToggleShowFullUrl(false)">
-                                            data_array
-                                        </span>
-                                        <span class="material-symbols-outlined action-icon"
-                                            *ngIf="marcSearchService.sortFieldFullCode !== field"
-                                            (click)="onSort(field)">
-                                            swap_vert
-                                        </span>
-                                        <span class="material-symbols-outlined action-icon"
-                                            *ngIf="marcSearchService.sortFieldFullCode === field"
-                                            (click)="onSort(field)">
-                                            {{ marcSearchService.sortOrder === 'asc' ? 'arrow_upward' : 'arrow_downward'
-                                            }}
-                                        </span>
-                                        <span class="material-symbols-outlined remove action-icon"
+                                        <button class="btn-secondary btn-s-icon-only"
+                                            (click)="onToggleEditField(field)">
+                                            <mat-icon svgIcon="filter-edit"></mat-icon>
+                                        </button>
+
+                                        <button *ngIf="marcSearchService.splitByFullCode === field"
+                                            class="btn-secondary btn-s-icon-only" (click)="onMergeValues()">
+                                            <mat-icon svgIcon="merge"></mat-icon>
+                                        </button>
+
+                                        <button *ngIf="marcSearchService.splitByFullCode !== field"
+                                            class="btn-secondary btn-s-icon-only" (click)="onSplitValues(i, field)">
+                                            <mat-icon svgIcon="split"></mat-icon>
+                                        </button>
+
+                                        <button *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
+                                            class="btn-secondary btn-s-icon-only" (click)="onToggleShowFullUrl(true)">
+                                            <mat-icon svgIcon="text"></mat-icon>
+                                        </button>
+
+                                        <button *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
+                                            class="btn-secondary btn-s-icon-only" (click)="onToggleShowFullUrl(false)">
+                                            <mat-icon svgIcon="text"></mat-icon>
+                                        </button>
+
+                                        <button class="btn-secondary btn-s-icon-only" (click)="onSort(field)">
+                                            <mat-icon
+                                                [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
+                                        </button>
+
+                                        <button class="btn-secondary btn-s-icon-only"
                                             (click)="onRemoveTableField(field)">
-                                            close
-                                        </span>
-                                        <!-- <span class="material-symbols-outlined action-icon"> content_cut </span>
-                            <span class="material-symbols-outlined action-icon"> format_line_spacing </span> -->
-                                        <span class="material-symbols-outlined action-icon"
-                                            (click)="onMoveFieldRight(i)"
+                                            <mat-icon svgIcon="trash"></mat-icon>
+                                        </button>
+
+                                        <button class="btn-secondary btn-s-icon-only" (click)="onMoveFieldRight(i)"
                                             [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1">
-                                            arrow_forward_ios
-                                        </span>
+                                            <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                                        </button>
+
                                     </ng-container>
 
                                 </div>
@@ -256,19 +258,21 @@
                                 <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                                     <span #textElement1 *ngIf="field !== 'df_856.u'"
                                         [attr.data-full-text]="checkTextOverflow(textElement1)  ? result[field] : null"
-                                        [class.tooltip]="checkTextOverflow(textElement1) ">
+                                        [class.tooltip]="checkTextOverflow(textElement1)" class="s-small regular cell">
                                         {{ getFormattedFieldValue(field, result) }}
                                     </span>
                                     <ng-container
                                         *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl && result[field]">
-                                        <a *ngFor="let link of (result[field].split('|')); let i = index" class="link"
-                                            [href]="sanitizeUrl(link)" target="_blank" [title]="link">
+                                        <a *ngFor="let link of (result[field].split('|')); let i = index"
+                                            class="link s-small regular" [href]="sanitizeUrl(link)" target="_blank"
+                                            [title]="link">
                                             {{'[' + (i + 1) + ']'}}
                                         </a>
                                     </ng-container>
                                     <ng-container
                                         *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl && result[field]">
-                                        <div *ngFor="let link of (result[field].split('|'))" class="link-container">
+                                        <div *ngFor="let link of (result[field].split('|'))"
+                                            class="link-container  s-small regular">
                                             <a class="link" [href]="sanitizeUrl(link)" target="_blank" [title]="link">
                                                 {{ formatLink(link) }}
                                             </a>

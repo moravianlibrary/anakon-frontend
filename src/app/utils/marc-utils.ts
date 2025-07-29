@@ -3,6 +3,10 @@ export function determineFieldType(code: string): 'df' | 'cf' {
     return numericCode < 10 ? 'cf' : 'df';
 }
 export function extractFieldCode(fullCode: string): string {
-    const match = fullCode.match(/^(.{3})\.(.*)$/);
-    return match ? match[0] : '';
+    let fieldCode = fullCode;
+    if (fullCode.startsWith('df_') || fullCode.startsWith('cf_')) {
+        fieldCode = fullCode.slice(3);
+    }
+    fieldCode = fieldCode.includes('.') ? fieldCode.split('.')[0] : fieldCode;
+    return fieldCode;
 }
