@@ -6,6 +6,7 @@ import { ApiKrameriusService } from '../../../services/api-kramerius.service';
 import { catchError, forkJoin, map, of, tap } from 'rxjs';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { StructuredDropdownGroup } from '../../../models/structured-dropdown-group.model';
+import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -19,40 +20,13 @@ export class KrameriusSearchComponent implements OnInit {
   showLibrariesDialog: boolean = false;
   libraryDialogSelectedLibrariesCopy: any[] = [];
 
-  get allLibrariesSelected(): boolean {
-    const selectedCodes = this.libraryDialogSelectedLibrariesCopy.map(lib => lib.code);
-    return this.filteredLibraries.every(lib => selectedCodes.includes(lib.code));
-  }
-
-
+  allLibrariesSelected: boolean = false;
 
   librariesDialogFilterInput: string = '';
   filteredLibraries: KrameriusLibrary[] = [];
 
-
-  filteredFields: string[] = [];
-
-  rootModelValues: string[] = [];
-  modelValues: string[] = [];
-  licensesFacetValues: string[] = [];
-  licensesValues: string[] = [];
-  licensesOfAncestorsValues: string[] = [];
-  licensesContainsValues: string[] = [];
-  dsImgFullMimeValues: string[] = [];
-  accessibilityValues: string[] = [];
-  pageTypeValues: string[] = [];
-
-  dropdownFieldsNames: string[] = [
-    'root.model',
-    'model',
-    'licenses.facet',
-    'licenses',
-    'licenses_of_ancestors',
-    'contains_licenses',
-    'ds.img_full.mime',
-    'accessibility',
-    'page.type'
-  ];
+  ruleKeyItems: StructuredDropdownGroup[] = [];
+  ruleKeyAggItems: StructuredDropdownGroup[] = [];
 
 
   displayLibraryIndex = (library: KrameriusLibrary | undefined): string => {
@@ -63,26 +37,38 @@ export class KrameriusSearchComponent implements OnInit {
     return row;
   };
 
+  trackByCode = (_: number, lib: KrameriusLibrary) => lib.code;
+
   structuredLibraries: StructuredDropdownGroup[] = [];
 
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
-    public apiKramerius: ApiKrameriusService
+    public apiKramerius: ApiKrameriusService,
+    public krTranslate: KrameriusTranslateService
   ) { }
 
   ngOnInit(): void {
-    this.filteredFields = Object.keys(this.apiKramerius.allFieldTypes);
+    this.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
 
-    this.krameriusService.librariesSelectionChanged$.subscribe(() => {
+    this.ruleKeyAggItems = [
+      {
+        groupItems: [{
+          groupItemTitle: this.krameriusService.krameriusIndexesName,
+          groupItemCode: '',
+          iconLeft: ''
+        }]
+      },
+      ...this.krTranslate.getRuleKeyDropdownItemsByTypes(['dropdown', 'text', 'autocompleter'])
+    ];
+
+    this.krameriusService.allLibrariesLoaded$.subscribe(() => {
       this.structuredLibraries = this.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
-      this.loadFiltersForSelectedLibraries();
+      this.allLibrariesSelected = this.krameriusService.selectedLibrariesData.length === this.krameriusService.allLoadedLibraries.length;
     });
 
     this.structuredLibraries = this.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
-    this.loadFiltersForSelectedLibraries();
   }
-
 
   convertLibrariesToDropdownGroups(libraries: KrameriusLibrary[]): StructuredDropdownGroup[] {
     return [
@@ -99,101 +85,26 @@ export class KrameriusSearchComponent implements OnInit {
     this.krameriusService.query.modifiedAfterSearch = true;
 
     this.krameriusService.query.libraryCode = value.itemCode;
+    if (this.krameriusService.query.rows === this.krameriusService.krameriusIndexesName) {
+      this.krameriusService.query.rows = '';
+    }
+    if (this.krameriusService.query.columns === this.krameriusService.krameriusIndexesName) {
+      this.krameriusService.query.columns = '';
+    }
   }
 
-  loadFiltersForSelectedLibraries(): void {
-    const librariesToLoad = this.krameriusService.selectedLibrariesData.filter(
-      (library) => !library.filtersLoaded
-    );
+  onClearIndex() {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    this.krameriusService.query.libraryCode = '';
 
-    if (!librariesToLoad.length) return;
-
-    const filterObservables = librariesToLoad.map((library) =>
-      this.krameriusService.getFilters(library.url).pipe(
-        tap((filters) => {
-          library.filtersLoaded = true;
-          this.updateFilterItems(filters);
-        }),
-        catchError((err) => {
-          console.error(`Chyba při načítání filtrů z ${library.url}`, err);
-          return of(null);
-        })
-      )
-    );
-
-    forkJoin(filterObservables).subscribe((filtersArray) => {
-      const successfulFilters = filtersArray.filter((filters) => filters !== null);
-      if (!successfulFilters.length) {
-        console.warn('Žádné filtry nebyly úspěšně načteny.');
-      }
-    });
-  }
-
-
-  loadLibraryFilters(library: any): void {
-    this.krameriusService.getFilters(library.url).subscribe((filters) => {
-      library.loadingFilters = false;
-      this.updateFilterItems(filters);
-    });
-  }
-
-  updateFilterItems(filters: any): void {
-    const rootModels = filters['rootModel'] || [];
-    const models = filters['model'] || [];
-    const licensesFacet = filters['licensesFacet'] || [];
-    const licenses = filters['licenses'] || [];
-    const licensesOfAncestor = filters['licensesOfAncestor'] || [];
-    const licensesContains = filters['licensesContains'] || [];
-    const dsImgFullMime = filters['dsImgFullMime'] || [];
-    const accessibility = filters['accessibility'] || [];
-    const pageType = filters['pageType'] || [];
-
-    this.rootModelValues = Array.from(new Set([...this.rootModelValues, ...rootModels]));
-    this.modelValues = Array.from(new Set([...this.modelValues, ...models]));
-    this.licensesFacetValues = Array.from(new Set([...this.licensesFacetValues, ...licensesFacet]));
-    this.licensesValues = Array.from(new Set([...this.licensesValues, ...licenses]));
-    this.licensesOfAncestorsValues = Array.from(new Set([...this.licensesOfAncestorsValues, ...licensesOfAncestor]));
-    this.licensesContainsValues = Array.from(new Set([...this.licensesContainsValues, ...licensesContains]));
-    this.dsImgFullMimeValues = Array.from(new Set([...this.dsImgFullMimeValues, ...dsImgFullMime]));
-    this.accessibilityValues = Array.from(new Set([...this.accessibilityValues, ...accessibility]));
-    this.pageTypeValues = Array.from(new Set([...this.pageTypeValues, ...pageType]));
-
+    if (this.krameriusService.query.rows === '' && this.krameriusService.query.columns !== this.krameriusService.krameriusIndexesName) {
+      this.krameriusService.query.rows = this.krameriusService.krameriusIndexesName;
+    }
   }
 
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
     this.krameriusService.dateRangeChanged(event, 'year');
   }
-
-  getDropdownItems(fieldName: string): string[] {
-    switch (fieldName) {
-      case 'root.model':
-        console.log(this.rootModelValues);
-        return this.rootModelValues;
-      case 'model':
-        console.log(this.modelValues);
-        return this.modelValues;
-      case 'licenses.facet':
-        console.log(this.licensesFacetValues);
-        return this.licensesFacetValues;
-      case 'licenses':
-        console.log(this.licensesValues);
-        return this.licensesValues;
-      case 'licenses_of_ancestors':
-        console.log(this.licensesOfAncestorsValues);
-        return this.licensesOfAncestorsValues;
-      case 'contains_licenses':
-        return this.licensesContainsValues;
-      case 'ds.img_full.mime':
-        return this.dsImgFullMimeValues;
-      case 'accessibility':
-        return this.accessibilityValues;
-      case 'page.type':
-        return this.pageTypeValues;
-      default:
-        return [];
-    }
-  }
-
 
   findRuleById(ruleId: string): KrameriusRule | undefined {
     for (const group of this.krameriusService.query.groups) {
@@ -243,9 +154,10 @@ export class KrameriusSearchComponent implements OnInit {
     const newRule: KrameriusRule = new KrameriusRule(
       ruleId,
       '',
-      'string',
+      'text',
       '',
       'text',
+      'equals',
       false
     );
 
@@ -318,14 +230,34 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
-  onChangeRows(rows: string) {
+  onChangeRows(value: any) {
     this.krameriusService.query.modifiedAfterSearch = true;
-    this.krameriusService.query.rows = rows;
+    this.krameriusService.query.rows = value.itemTitle;
   }
 
-  onChangeCols(cols: string) {
+  onClearRows() {
     this.krameriusService.query.modifiedAfterSearch = true;
-    this.krameriusService.query.columns = cols;
+    this.krameriusService.query.rows = '';
+  }
+
+  onChangeCols(value: any) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    this.krameriusService.query.columns = value.itemTitle;
+  }
+
+
+  onClearCols() {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    this.krameriusService.query.columns = '';
+  }
+
+  onChangeComparison(ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+    const value = rule?.comparison === 'equals' ? 'not-equals' : 'equals';
+    if (rule) {
+      rule.comparison = value;
+    }
   }
 
   onCancelQuery() {
@@ -337,7 +269,7 @@ export class KrameriusSearchComponent implements OnInit {
       groups: [],
       operator: undefined,
       libraryCode: '',
-      rows: '',
+      rows: this.krameriusService.krameriusIndexesName,
       librariesCodes: [],
       columns: '',
       tableFields: [],
@@ -352,19 +284,17 @@ export class KrameriusSearchComponent implements OnInit {
       groups: [],
       operator: undefined,
       libraryCode: '',
-      rows: '',
+      rows: this.krameriusService.krameriusIndexesName,
       librariesCodes: [],
       columns: '',
       tableFields: [],
       modifiedAfterSearch: false
     };
-
-    this.onAddGroup(false);
   }
 
-
-
   onSearch() {
+    console.log(this.krameriusService.query);
+
     this.krameriusService.searchQuery();
   }
 
@@ -406,22 +336,15 @@ export class KrameriusSearchComponent implements OnInit {
       });
   }
 
-  allDialogLibraryClicked() {
-    const selectedCodes = this.libraryDialogSelectedLibrariesCopy.map(lib => lib.code);
-    const filtered = this.filteredLibraries;
-
-    const allFilteredSelected = filtered.every(lib => selectedCodes.includes(lib.code));
-
-    if (allFilteredSelected) {
-      this.libraryDialogSelectedLibrariesCopy = this.libraryDialogSelectedLibrariesCopy
-        .filter(lib => !filtered.some(f => f.code === lib.code));
+  dialogLibraryToggleAllClicked(): void {
+    if (this.allLibrariesSelected) {
+      this.libraryDialogSelectedLibrariesCopy = [];
+      this.allLibrariesSelected = false;
     } else {
-      const additions = filtered.filter(lib => !selectedCodes.includes(lib.code));
-      this.libraryDialogSelectedLibrariesCopy = [...this.libraryDialogSelectedLibrariesCopy, ...additions];
+      this.libraryDialogSelectedLibrariesCopy = [...this.krameriusService.allLoadedLibraries];
+      this.allLibrariesSelected = true;
     }
   }
-
-
 
   onShowLibrariesDialog() {
     this.libraryDialogSelectedLibrariesCopy = [...this.krameriusService.selectedLibrariesData];
@@ -447,6 +370,39 @@ export class KrameriusSearchComponent implements OnInit {
     this.closeAnyDialog();
   }
 
+  onRuleKeySelected(value: any, ruleId: string): void {
+    const rule = this.findRuleById(ruleId);
+    const def = this.krTranslate.getDefinition(value.itemTitle);
+
+    if (!rule || !def) { return; }
+
+    rule.key = value.itemTitle;
+    rule.inputType = def.inputType;
+    rule.value = null;
+    rule.comparison = 'equals';
+    rule.userSelected = true;
+
+    if (def.inputType === 'toggle') {
+      rule.value = true;
+    }
+
+    /* ▸ Dropdown – předehraj dostupné hodnoty */
+    if (def.valueSource === 'static') {
+
+      this.krTranslate.loadValueOptions(def.code)
+        .subscribe(opts => rule.valueOptions = opts || []);
+    }
+  }
+
+  getAutocompleteLibraries(): KrameriusLibrary[] {
+    if (this.krameriusService.query.libraryCode) {
+      const lib = this.krameriusService.allLoadedLibraries
+        .find(l => l.code === this.krameriusService.query.libraryCode);
+      return lib ? [lib] : [];
+    }
+    return this.krameriusService.selectedLibrariesData;
+  }
+
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
@@ -454,5 +410,4 @@ export class KrameriusSearchComponent implements OnInit {
       this.closeAnyDialog();
     }
   }
-
 }

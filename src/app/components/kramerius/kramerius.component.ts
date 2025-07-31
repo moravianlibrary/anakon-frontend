@@ -37,7 +37,22 @@ export class KrameriusComponent implements OnInit {
         loadingAggs: true,
       }));
       this.loadSelectedLibrariesFromLS();
+      this.krameriusService.allLibrariesLoadedSubject.next();
+
+      // const facetName = 'physical_locations.facet';
+      // this.krameriusService
+      //   .loadStructuredFacetValues(this.krameriusService.allLoadedLibraries, facetName)
+      //   .subscribe(values => console.log(`UNIKÁTNÍ ${facetName}:`, values));
+
+      // pro nacteni jazyku
+      // this.krameriusService        // instance stejného servisu
+      //   .loadUniqueLanguages(this.krameriusService.allLoadedLibraries)
+      //   .subscribe(list => console.log('LANGS', list));
+
     });
+
+
+
   }
 
   loadSelectedLibrariesFromLS(): void {
@@ -47,10 +62,11 @@ export class KrameriusComponent implements OnInit {
       this.krameriusService.selectedLibrariesData = this.krameriusService.allLoadedLibraries.filter(library =>
         libraryCodes.includes(library.code)
       );
+      this.krameriusService.query.librariesCodes = this.krameriusService.selectedLibrariesData.map(library => library.code);
+
     } else {
       this.krameriusService.selectedLibrariesData = [...this.krameriusService.allLoadedLibraries];
     }
-    this.krameriusService.librariesSelectionChangedSubject.next();
   }
 
 }

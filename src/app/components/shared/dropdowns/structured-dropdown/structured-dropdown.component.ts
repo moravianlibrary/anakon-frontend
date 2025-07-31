@@ -44,6 +44,11 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     itemCode?: string;
   }>();
 
+  @Output() selectionChangeTitle = new EventEmitter<{
+    groupTitle: string;
+    itemTitle?: string;
+  }>();
+
   @Output() clearSelection = new EventEmitter<void>();
 
   @ViewChild('inputField') inputField!: ElementRef;
@@ -132,8 +137,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.activeFlatIndex = -1;
   }
 
-
-
   ngOnDestroy(): void {
     if (this.subscription) {
       this.subscription.unsubscribe();
@@ -170,7 +173,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.clearSelection.emit();
   }
-
 
   closeDropdown(clearInput = false) {
     this.dropdownService.closeDropdown(this.id);
@@ -248,7 +250,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.rebuildFlatItems();
   }
 
-
   onSelectGroup(group: StructuredDropdownGroup, event: Event) {
     event.stopPropagation();
     if (!this.groupTitlesClickable) return;
@@ -256,7 +257,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.lastSelectedGroupCode = group.groupCode || '';
     this.lastSelectedItemCode = '';
 
-    this.emitSelection(group.groupCode || '', '');
+    this.emitSelection(group.groupCode || '', '', group.groupTitle || '', '');
     this.setSelected(group, undefined);
     this.closeDropdown();
   }
@@ -271,22 +272,27 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.lastSelectedGroupCode = group.groupCode || '';
     this.lastSelectedItemCode = item.groupItemCode || '';
 
-    this.emitSelection(group.groupCode || '', item.groupItemCode || '');
+    this.emitSelection(group.groupCode || '', item.groupItemCode || '', group.groupTitle || '', item.groupItemTitle || '');
     this.setSelected(group, item);
     this.closeDropdown();
   }
 
   private emitSelection(
     groupCode: string,
-    groupItemCode: string) {
+    groupItemCode: string,
+    groupTitle: string,
+    itemTitle: string) {
 
     this.selectionChange.emit({
       groupCode: groupCode || '',
       itemCode: groupItemCode || ''
     });
+
+    this.selectionChangeTitle.emit({
+      groupTitle: groupTitle || '',
+      itemTitle: itemTitle || ''
+    });
   }
-
-
 
   private setSelected(group?: StructuredDropdownGroup, item?: StructuredDropdownItem) {
     const groupTitle = group?.groupTitle || '';
@@ -301,8 +307,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     }
 
   }
-
-
 
   private selectActiveItem(event: Event) {
     if (this.activeFlatIndex === -1) return;
@@ -325,7 +329,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.activeFlatIndex = -1;
   }
 
-
   private moveDown() {
     if (this.flatItems.length === 0) return;
 
@@ -338,7 +341,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.scrollToActiveItem();
   }
 
-
   private moveUp() {
     if (this.flatItems.length === 0) return;
 
@@ -350,8 +352,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.scrollToActiveItem();
   }
-
-
 
   private scrollToActiveItem() {
     if (this.activeFlatIndex === -1) return;
@@ -435,13 +435,13 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
             this.lastSelectedGroupCode = code;
             this.lastSelectedItemCode = rest;
 
-            this.emitSelection(code, rest);
+            this.emitSelection(code, rest, '', '');
           }
           else {
 
             this.lastSelectedGroupCode = custom;
             this.lastSelectedItemCode = '';
-            this.emitSelection(custom, '');
+            this.emitSelection(custom, '', '', custom);
           }
 
           this.closeDropdown();

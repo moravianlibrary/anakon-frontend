@@ -1,3 +1,4 @@
+import { StructuredDropdownGroup } from "./structured-dropdown-group.model";
 
 export class KrameriusQuery {
     id: string;
@@ -87,30 +88,34 @@ export class KrameriusGroup {
     }
 }
 
-export type KrameriusValueType = 'string' | 'number' | 'boolean' | 'date' | 'range:number' | 'range:date' | 'string[]';
+export type KrameriusInputType = 'text' | 'dropdown' | 'autocompleter' | 'number' | 'toggle' | 'date' | 'range:number' | 'range:date';
 
 
 export class KrameriusRule {
     id: string;
     key: string;
-    valueType: KrameriusValueType;
+    inputType: KrameriusInputType;
     value: any;
     input: string;
+    comparison: 'equals' | 'not-equals';
     userSelected: boolean;
+    valueOptions?: StructuredDropdownGroup[];
 
     constructor(
         id: string,
         key: string,
-        valueType: KrameriusValueType,
+        inputType: KrameriusInputType,
         value: any,
         input: string,
+        comparison: 'equals' | 'not-equals',
         userSelected: boolean = false
     ) {
         this.id = id;
         this.key = key;
-        this.valueType = valueType;
+        this.inputType = inputType;
         this.value = value;
         this.input = input;
+        this.comparison = comparison;
         this.userSelected = userSelected;
     }
 
@@ -118,14 +123,34 @@ export class KrameriusRule {
         return new KrameriusRule(
             json.id,
             json.key,
-            json.valueType,
+            json.inputType,
             json.value,
             json.input,
+            json.comparison,
             json.userSelected
         );
     }
 }
 
+
+export interface RuleDefinition {
+    /** Zobrazovaný název (CZ) */
+    title: string;
+    /** Typ vstupu, který se má po výběru klíče zobrazit */
+    inputType: KrameriusInputType;
+    /** Jedinečný kód – ten se ukládá do KrameriusRule.key */
+    code: string;
+    iconLeft: string;
+    /**
+     * Zdroj hodnot pro následný dropdown / autocompleter
+     *  - 'static'  … výčtové hodnoty jsou v paměti
+     *  - 'dynamic' … volá se API (url závislá na knihovně)
+     *  - 'none'    … klíč nevyžaduje seznam (např. free‑text)
+     */
+    valueSource: 'static' | 'dynamic' | 'none';
+    /** (volitelné) Statické položky pro dropdown – stejné schema jako StructuredDropdownGroup */
+    staticOptions?: StructuredDropdownGroup[];
+}
 
 
 

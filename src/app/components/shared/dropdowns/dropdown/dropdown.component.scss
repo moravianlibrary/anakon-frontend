@@ -4,8 +4,12 @@
     position: relative;
     width: 100%;
 
-    .btn {
-        width: 100%;
+    .dropdown-toggle-btn {
+        &.regular {
+            span {
+                font-weight: 400;
+            }
+        }
     }
 
     .dropdown-menu {

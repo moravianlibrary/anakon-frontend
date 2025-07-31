@@ -95,6 +95,8 @@
                 pointer-events: none;
                 background-color: transparent;
                 color: $text-disable;
+                padding: 0;
+                height: unset;
             }
 
             .icon {
@@ -111,6 +113,8 @@
             width: 100%;
             cursor: text;
             color: $text-base;
+            padding: 0;
+            height: unset;
         }
 
         .icon {

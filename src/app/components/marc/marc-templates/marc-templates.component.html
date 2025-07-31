@@ -100,7 +100,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let template of sortedTemplates">
+                    <tr *ngFor="let template of sortedTemplates" class="table-row">
                         <td *ngIf="showChangeNameInput && selectedTemplate && selectedTemplate.id === template.id; else defaultTD"
                             class="data data-input clickable">
                             <input type="text" [(ngModel)]="editingTemplateName">
@@ -113,33 +113,33 @@
 
                         <ng-template #defaultTD>
                             <td class="data clickable" (click)="editTemplateNameClicked(template)">
-                                <span [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
-                                <span class="material-symbols-outlined icon">
+                                <span class="s-small regular cell"
+                                    [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
+                                <!-- <span class="material-symbols-outlined icon">
                                     edit
-                                </span>
+                                </span> -->
                             </td>
                         </ng-template>
                         <td>
-                            <span class="date">{{ template.created | date:'d.M.yyyy' }}</span>
-                            <span class="text-light">{{ template.created | date:'HH:mm:ss' }}</span>
+                            <div class="s-small regular cell">
+                                <span class="date">{{ template.created | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ template.created | date:'HH:mm:ss'
+                                    }}</span>
+                            </div>
+
                         </td>
                         <td>
-                            <span class="date">{{ template.lastModified | date:'d.M.yyyy' }}</span>
-                            <span class="text-light">{{ template.lastModified | date:'HH:mm:ss' }}</span>
-                        </td>
-                        <td>
-                            <div class="editable center" (click)="onOpenTemplateClicked(template)">
-                                <span class="icon visible material-symbols-outlined">
-                                    open_in_new
-                                </span>
+                            <div class="s-small regular cell">
+                                <span class="date">{{ template.lastModified | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ template.lastModified | date:'HH:mm:ss'
+                                    }}</span>
                             </div>
                         </td>
-                        <td>
-                            <div class="editable center warn" (click)="onDeleteTemplateClicked(template)">
-                                <span class="delete icon visible material-symbols-outlined">
-                                    delete
-                                </span>
-                            </div>
+                        <td class="cell small" (click)="onOpenTemplateClicked(template)">
+                            <mat-icon svgIcon="edit-2"></mat-icon>
+                        </td>
+                        <td class="cell small" (click)="onDeleteTemplateClicked(template)">
+                            <mat-icon class="warn" svgIcon="trash"></mat-icon>
                         </td>
                     </tr>
                 </tbody>

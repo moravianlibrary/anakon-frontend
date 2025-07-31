@@ -15,6 +15,7 @@ import { catchError, concatMap, toArray, map } from 'rxjs/operators';
 import { DropdownService } from '../../../services/dropdown.service';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
+import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 
 @Component({
   selector: 'app-kr-autocompleter',
@@ -38,6 +39,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
   items: string[] = [];
   loading: boolean = false;
+  isAutocompleteHovered = false;
 
   isOpen: boolean = false;
 
@@ -47,7 +49,8 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     private dropdownService: DropdownService,
     private krameriusService: KrameriusSearchService,
     private elementRef: ElementRef,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private krTranslate: KrameriusTranslateService
   ) { }
 
   ngOnInit(): void {
@@ -60,30 +63,54 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     }
   }
 
-  onInputModelChange(value: string): void {
+  onChangeInputModel(value: string): void {
     this.inputTerm = value;
     this.inputTermChange.emit(value);
     this.fetchAutocomplete();
   }
 
-  onInputClick(): void {
+  onClickInput(): void {
     if (this.inputTerm.length >= this.threshold) {
       this.dropdownService.openDropdown(this.id);
       this.fetchAutocomplete();
     }
   }
 
-  onSearchTermClicked(term: string): void {
+  onCleanInput(): void {
+    this.inputTerm = '';
+    this.inputTermChange.emit('');
+    this.fetchAutocomplete();
+  }
+
+  onClickSearchTerm(term: string): void {
     this.autocompleterTermEntered.emit(term);
     this.inputTerm = term;
     this.inputTermChange.emit(term);
     this.dropdownService.closeDropdown(this.id);
   }
 
+
+  highlightMatch(text: string): { before: string, match: string, after: string } {
+    const query = this.inputTerm?.toLowerCase() || '';
+    const index = text.toLowerCase().indexOf(query);
+    if (index === -1) return { before: text, match: '', after: '' };
+
+    return {
+      before: text.slice(0, index),
+      match: text.slice(index, index + query.length),
+      after: text.slice(index + query.length),
+    };
+  }
+
   fetchAutocomplete(): void {
     const inputTerm = this.inputTerm;
     if (inputTerm.length < this.threshold) {
       this.items = [];
+      return;
+    }
+
+    const def = this.krTranslate.getDefinition(this.field);
+    if (def === undefined) {
       return;
     }
 
@@ -110,7 +137,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
       const library = remainingLibs[0];
 
-      this.krameriusService.getAutocompleteResults(inputTerm, library, this.field).pipe(
+      this.krameriusService.getAutocompleteResults(inputTerm, library, def).pipe(
         catchError(() => of([]))
       ).subscribe(results => {
 

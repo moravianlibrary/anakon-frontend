@@ -1,5 +1,6 @@
 <div class="dropdown">
-    <button [ngClass]="btnStyleClasses" (click)="onToggleDropdown($event)" [class.open]="isOpen">
+    <button [ngClass]="btnStyleClasses" class="dropdown-toggle-btn" (click)="onToggleDropdown($event)"
+        [class.open]="isOpen">
         <mat-icon *ngIf="showIcon" svgIcon="arrow-down-1"></mat-icon>
         <span *ngIf="!formatNumbers"> {{ title }}</span>
         <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>

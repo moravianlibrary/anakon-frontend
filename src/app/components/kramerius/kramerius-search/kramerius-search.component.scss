@@ -151,49 +151,33 @@
                                 gap: $gap-16;
                                 width: 100%;
 
-                                .field {
+                                .rule-rows {
                                     display: flex;
-                                    flex-direction: row;
+                                    flex-direction: column;
                                     gap: $gap-8;
+                                    width: 100%;
+                                    align-items: flex-start;
 
-                                    .field-dropdown-wrapper {
-                                        min-width: 230px;
-                                        max-width: 230px;
-                                    }
-
-
-                                    .rule-rows {
-                                        display: flex;
-                                        flex-direction: column;
+                                    .rule-row {
+                                        display: grid;
+                                        grid-template-columns: 1fr auto 2fr auto;
+                                        align-items: flex-start;
                                         gap: $gap-8;
                                         width: 100%;
-                                        align-items: flex-start;
 
-                                        .rule-row {
-                                            display: flex;
-                                            flex-direction: row;
-                                            align-items: flex-start;
-                                            gap: $gap-8;
+                                        .field-wrapper,
+                                        .input-wrapper {
+                                            flex: 1 1 0; // může růst, může se zmenšit, počáteční šířka 0
+                                            min-width: 0; // dovolí zmenšování pod implicitní min-content
                                             width: 100%;
+                                        }
 
-                                            .subfield-dropdown-wrapper {
-                                                min-width: 230px;
-                                                max-width: 230px;
-
-                                            }
-
-                                            .input-wrapper {
-                                                flex: 1 1 0; // může růst, může se zmenšit, počáteční šířka 0
-                                                min-width: 0; // dovolí zmenšování pod implicitní min-content
-                                                width: 100%;
-                                            }
-
-                                            .input-wrapper app-marc-autocompleter {
-                                                width: 100%; // ať komponenta vyplní wrapper
-                                            }
+                                        .input-wrapper .input {
+                                            width: 100%;
                                         }
                                     }
                                 }
+
 
                                 .add-rule {
                                     margin-left: calc(230px + $gap-8);
@@ -346,6 +330,19 @@
             input {
                 width: 100%;
             }
+
+            .link-black {
+                gap: $gap-8;
+
+                .icon {
+                    display: flex;
+                    align-items: center;
+                    width: $gap-20;
+                    height: $gap-20;
+                    font-size: $gap-20;
+                    color: $icon-primary-hover;
+                }
+            }
         }
 
         .dialog-content {
@@ -371,6 +368,15 @@
 
                 .name {
                     color: $text-secondary;
+                }
+
+                .icon {
+                    display: flex;
+                    align-items: center;
+                    width: $gap-20;
+                    height: $gap-20;
+                    font-size: $gap-20;
+                    color: $icon-primary-hover;
                 }
 
                 .code {

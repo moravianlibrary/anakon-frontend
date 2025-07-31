@@ -1,15 +1,17 @@
+
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, catchError, map, of } from 'rxjs';
-import { KrameriusQuery } from '../models/kramerius-query.model';
-import { ActiveFilter, FieldMetadata } from '../models/kramerius-active-filter.model';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { FieldMetadata } from '../models/kramerius-active-filter.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class ApiKrameriusService {
 
-  registrURL: string = 'https://api.registr.digitalniknihovna.cz/api/libraries';
+  private readonly registrURL =
+    'https://api.registr.digitalniknihovna.cz/api/libraries';
+
+  constructor(private http: HttpClient) { }
 
   allFieldTypes: Record<string, FieldMetadata> = {
     "_version_": {
@@ -664,134 +666,396 @@ export class ApiKrameriusService {
       "docValues": true
     }
   };
-
-  constructor(private http: HttpClient) { }
-
-  getFieldInfo(fieldName: string): FieldMetadata | null {
-    const field = this.allFieldTypes[fieldName];
-    return field ?? null;
-  }
+  /* ------------------------------------------------------------------ */
+  /*  REGISTR                                                            */
+  /* ------------------------------------------------------------------ */
 
   getLibrariesFromRegistr(): Observable<any[]> {
     return this.http.get<any[]>(this.registrURL);
   }
 
-  getFilters(url: string, params: any): Observable<any> {
+  getFilters(url: string, params: HttpParams): Observable<any> {
     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params });
   }
 
-  search(url: string, query: KrameriusQuery, additionalColumnsFilterName: string, sortField: string, sortOrder: 'asc' | 'desc', rows: number, start: number): Observable<any> {
-    const solrQuery = this.buildSolrSearchQuery(query, sortField, sortOrder, rows, start);
-    let params = new HttpParams({ fromObject: solrQuery });
 
-    if (additionalColumnsFilterName !== '') {
-      params = params.append('facet.field', additionalColumnsFilterName);
-      params = params.set('facet', 'true');
-      params = params.set('facet.mincount', '1');
-    }
-    return this.http.get(`${url}/search/api/client/v7.0/search`, { params });
-  }
-
+  /**
+   * Vrátí paginovaný seznam dokumentů.
+   * --------------------------------------------------------------
+   * @param baseUrl   URL digitální knihovny
+   * @param fqs       pole Solr filtrů (fq) – již v podobě „field:value“
+   * @param sortField jméno pole pro řazení  ('' = bez sort)
+   * @param sortOrder 'asc' | 'desc' | undefined
+   * @param rows      počet záznamů na stránku
+   * @param page      číslo stránky (0‑based)
+   */
   searchResults(
-    url: string,
-    query: KrameriusQuery,
-    additionalFilter: ActiveFilter,
+    baseUrl: string,
+    fqs: string[],
     sortField: string,
     sortOrder: 'asc' | 'desc' | undefined,
     rows: number,
-    start: number
-  ): Observable<any> {
-    const solrQuery = this.buildSolrSearchQuery(query, sortField, sortOrder, rows, start);
-    if (additionalFilter.filterName !== 'Celkem') {
-      const field = this.escapeSolrQuery(additionalFilter.filterName);
-      const input = this.escapeSolrQuery(additionalFilter.filterValue);
+    page: number
+  ): Observable<{ docs: any[]; numFound: number }> {
 
-      const additionalFq = `${field}:${input}`;
+    let p = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', rows.toString())
+      .set('start', (page * rows).toString());
 
-      if (solrQuery.fq) {
-        solrQuery.fq = `(${solrQuery.fq}) AND (${additionalFq})`;
-      } else {
-        solrQuery.fq = additionalFq;
-      }
+    fqs.forEach(f => p = p.append('fq', f));
+
+    if (sortField && sortOrder) {
+      p = p.set('sort', `${sortField} ${sortOrder}`);
     }
 
-    const params = new HttpParams({ fromObject: solrQuery });
-    return this.http.get(`${url}/search/api/client/v7.0/search`, { params }).pipe(
-      map((response: any) => response['response']),
-      catchError(err => {
-        console.error('Chyba při vyhledávání dokumentů:', err);
-        return of({ docs: [], numFound: 0 });
-      })
-    );
+    return this.http
+      .get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params: p })
+      .pipe(
+        map(res => ({
+          docs: res.response?.docs ?? [],
+          numFound: res.response?.numFound ?? 0
+        })),
+        catchError(() => of({ docs: [], numFound: 0 }))
+      );
   }
 
+
+
+  /* ------------------------------------------------------------------ */
+  /*  AGGREGACE – viz návrh v předchozí odpovědi                         */
+  /* ------------------------------------------------------------------ */
+
+  /** Jednorozměrná agregace (facet.field) */
+  searchLibraryAgg(
+    baseUrl: string,
+    fqs: string[],
+    facetField: string
+  ): Observable<{ total: number; aggs: Record<string, Record<string, number>> }> {
+
+    let p = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', '0')
+      .set('facet', 'true')
+      .set('facet.mincount', '1');
+
+    if (facetField) { p = p.append('facet.field', facetField); }
+    fqs.forEach(f => p = p.append('fq', f));
+
+    return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params: p })
+      .pipe(
+        map(res => {
+          const total = res.response?.numFound ?? 0;
+          const aggs = facetField
+            ? { [facetField]: this.parseFacetWithCounts(res, facetField) }
+            : {};
+          return { total, aggs };
+        }),
+        catchError(() => of({ total: 0, aggs: {} }))
+      );
+  }
+
+  /** Dvourozměrná agregace (facet.pivot) */
+  searchDoubleAgg(
+    baseUrl: string,
+    fqs: string[],
+    rowsField: string,
+    colsField: string
+  ): Observable<Record<string, Record<string, number>>> {
+
+    const pivot = `${rowsField},${colsField}`;
+    let p = new HttpParams()
+      .set('q', '*:*')
+      .set('rows', '0')
+      .set('facet', 'true')
+      .set('facet.pivot', pivot)
+      .set('facet.mincount', '1');
+
+    fqs.forEach(f => p = p.append('fq', f));
+
+    return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params: p })
+      .pipe(
+        map(res => {
+          const pivotData = res.facet_counts?.facet_pivot?.[pivot] ?? [];
+          const table: Record<string, Record<string, number>> = {};
+
+          pivotData.forEach((row: any) => {
+            table[row.value] = {};
+            row.pivot.forEach((col: any) => {
+              table[row.value][col.value] = col.count;
+            });
+          });
+          return table;
+        }),
+        catchError(() => of({}))
+      );
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  UTILITIES                                                          */
+  /* ------------------------------------------------------------------ */
+
+  /** Převod [val, count, val, count…] → { val: count } */
+  private parseFacetWithCounts(res: any, field: string)
+    : Record<string, number> {
+
+    const raw = res.facet_counts?.facet_fields?.[field] ?? [];
+    const out: Record<string, number> = {};
+    for (let i = 0; i < raw.length; i += 2) {
+      out[raw[i]] = raw[i + 1] ?? 0;
+    }
+    return out;
+  }
+
+  /** Použitelné i jinde */
   escapeSolrQuery(value: string): string {
-    return value.replace(/([+\-!():^[\]{}~?"\\])/g, '\\$1').replace(/ /g, '\\ ');
+    return value.replace(/([+\-!():^[\]{}~?"\\])/g, '\\$1')
+      .replace(/ /g, '\\ ');
   }
-
-  buildSolrSearchQuery(query: KrameriusQuery, sortField: string, sortOrder: 'asc' | 'desc' | undefined, rows: number, start: number): any {
-    const fqFilters: string[] = [];
-
-    query.groups.forEach(group => {
-      const conditions: string[] = group.rules.map(rule => {
-
-        const type = this.getFieldInfo(rule.key)?.type || 'string';
-        const field = this.escapeSolrQuery(rule.key);
-        const input = rule.input.trim();
-
-        if (input === '') {
-          return `-${field}:*`;
-        } else {
-          switch (type) {
-            case 'boolean':
-              if (input !== 'true' && input !== 'false') return '*:*';
-              return `${field}:${input}`;
-            case 'int':
-            case 'long':
-              return `${field}:${input}`;
-            case 'date':
-              return `${field}:[${input} TO ${input}]`;
-            case 'string':
-            default:
-              return `${field}:${this.escapeSolrQuery(input)}`;
-          }
-        }
-      });
-
-      if (conditions.length > 0) {
-        if (conditions.length === 1) {
-          fqFilters.push(conditions[0]);
-        } else {
-          const groupJoined = group.operator === 'OR'
-            ? `(${conditions.join(' OR ')})`
-            : `(${conditions.join(' AND ')})`;
-          fqFilters.push(groupJoined);
-        }
-      }
-    });
-
-    let fqJoined = '';
-    if (fqFilters.length === 1) {
-      fqJoined = fqFilters[0];
-    } else if (fqFilters.length > 1) {
-      if (query.operator === 'OR') {
-        fqJoined = `(${fqFilters.join(' OR ')})`;
-      } else {
-        fqJoined = `(${fqFilters.join(' AND ')})`;
-      }
-    }
-
-    const finalQuery = {
-      q: '*:*',
-      rows,
-      start,
-      ...(fqJoined ? { fq: fqJoined } : {}),
-      ...(sortField && sortOrder ? { sort: `${sortField} ${sortOrder}` } : {})
-    };
-
-
-    return finalQuery;
-  }
-
-
 }
+
+// import { HttpClient, HttpParams } from '@angular/common/http';
+// import { Injectable } from '@angular/core';
+// import { Observable, catchError, map, of } from 'rxjs';
+// import { KrameriusQuery } from '../models/kramerius-query.model';
+// import { ActiveFilter, FieldMetadata } from '../models/kramerius-active-filter.model';
+
+// @Injectable({
+//   providedIn: 'root'
+// })
+// export class ApiKrameriusService {
+
+//   registrURL: string = 'https://api.registr.digitalniknihovna.cz/api/libraries';
+
+
+
+//   constructor(private http: HttpClient) { }
+
+//   getFieldInfo(fieldName: string): FieldMetadata | null {
+//     const field = this.allFieldTypes[fieldName];
+//     return field ?? null;
+//   }
+
+//   getLibrariesFromRegistr(): Observable<any[]> {
+//     return this.http.get<any[]>(this.registrURL);
+//   }
+
+//   getFilters(url: string, params: any): Observable<any> {
+//     return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params });
+//   }
+
+//   search(url: string, query: KrameriusQuery, additionalColumnsFilterName: string, sortField: string, sortOrder: 'asc' | 'desc', rows: number, start: number): Observable<any> {
+//     const solrQuery = this.buildSolrSearchQuery(query, sortField, sortOrder, rows, start);
+//     let params = new HttpParams({ fromObject: solrQuery });
+
+//     if (additionalColumnsFilterName !== '') {
+//       params = params.append('facet.field', additionalColumnsFilterName);
+//       params = params.set('facet', 'true');
+//       params = params.set('facet.mincount', '1');
+//     }
+//     return this.http.get(`${url}/search/api/client/v7.0/search`, { params });
+//   }
+
+//   // api-kramerius.service.ts  (pouze přibývají, nic nemažeme)
+
+// /** Jednorozměrná agregace pro více knihoven */
+// searchLibraryAgg(
+//   baseUrl: string,
+//   fqs: string[],
+//   facetField: string
+// ): Observable<{ total: number, aggs: Record<string, Record<string, number>> }> {
+
+//   let p = new HttpParams()
+//       .set('q', '*:*')
+//       .set('rows', '0')
+//       .set('facet', 'true')
+//       .set('facet.mincount', '1');
+
+//   if (facetField) { p = p.append('facet.field', facetField); }
+//   fqs.forEach(f => p = p.append('fq', f));
+
+//   return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params: p })
+//     .pipe(
+//       map(res => {
+//         const total = res.response?.numFound ?? 0;
+//         const aggs  = facetField
+//           ? { [facetField]: this.parseFacetWithCounts(res, facetField) }
+//           : {};
+//         return { total, aggs };
+//       })
+//     );
+// }
+
+//   searchResults(
+//     url: string,
+//     query: KrameriusQuery,
+//     additionalFilter: ActiveFilter,
+//     sortField: string,
+//     sortOrder: 'asc' | 'desc' | undefined,
+//     rows: number,
+//     start: number
+//   ): Observable<any> {
+//     const solrQuery = this.buildSolrSearchQuery(query, sortField, sortOrder, rows, start);
+//     if (additionalFilter.filterName !== 'Celkem') {
+//       const field = this.escapeSolrQuery(additionalFilter.filterName);
+//       const input = this.escapeSolrQuery(additionalFilter.filterValue);
+
+//       const additionalFq = `${field}:${input}`;
+
+//       if (solrQuery.fq) {
+//         solrQuery.fq = `(${solrQuery.fq}) AND (${additionalFq})`;
+//       } else {
+//         solrQuery.fq = additionalFq;
+//       }
+//     }
+
+//     const params = new HttpParams({ fromObject: solrQuery });
+//     return this.http.get(`${url}/search/api/client/v7.0/search`, { params }).pipe(
+//       map((response: any) => response['response']),
+//       catchError(err => {
+//         console.error('Chyba při vyhledávání dokumentů:', err);
+//         return of({ docs: [], numFound: 0 });
+//       })
+//     );
+//   }
+
+// /** Dvourozměrná (rows × columns) agregace – facet pivot */
+// searchDoubleAgg(
+//   baseUrl: string,
+//   fqs: string[],
+//   rowsField: string,
+//   colsField: string
+// ): Observable<Record<string, Record<string, number>>> {
+
+//   const pivot = `${rowsField},${colsField}`;
+//   let p = new HttpParams()
+//       .set('q', '*:*')
+//       .set('rows', '0')
+//       .set('facet', 'true')
+//       .set('facet.pivot', pivot)
+//       .set('facet.mincount', '1');
+
+//   fqs.forEach(f => p = p.append('fq', f));
+
+//   return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params: p })
+//     .pipe(
+//       map(res => {
+//         const pivotData = res.facet_counts?.facet_pivot?.[pivot] ?? [];
+//         const table: Record<string, Record<string, number>> = {};
+
+//         /* pivot → {rowValue: {colValue: count}} */
+//         pivotData.forEach((row: any) => {
+//           table[row.value] = {};
+//           row.pivot.forEach((col: any) => {
+//             table[row.value][col.value] = col.count;
+//           });
+//         });
+//         return table;
+//       })
+//     );
+// }
+
+
+//   searchResults(
+//     url: string,
+//     query: KrameriusQuery,
+//     additionalFilter: ActiveFilter,
+//     sortField: string,
+//     sortOrder: 'asc' | 'desc' | undefined,
+//     rows: number,
+//     start: number
+//   ): Observable<any> {
+//     const solrQuery = this.buildSolrSearchQuery(query, sortField, sortOrder, rows, start);
+//     if (additionalFilter.filterName !== 'Celkem') {
+//       const field = this.escapeSolrQuery(additionalFilter.filterName);
+//       const input = this.escapeSolrQuery(additionalFilter.filterValue);
+
+//       const additionalFq = `${field}:${input}`;
+
+//       if (solrQuery.fq) {
+//         solrQuery.fq = `(${solrQuery.fq}) AND (${additionalFq})`;
+//       } else {
+//         solrQuery.fq = additionalFq;
+//       }
+//     }
+
+//     const params = new HttpParams({ fromObject: solrQuery });
+//     return this.http.get(`${url}/search/api/client/v7.0/search`, { params }).pipe(
+//       map((response: any) => response['response']),
+//       catchError(err => {
+//         console.error('Chyba při vyhledávání dokumentů:', err);
+//         return of({ docs: [], numFound: 0 });
+//       })
+//     );
+//   }
+
+//   escapeSolrQuery(value: string): string {
+//     return value.replace(/([+\-!():^[\]{}~?"\\])/g, '\\$1').replace(/ /g, '\\ ');
+//   }
+
+//   buildSolrSearchQuery(query: KrameriusQuery, sortField: string, sortOrder: 'asc' | 'desc' | undefined, rows: number, start: number): any {
+//     const fqFilters: string[] = [];
+
+//     query.groups.forEach(group => {
+//       const conditions: string[] = group.rules.map(rule => {
+
+//         const type = this.getFieldInfo(rule.key)?.type || 'string';
+//         const field = this.escapeSolrQuery(rule.key);
+//         const input = rule.input.trim();
+
+//         if (input === '') {
+//           return `-${field}:*`;
+//         } else {
+//           switch (type) {
+//             case 'boolean':
+//               if (input !== 'true' && input !== 'false') return '*:*';
+//               return `${field}:${input}`;
+//             case 'int':
+//             case 'long':
+//               return `${field}:${input}`;
+//             case 'date':
+//               return `${field}:[${input} TO ${input}]`;
+//             case 'string':
+//             default:
+//               return `${field}:${this.escapeSolrQuery(input)}`;
+//           }
+//         }
+//       });
+
+//       if (conditions.length > 0) {
+//         if (conditions.length === 1) {
+//           fqFilters.push(conditions[0]);
+//         } else {
+//           const groupJoined = group.operator === 'OR'
+//             ? `(${conditions.join(' OR ')})`
+//             : `(${conditions.join(' AND ')})`;
+//           fqFilters.push(groupJoined);
+//         }
+//       }
+//     });
+
+//     let fqJoined = '';
+//     if (fqFilters.length === 1) {
+//       fqJoined = fqFilters[0];
+//     } else if (fqFilters.length > 1) {
+//       if (query.operator === 'OR') {
+//         fqJoined = `(${fqFilters.join(' OR ')})`;
+//       } else {
+//         fqJoined = `(${fqFilters.join(' AND ')})`;
+//       }
+//     }
+
+//     const finalQuery = {
+//       q: '*:*',
+//       rows,
+//       start,
+//       ...(fqJoined ? { fq: fqJoined } : {}),
+//       ...(sortField && sortOrder ? { sort: `${sortField} ${sortOrder}` } : {})
+//     };
+
+
+//     return finalQuery;
+//   }
+
+
+// }

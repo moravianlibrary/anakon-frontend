@@ -230,6 +230,12 @@ button {
     &:disabled {
         cursor: auto;
     }
+
+    &.regular {
+        span {
+            font-weight: $font-weight-regular;
+        }
+    }
 }
 
 .btn-width-fill {
@@ -1287,6 +1293,8 @@ button {
             pointer-events: none;
             background-color: transparent;
             color: $text-disable;
+            padding: 0;
+            height: unset;
         }
 
         .icon {
@@ -1303,6 +1311,8 @@ button {
         width: 100%;
         cursor: pointer;
         color: $text-base;
+        padding: 0;
+        height: unset;
 
     }
 
