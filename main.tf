@@ -61,6 +61,11 @@ variable "ghcr_token" {
   type = string
 }
 
+locals {
+  current_timestamp = timestamp()
+  priority          = tonumber(formatdate("YYYYMMDDhhmm", local.current_timestamp))
+}
+
 provider "docker" {
   host     = var.docker_host_uri
   ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"]
@@ -105,5 +110,9 @@ resource "docker_container" "anakon_frontend" {
   labels {
     label = "traefik.http.routers.${var.docker_container_name}.tls.certresolver"
     value = "myresolver"
+  }
+  labels {
+    label = "traefik.http.routers.${var.docker_container_name}.priority"
+    value = local.priority
   }
 }
