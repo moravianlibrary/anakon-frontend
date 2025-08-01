@@ -88,7 +88,7 @@
                         <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
                             [placeholder]="'-'" [items]="structuredLibraries" [groupTitlesClickable]="true"
                             [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                            [btnStyleClasses]="['structured-dropdown-trigger-primary']" [showDeleteIcon]="true"
                             [listStyleClasses]="['structured-dropdown-menu-primary']"
                             [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
                             [showDefaultIcon]="true" (selectionChange)="onChangeIndex($event)"

@@ -20,6 +20,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() loading: boolean = false;
 
   @Input() showDefaultIcon: boolean = false;
+  @Input() showDeleteIcon: boolean = false;
   @Input() changeTitle: boolean = false;
   @Input() alignRight: boolean = false;
   @Input() alignTop: boolean = false;
@@ -28,6 +29,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() listStyleClasses: string[];
   @Input() sizeClass: string;
   @Output() selectionChange = new EventEmitter<any>();
+  @Output() clearSelection = new EventEmitter<void>();
 
   @ViewChild('dropdownBtn') dropdownBtn: ElementRef;
 
@@ -78,6 +80,13 @@ export class DropdownComponent implements OnInit, OnDestroy {
       this.title = item;
     }
     this.dropdownService.closeDropdown(this.id);
+  }
+
+
+  onClearSelection(event: MouseEvent) {
+    event.stopPropagation();
+    this.title = '';
+    this.clearSelection.emit();
   }
 
   @HostListener('document:click', ['$event'])

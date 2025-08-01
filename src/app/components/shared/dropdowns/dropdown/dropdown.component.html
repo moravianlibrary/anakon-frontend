@@ -4,8 +4,10 @@
         <mat-icon *ngIf="showIcon" svgIcon="arrow-down-1"></mat-icon>
         <span *ngIf="!formatNumbers"> {{ title }}</span>
         <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
-        <mat-icon *ngIf="showDefaultIcon && !isOpen" svgIcon="arrow-down-1"></mat-icon>
-        <mat-icon *ngIf="showDefaultIcon && isOpen" svgIcon="arrow-up-1"></mat-icon>
+        <mat-icon class="icon" *ngIf="showDeleteIcon && title" svgIcon="x" (click)="onClearSelection($event)">
+        </mat-icon>
+        <mat-icon *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" svgIcon="arrow-down-1"></mat-icon>
+        <mat-icon *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" svgIcon="arrow-up-1"></mat-icon>
 
     </button>
 

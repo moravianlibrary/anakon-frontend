@@ -153,7 +153,6 @@ export class KrameriusSearchService {
 
   }
 
-  // kramerius-search.service.ts  – přidejte k ostatním privátním helperům
   /** Z veřejného KrameriusQuery udělá Solr‑ready variantu. */
   private buildSolrFilterStrings(src: KrameriusQuery): string[] {
 
@@ -220,7 +219,7 @@ export class KrameriusSearchService {
     return [`(${groupFilters.join(joiner)})`];
   }
 
-  // kramerius-search.service.ts  (nahradí původní searchQuery)
+
 
   searchQuery(): void {
 
@@ -229,13 +228,19 @@ export class KrameriusSearchService {
 
     /* 2. Vygeneruj FQ filtry */
     const fqs = this.buildSolrFilterStrings(this.query);
+    /* ---- překlad řádků & sloupců na facet‑field ----------------- */
+    const rowsFacet = this.getFacetField(this.query.rows);
+    const colsFacet = this.getFacetField(this.query.columns);
+
+    console.log(fqs);
+
 
     /* 3. Scénář  A  – více knihoven (rows = Indexy krameriů) */
     if (!this.query.libraryCode) {
 
       this.visibleView = 'aggs';
-      this.additionalColumnsFilterName = this.query.columns || '';
-      this.additionalRowsFilterName = this.query.rows || this.krameriusIndexesName;
+      this.additionalColumnsFilterName = colsFacet;
+      this.additionalRowsFilterName = rowsFacet || this.krameriusIndexesName;
 
       /* iterace přes vybrané knihovny zůstává, pouze se předá nové ˙fqs˙ */
       this.selectedLibrariesData.forEach(lib => {
@@ -244,7 +249,7 @@ export class KrameriusSearchService {
         this.apiKramerius
           .searchLibraryAgg(lib.url,
             fqs,
-            this.additionalColumnsFilterName)
+            colsFacet)
           .subscribe({
             next: res => {
               lib.pageCount = res.total;
@@ -276,8 +281,8 @@ export class KrameriusSearchService {
       this.apiKramerius
         .searchDoubleAgg(lib.url,
           fqs,
-          this.query.rows,
-          this.query.columns)
+          rowsFacet,
+          colsFacet)
         .subscribe({
           next: res => {
             lib.aggregations = res;
@@ -573,6 +578,24 @@ export class KrameriusSearchService {
     /* volitelně držet pořádek podle abecedy: */
     this.additionalColumnsValueList.sort((a, b) => a.localeCompare(b, 'cs'));
   }
+
+
+  /** Převede „Title“ → facet‑field code (stejná logika jako u pravidel). */
+  private getFacetField(title: string | undefined): string {
+    if (!title || title === this.krameriusIndexesName) { return ''; }
+
+    const def = this.krTranslate.getDefinition(title);
+    if (!def) { return title; }
+
+    let field = def.code || def.title;
+    if (field.includes(', ')) {
+      const parts = field.split(/,\s*/);
+      const facet = parts.find(p => p.includes('.facet'));
+      field = facet ?? parts[0];
+    }
+    return field;
+  }
+
 
   startSearchTableRecords() {
 

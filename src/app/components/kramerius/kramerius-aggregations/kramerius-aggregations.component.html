@@ -1,4 +1,166 @@
-<div class="libraries-container">
+<div class="results">
+
+    <div class="table-actions">
+        <div class="row first">
+            <div class="left">
+                <button class="btn-secondary btn-m-icon-only" (click)="onBackToSearch()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
+                </button>
+
+                <!-- <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
+                            [placeholder]="'-'" [items]="[structuredLibraries]" [groupTitlesClickable]="true"
+                            [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
+                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                            [listStyleClasses]="['structured-dropdown-menu-primary']"
+                            [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
+                            [showDefaultIcon]="true" (selectionChange)="onChangeIndex($event)"
+                            (clearSelection)="onClearIndex()">
+                        </app-structured-dropdown> -->
+            </div>
+
+            <div class="right">
+                <!-- <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
+                    <span>Uložit</span>
+                </button> -->
+                <!-- <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
+                    <span>Stáhnout CSV</span>
+                </button> -->
+            </div>
+
+        </div>
+
+    </div>
+    <div class="tables-container">
+
+
+        <div class="table-wrapper" [class.scrolled]="tableScrolled">
+
+            <div class="scroll-container #sc" #sc (scroll)="onHScroll(sc)">
+
+                <table class="results-table">
+                    <thead class="main-head">
+                        <tr>
+                            <th class="sortable first sticky-col" (click)="onSortByColumn('libraryName', '')">
+                                <div class="main-header">
+                                    <span class="header-text s-small medium">
+                                        Kramerius
+                                    </span>
+                                    <mat-icon class="col-icon" *ngIf="sortColumn === 'libraryName'"
+                                        [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                    </mat-icon>
+                                </div>
+                            </th>
+                            <th class="sortable " (click)="onSortByColumn('pageCount', '')">
+                                <div class="main-header number-column">
+                                    <span class="header-text s-small medium">{{ "common.total" | translate }}</span>
+                                    <mat-icon class="col-icon" *ngIf="sortColumn === 'pageCount'"
+                                        [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                    </mat-icon>
+                                </div>
+                            </th>
+                            <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
+                                <th *ngIf="!isColumnHidden(column)" class="sortable "
+                                    (click)="onSortByColumn(column, krameriusService.additionalColumnsFilterName)">
+                                    <div class="main-header number-column">
+                                        <span class="header-text s-small medium">
+                                            {{ column }}
+                                        </span>
+
+                                        <mat-icon class="col-icon" *ngIf="sortColumn === 'column'"
+                                            [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                        </mat-icon>
+
+                                        <mat-icon class="col-icon remove" (click)="onRemoveColumn(column)"
+                                            *ngIf="sortColumn === 'column'" svgIcon="x">
+                                        </mat-icon>
+
+                                    </div>
+
+                                </th>
+
+                            </ng-container>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let library of krameriusService.selectedLibrariesData" class="table-row">
+                            <td class="row-head sticky-col">
+                                <div class=" s-small regular cell">
+                                    <img [src]="library.logo" alt="{{ library.name }} logo" />
+                                    <span class="lib-name">{{ library.name }}</span>
+                                </div>
+                            </td>
+
+                            <td class="cell" (click)="onClickTableNumber(library, 'Celkem', '')"
+                                [class.active]="krameriusService.recordsTableAdditionalFilter && 'Celkem' === krameriusService.recordsTableAdditionalFilter.filterName && library.id === krameriusService.selectedLibrary.id">
+                                <app-loader *ngIf="library.loadingAggs" class="loader"></app-loader>
+                                <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
+                                    <span>
+                                        {{ library.pageCount | formatNumber }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
+                                <td *ngIf="!isColumnHidden(column)" class="cell"
+                                    [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.id === krameriusService.selectedLibrary.id"
+                                    (click)="onClickTableNumber(library, krameriusService.additionalColumnsFilterName, column)">
+                                    <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
+                                        <span>
+                                            {{
+                                            (library.aggregations?.[krameriusService.additionalColumnsFilterName]?.[column]
+                                            || 0)
+                                            | formatNumber}}
+                                        </span>
+                                    </div>
+                                </td>
+                            </ng-container>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+        <!-- <div class="down-section">
+
+                <div class="counts">
+                    <div class="results-count" class="results-count xs regular">
+                        <span>{{ ((krameriusService.resultsCount === 0? 0 :
+                            (krameriusService.searchTableRecordsFrom() + 1)) | formatNumber) + " - " +
+                            (krameriusService.resultsCount < (krameriusService.searchTableRecordsFrom() +
+                                krameriusService.itemsPerPage)? (krameriusService.resultsCount | formatNumber) :
+                                (krameriusService.searchTableRecordsFrom() + krameriusService.itemsPerPage) |
+                                formatNumber) + " / " + (krameriusService.resultsCount | formatNumber)}}</span>
+                    </div>
+                </div>
+
+                <div class="paginator">
+                    <app-paginator *ngIf="!krameriusService.tableRecordsLoading" [page]="krameriusService.page"
+                        [batch]="krameriusService.itemsPerPage" [total]="krameriusService.resultsCount"
+                        (change)="onChangeResultsPage($event)">
+                    </app-paginator>
+                </div>
+
+                <div class="items-per-page-dropdown">
+                    <app-dropdown [id]="'kramerius-results-count-dropdown'"
+                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
+                        [listStyleClasses]="['dropdown-list-secondary']"
+                        [title]="krameriusService.itemsPerPage.toString()"
+                        [selectedItem]="krameriusService.itemsPerPage.toString()" [items]="itemsPerPageList"
+                        [showSelectedItem]="true" [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
+                        [formatNumbers]="true" (selectionChange)="onChangeItemsPerPage($event)">
+                    </app-dropdown>
+                </div>
+
+
+            </div> -->
+
+
+    </div>
+</div>
+
+<!-- <div class="libraries-container">
 
     <div class="table-edit">
         <div class="left">
@@ -20,7 +182,7 @@
 
             </div>
         </div>
-        <!-- <button class="toggle btn" [class.hide-zero]="hideZeroColumns" (click)="onToggleZeroColumns()">
+         <button class="toggle btn" [class.hide-zero]="hideZeroColumns" (click)="onToggleZeroColumns()">
             <span *ngIf="!hideZeroColumns" class="material-symbols-outlined">
                 visibility
             </span>
@@ -30,18 +192,18 @@
             <span>
                 {{ "table.zero_columns" | translate }}
             </span>
-        </button> -->
+        </button> 
 
         <app-radio-dropdown [id]="'kr-table-add-column'" [title]="'table.manage_columns' | translate"
             [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalColumnNamesList"
             [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
             (selectionChange)="onChangeColumns($event)">
         </app-radio-dropdown>
-        <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
+        <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
             [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
             [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
             (selectionChange)="onChangeRows($event)">
-        </app-radio-dropdown> -->
+        </app-radio-dropdown> 
     </div>
 
     <table class="library-table">
@@ -105,4 +267,4 @@
         </tbody>
     </table>
 
-</div>
+</div> -->

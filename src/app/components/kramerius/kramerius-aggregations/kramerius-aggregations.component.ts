@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
@@ -10,8 +10,11 @@ import { LocalStorage } from '../../../utils/local-storage.service';
   templateUrl: './kramerius-aggregations.component.html',
   styleUrl: './kramerius-aggregations.component.scss'
 })
-export class KrameriusAggregationsComponent implements OnInit {
+export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
+  tableScrolled = false;
+  @ViewChild('sc', { static: true })
+  private sc!: ElementRef<HTMLDivElement>;
 
 
   sortColumn: string = 'pageCount';
@@ -53,6 +56,13 @@ export class KrameriusAggregationsComponent implements OnInit {
     this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
       this.sortTableData();
       this.hiddenColumns = [];
+    });
+  }
+
+
+  ngAfterViewInit(): void {
+    this.sc.nativeElement.addEventListener('scroll', () => {
+      this.tableScrolled = this.sc.nativeElement.scrollLeft > 0;
     });
   }
 
@@ -163,6 +173,10 @@ export class KrameriusAggregationsComponent implements OnInit {
     this.krameriusService.page = 1;
     this.krameriusService.visibleView = 'results';
     this.krameriusService.startSearchTableRecords();
+  }
+
+  onHScroll(el: HTMLElement): void {
+    this.tableScrolled = el.scrollLeft > 0;
   }
 
 }

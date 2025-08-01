@@ -322,6 +322,8 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.changeLibrary(value);
   }
+
+
   onChangeBase(value: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     this.marcSearchService.changeBase(value);

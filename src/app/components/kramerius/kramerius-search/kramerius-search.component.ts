@@ -84,7 +84,7 @@ export class KrameriusSearchComponent implements OnInit {
   onChangeIndex(value: any) {
     this.krameriusService.query.modifiedAfterSearch = true;
 
-    this.krameriusService.query.libraryCode = value.itemCode;
+    this.krameriusService.query.libraryCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
     if (this.krameriusService.query.rows === this.krameriusService.krameriusIndexesName) {
       this.krameriusService.query.rows = '';
     }
