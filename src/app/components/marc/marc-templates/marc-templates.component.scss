@@ -74,6 +74,11 @@
                     table-layout: fixed;
                 }
 
+                th.small,
+                td.small {
+                    width: $gap-40;
+                }
+
                 .main-head {
                     tr {
                         th {

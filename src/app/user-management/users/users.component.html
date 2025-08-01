@@ -2,381 +2,493 @@
     <div *ngIf="showUserDialog" class="dialog-background">
         <div class="dialog">
             <div class="dialog-header">
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
-            </div>
-            <div class="dialog-title">
-                <div class="title">{{selectedUser.name}}</div>
-                <div class="subtitle">{{selectedUser.login}}</div>
-            </div>
-            <div class="dialog-line col">
-                <div class="label">Naposledy změněno</div>
-                <div class="value">{{ selectedUser.lastModified | date:'d.M.yyyy HH:mm:ss' }}</div>
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Uživatel</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
             </div>
 
-            <div class="dialog-line col">
-                <div class="label">Přístupová práva</div>
-                <div class="value">
-                    <div *ngFor="let right of selectedUser.accessRights" class="value-line">
-                        <span class="parameter-label">{{right}}</span>
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>E-mail</span>
+                    </div>
+                    <div class="value m-small regular">
+                        {{selectedUser.login}}
+                    </div>
+                </div>
+
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>Jméno</span>
+                    </div>
+                    <div class="value m-small regular">
+                        {{selectedUser.name}}
+                    </div>
+                </div>
+
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>Naposledy změněno</span>
+                    </div>
+                    <div class="value m-small regular">
+                        {{ selectedUser.lastModified | date:'d.M.yyyy HH:mm:ss' }}
+                    </div>
+                </div>
+
+                <div class="dialog-group">
+                    <div class="label s-small medium ">
+                        <span>Přístupová práva</span>
+                    </div>
+                    <div class="value-list">
+                        <div *ngFor="let right of selectedUser.accessRights" class="value m-small regular">
+                            {{right}}
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="dialog-actions">
-                <!-- <button *ngIf="authService.canAdminWrite() && selectedUser.archived" class="action warn"
-                    (click)="onRestoreUserClicked(selectedUser)">
-                    Obnovit uživatele
+            <div class="dialog-btns">
+
+                <button class="btn-secondary btn-m" *ngIf="authService.canAdminWrite()"
+                    (click)="onResetPasswordClicked()">
+                    <span>
+                        Resetovat heslo
+                    </span>
                 </button>
-                <button *ngIf="authService.canAdminWrite() && !selectedUser.archived" class="action warn"
-                    (click)="onArchiveUserClicked(selectedUser)">
-                    Archivovat
-                </button> -->
-                <button *ngIf="authService.canAdminWrite()" class="action" (click)="onResetPasswordClicked()">
-                    Resetovat heslo
-                </button>
-                <div *ngIf="authService.canAdminWrite()" class="two-action">
-                    <button class="action" (click)="onEditUserClicked()">
+
+                <button class="btn-secondary btn-m" *ngIf="authService.canAdminWrite()" (click)="onEditUserClicked()">
+                    <span>
                         Upravit
-                    </button>
-                    <button class="close-btn" (click)="closeAnyDialog()">
-                        Zavřít
-                    </button>
-                </div>
-            </div>
-            <div *ngIf="!authService.canAdminWrite()" class="dialog-btns">
-                <button class="close-btn" (click)="closeAnyDialog()">
-                    Zavřít
+                    </span>
                 </button>
+
+                <button class="btn-primary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+
             </div>
         </div>
     </div>
+
     <div *ngIf="showCreateUserDialog" class="dialog-background">
-        <div class="dialog wide">
+        <div class="dialog">
             <div class="dialog-header">
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
-            </div>
-            <div class="dialog-title">
-                <div class="title">Nový uživatel</div>
-            </div>
-            <div class="dialog-body">
-                <div class="dialog-col">
-                    <div class="dialog-line col">
-                        <div class="label required-label">
-                            <span>E-mail</span>
-                            <span class="required">*povinné</span>
-                        </div>
-                        <div class="value"><input type="text" id="email" class="text-input" [(ngModel)]="newUserEmail"
-                                (focus)="selectAll($event)"></div>
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Nový uživatel</div>
                     </div>
-                    <div class="dialog-line col">
-                        <div class="label required-label">
-                            <span>Jméno</span>
-                            <span class="required">*povinné</span>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group ">
+                    <div class="label s-small medium required-label">
+                        <span>E-mail</span>
+                        <span class="required s-small medium">*povinné</span>
+                    </div>
+                    <input type="text" id="email" class="text-input m-big regular" [(ngModel)]="newUserEmail"
+                        (focus)="selectAll($event)">
+                </div>
+
+                <div class="dialog-group ">
+                    <div class="label s-small medium required-label">
+                        <span>Jméno</span>
+                        <span class="required s-small medium">*povinné</span>
+                    </div>
+                    <input type="text" id="name" class="text-input m-big regular" [(ngModel)]="newUserName"
+                        (focus)="selectAll($event)">
+                </div>
+
+
+                <div class="dialog-group">
+                    <div class="label s-small medium ">
+                        <span>Přístupová práva</span>
+                    </div>
+                    <div class="value-list">
+                        <div *ngFor="let right of adminRights" class="tag"
+                            [class.checked]="hasUserRight(newUserAccessRights, right)"
+                            (click)="toggleNewUserRight(right)">
+                            <span *ngIf="hasUserRight(newUserAccessRights, right)"
+                                class="icon material-symbols-outlined">check_box</span>
+                            <span *ngIf="!hasUserRight(newUserAccessRights, right)"
+                                class="icon material-symbols-outlined">check_box_outline_blank</span>
+                            <span class="text xs regular">{{right}}</span>
                         </div>
-                        <div class="value"><input type="text" id="name" class="text-input" [(ngModel)]="newUserName"
-                                (focus)="selectAll($event)"></div>
                     </div>
                 </div>
 
-                <div class="dialog-col">
-                    <div class="dialog-line col">
-                        <div class="label">Přístupová práva</div>
-                        <div class="value value-list">
-                            <div *ngFor="let right of adminRights" class="value-line"
-                                (click)="toggleNewUserRight(right)">
-                                <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box</span>
-                                <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box_outline_blank</span>
-                                <span class="parameter-label">{{right}}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
             <div class="dialog-btns">
-                <button class="btn white-color" (click)="closeAnyDialog()">
-                    Zavřít
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
                 </button>
-                <button class="main-btn btn primary-color" [class.disabled]="!newUserRequiredFilled()"
-                    (click)="createUser()">
-                    Vytvořit uživatele
+
+                <button class="btn-primary btn-m" (click)="createUser()" [disabled]="!newUserRequiredFilled()">
+                    <span>
+                        Vytvořit uživatele
+                    </span>
                 </button>
             </div>
         </div>
     </div>
+
+    <div *ngIf="showEditUserDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Upravit údaje</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>E-mail</span>
+                    </div>
+                    <div class="value m-small regular">
+                        {{selectedUser.login}}
+                    </div>
+                </div>
+
+                <div class="dialog-group ">
+                    <div class="label s-small medium required-label">
+                        <span>Jméno</span>
+                        <span class="required s-small medium">*povinné</span>
+                    </div>
+                    <input type="text" id="name" class="text-input m-big regular" [(ngModel)]="newUserName"
+                        (focus)="selectAll($event)">
+                </div>
+
+
+                <div class="dialog-group">
+                    <div class="label s-small medium ">
+                        <span>Přístupová práva</span>
+                    </div>
+                    <div class="value-list">
+                        <div *ngFor="let right of adminRights" class="tag"
+                            [class.checked]="hasUserRight(newUserAccessRights, right)"
+                            (click)="toggleNewUserRight(right)">
+                            <span *ngIf="hasUserRight(newUserAccessRights, right)"
+                                class="icon material-symbols-outlined">check_box</span>
+                            <span *ngIf="!hasUserRight(newUserAccessRights, right)"
+                                class="icon material-symbols-outlined">check_box_outline_blank</span>
+                            <span class="text xs regular">{{right}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+
+                <button class="btn-primary btn-m" (click)="editUser()" [disabled]="!editUserRequiredFilled()">
+                    <span>
+                        Uložit změny
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div *ngIf="showUserCreatedDialog" class="dialog-background">
         <div class="dialog">
             <div class="dialog-header">
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Uživatel byl vytvořen</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
             </div>
-            <div class="dialog-title">
-                <div class="title">Uživatel byl vytvořen</div>
-            </div>
-            <div class="dialog-line">
-                <div class="label">Login</div>
-                <div class="value">{{passwordUser.login}}</div>
-            </div>
-            <div class="dialog-line">
-                <div class="label">Heslo</div>
-                <div class="value">{{passwordUser.password}}</div>
-            </div>
-            <div class="dialog-btns">
-                <button class="close-btn" (click)="closeAnyDialog()">
-                    Zavřít
-                </button>
-            </div>
-        </div>
-    </div>
-    <div *ngIf="showEditUserDialog" class="dialog-background">
-        <div class="dialog wide">
-            <div class="dialog-header">
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
-            </div>
-            <div class="dialog-title">
-                <div class="title">Upravit</div>
-                <div class="subtitle">{{selectedUser.login}}</div>
-            </div>
-            <div class="dialog-body">
-                <div class="dialog-col">
-                    <div class="dialog-line col">
-                        <div class="label required-label">
-                            <span>Jméno</span>
-                            <span class="required">*povinné</span>
-                        </div>
-                        <div class="value"><input type="text" id="name" class="text-input" [(ngModel)]="newUserName"
-                                (focus)="selectAll($event)"></div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>Login</span>
+                    </div>
+                    <div class="value m-small regular">
+                        {{passwordUser.login}}
                     </div>
                 </div>
 
-                <div class="dialog-col">
-                    <div class="dialog-line col">
-                        <div class="label">Přístupová práva</div>
-                        <div class="value value-list">
-                            <div *ngFor="let right of adminRights" class="value-line"
-                                (click)="toggleNewUserRight(right)">
-                                <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box</span>
-                                <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                    class="icon material-symbols-outlined">check_box_outline_blank</span>
-                                <span class="parameter-label">{{right}}</span>
-                            </div>
-                        </div>
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>Heslo</span>
                     </div>
+                    <div class="value m-small regular">
+                        {{passwordUser.password}}
+                    </div>
+                </div>
 
-                </div>
             </div>
+
             <div class="dialog-btns">
-                <button class="btn white-color" (click)="closeAnyDialog()">
-                    Zavřít
-                </button>
-                <button class="main-btn btn primary-color" [class.disabled]="!editUserRequiredFilled()"
-                    (click)="editUser()">
-                    Uložit změny
-                </button>
-            </div>
-        </div>
-    </div>
-    <div *ngIf="showPasswordResetDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
-            </div>
-            <div class="dialog-title extra-margin">
-                <div class="title">Opravdu chcete resetovat heslo pro uživatele
-                </div>
-                <div class="title-color">
-                    {{" " + selectedUser.login}}
-                    <span class="title">?
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
                     </span>
-                </div>
-
-            </div>
-            <div class="dialog-btns">
-                <button class="close-btn" (click)="closeAnyDialog()">
-                    Zrušit
-                </button>
-                <button class="main-btn" (click)="resetPassword()">
-                    Resetovat heslo
                 </button>
             </div>
         </div>
     </div>
-    <div *ngIf="showLoadingDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
 
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
-            </div>
-            <div class="dialog-title extra-margin">
-                <!-- <mat-spinner [strokeWidth]="3" [diameter]="40">
-                </mat-spinner> -->
-            </div>
-        </div>
-    </div>
     <div *ngIf="showErrorDialog" class="dialog-background">
         <div class="dialog">
             <div class="dialog-header">
-
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Vyskytla se chyba</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
             </div>
-            <div class="dialog-title extra-margin">
-                <div class="error">
-                    {{dialogErrorMessage}}
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value m-small regular error extra-padding">
+                        {{dialogErrorMessage}}
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-    <div *ngIf="showPasswordChangedDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <span (click)="closeAnyDialog()" class="close material-symbols-outlined">
-                    close
-                </span>
-            </div>
-            <div class="dialog-title">
-                <div class="title">Heslo resetováno</div>
-            </div>
-            <div class="dialog-line">
-                <div class="label">E-mail</div>
-                <div class="value">{{passwordUser.login}}</div>
-            </div>
-            <div class="dialog-line">
-                <div class="label">Heslo</div>
-                <div class="value">{{passwordUser.password}}</div>
-            </div>
+
             <div class="dialog-btns">
-                <button class="close-btn" (click)="closeAnyDialog()">
-                    Zavřít
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
                 </button>
             </div>
         </div>
     </div>
+
+    <div *ngIf="showPasswordResetDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Resetovat heslo</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value m-small regular extra-padding">
+                        <span> {{"Opravdu chcete resetovat heslo pro uživatele " + selectedUser.login + "?"}}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+                <button class="btn-primary btn-m" (click)="resetPassword()">
+                    <span>
+                        Resetovat heslo
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="showLoadingDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="loader-wrapper">
+                    <app-loader class="loader"></app-loader>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div *ngIf="showPasswordChangedDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Heslo resetováno</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>Login</span>
+                    </div>
+                    <div class="value m-small regular">
+                        {{passwordUser.login}}
+                    </div>
+                </div>
+
+                <div class="dialog-group">
+                    <div class="label s-small medium">
+                        <span>Heslo</span>
+                    </div>
+                    <div class="value m-small regular">
+                        {{passwordUser.password}}
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="info-container">
         <div class="left">
             <div class="search">
-                <label for="user-login-input" class="search-icon-label">
-                    <span class="material-symbols-outlined search-icon icon">search</span>
+                <label class="label" for="user-login-input">
+                    <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
                 </label>
-                <input id="user-login-input" type="text" autocomplete="off" (input)="onUserInputChange()"
-                    [(ngModel)]="userInputTerm" placeholder="Hledat uživatele">
-            </div>
-            <h2 *ngIf="users.length === sortedUsers.length" class="info-count">{{"Celkem " + users.length + "
-                uživatelů"}}
-            </h2>
-            <h2 *ngIf="users.length !== sortedUsers.length" class="info-count">{{"Zobrazeno " + sortedUsers.length + "
-                z" +
-                users.length}}
-            </h2>
-        </div>
 
-        <div class="right">
-            <button *ngIf="authService.canAdminWrite()" class="btn primary-color" (click)="onAddUserClicked()">
-                <span class="material-symbols-outlined">add</span>
-                Přidat uživatele
+                <input class="m-big regular" id="user-login-input" type="text" autocomplete="off"
+                    (input)="onUserInputChange()" [(ngModel)]="userInputTerm" placeholder="Hledat uživatele">
+            </div>
+            <button *ngIf="authService.canAdminWrite()" class="btn-secondary btn-m" (click)="onAddUserClicked()">
+                <mat-icon class="icon" svgIcon="add"></mat-icon>
+                <span>
+                    Přidat uživatele
+                </span>
             </button>
             <!-- <div class="archived-menu">
                 <app-dropdown [id]="'activity-btn'" [styleClass]="'secondary-color'" [title]="filterArchived"
                     [items]="filterArchivedOptions" [alignRight]="true"></app-dropdown>
             </div> -->
         </div>
+
+        <div class="right">
+
+            <span *ngIf="users.length === sortedUsers.length" class="info-count s-small regular">
+                {{ "Celkem " + users.length + " uživatelů" }}
+            </span>
+            <span *ngIf="users.length !== sortedUsers.length" class="info-count s-small regular">
+                {{ "Zobrazeno " + sortedUsers.length + " z " + users.length}}
+            </span>
+        </div>
     </div>
 
     <div class="table-container">
-        <table class="table">
-            <thead class="sticky-header">
-                <tr>
-                    <th (click)="changeSorting('email')" class="sortable">
-                        <span class="col-name">E-mail</span>
-                        <span *ngIf="sortingColumn === 'email' && sortingDirection === 'asc'"
-                            class="material-symbols-outlined">
-                            arrow_drop_up
-                        </span>
-                        <span *ngIf="sortingColumn === 'email' && sortingDirection === 'desc' "
-                            class="material-symbols-outlined">
-                            arrow_drop_down
-                        </span>
-                        <span *ngIf="sortingColumn !== 'email'" class="material-symbols-outlined invisible">
-                            arrow_drop_down
-                        </span>
-                    </th>
-                    <th (click)="changeSorting('name')" class="sortable">
-                        <span class="col-name">Jméno</span>
-                        <span *ngIf="sortingColumn === 'name' && sortingDirection === 'asc'"
-                            class="material-symbols-outlined">
-                            arrow_drop_up
-                        </span>
-                        <span *ngIf="sortingColumn === 'name' && sortingDirection === 'desc' "
-                            class="material-symbols-outlined">
-                            arrow_drop_down
-                        </span>
-                        <span *ngIf="sortingColumn !== 'name'" class="material-symbols-outlined invisible">
-                            arrow_drop_down
-                        </span>
-                    </th>
-                    <th>
-                        <span class="col-name">Přístupová práva</span>
-                    </th>
-                    <th (click)="changeSorting('lastModified')" class="sortable">
-                        <span class="col-name">Naposledy změněno</span>
-                        <span *ngIf="sortingColumn === 'lastModified' && sortingDirection === 'asc'"
-                            class="material-symbols-outlined">
-                            arrow_drop_up
-                        </span>
-                        <span *ngIf="sortingColumn === 'lastModified' && sortingDirection === 'desc' "
-                            class="material-symbols-outlined">
-                            arrow_drop_down
-                        </span>
-                        <span *ngIf="sortingColumn !== 'lastModified'" class="material-symbols-outlined invisible">
-                            arrow_drop_down
-                        </span>
-                    </th>
-                    <th>
-                        <span></span>
-                    </th>
-                    <!-- <th *ngIf="authService.canAdminWrite()">
+        <div class="table-wrapper">
+            <table class="table">
+                <thead class="main-head">
+                    <tr>
+                        <th (click)="changeSorting('email')" class="clickable first">
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">E-mail</span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'email'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+
+                        <th (click)="changeSorting('name')" class="clickable">
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">Jméno</span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'name'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+
+                        <th>
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">Přístupová práva</span>
+                            </div>
+                        </th>
+
+                        <th (click)="changeSorting('lastModified')" class="clickable">
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">Naposledy změněno</span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'lastModified'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+                        <th class="small last">
+                            <span></span>
+                        </th>
+                        <!-- <th *ngIf="authService.canAdminWrite()">
                         <span></span>
                     </th> -->
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let user of sortedUsers">
-                    <td [innerHTML]="user.email | highlight:userInputTerm"></td>
-                    <td [innerHTML]="user.name | highlight:userInputTerm"></td>
-                    <td>
-                        <div class="tags">
-                            <div class="tag" *ngFor="let right of getVisibleRights(user.accessRights)"
-                                [innerHTML]="right | highlight:userInputTerm">
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let user of sortedUsers" class="table-row">
+                        <td>
+                            <div class="s-small regular cell">
+                                <span [innerHTML]="user.email | highlight:userInputTerm">
+                                </span>
                             </div>
-                            <div *ngIf="user.accessRights.length > 3" class="tag more-tags">...</div>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="date">{{ user.lastModified | date:'d.M.yyyy' }}</span>
-                        <span class="text-light">{{ user.lastModified | date:'HH:mm:ss'}}</span>
-                    </td>
-                    <td>
-                        <div class="editable center" (click)="onUserClick(user)">
-                            <span class="icon visible material-symbols-outlined">
-                                more_vert
-                            </span>
-                        </div>
-                    </td>
-                    <!-- <td *ngIf="authService.canAdminWrite()">
+                        </td>
+                        <td>
+                            <div class="s-small regular cell">
+                                <span [innerHTML]="user.name | highlight:userInputTerm">
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="s-small regular cell tags">
+                                <div class="tag" *ngFor="let right of getVisibleRights(user.accessRights)"
+                                    [innerHTML]="right | highlight:userInputTerm">
+                                </div>
+                                <div *ngIf="user.accessRights.length > 3" class="tag more-tags">...</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="s-small regular cell">
+                                <span class="date">{{ user.lastModified | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ user.lastModified | date:'HH:mm:ss'}}</span>
+                            </div>
+
+                        </td>
+                        <td class="small clickable">
+                            <div class="icon-wrapper" (click)="onUserClick(user)">
+                                <mat-icon class="icon" *ngIf="sortingColumn === 'lastModified'"
+                                    svgIcon="more-horizontal">
+                                </mat-icon>
+                            </div>
+                        </td>
+                        <!-- <td *ngIf="authService.canAdminWrite()">
                         <div *ngIf="!user?.archived" class="editable center warn" (click)="onArchiveUserClicked(user)">
                             <span class="delete icon visible material-symbols-outlined">
                                 delete
@@ -388,8 +500,9 @@
                             </span>
                         </div>
                     </td> -->
-                </tr>
-            </tbody>
-        </table>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
