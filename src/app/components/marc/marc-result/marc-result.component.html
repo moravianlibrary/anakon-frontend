@@ -31,17 +31,20 @@
                 </div>
             </div>
             <div class="view-switcher">
-                <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'json'"
-                    (click)="switchView('json')">
-                    <span>JSON</span>
+
+                <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'info'"
+                    (click)="switchView('info')">
+                    <span>INFO</span>
                 </button>
+
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'marc'"
                     (click)="switchView('marc')">
                     <span>MARC</span>
                 </button>
-                <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'info'"
-                    (click)="switchView('info')">
-                    <span>INFO</span>
+
+                <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'json'"
+                    (click)="switchView('json')">
+                    <span>JSON</span>
                 </button>
             </div>
         </div>

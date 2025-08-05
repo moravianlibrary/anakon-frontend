@@ -117,6 +117,38 @@
             flex-direction: column;
             padding: $gap-16;
 
+            .info-view {
+                display: flex;
+                flex-direction: column;
+                gap: $gap-12;
+
+                .info-wrapper {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-4;
+
+                    .label {
+                        color: $text-tertiary;
+                    }
+
+                    .value {
+                        display: flex;
+                        flex-direction: column;
+                        color: $text-secondary;
+                    }
+
+                    .link-value {
+                        color: $text-link;
+
+                        &:hover {
+                            color: $text-btn-primary-hover;
+                            text-decoration: underline;
+                        }
+                    }
+
+                }
+
+            }
 
             pre {
                 white-space: pre-wrap;
@@ -134,77 +166,203 @@
 
             .children-table {
                 width: 100%;
-                height: 100%;
                 border-collapse: collapse;
 
-                th {
-                    background-color: $bg-table-header;
-                    position: sticky;
-                    top: 0;
-                    z-index: 1;
-                    cursor: pointer;
-                    vertical-align: middle;
+                thead,
+                tbody {
+                    display: table;
+                    width: 100%;
+                    table-layout: fixed;
+                }
 
-                    &.number-column {
-                        text-align: end;
-                    }
+                .main-head {
+                    tr {
+                        th {
+                            background-color: $bg-table-header;
+                            position: sticky;
+                            top: 0;
+                            z-index: 1;
+                            cursor: pointer;
+                            transition: background-color 0.2s;
+                            border-bottom: $border-light 1px solid;
+                            padding: $gap-12;
 
-                    .icon {
-                        vertical-align: middle;
-                        visibility: hidden;
+                            .main-header {
+                                display: flex;
+                                gap: $gap-4;
 
-                        &.visible {
-                            visibility: visible;
+                                .header-text {
+                                    color: $text-secondary;
+                                }
+
+                                .col-icon {
+                                    width: $gap-16;
+                                    height: $gap-16;
+                                    color: $icon-secondary-default;
+                                }
+                            }
+
+                            &.first {
+                                border-radius: $border-radius 0 0 0;
+
+                                .tools {
+                                    left: 0;
+                                    transform: none;
+                                }
+                            }
+
+                            &.last {
+                                border-radius: 0 $border-radius 0 0;
+
+                                .tools {
+                                    left: auto;
+                                    right: 0;
+                                    transform: none;
+                                }
+                            }
+
                         }
                     }
-
-                    .remove {
-                        visibility: hidden;
-                        float: left;
-                    }
-
                 }
 
-                th,
-                td {
-                    padding: $gap-8;
-                    text-align: left;
-                }
+                tbody {
+                    .table-row {
+                        border-bottom: $border-light 1px solid;
+                        cursor: pointer;
 
-                .table-row {
-                    border-bottom: 1px solid $border-light;
-                    cursor: pointer;
+                        td {
+                            color: $text-secondary;
+                            padding: $gap-12;
+                            position: relative;
+
+                            .cell {
+                                display: block;
+                                text-overflow: ellipsis;
+                                white-space: nowrap;
+                                overflow: hidden;
 
 
-                    &:hover {
-                        background-color: $bg-table-base-hover;
-                    }
+                                &.tooltip:hover::after {
+                                    content: attr(data-full-text);
+                                    position: absolute;
+                                    top: calc(100% + 4px);
+                                    left: 50%;
+                                    transform: translateX(-50%);
+                                    z-index: 1000;
+                                    background-color: $bg-main-base;
+                                    color: $text-secondary;
+                                    padding: $gap-8 $gap-12;
+                                    border: 1px solid $border-bright;
+                                    border-radius: $border-radius;
+                                    white-space: pre-wrap;
+                                    word-wrap: break-word;
+                                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                                    width: 100%;
+                                    max-width: 100%;
+                                    visibility: visible;
+                                    opacity: 1;
+                                    transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+                                }
+                            }
 
-                    .row-head {
-                        img {
-                            width: 25px;
-                            height: auto;
-                            margin-right: 8px;
-                            vertical-align: middle;
+                            a {
+                                color: $text-link;
+                                font-weight: $font-weight-regular;
+                                word-break: break-word;
+
+                                &:hover {
+                                    color: $text-btn-primary-hover;
+                                }
+                            }
+                        }
+
+                        &:hover {
+                            background-color: $bg-table-base-hover;
+                            font-weight: $font-weight-medium;
+                        }
+
+                        &.active {
+                            background-color: $bg-table-select;
+                            font-weight: $font-weight-medium;
                         }
                     }
-
-                    // .cell {
-                    //     cursor: pointer;
-                    //     color: $text-color-800;
-
-                    //     &:hover {
-                    //         background-color: $background-color-25;
-                    //         color: $text-color-900;
-                    //     }
-                    // }
                 }
 
-                td {
-                    max-width: 200px;
+            }
+
+            .children-table {
+                // width: 100%;
+                // height: 100%;
+                // border-collapse: collapse;
+
+                // th {
+                //     background-color: $bg-table-header;
+                //     position: sticky;
+                //     top: 0;
+                //     z-index: 1;
+                //     cursor: pointer;
+                //     vertical-align: middle;
+
+                //     &.number-column {
+                //         text-align: end;
+                //     }
+
+                //     .icon {
+                //         vertical-align: middle;
+                //         visibility: hidden;
+
+                //         &.visible {
+                //             visibility: visible;
+                //         }
+                //     }
+
+                //     .remove {
+                //         visibility: hidden;
+                //         float: left;
+                //     }
+
+                // }
+
+                // th,
+                // td {
+                //     padding: $gap-8;
+                //     text-align: left;
+                // }
+
+                // .table-row {
+                //     border-bottom: 1px solid $border-light;
+                //     cursor: pointer;
 
 
-                }
+                //     &:hover {
+                //         background-color: $bg-table-base-hover;
+                //     }
+
+                //     .row-head {
+                //         img {
+                //             width: 25px;
+                //             height: auto;
+                //             margin-right: 8px;
+                //             vertical-align: middle;
+                //         }
+                //     }
+
+                //     // .cell {
+                //     //     cursor: pointer;
+                //     //     color: $text-color-800;
+
+                //     //     &:hover {
+                //     //         background-color: $background-color-25;
+                //     //         color: $text-color-900;
+                //     //     }
+                //     // }
+                // }
+
+                // td {
+                //     max-width: 200px;
+
+
+                // }
             }
 
             .html-view {

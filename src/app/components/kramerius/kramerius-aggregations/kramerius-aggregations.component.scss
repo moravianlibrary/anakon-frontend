@@ -68,7 +68,6 @@
 
             &.scrolled .scroll-container .results-table .sticky-col {
 
-                width: 84px;
                 min-width: 0;
 
                 &::after {
@@ -117,35 +116,52 @@
                     table-layout: fixed;
 
                     /* ---------- HLAVIČKA ---------- */
-                    thead th {
-                        background: $bg-table-header;
-                        position: sticky;
-                        top: 0;
-                        z-index: 1; // nad sticky-col bunkami
-                        cursor: pointer;
-                        border-bottom: $border-light 1px solid;
-                        padding: $gap-12;
+                    thead {
 
-                        &.sticky-col {
-                            z-index: 1001;
-                        }
+                        th {
+                            background: $bg-table-base;
+                            position: sticky;
+                            top: 0;
+                            z-index: 1; // nad sticky-col bunkami
+                            cursor: pointer;
+                            border-bottom: $border-light 1px solid;
+                            padding: $gap-12;
 
-                        .main-header {
-                            display: flex;
-                            gap: $gap-4;
-
-                            &.number-column {
-                                justify-content: flex-end;
+                            &.sticky-col {
+                                z-index: 1001;
                             }
 
-                            .header-text {
-                                color: $text-secondary;
-                            }
+                            .main-header {
+                                display: flex;
+                                gap: $gap-4;
 
-                            .col-icon {
-                                width: $gap-16;
-                                height: $gap-16;
-                                color: $icon-secondary-default;
+                                &.number-column {
+                                    justify-content: flex-end;
+                                }
+
+                                .header-text {
+                                    color: $text-secondary;
+                                }
+
+                                .col-icon {
+                                    width: $gap-16;
+                                    height: $gap-16;
+                                    color: $icon-secondary-default;
+                                    opacity: 0;
+                                }
+
+                                img {
+                                    height: 18px;
+                                    width: auto;
+                                    margin-right: 8px;
+                                    vertical-align: middle;
+                                }
+
+                                // &:hover {
+                                //     .col-icon {
+                                //         opacity: 1;
+                                //     }
+                                // }
                             }
                         }
                     }
@@ -153,40 +169,28 @@
                     /* ---------- TĚLO TABULKY ---------- */
                     tbody .table-row {
                         border-bottom: $border-light 1px solid;
-                        cursor: pointer;
-
-                        &:hover {
-                            background: $bg-table-base-hover;
-                            font-weight: $font-weight-medium;
-                        }
-
-                        &.active {
-                            background: $bg-table-select;
-                            font-weight: $font-weight-medium;
-                        }
-
-                        /* liché / sudé řádky – volitelné zabarvení */
-                        &.even {
-                            background: $bg-table-grey;
-
-                            &:hover {
-                                background: $bg-table-grey-hover;
-                            }
-                        }
-
-                        &.odd {
-                            background: $bg-table-base;
-                        }
+                        cursor: auto;
 
                         /* buňky */
                         td {
                             color: $text-secondary;
                             padding: $gap-12;
                             position: relative;
+                            cursor: pointer;
 
                             &.sticky-col {
                                 position: sticky;
+                                cursor: auto;
 
+                                &:hover {
+                                    background: $bg-table-base;
+                                    font-weight: $font-weight-regular;
+                                }
+                            }
+
+                            &:hover {
+                                background: $bg-table-base-hover;
+                                font-weight: $font-weight-medium;
                             }
 
                             .cell {
@@ -199,7 +203,7 @@
 
                         /* logo + název v prvním sloupci */
                         .row-head .cell img {
-                            width: 25px;
+                            width: 20px;
                             height: auto;
                             margin-right: 8px;
                             vertical-align: middle;

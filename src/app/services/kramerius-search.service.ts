@@ -20,7 +20,6 @@ export class KrameriusSearchService {
   allLoadedLibraries: KrameriusLibrary[] = [];
   selectedLibrariesData: KrameriusLibrary[] = [];
 
-
   librariesSelectionChangedSubject = new Subject<void>();
   librariesSelectionChanged$ = this.librariesSelectionChangedSubject.asObservable();
 
@@ -30,30 +29,32 @@ export class KrameriusSearchService {
   private allLibrariesDataLoadedSubject = new Subject<void>();
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
 
-  additionalColumnsFilterName: string = '';
-  additionalRowsFilterName: string = '';
-  additionalColumns: string[] = [];
-  additionalColumn: string = '';
-  additionalColumnsValueList: string[] = [];
-  activeFilters: ActiveFilter[] = [];
-  activeCustomFilters: string[] = [];
+  rowsFacetName: string = '';
+  rowsFacetValues: string[] = [];
+  colsFacetName: string = '';
+  colsFacetValues: string[] = [];
 
   doubleAggsLibrary: KrameriusLibrary;
+  recordsLibrary: KrameriusLibrary;
 
-  fYearFrom: string | null = null;
-  fYearTo: string | null = null;
+  doubleAggRowFilter: ActiveFilter | null = null;
+  doubleAggColFilter: ActiveFilter | null = null;
 
-  showRecordsTable: boolean = false;
-  selectedLibrary: any;
+
+  libsInColumns = false;
+  multiAggData: Record<string, Record<string, number>> = {};
+
   recordsTableAdditionalFilter: ActiveFilter;
   recordsTableSortingColumn: string = '';
   sortOrder: 'asc' | 'desc' | undefined;
   tableRecordsLoading: boolean = false;
-  tableRecordsAndToolsLoading: boolean = false;
+  tableDoubleAggsLoading: boolean = false;
 
   solrDataForTable: any[] = [];
   solrResults: any[] = [];
   solrFamilyResults: any[] = [];
+  doubleAggsData: Record<string, Record<string, number>> = {};
+
 
   page: number = 1;
   itemsPerPage: number = 50;
@@ -65,7 +66,9 @@ export class KrameriusSearchService {
 
   lastFormattedFilters: any[] = [];
 
-  visibleView: 'search' | 'aggs' | 'results' = 'search';
+  visibleView: 'search' | 'aggs-multi' | 'aggs-double' | 'records' = 'search';
+  previousView: 'search' | 'aggs-multi' | 'aggs-double' = 'search';
+
 
   krameriusIndexesName: string = 'Indexy krameriů';
 
@@ -85,7 +88,7 @@ export class KrameriusSearchService {
   };
 
   searchedQuery: KrameriusQuery = {
-    id: 'new-query',
+    id: 'searched-kr-query',
     created: '',
     lastModified: '',
     label: '',
@@ -99,23 +102,6 @@ export class KrameriusSearchService {
     modifiedAfterSearch: false
   };
 
-
-  private idRuleCounter = 0;
-  private idGroupCounter = 0;
-
-  allKeys: string[] = [
-    'root.model',
-    'model',
-    'licenses.facet',
-    'licenses',
-    'licenses_of_ancestors',
-    'contains_licenses',
-    'ds.img_full.mime',
-    'accessibility',
-    'page.type',
-    'datum'
-  ];
-
   recordsTableColumns: string[] = [
     'pid',
     'root.title',
@@ -124,6 +110,9 @@ export class KrameriusSearchService {
     'model',
     'url'
   ];
+
+  private idRuleCounter = 0;
+  private idGroupCounter = 0;
 
   constructor(
     private http: HttpClient,
@@ -140,6 +129,14 @@ export class KrameriusSearchService {
         )
       )
     );
+  }
+
+
+  setVisibleView(next: 'search' | 'aggs-multi' | 'aggs-double' | 'records'): void {
+    if (next === 'records') {
+      this.previousView = this.visibleView as ('search' | 'aggs-multi' | 'aggs-double');
+    }
+    this.visibleView = next;
   }
 
   saveLibraryDialogSelection(libraryDialogSelectedLibrariesCopy: any[]) {
@@ -232,15 +229,14 @@ export class KrameriusSearchService {
     const rowsFacet = this.getFacetField(this.query.rows);
     const colsFacet = this.getFacetField(this.query.columns);
 
-    console.log(fqs);
-
+    this.libsInColumns = this.query.columns === this.krameriusIndexesName;
 
     /* 3. Scénář  A  – více knihoven (rows = Indexy krameriů) */
     if (!this.query.libraryCode) {
 
-      this.visibleView = 'aggs';
-      this.additionalColumnsFilterName = colsFacet;
-      this.additionalRowsFilterName = rowsFacet || this.krameriusIndexesName;
+      this.setVisibleView('aggs-multi');
+      this.colsFacetName = colsFacet;
+      this.rowsFacetName = rowsFacet;
 
       /* iterace přes vybrané knihovny zůstává, pouze se předá nové ˙fqs˙ */
       this.selectedLibrariesData.forEach(lib => {
@@ -249,13 +245,17 @@ export class KrameriusSearchService {
         this.apiKramerius
           .searchLibraryAgg(lib.url,
             fqs,
-            colsFacet)
+            this.libsInColumns ? rowsFacet : colsFacet)
           .subscribe({
             next: res => {
               lib.pageCount = res.total;
               lib.aggregations = res.aggs;
               lib.loadingAggs = false;
-              this.pushColumnKeys(res.aggs[this.additionalColumnsFilterName]);
+              if (this.libsInColumns) {
+                this.pushRowsKeys(res.aggs[this.rowsFacetName]);
+              } else {
+                this.pushColumnKeys(res.aggs[this.colsFacetName]);
+              }
               this.checkIfAllLibrariesDataLoaded();
             },
             error: () => {
@@ -267,37 +267,44 @@ export class KrameriusSearchService {
       return;
     }
 
-    /* 4. Scénář  B  – jediný index, ale rows/sloupce vyplněny → 2D agregace */
+    /* 4. Scénář B – dvoj-agregace nad jedním indexem ---------------- */
     if (this.query.rows || this.query.columns) {
 
-      const lib = this.allLoadedLibraries
-        .find(l => l.code === this.query.libraryCode);
-      if (!lib) { return; }
-
-      this.visibleView = 'aggs';
-      this.selectedLibrary = lib;
-      lib.loadingAggs = true;
+      this.setVisibleView('aggs-double');
+      this.doubleAggsLibrary = this.allLoadedLibraries.find(l => l.code === this.query.libraryCode)!;
+      this.tableDoubleAggsLoading = true;
 
       this.apiKramerius
-        .searchDoubleAgg(lib.url,
-          fqs,
-          rowsFacet,
-          colsFacet)
+        .searchDoubleAgg(this.doubleAggsLibrary.url, fqs, rowsFacet, colsFacet)
         .subscribe({
           next: res => {
-            lib.aggregations = res;
-            lib.loadingAggs = false;
-            /* columns/rows keys si z res. vybereš podobně jako dřív */
+            /* --------------------------------------------
+             * 1. Ulož hrubá data        → doubleAggsData
+             * 2. Předpřiprav seznam řádků/ sloupců
+             * -------------------------------------------*/
+            this.doubleAggsData = res;                       // celý objekt
+            this.rowsFacetName = rowsFacet;                 // např. rights
+            this.rowsFacetValues = Object.keys(res);          // dnnto, onsite…
+            this.colsFacetName = colsFacet;                 // např. model
+            this.colsFacetValues =
+              Array.from(
+                new Set(
+                  Object.values(res).flatMap(r => Object.keys(r)) // page, monograph…
+                )
+              ).sort((a, b) => a.localeCompare(b, 'cs'));
+
+            this.tableDoubleAggsLoading = false;
           },
-          error: () => lib.loadingAggs = false
+          error: () => this.tableDoubleAggsLoading = false
         });
 
       return;
     }
 
+
     /* 5. Scénář  C  – jediný index, bez rows/sloupců → zobrazit záznamy */
-    this.visibleView = 'results';
-    this.selectedLibrary = this.allLoadedLibraries
+    this.setVisibleView('records');
+    this.recordsLibrary = this.allLoadedLibraries
       .find(l => l.code === this.query.libraryCode)!;
     this.recordsTableAdditionalFilter = undefined!;
     this.page = 1;
@@ -308,68 +315,6 @@ export class KrameriusSearchService {
   }
 
 
-  // searchQuery(): void {
-  //   this.visibleView = 'aggs';
-  //   this.selectedLibrariesData.forEach(library => {
-  //     library.loadingAggs = true;
-
-  //     const query = this.query;
-  //     const sortField = this.recordsTableSortingColumn;
-  //     const sortOrder = this.sortOrder || 'asc';
-  //     const rows = 0;
-  //     const start = 0;
-
-  //     this.apiKramerius.search(library.url, query, this.additionalColumnsFilterName, sortField, sortOrder, rows, start).subscribe({
-  //       next: (response: any) => {
-  //         const facetFields = response.facet_counts?.facet_fields || {};
-  //         const facetData = facetFields[this.additionalColumnsFilterName] || [];
-
-  //         library.aggregations = {
-  //           [this.additionalColumnsFilterName]: this.parseFacetWithCounts(facetData)
-  //         };
-
-  //         const totalCount = response.response?.numFound || 0;
-  //         library.pageCount = totalCount;
-  //         library.loadingAggs = false;
-
-  //         const newKeys = Object.keys(library.aggregations[this.additionalColumnsFilterName] || {});
-  //         newKeys.forEach(key => {
-  //           if (!this.additionalColumnsValueList.includes(key)) {
-  //             this.additionalColumnsValueList.push(key);
-  //           }
-  //         });
-
-  //         this.checkIfAllLibrariesDataLoaded();
-  //       },
-  //       error: () => {
-  //         library.loadingAggs = false;
-  //         console.error(`Chyba při načítání agregací z ${library.url}`);
-  //         this.checkIfAllLibrariesDataLoaded();
-  //       }
-  //     });
-  //   });
-  // }
-
-
-  updateLibrariesDataSearch(): void {
-    this.selectedLibrariesData.forEach(library => {
-      library.loadingAggs = false;
-      this.searchLibraryData(library.url, this.additionalColumnsFilterName, this.additionalColumns).subscribe((result) => {
-        library.pageCount = result.totalCount;
-        library.aggregations = result.aggregations;
-        library.loadingAggs = false;
-
-        const newKeys = Object.keys(result.aggregations[this.additionalColumnsFilterName] || {});
-        newKeys.forEach(key => {
-          if (!this.additionalColumnsValueList.includes(key)) {
-            this.additionalColumnsValueList.push(key);
-          }
-        });
-
-        this.checkIfAllLibrariesDataLoaded();
-      });
-    });
-  }
 
   checkIfAllLibrariesDataLoaded() {
     const allLoaded = this.selectedLibrariesData.every((library) => !library.loadingAggs);
@@ -379,208 +324,43 @@ export class KrameriusSearchService {
     }
   }
 
-  toggleFilter(filterName: string, filterValue: string): void {
-    const index = this.activeFilters.findIndex(
-      filter => filter.filterName === filterName && filter.filterValue === filterValue
-    );
-
-    if (index === -1) {
-      this.activeFilters.push({ filterName, filterValue });
-    } else {
-      this.activeFilters.splice(index, 1);
-    }
-
-    this.searchQuery();
-  }
-
-  toggleCustomFilter(customFilter: string): void {
-    const index = this.activeCustomFilters.findIndex(
-      filter => filter === customFilter
-    );
-    if (index === -1) {
-      this.activeCustomFilters.push(customFilter);
-    }
-    else {
-      this.activeCustomFilters.splice(index, 1);
+  changeColumns(filterName: string): void {
+    if (filterName !== this.colsFacetName) {
+      this.colsFacetName = filterName;
+      this.colsFacetValues = [];
     }
     this.searchQuery();
   }
 
-  removeAllFilters() {
-    this.activeFilters = [];
-    this.activeCustomFilters = [];
-    this.searchQuery();
-  }
-
-  dateRangeChanged(event: { from: number | null; to: number | null; }, activeFilter: string): void {
-    this.fYearFrom = event.from !== null ? event.from.toString() : null;
-    this.fYearTo = event.to !== null ? event.to.toString() : null;
-
-    const index = this.activeFilters.findIndex(filter => filter.filterName === activeFilter);
-    if (event.from !== null || event.to !== null) {
-      if (index === -1) {
-        this.activeFilters.push({ filterName: activeFilter, filterValue: `${event.from || '*'} TO ${event.to || '*'}` });
-      } else {
-        this.activeFilters[index].filterValue = `${event.from || '*'} TO ${event.to || '*'}`;
-      }
-    } else if (index > -1) {
-      this.activeFilters.splice(index, 1);
-    }
-
-    this.searchQuery();
-  }
-
-  addColumns(filterName: string): void {
-    if (filterName !== this.additionalColumnsFilterName) {
-      this.additionalColumnsFilterName = filterName;
-      this.additionalColumnsValueList = [];
+  changeRows(filterName: string): void {
+    if (filterName !== this.rowsFacetName) {
+      this.rowsFacetName = filterName;
+      this.rowsFacetValues = [];
     }
     this.searchQuery();
   }
 
-  addRows(filterName: string): void {
-    if (filterName !== this.additionalRowsFilterName) {
-      this.additionalRowsFilterName = filterName;
-      this.additionalColumnsValueList = [];
-    }
-    this.searchQuery();
-  }
-
-  getFilters(url: string): Observable<any> {
-    const params = new HttpParams()
-      .set('q', '*:*')
-      .set('rows', '0')
-      .set('facet', 'true')
-      .set('facet.mincount', '1')
-      .append('facet.field', 'root.model')
-      .append('facet.field', 'model')
-      .append('facet.field', 'licenses.facet')
-      .append('facet.field', 'licenses')
-      .append('facet.field', 'contains_licenses')
-      .append('facet.field', 'licenses_of_ancestors')
-      .append('facet.field', 'ds.img_full.mime')
-      .append('facet.field', 'accessibility')
-      .append('facet.field', 'page.type');
-
-    return this.apiKramerius.getFilters(url, params).pipe(
-      map((response) => {
-        const facetFields = response.facet_counts?.facet_fields || {};
-        return {
-          rootModel: this.parseFacet(facetFields['root.model']),
-          model: this.parseFacet(facetFields['model']),
-          licensesFacet: this.parseFacet(facetFields['licenses.facet']),
-          licenses: this.parseFacet(facetFields['licenses']),
-          licensesContains: this.parseFacet(facetFields['contains_licenses']),
-          licensesOfAncestor: this.parseFacet(facetFields['licenses_of_ancestors']),
-          dsImgFullMime: this.parseFacet(facetFields['ds.img_full.mime']),
-          accessibility: this.parseFacet(facetFields['accessibility']),
-          pageType: this.parseFacet(facetFields['page.type'])
-        };
-      }),
-      catchError(() => {
-        console.error(`Chyba při načítání filtrů z ${url}`);
-        return of({ rootModel: [], model: [], licensesFacet: [], licenses: [], licensesContains: [], licensesOfAncestor: [], dsImgFullMime: [], accessibility: [], pageType: [] });
-      })
-    );
-  }
-
-  private parseFacet(facetData: any[]): string[] {
-    if (!facetData || !Array.isArray(facetData)) {
-      return [];
-    }
-
-    const result: string[] = [];
-    for (let i = 0; i < facetData.length; i += 2) {
-      result.push(facetData[i]);
-    }
-
-    return result;
-  }
-
-  searchLibraryData(
-    url: string,
-    additionalColumnsFilterName: string,
-    additionalColumns: string[]
-  ): Observable<{ totalCount: number, aggregations: { [key: string]: { [value: string]: number } } }> {
-
-    const fqFilters = this.activeFilters
-      .filter(filter => filter.filterName !== 'year')
-      .map(filter => `${filter.filterName}:${filter.filterValue}`)
-      .concat(this.activeCustomFilters);
-
-    if (this.fYearFrom !== null || this.fYearTo !== null) {
-      const yearFilterParts = [];
-      if (this.fYearFrom !== null) {
-        yearFilterParts.push(`date_range_end.year:[${this.fYearFrom} TO *]`);
-      }
-      if (this.fYearTo !== null) {
-        yearFilterParts.push(`date_range_start.year:[* TO ${this.fYearTo}]`);
-      }
-      fqFilters.push(`(${yearFilterParts.join(' AND ')})`);
-    }
-
-    let params = new HttpParams()
-      .set('q', '*:*')
-      .set('rows', '0')
-      .set('facet', 'true')
-      .set('facet.mincount', '1');
-
-    if (additionalColumnsFilterName !== '') {
-      params = params.append('facet.field', additionalColumnsFilterName);
-    }
-
-    fqFilters.forEach(filter => {
-      params = params.append('fq', filter);
-    });
-
-
-    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params }).pipe(
-      map(response => {
-        const totalCount = response.response.numFound || 0;
-        const aggregations: { [key: string]: { [value: string]: number } } = {};
-        const facetFields = response.facet_counts?.facet_fields || {};
-
-
-        const facetData = facetFields[this.additionalColumnsFilterName] || [];
-        aggregations[this.additionalColumnsFilterName] = this.parseFacetWithCounts(facetData);
-
-
-        return { totalCount, aggregations };
-      }),
-      catchError(() => {
-        console.error(`Chyba při načítání dat z ${url}`);
-        return of({ totalCount: 0, aggregations: {} });
-      })
-    );
-  }
-
-  private parseFacetWithCounts(facetData: any[]): { [value: string]: number } {
-    if (!facetData || !Array.isArray(facetData)) {
-      return {};
-    }
-
-    const result: { [value: string]: number } = {};
-    for (let i = 0; i < facetData.length; i += 2) {
-      result[facetData[i]] = facetData[i + 1] || 0;
-    }
-
-    return result;
-  }
-  /** Přidá nové facet‑klíče do krameriusService.additionalColumnsValueList
-   *  (používá se po příjmu agregací). */
   private pushColumnKeys(src: Record<string, number> | undefined): void {
     if (!src) { return; }
     Object.keys(src).forEach(k => {
-      if (!this.additionalColumnsValueList.includes(k)) {
-        this.additionalColumnsValueList.push(k);
+      if (!this.colsFacetValues.includes(k)) {
+        this.colsFacetValues.push(k);
       }
     });
-    /* volitelně držet pořádek podle abecedy: */
-    this.additionalColumnsValueList.sort((a, b) => a.localeCompare(b, 'cs'));
+    this.colsFacetValues.sort((a, b) => a.localeCompare(b, 'cs'));
+  }
+
+  private pushRowsKeys(src: Record<string, number> | undefined): void {
+    if (!src) { return; }
+    Object.keys(src).forEach(k => {
+      if (!this.rowsFacetValues.includes(k)) {
+        this.rowsFacetValues.push(k);
+      }
+    });
+    this.rowsFacetValues.sort((a, b) => a.localeCompare(b, 'cs'));
   }
 
 
-  /** Převede „Title“ → facet‑field code (stejná logika jako u pravidel). */
   private getFacetField(title: string | undefined): string {
     if (!title || title === this.krameriusIndexesName) { return ''; }
 
@@ -598,28 +378,31 @@ export class KrameriusSearchService {
 
 
   startSearchTableRecords() {
+    this.tableRecordsLoading = true;
 
-    this.showRecordsTable = false;
-    this.tableRecordsAndToolsLoading = true;
+    const fqs = this.buildSolrFilterStrings(this.query);
 
-    let filters: ActiveFilter[] = [];
+    const extra: string[] = [];
 
-    this.lastFormattedFilters = filters
-      .filter(filter => filter.filterName !== 'year')
-      .map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.activeCustomFilters);
-
-    const fqs = this.buildSolrFilterStrings(this.query);          // ← už existuje
-    if (this.recordsTableAdditionalFilter && // doplnění sloupce
-      this.recordsTableAdditionalFilter.filterName !== 'Celkem') {
-      const fld = this.escapeSolrQuery(
-        this.recordsTableAdditionalFilter.filterName);
-      const val = this.escapeSolrQuery(
-        this.recordsTableAdditionalFilter.filterValue);
-      fqs.push(`${fld}:${val}`);
+    if (this.doubleAggRowFilter) {
+      const r = this.doubleAggRowFilter;
+      extra.push(`${r.filterName}:${this.escapeSolrQuery(r.filterValue)}`);
     }
 
+    if (this.doubleAggColFilter) {
+      const c = this.doubleAggColFilter;
+      extra.push(`${c.filterName}:${this.escapeSolrQuery(c.filterValue)}`);
+    }
+
+    if (extra.length === 1) {
+      fqs.push(extra[0]);
+    } else if (extra.length === 2) {
+      fqs.push(`(${extra[0]} AND ${extra[1]})`);
+    }
+
+
     this.apiKramerius
-      .searchResults(this.selectedLibrary.url,
+      .searchResults(this.recordsLibrary.url,
         fqs,
         this.recordsTableSortingColumn,
         this.sortOrder,
@@ -629,7 +412,7 @@ export class KrameriusSearchService {
         next: (response: any) => {
 
           this.solrDataForTable = response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.selectedLibrary.code}/`;
+            const baseUrl = `https://dk.kramerius.org/${this.recordsLibrary.code}/`;
             const url = `${baseUrl}uuid/${doc['pid']}`;
 
             return {
@@ -646,8 +429,6 @@ export class KrameriusSearchService {
           this.solrResults = response.docs;
           this.resultsCount = response.numFound;
           this.tableRecordsLoading = false;
-          this.tableRecordsAndToolsLoading = false;
-          this.showRecordsTable = true;
         },
         error: () => {
           console.error('Chyba při načítání výsledků.');
@@ -659,42 +440,6 @@ export class KrameriusSearchService {
 
   searchTableRecordsFrom(): number {
     return (this.page - 1) * this.itemsPerPage;
-  }
-
-  searchTableRecords(libraryUrl: string, filters: string[]): Observable<any> {
-    let params = new HttpParams()
-      .set('q', '*:*')
-      .set('rows', this.itemsPerPage)
-      .set('start', this.searchTableRecordsFrom());
-
-    if (this.fYearFrom !== null || this.fYearTo !== null) {
-      const yearFilterParts = [];
-      if (this.fYearFrom !== null) {
-        yearFilterParts.push(`date_range_end.year:[${this.fYearFrom} TO *]`);
-      }
-      if (this.fYearTo !== null) {
-        yearFilterParts.push(`date_range_start.year:[* TO ${this.fYearTo}]`);
-      }
-      filters.push(`(${yearFilterParts.join(' AND ')})`);
-    }
-
-
-    filters.forEach(filter => {
-      params = params.append('fq', filter);
-    });
-
-    if (this.recordsTableSortingColumn && this.sortOrder) {
-      const sortString = `${this.recordsTableSortingColumn} ${this.sortOrder}`;
-      params = params.set('sort', sortString);
-    }
-
-    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
-      map(response => response.response),
-      catchError((error) => {
-        console.error('Chyba při vyhledávání výsledků:', error);
-        return of({ docs: [] });
-      })
-    );
   }
 
   getRecordMetadata(pid: string, type: string, baseUrl: string): Observable<any> {
@@ -713,6 +458,7 @@ export class KrameriusSearchService {
     }
 
     const responseTypeMap: any = {
+      údaje: 'json',
       mods: 'text',
       solr: 'json',
       ocr: 'text',
@@ -733,7 +479,7 @@ export class KrameriusSearchService {
         if (type === 'potomci') {
           this.solrFamilyResults = response.response.docs;
           responseModified = response.response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.selectedLibrary.code}/`;
+            const baseUrl = `https://dk.kramerius.org/${this.recordsLibrary.code}/`;
             const url = `${baseUrl}uuid/${doc['pid']}`;
 
             return {
@@ -748,7 +494,9 @@ export class KrameriusSearchService {
         }
         else {
           responseModified = response;
-          if (type === 'solr') {
+          if (type === 'solr' || type === 'údaje') {
+            console.log(response);
+
             responseModified = response.response.docs;
           }
         }
@@ -761,9 +509,10 @@ export class KrameriusSearchService {
   }
 
   getViewUrl(type: string, pid: string): string {
-    const baseUrl = this.selectedLibrary.url;
+    const baseUrl = this.recordsLibrary.url;
 
     const urlMap: any = {
+      údaje: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
       image: `${baseUrl}/search/api/client/v7.0/items/${pid}/image`,
       mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
       solr: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
@@ -778,12 +527,12 @@ export class KrameriusSearchService {
 
 
   getRecordByPid(pid: string): Observable<any> {
-    if (!this.selectedLibrary || !this.selectedLibrary.url) {
+    if (!this.recordsLibrary || !this.recordsLibrary.url) {
       console.error('Library URL není definováno');
       return of({ docs: [] });
     }
 
-    const libraryUrl = this.selectedLibrary.url;
+    const libraryUrl = this.recordsLibrary.url;
 
     const params = new HttpParams()
       .set('q', '*:*')
@@ -826,251 +575,6 @@ export class KrameriusSearchService {
       this.currentRecordPid = this.currentSolrRecord.pid;
     }
   }
-
-
-
-  private readonly LANGUAGE_LABELS: Record<string, string> = {
-    "aar": "afarština",
-    "abk": "abcházština",
-    "ave": "avestánština",
-    "afr": "afrikánština",
-    "aka": "akanština",
-    "amh": "amharština",
-    "arg": "aragonština",
-    "ara": "arabština",
-    "asm": "ásámština",
-    "ava": "avarština",
-    "aym": "ajmarština",
-    "aze": "ázerbájdžánština",
-    "bak": "baškirština",
-    "bel": "běloruština",
-    "bul": "bulharština",
-    "bih": "bihárština",
-    "bis": "bislamština",
-    "bam": "bambarština",
-    "ben": "bengálština",
-    "tib": "tibetština",
-    "bod": "tibetština",
-    "bre": "bretonština",
-    "bos": "bosenština",
-    "cat": "katalánština",
-    "che": "čečenština",
-    "cha": "chamorro",
-    "cos": "korsičtina",
-    "cre": "kríjština",
-    "cze": "čeština",
-    "ces": "čeština",
-    "chu": "staroslověnština",
-    "chv": "čuvaština",
-    "wel": "velština",
-    "cym": "velština",
-    "dan": "dánština",
-    "ger": "němčina",
-    "deu": "němčina",
-    "div": "divehi",
-    "dzo": "dzongkha",
-    "ewe": "eveština",
-    "gre": "řečtina",
-    "ell": "řečtina",
-    "eng": "angličtina",
-    "epo": "esperanto",
-    "spa": "španělština",
-    "est": "estonština",
-    "baq": "baskičtina",
-    "eus": "baskičtina",
-    "per": "perština",
-    "fas": "perština",
-    "ful": "fulbština",
-    "fin": "finština",
-    "fij": "fidžijština",
-    "fao": "faerština",
-    "fre": "francouzština",
-    "fra": "francouzština",
-    "fry": "západofríština",
-    "gle": "irština",
-    "gla": "skotská gaelština",
-    "glg": "galicijština",
-    "grn": "guaraní",
-    "guj": "gudžarátština",
-    "glv": "manština",
-    "hau": "hauština",
-    "heb": "hebrejština",
-    "hin": "hindština",
-    "hmo": "hiri motu",
-    "scr": "chorvatština",
-    "hrv": "chorvatština",
-    "hat": "haitština",
-    "hun": "maďarština",
-    "arm": "arménština",
-    "hye": "arménština",
-    "her": "hererština",
-    "ina": "interlingua",
-    "ind": "indonéština",
-    "ile": "interlingue",
-    "ibo": "igbo",
-    "iii": "yi",
-    "ipk": "inupiaq",
-    "ido": "ido",
-    "ice": "islandština",
-    "isl": "islandština",
-    "ita": "italština",
-    "iku": "inuitština",
-    "jpn": "japonština",
-    "jav": "javánština",
-    "geo": "gruzínština",
-    "kat": "gruzínština",
-    "kon": "konžština",
-    "kik": "kikujština",
-    "kua": "kuanyama",
-    "kaz": "kazaština",
-    "kal": "grónština",
-    "khm": "khmerština",
-    "kan": "kannadština",
-    "kor": "korejština",
-    "kau": "kanurijština",
-    "kas": "kašmírština",
-    "kur": "kurdština",
-    "kom": "komijština",
-    "cor": "kornština",
-    "kir": "kyrgyzština",
-    "lat": "latina",
-    "ltz": "lucemburština",
-    "lug": "gandština",
-    "lim": "limburština",
-    "lin": "ngalština",
-    "lao": "laoština",
-    "lit": "litevština",
-    "lub": "lubština",
-    "lav": "lotyština",
-    "mlg": "malgaština",
-    "mah": "maršálština",
-    "mao": "maorština",
-    "mri": "maorština",
-    "mac": "makedonština",
-    "mkd": "makedonština",
-    "mal": "malajámština",
-    "mon": "mongolština",
-    "mol": "moldavština",
-    "mar": "maráthština",
-    "may": "malajština",
-    "msa": "malajština",
-    "mlt": "maltština",
-    "bur": "barmština",
-    "mya": "barmština",
-    "nau": "nauruština",
-    "nob": "bokmål",
-    "nde": "severní ndebelština",
-    "nep": "nepálština",
-    "ndo": "ndonga",
-    "dut": "nizozemština",
-    "nld": "nizozemština",
-    "nno": "nynorsk",
-    "nor": "norština",
-    "nbl": "jižní ndebelština",
-    "nav": "navažština",
-    "nya": "čičevština",
-    "oci": "okcitánština",
-    "oji": "odžibvejština",
-    "orm": "oromština",
-    "ori": "urijština",
-    "oss": "osetština",
-    "pan": "paňdžábština",
-    "pli": "páli",
-    "pol": "polština",
-    "pus": "paštština",
-    "por": "portugalština",
-    "que": "kečuánština",
-    "roh": "rétorománština",
-    "run": "kirundština",
-    "rum": "rumunština",
-    "ron": "rumunština",
-    "rus": "ruština",
-    "kin": "rwandština",
-    "san": "sanskrt",
-    "srd": "sardština",
-    "snd": "sindhština",
-    "sme": "severní sámština",
-    "sag": "sangština",
-    "sin": "sinhálština",
-    "slo": "slovenština",
-    "slk": "slovenština",
-    "slv": "slovinština",
-    "sl": "slovinština",
-    "smo": "samojština",
-    "sna": "šonština",
-    "som": "somálština",
-    "alb": "albánština",
-    "sqi": "albánština",
-    "scc": "srbština",
-    "srp": "srbština",
-    "ssw": "svazijština",
-    "sot": "sotština",
-    "sun": "sundština",
-    "swe": "švédština",
-    "swa": "svahilština",
-    "tam": "tamilština",
-    "tel": "telugština",
-    "tgk": "tádžičtina",
-    "tha": "thajština",
-    "tir": "tigriňňa",
-    "tuk": "turkmenština",
-    "tgl": "tagalština",
-    "tsn": "čwanština",
-    "ton": "tonžština",
-    "tur": "turečtina",
-    "tso": "tsonga",
-    "tat": "tatarština",
-    "twi": "ťwiština",
-    "tah": "tahitština",
-    "uig": "ujgurština",
-    "ukr": "ukrajinština",
-    "urd": "urdština",
-    "uzb": "uzbečtina",
-    "ven": "luvendština",
-    "vie": "vietnamština",
-    "vol": "volapük",
-    "wln": "valonština",
-    "wol": "volofština",
-    "xho": "xhoština",
-    "yid": "jidiš",
-    "yor": "jorubština",
-    "zha": "čuangština",
-    "chi": "čínština",
-    "zho": "čínština",
-    "zul": "zulština",
-    "grc": "starořečtina",
-    "zxx": "žádný lingvistický obsah",
-    "tai": "thajské jazyky",
-    "und": "neurčený jazyk",
-    "sla": "slovanské jazyky",
-    "mul": "směs více jazyků",
-    "inc": "indické jazyky",
-    "akk": "akkadština",
-    "arc": "aramejština",
-    "rom": "romština",
-    "wen": "lužickosrbské jazyky",
-    "egy": "egyptština",
-    "sux": "sumerština",
-    "frm": "střední francouzština",
-    "syr": "syrština",
-    "fro": "starofrancouzština",
-    "cop": "koptština",
-    "mis": "jazyky bez kódu",
-    "ine": "indoevropské jazyky",
-    "dum": "střední nizozemština",
-    "hit": "chetitština",
-    "ira": "íránské jazyky",
-    "haw": "havajština",
-    "csb": "kašubština"
-  };
-
-
-  // changeCurrentRecordByPid(pid: string): void {
-  //   if (index >= 0 && index < this.solrDataForTable.length) {
-  //     this.currentRecordIndex = index;
-  //     this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
-  //   }
-  // }
 
   /**
  * Vrátí návrhy pro autocompleter podle definice pravidla (RuleDefinition).
@@ -1193,116 +697,401 @@ export class KrameriusSearchService {
     return `kr-rule-${this.idRuleCounter}`;
   }
 
-
-
-  // loadStructuredFacetValues(
-  //   libraries: KrameriusLibrary[],
-  //   fieldName: string
-  // ): Observable<StructuredDropdownItem[]> {
-
-  //   const facetRequests = libraries.map(lib =>
-  //     this.fetchFacetFieldValues(lib, fieldName)
-  //   );
-
-  //   return forkJoin(facetRequests).pipe(
-  //     // 1. sjednotíme a setřídíme unikátní hodnoty
-  //     map(listOfArrays =>
-  //       Array.from(new Set(listOfArrays.flat())).sort((a, b) =>
-  //         a.localeCompare(b, 'cs')
-  //       )
-  //     ),
-  //     // 2. převedeme na strukturované položky
-  //     map(uniqueValues =>
-  //       uniqueValues.map(value => ({
-  //         groupItemTitle: value,
-  //         groupItemCode: '',
-  //         iconLeft: ''
-  //       }))
-  //     )
-  //   );
-  // }
-
-
-  // loadUniqueFacetValues(libraries: KrameriusLibrary[], fieldName: string): Observable<string[]> {
-  //   const facetRequests = libraries.map(lib => this.fetchFacetFieldValues(lib, fieldName));
-
-  //   return forkJoin(facetRequests).pipe(
-  //     map(listOfArrays => Array.from(new Set(listOfArrays.flat())).sort((a, b) =>
-  //       a.localeCompare(b, 'cs')))
-  //   );
-  // }
-
-  // private fetchFacetFieldValues(lib: KrameriusLibrary, fieldName: string): Observable<string[]> {
-  //   const params = new HttpParams()
-  //     .set('q', '*:*')
-  //     .set('rows', '0')
-  //     .set('facet', 'true')
-  //     .set('facet.field', fieldName)
-  //     .set('facet.mincount', '1')
-  //     .set('facet.limit', '1000')
-  //     .set('facet.contains.ignoreCase', 'true');
-
-  //   return this.http.get<any>(`${lib.url}/search/api/client/v7.0/search`, { params }).pipe(
-  //     map(res => {
-  //       const raw = res.facet_counts?.facet_fields?.[fieldName] ?? [];
-  //       const values: string[] = [];
-  //       for (let i = 0; i < raw.length; i += 2) { values.push(raw[i]); }
-  //       return values;
-  //     }),
-  //     catchError(err => {
-  //       console.error(`Chyba při čtení facetu ${fieldName} z ${lib.code}`, err);
-  //       return of([]);
-  //     })
-  //   );
-  // }
-
-
-  // // /** Stáhne ze všech knihoven unikátní jazyky a vrátí ve formátu StructuredDropdownItem[] */
-  // loadUniqueLanguages(libraries: KrameriusLibrary[]): Observable<StructuredDropdownItem[]> {
-
-  //   /* ◂ 1 – z každé knihovny vyžádej facet seznam jazyků ▸ */
-  //   const facetRequests = libraries.map(lib => this.fetchLanguagesFacet(lib));
-
-  //   return forkJoin(facetRequests).pipe(
-  //     /* ◂ 2 – sjednotit a unikátní ▸ */
-  //     map(listOfArrays => Array.from(new Set(listOfArrays.flat()))),
-
-  //     /* ◂ 3 – překlad kód → název + zabalení do struktury ▸ */
-  //     map(uniqueCodes => uniqueCodes.map(code => ({
-  //       groupItemTitle: this.LANGUAGE_LABELS[code] ?? code,
-  //       groupItemCode: this.LANGUAGE_LABELS[code] ? code : ''
-  //     }))),
-
-  //     /* ◂ 4 – abecedně podle title ▸ */
-  //     map(items => items.sort((a, b) =>
-  //       a.groupItemTitle.localeCompare(b.groupItemTitle, 'cs'))
-  //     )
-  //   );
-  // }
-
-  // // /* ---------- privátní helper ---------- */
-  // private fetchLanguagesFacet(lib: KrameriusLibrary): Observable<string[]> {
-
-  //   const params = new HttpParams()
-  //     .set('q', '*:*')
-  //     .set('rows', '0')
-  //     .set('facet', 'true')
-  //     .set('facet.field', 'languages.facet')
-  //     .set('facet.mincount', '1')
-  //     .set('facet.limit', '1000')                 // dostatečně velký limit
-  //     .set('facet.contains.ignoreCase', 'true')
-
-  //   return this.http.get<any>(`${lib.url}/search/api/client/v7.0/search`, { params }).pipe(
-  //     map(res => {
-  //       const raw = res.facet_counts?.facet_fields?.['languages.facet'] ?? [];
-  //       const codes: string[] = [];
-  //       for (let i = 0; i < raw.length; i += 2) { codes.push(raw[i]); }
-  //       return codes;
-  //     }),
-  //     catchError(err => {
-  //       console.error(`Chyba při čtení jazyků z ${lib.code}`, err);
-  //       return of([]);            // selže? → nic nevrací, ostatní knihovny běží dál
-  //     })
-  //   );
-  // }
 }
+
+
+// searchQuery(): void {
+//   this.visibleView = 'aggs';
+//   this.selectedLibrariesData.forEach(library => {
+//     library.loadingAggs = true;
+
+//     const query = this.query;
+//     const sortField = this.recordsTableSortingColumn;
+//     const sortOrder = this.sortOrder || 'asc';
+//     const rows = 0;
+//     const start = 0;
+
+//     this.apiKramerius.search(library.url, query, this.additionalColumnsFilterName, sortField, sortOrder, rows, start).subscribe({
+//       next: (response: any) => {
+//         const facetFields = response.facet_counts?.facet_fields || {};
+//         const facetData = facetFields[this.additionalColumnsFilterName] || [];
+
+//         library.aggregations = {
+//           [this.additionalColumnsFilterName]: this.parseFacetWithCounts(facetData)
+//         };
+
+//         const totalCount = response.response?.numFound || 0;
+//         library.pageCount = totalCount;
+//         library.loadingAggs = false;
+
+//         const newKeys = Object.keys(library.aggregations[this.additionalColumnsFilterName] || {});
+//         newKeys.forEach(key => {
+//           if (!this.additionalColumnsValueList.includes(key)) {
+//             this.additionalColumnsValueList.push(key);
+//           }
+//         });
+
+//         this.checkIfAllLibrariesDataLoaded();
+//       },
+//       error: () => {
+//         library.loadingAggs = false;
+//         console.error(`Chyba při načítání agregací z ${library.url}`);
+//         this.checkIfAllLibrariesDataLoaded();
+//       }
+//     });
+//   });
+// }
+
+// loadStructuredFacetValues(
+//   libraries: KrameriusLibrary[],
+//   fieldName: string
+// ): Observable<StructuredDropdownItem[]> {
+
+//   const facetRequests = libraries.map(lib =>
+//     this.fetchFacetFieldValues(lib, fieldName)
+//   );
+
+//   return forkJoin(facetRequests).pipe(
+//     // 1. sjednotíme a setřídíme unikátní hodnoty
+//     map(listOfArrays =>
+//       Array.from(new Set(listOfArrays.flat())).sort((a, b) =>
+//         a.localeCompare(b, 'cs')
+//       )
+//     ),
+//     // 2. převedeme na strukturované položky
+//     map(uniqueValues =>
+//       uniqueValues.map(value => ({
+//         groupItemTitle: value,
+//         groupItemCode: '',
+//         iconLeft: ''
+//       }))
+//     )
+//   );
+// }
+
+
+// loadUniqueFacetValues(libraries: KrameriusLibrary[], fieldName: string): Observable<string[]> {
+//   const facetRequests = libraries.map(lib => this.fetchFacetFieldValues(lib, fieldName));
+
+//   return forkJoin(facetRequests).pipe(
+//     map(listOfArrays => Array.from(new Set(listOfArrays.flat())).sort((a, b) =>
+//       a.localeCompare(b, 'cs')))
+//   );
+// }
+
+// private fetchFacetFieldValues(lib: KrameriusLibrary, fieldName: string): Observable<string[]> {
+//   const params = new HttpParams()
+//     .set('q', '*:*')
+//     .set('rows', '0')
+//     .set('facet', 'true')
+//     .set('facet.field', fieldName)
+//     .set('facet.mincount', '1')
+//     .set('facet.limit', '1000')
+//     .set('facet.contains.ignoreCase', 'true');
+
+//   return this.http.get<any>(`${lib.url}/search/api/client/v7.0/search`, { params }).pipe(
+//     map(res => {
+//       const raw = res.facet_counts?.facet_fields?.[fieldName] ?? [];
+//       const values: string[] = [];
+//       for (let i = 0; i < raw.length; i += 2) { values.push(raw[i]); }
+//       return values;
+//     }),
+//     catchError(err => {
+//       console.error(`Chyba při čtení facetu ${fieldName} z ${lib.code}`, err);
+//       return of([]);
+//     })
+//   );
+// }
+
+
+// // /** Stáhne ze všech knihoven unikátní jazyky a vrátí ve formátu StructuredDropdownItem[] */
+// loadUniqueLanguages(libraries: KrameriusLibrary[]): Observable<StructuredDropdownItem[]> {
+
+//   /* ◂ 1 – z každé knihovny vyžádej facet seznam jazyků ▸ */
+//   const facetRequests = libraries.map(lib => this.fetchLanguagesFacet(lib));
+
+//   return forkJoin(facetRequests).pipe(
+//     /* ◂ 2 – sjednotit a unikátní ▸ */
+//     map(listOfArrays => Array.from(new Set(listOfArrays.flat()))),
+
+//     /* ◂ 3 – překlad kód → název + zabalení do struktury ▸ */
+//     map(uniqueCodes => uniqueCodes.map(code => ({
+//       groupItemTitle: this.LANGUAGE_LABELS[code] ?? code,
+//       groupItemCode: this.LANGUAGE_LABELS[code] ? code : ''
+//     }))),
+
+//     /* ◂ 4 – abecedně podle title ▸ */
+//     map(items => items.sort((a, b) =>
+//       a.groupItemTitle.localeCompare(b.groupItemTitle, 'cs'))
+//     )
+//   );
+// }
+
+// // /* ---------- privátní helper ---------- */
+// private fetchLanguagesFacet(lib: KrameriusLibrary): Observable<string[]> {
+
+//   const params = new HttpParams()
+//     .set('q', '*:*')
+//     .set('rows', '0')
+//     .set('facet', 'true')
+//     .set('facet.field', 'languages.facet')
+//     .set('facet.mincount', '1')
+//     .set('facet.limit', '1000')                 // dostatečně velký limit
+//     .set('facet.contains.ignoreCase', 'true')
+
+//   return this.http.get<any>(`${lib.url}/search/api/client/v7.0/search`, { params }).pipe(
+//     map(res => {
+//       const raw = res.facet_counts?.facet_fields?.['languages.facet'] ?? [];
+//       const codes: string[] = [];
+//       for (let i = 0; i < raw.length; i += 2) { codes.push(raw[i]); }
+//       return codes;
+//     }),
+//     catchError(err => {
+//       console.error(`Chyba při čtení jazyků z ${lib.code}`, err);
+//       return of([]);            // selže? → nic nevrací, ostatní knihovny běží dál
+//     })
+//   );
+// }
+
+// private readonly LANGUAGE_LABELS: Record<string, string> = {
+//   "aar": "afarština",
+//   "abk": "abcházština",
+//   "ave": "avestánština",
+//   "afr": "afrikánština",
+//   "aka": "akanština",
+//   "amh": "amharština",
+//   "arg": "aragonština",
+//   "ara": "arabština",
+//   "asm": "ásámština",
+//   "ava": "avarština",
+//   "aym": "ajmarština",
+//   "aze": "ázerbájdžánština",
+//   "bak": "baškirština",
+//   "bel": "běloruština",
+//   "bul": "bulharština",
+//   "bih": "bihárština",
+//   "bis": "bislamština",
+//   "bam": "bambarština",
+//   "ben": "bengálština",
+//   "tib": "tibetština",
+//   "bod": "tibetština",
+//   "bre": "bretonština",
+//   "bos": "bosenština",
+//   "cat": "katalánština",
+//   "che": "čečenština",
+//   "cha": "chamorro",
+//   "cos": "korsičtina",
+//   "cre": "kríjština",
+//   "cze": "čeština",
+//   "ces": "čeština",
+//   "chu": "staroslověnština",
+//   "chv": "čuvaština",
+//   "wel": "velština",
+//   "cym": "velština",
+//   "dan": "dánština",
+//   "ger": "němčina",
+//   "deu": "němčina",
+//   "div": "divehi",
+//   "dzo": "dzongkha",
+//   "ewe": "eveština",
+//   "gre": "řečtina",
+//   "ell": "řečtina",
+//   "eng": "angličtina",
+//   "epo": "esperanto",
+//   "spa": "španělština",
+//   "est": "estonština",
+//   "baq": "baskičtina",
+//   "eus": "baskičtina",
+//   "per": "perština",
+//   "fas": "perština",
+//   "ful": "fulbština",
+//   "fin": "finština",
+//   "fij": "fidžijština",
+//   "fao": "faerština",
+//   "fre": "francouzština",
+//   "fra": "francouzština",
+//   "fry": "západofríština",
+//   "gle": "irština",
+//   "gla": "skotská gaelština",
+//   "glg": "galicijština",
+//   "grn": "guaraní",
+//   "guj": "gudžarátština",
+//   "glv": "manština",
+//   "hau": "hauština",
+//   "heb": "hebrejština",
+//   "hin": "hindština",
+//   "hmo": "hiri motu",
+//   "scr": "chorvatština",
+//   "hrv": "chorvatština",
+//   "hat": "haitština",
+//   "hun": "maďarština",
+//   "arm": "arménština",
+//   "hye": "arménština",
+//   "her": "hererština",
+//   "ina": "interlingua",
+//   "ind": "indonéština",
+//   "ile": "interlingue",
+//   "ibo": "igbo",
+//   "iii": "yi",
+//   "ipk": "inupiaq",
+//   "ido": "ido",
+//   "ice": "islandština",
+//   "isl": "islandština",
+//   "ita": "italština",
+//   "iku": "inuitština",
+//   "jpn": "japonština",
+//   "jav": "javánština",
+//   "geo": "gruzínština",
+//   "kat": "gruzínština",
+//   "kon": "konžština",
+//   "kik": "kikujština",
+//   "kua": "kuanyama",
+//   "kaz": "kazaština",
+//   "kal": "grónština",
+//   "khm": "khmerština",
+//   "kan": "kannadština",
+//   "kor": "korejština",
+//   "kau": "kanurijština",
+//   "kas": "kašmírština",
+//   "kur": "kurdština",
+//   "kom": "komijština",
+//   "cor": "kornština",
+//   "kir": "kyrgyzština",
+//   "lat": "latina",
+//   "ltz": "lucemburština",
+//   "lug": "gandština",
+//   "lim": "limburština",
+//   "lin": "ngalština",
+//   "lao": "laoština",
+//   "lit": "litevština",
+//   "lub": "lubština",
+//   "lav": "lotyština",
+//   "mlg": "malgaština",
+//   "mah": "maršálština",
+//   "mao": "maorština",
+//   "mri": "maorština",
+//   "mac": "makedonština",
+//   "mkd": "makedonština",
+//   "mal": "malajámština",
+//   "mon": "mongolština",
+//   "mol": "moldavština",
+//   "mar": "maráthština",
+//   "may": "malajština",
+//   "msa": "malajština",
+//   "mlt": "maltština",
+//   "bur": "barmština",
+//   "mya": "barmština",
+//   "nau": "nauruština",
+//   "nob": "bokmål",
+//   "nde": "severní ndebelština",
+//   "nep": "nepálština",
+//   "ndo": "ndonga",
+//   "dut": "nizozemština",
+//   "nld": "nizozemština",
+//   "nno": "nynorsk",
+//   "nor": "norština",
+//   "nbl": "jižní ndebelština",
+//   "nav": "navažština",
+//   "nya": "čičevština",
+//   "oci": "okcitánština",
+//   "oji": "odžibvejština",
+//   "orm": "oromština",
+//   "ori": "urijština",
+//   "oss": "osetština",
+//   "pan": "paňdžábština",
+//   "pli": "páli",
+//   "pol": "polština",
+//   "pus": "paštština",
+//   "por": "portugalština",
+//   "que": "kečuánština",
+//   "roh": "rétorománština",
+//   "run": "kirundština",
+//   "rum": "rumunština",
+//   "ron": "rumunština",
+//   "rus": "ruština",
+//   "kin": "rwandština",
+//   "san": "sanskrt",
+//   "srd": "sardština",
+//   "snd": "sindhština",
+//   "sme": "severní sámština",
+//   "sag": "sangština",
+//   "sin": "sinhálština",
+//   "slo": "slovenština",
+//   "slk": "slovenština",
+//   "slv": "slovinština",
+//   "sl": "slovinština",
+//   "smo": "samojština",
+//   "sna": "šonština",
+//   "som": "somálština",
+//   "alb": "albánština",
+//   "sqi": "albánština",
+//   "scc": "srbština",
+//   "srp": "srbština",
+//   "ssw": "svazijština",
+//   "sot": "sotština",
+//   "sun": "sundština",
+//   "swe": "švédština",
+//   "swa": "svahilština",
+//   "tam": "tamilština",
+//   "tel": "telugština",
+//   "tgk": "tádžičtina",
+//   "tha": "thajština",
+//   "tir": "tigriňňa",
+//   "tuk": "turkmenština",
+//   "tgl": "tagalština",
+//   "tsn": "čwanština",
+//   "ton": "tonžština",
+//   "tur": "turečtina",
+//   "tso": "tsonga",
+//   "tat": "tatarština",
+//   "twi": "ťwiština",
+//   "tah": "tahitština",
+//   "uig": "ujgurština",
+//   "ukr": "ukrajinština",
+//   "urd": "urdština",
+//   "uzb": "uzbečtina",
+//   "ven": "luvendština",
+//   "vie": "vietnamština",
+//   "vol": "volapük",
+//   "wln": "valonština",
+//   "wol": "volofština",
+//   "xho": "xhoština",
+//   "yid": "jidiš",
+//   "yor": "jorubština",
+//   "zha": "čuangština",
+//   "chi": "čínština",
+//   "zho": "čínština",
+//   "zul": "zulština",
+//   "grc": "starořečtina",
+//   "zxx": "žádný lingvistický obsah",
+//   "tai": "thajské jazyky",
+//   "und": "neurčený jazyk",
+//   "sla": "slovanské jazyky",
+//   "mul": "směs více jazyků",
+//   "inc": "indické jazyky",
+//   "akk": "akkadština",
+//   "arc": "aramejština",
+//   "rom": "romština",
+//   "wen": "lužickosrbské jazyky",
+//   "egy": "egyptština",
+//   "sux": "sumerština",
+//   "frm": "střední francouzština",
+//   "syr": "syrština",
+//   "fro": "starofrancouzština",
+//   "cop": "koptština",
+//   "mis": "jazyky bez kódu",
+//   "ine": "indoevropské jazyky",
+//   "dum": "střední nizozemština",
+//   "hit": "chetitština",
+//   "ira": "íránské jazyky",
+//   "haw": "havajština",
+//   "csb": "kašubština"
+// };
+
+
+// changeCurrentRecordByPid(pid: string): void {
+//   if (index >= 0 && index < this.solrDataForTable.length) {
+//     this.currentRecordIndex = index;
+//     this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
+//   }
+// }

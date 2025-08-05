@@ -29,12 +29,8 @@ export class KrameriusResultsComponent {
   constructor(public krameriusService: KrameriusSearchService) { }
 
 
-  onBackToSearch() {
-    this.krameriusService.visibleView = 'search';
-  }
-
-  onBackToAgg() {
-    this.krameriusService.visibleView = 'aggs';
+  onBack() {
+    this.krameriusService.setVisibleView(this.krameriusService.previousView);
   }
 
   onChangeResultsPage(index: number) {
@@ -68,41 +64,7 @@ export class KrameriusResultsComponent {
     this.krameriusService.tableRecordsLoading = true;
     let filters: ActiveFilter[] = [];
 
-    if (this.krameriusService.recordsTableAdditionalFilter !== undefined && this.krameriusService.recordsTableAdditionalFilter.filterName !== 'Celkem') {
-      filters = [...this.krameriusService.activeFilters, this.krameriusService.recordsTableAdditionalFilter];
-    }
-    else {
-      filters = [...this.krameriusService.activeFilters];
-    }
-
-    let formattedFilters = filters.map(filter => `${filter.filterName}:${filter.filterValue}`).concat(this.krameriusService.activeCustomFilters);
-
-    this.krameriusService.searchTableRecords(this.krameriusService.selectedLibrary.url, formattedFilters).subscribe({
-      next: (response: any) => {
-        this.krameriusService.solrDataForTable = response.docs.map((doc: any) => {
-          const baseUrl = `https://dk.kramerius.org/${this.krameriusService.selectedLibrary.code}/`;
-          const url = `${baseUrl}uuid/${doc['pid']}`;
-
-          return {
-            pid: doc.pid,
-            rootTitle: doc['root.title'],
-            titleSearch: doc['title.search'],
-            dateStr: doc['date.str'],
-            model: doc.model,
-            url,
-            doc
-          };
-        });
-
-        this.krameriusService.solrResults = response.docs;
-
-        this.krameriusService.tableRecordsLoading = false;
-      },
-      error: () => {
-        console.error('Chyba při načítání výsledků.');
-        this.krameriusService.tableRecordsLoading = false;
-      }
-    });
+    this.krameriusService.startSearchTableRecords();
   }
 
   onSortClick(sortingColumn: string) {

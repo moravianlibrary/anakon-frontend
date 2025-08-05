@@ -1,4 +1,4 @@
-<nav class="side-nav">
+<nav *ngIf="auth.isLoggedIn()" class="side-nav">
     <header class="side-nav__header">
         <h1 class="logo">
             <a href="/">
@@ -44,16 +44,10 @@
 
 
     <div class="side-nav__user">
-        <div class="user-card">
-            <div class="avatar">
-                <span class="xxs">MK</span>
-            </div>
-            <div class="user-info">
-                <span class="user-name xs">Monika Kuchyňová</span>
-                <span class="user-email xxs">{{'monika.kuchynova@trinera.cz'}}</span>
-            </div>
-            <mat-icon svgIcon="more-horizontal"></mat-icon>
-        </div>
+        <app-user-dropdown id="user-dropdown" [listStyleClasses]="['dropdown-list-secondary']"
+            [email]="authService.user?.email || ''" [name]="authService.user?.name || ''" (logOut)="logout()">
+        </app-user-dropdown>
+
 
         <ul class="side-nav__admin">
             <li>

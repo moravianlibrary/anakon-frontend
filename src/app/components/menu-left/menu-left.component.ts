@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-menu-left',
@@ -11,7 +12,7 @@ export class MenuLeftComponent {
 
   basePath = '/marc';
 
-  constructor(private router: Router) {
+  constructor(private router: Router, public authService: AuthService, public auth: AuthService) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -20,5 +21,9 @@ export class MenuLeftComponent {
       });
   }
 
+  logout() {
+    this.auth.logout();
+    this.router.navigate(['/', 'login']);
+  }
 
 }

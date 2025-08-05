@@ -163,14 +163,13 @@
                 </div>
 
                 <div class="dialog-group ">
-                    <div class="label s-small medium required-label">
+                    <div class="label s-small medium">
                         <span>Jméno</span>
-                        <span class="required s-small medium">*povinné</span>
                     </div>
-                    <input type="text" id="name" class="text-input m-big regular" [(ngModel)]="newUserName"
-                        (focus)="selectAll($event)">
+                    <div class="value m-small regular">
+                        {{selectedUser.name}}
+                    </div>
                 </div>
-
 
                 <div class="dialog-group">
                     <div class="label s-small medium ">

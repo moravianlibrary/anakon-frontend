@@ -25,9 +25,22 @@ export class KrameriusTranslateService {
       }]
     },
     {
+      title: 'accessibility',
+      inputType: 'dropdown',
+      code: '',
+      iconLeft: '',
+      valueSource: 'static',
+      staticOptions: [{
+        groupItems: [
+          { groupItemTitle: 'Veřejné', groupItemCode: 'public' },
+          { groupItemTitle: 'Neveřejné', groupItemCode: 'private' }
+        ]
+      }]
+    },
+    {
       title: 'Autor',
       inputType: 'autocompleter',
-      code: 'authors.facet, authors.search, authors',
+      code: 'authors.search, authors.facet',
       iconLeft: '',
       valueSource: 'dynamic'
     },
@@ -214,6 +227,13 @@ export class KrameriusTranslateService {
       title: 'Počet stran',
       inputType: 'number',
       code: 'page.number',
+      iconLeft: '',
+      valueSource: 'none'
+    },
+    {
+      title: 'page.number',
+      inputType: 'number',
+      code: '',
       iconLeft: '',
       valueSource: 'none'
     },
@@ -671,6 +691,13 @@ export class KrameriusTranslateService {
       title: 'Jazyk',
       inputType: 'dropdown',
       code: 'languages.facet',
+      iconLeft: '',
+      valueSource: 'static'
+    },
+    {
+      title: 'languages.facet',
+      inputType: 'dropdown',
+      code: '',
       iconLeft: '',
       valueSource: 'static'
     },
@@ -1290,6 +1317,187 @@ export class KrameriusTranslateService {
       }]
     },
     {
+      title: 'licenses.facet',
+      inputType: 'dropdown',
+      code: '',
+      iconLeft: '',
+      valueSource: 'static',
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "dnnto",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "dnntt",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkp_rml",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkp_vcm",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_hmnm_zre",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_kkvhb_hbg001",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_mkji_jig001",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_mkpe_peg001",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_mktr_trg001",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_mkzr_zrg001",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_mrmb_tre302",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_mvji_jie301",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirka_mvtr",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "kkvhb_sbirky_mza",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "knav_pracovisteAV",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "knav_public_contract",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "knav_ustav_BU",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "knav_ustav_FLU",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "knihovnauk_muzeumul",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "MLP_licence_for_e-book",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "mzk_public-contract",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "mzk_public-muo",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "not_accessible",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "only_in_library",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "onsite",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "onsite-sheetmusic",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "orphan",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "paying_users",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "public",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "snk_limited_access",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "snk_only_in_archive",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "svkkl_mkkolin",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "undefined",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "vse_CIKS",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
       title: 'mdt',
       inputType: 'autocompleter',
       code: '',
@@ -1297,7 +1505,7 @@ export class KrameriusTranslateService {
       valueSource: 'dynamic',
     },
     {
-      title: 'Typ objektu',
+      title: 'Model',
       inputType: 'dropdown',
       code: 'model',
       iconLeft: '',
@@ -1340,7 +1548,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "internalpart",
+            "groupItemTitle": "Vnitřní část",
             "groupItemCode": "internalpart",
             "iconLeft": ""
           },
@@ -1360,7 +1568,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "monographunit",
+            "groupItemTitle": "Kniha",
             "groupItemCode": "monographunit",
             "iconLeft": ""
           },
@@ -1390,7 +1598,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "Sbírka",
+            "groupItemTitle": "Ročník",
             "groupItemCode": "periodicalvolume",
             "iconLeft": ""
           },
@@ -1410,7 +1618,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "soundunit",
+            "groupItemTitle": "Sound Unit",
             "groupItemCode": "soundunit",
             "iconLeft": ""
           },
@@ -1420,7 +1628,138 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "track",
+            "groupItemTitle": "Nahrávka",
+            "groupItemCode": "track",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
+      title: 'model',
+      inputType: 'dropdown',
+      code: '',
+      iconLeft: '',
+      valueSource: 'static',
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "Archiválie",
+            "groupItemCode": "archive",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Článek",
+            "groupItemCode": "article",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "clippingsvolume",
+            "groupItemCode": "clippingsvolume",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Sbírka",
+            "groupItemCode": "collection",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Konvolut",
+            "groupItemCode": "convolute",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Grafika",
+            "groupItemCode": "graphic",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Kapitola",
+            "groupItemCode": "chapter",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Vnitřní část",
+            "groupItemCode": "internalpart",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Rukopis",
+            "groupItemCode": "manuscript",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Mapa",
+            "groupItemCode": "map",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Kniha",
+            "groupItemCode": "monograph",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Kniha",
+            "groupItemCode": "monographunit",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "museumExhibit",
+            "groupItemCode": "museumExhibit",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "ndkchapter",
+            "groupItemCode": "ndkchapter",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Strana",
+            "groupItemCode": "page",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Periodikum",
+            "groupItemCode": "periodical",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Výtisk",
+            "groupItemCode": "periodicalitem",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Ročník",
+            "groupItemCode": "periodicalvolume",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Obrázek",
+            "groupItemCode": "picture",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Hudebnina",
+            "groupItemCode": "sheetmusic",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Zvukové nahrávky",
+            "groupItemCode": "soundrecording",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Sound Unit",
+            "groupItemCode": "soundunit",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Příloha",
+            "groupItemCode": "supplement",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Nahrávka",
             "groupItemCode": "track",
             "iconLeft": ""
           }
@@ -1490,7 +1829,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "monographunit",
+            "groupItemTitle": "Kniha",
             "groupItemCode": "monographunit",
             "iconLeft": ""
           },
@@ -1515,7 +1854,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "Svazek",
+            "groupItemTitle": "Ročník",
             "groupItemCode": "periodicalvolume",
             "iconLeft": ""
           },
@@ -1535,7 +1874,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "soundunit",
+            "groupItemTitle": "Sound Unit",
             "groupItemCode": "soundunit",
             "iconLeft": ""
           },
@@ -1612,6 +1951,562 @@ export class KrameriusTranslateService {
       title: 'Typ strany',
       inputType: 'dropdown',
       code: 'page.type',
+      iconLeft: '',
+      valueSource: 'static',
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "abstract",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "advertisement",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Advertisement",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "anotation",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "appendix",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Appendix",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "backCover",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "BackCover",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "backEndpaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "backEndPaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "BackEndpaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "BackEndPaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "backEndSheet",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "BackEndSheet",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "backJacket",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "bibliographicalPortrait",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "BibliographicalPortrait",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "bibliography",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Bibliography",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "blank",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Blank",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "booklet",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "calibrationTable",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "case",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "colophon",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "cover",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Cover",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "CustomInclude",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "dedication",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Dedication",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "edge",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Edge",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "editorial",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "errata",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Errata",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FlyLea",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "flyLeaf",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Flyleaf",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FlyLeaf",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "ForeWord",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "fragmentsOfBookbinding",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "frontcover",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "frontCover",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FrontCover",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "frontEndpaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "frontEndPaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FrontEndpaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FrontEndPaper",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "frontEndSheet",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FrontEndSheet",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "frontispiece",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Frontispiece",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "frontJacket",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FrontJacket",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "FrontPage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Hrbet",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "illustration",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Illustration",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "imgDisc",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "impressum",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Impressum",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "imprimatur",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Imprimatur",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "index",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Index",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "interview",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "introduction",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Introduction",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "jacket",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Jacket",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "listOfIllustrations",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "ListOfIllustrations",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "listOfMaps",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "ListOfMaps",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "listOfSupplements",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "listOfTables",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "ListOfTables",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "manuscriptNotes",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "map",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Map",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "news",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "NEZNAMY",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "normalpage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "normalPage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "NormalPage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "obituary",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Prední prídeští",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Prední strana desek",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "preface",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Preface",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Rejstrík",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "review",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sheetmusic",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sheetMusic",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Sheetmusic",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "spine",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Spine",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "supplement",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "table",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Table",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "tableofcontents",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "tableOfContents",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "TableOfContents",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "titlepage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "titlePage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "titlePage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "TitlePage",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "TitlePge",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Zadní prídeští",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
+      title: 'page.type',
+      inputType: 'dropdown',
+      code: '',
       iconLeft: '',
       valueSource: 'static',
       staticOptions: [{
@@ -4045,7 +4940,7 @@ export class KrameriusTranslateService {
       valueSource: 'none'
     },
     {
-      title: 'Typ dokumentu',
+      title: 'Root model',
       inputType: 'dropdown',
       code: 'root.model',
       iconLeft: '',
@@ -4058,23 +4953,57 @@ export class KrameriusTranslateService {
           { groupItemTitle: 'Sbírka', groupItemCode: 'collection' },
           { groupItemTitle: 'Konvolut', groupItemCode: 'convolute' },
           { groupItemTitle: 'Grafiky', groupItemCode: 'graphic' },
-          { groupItemTitle: 'internalpart', groupItemCode: 'internalpart' },
+          { groupItemTitle: 'Vnitřní část', groupItemCode: 'internalpart' },
           { groupItemTitle: 'Rukopisy', groupItemCode: 'manuscript' },
           { groupItemTitle: 'Mapa', groupItemCode: 'map' },
           { groupItemTitle: 'Kniha', groupItemCode: 'monograph' },
-          { groupItemTitle: 'monographunit', groupItemCode: 'monographunit' },
+          { groupItemTitle: 'Kniha', groupItemCode: 'monographunit' },
           { groupItemTitle: 'museumExhibit', groupItemCode: 'museumExhibit' },
           { groupItemTitle: 'ndkeperiodical', groupItemCode: 'ndkeperiodical' },
           { groupItemTitle: 'Strana', groupItemCode: 'page' },
           { groupItemTitle: 'Periodikum', groupItemCode: 'periodical' },
           { groupItemTitle: 'Výtisk', groupItemCode: 'periodicalitem' },
-          { groupItemTitle: 'Svazek', groupItemCode: 'periodicalvolume' },
+          { groupItemTitle: 'Ročník', groupItemCode: 'periodicalvolume' },
           { groupItemTitle: 'Obrázek', groupItemCode: 'picture' },
           { groupItemTitle: 'Hudebniny', groupItemCode: 'sheetmusic' },
           { groupItemTitle: 'Zvukové nahrávky', groupItemCode: 'soundrecording' },
-          { groupItemTitle: 'soundunit', groupItemCode: 'soundunit' },
+          { groupItemTitle: 'Sound Unit', groupItemCode: 'soundunit' },
           { groupItemTitle: 'Příloha', groupItemCode: 'supplement' },
-          { groupItemTitle: 'track', groupItemCode: 'track' },
+          { groupItemTitle: 'Nahrávka', groupItemCode: 'track' },
+        ]
+      }]
+    },
+    {
+      title: 'root.model',
+      inputType: 'dropdown',
+      code: '',
+      iconLeft: '',
+      valueSource: 'static',
+      staticOptions: [{
+        groupItems: [
+          { groupItemTitle: 'Archiválie', groupItemCode: 'archive' },
+          { groupItemTitle: 'Článek', groupItemCode: 'article' },
+          { groupItemTitle: 'clippingsvolume', groupItemCode: 'clippingsvolume' },
+          { groupItemTitle: 'Sbírka', groupItemCode: 'collection' },
+          { groupItemTitle: 'Konvolut', groupItemCode: 'convolute' },
+          { groupItemTitle: 'Grafiky', groupItemCode: 'graphic' },
+          { groupItemTitle: 'Vnitřní část', groupItemCode: 'internalpart' },
+          { groupItemTitle: 'Rukopisy', groupItemCode: 'manuscript' },
+          { groupItemTitle: 'Mapa', groupItemCode: 'map' },
+          { groupItemTitle: 'Kniha', groupItemCode: 'monograph' },
+          { groupItemTitle: 'Kniha', groupItemCode: 'monographunit' },
+          { groupItemTitle: 'museumExhibit', groupItemCode: 'museumExhibit' },
+          { groupItemTitle: 'ndkeperiodical', groupItemCode: 'ndkeperiodical' },
+          { groupItemTitle: 'Strana', groupItemCode: 'page' },
+          { groupItemTitle: 'Periodikum', groupItemCode: 'periodical' },
+          { groupItemTitle: 'Výtisk', groupItemCode: 'periodicalitem' },
+          { groupItemTitle: 'Ročník', groupItemCode: 'periodicalvolume' },
+          { groupItemTitle: 'Obrázek', groupItemCode: 'picture' },
+          { groupItemTitle: 'Hudebniny', groupItemCode: 'sheetmusic' },
+          { groupItemTitle: 'Zvukové nahrávky', groupItemCode: 'soundrecording' },
+          { groupItemTitle: 'Sound Unit', groupItemCode: 'soundunit' },
+          { groupItemTitle: 'Příloha', groupItemCode: 'supplement' },
+          { groupItemTitle: 'Nahrávka', groupItemCode: 'track' },
         ]
       }]
     },
@@ -4093,9 +5022,23 @@ export class KrameriusTranslateService {
       valueSource: 'dynamic'
     },
     {
+      title: 'root.title',
+      inputType: 'autocompleter',
+      code: '',
+      iconLeft: '',
+      valueSource: 'dynamic'
+    },
+    {
       title: 'root.title.sort',
       inputType: 'autocompleter',
       code: '',
+      iconLeft: '',
+      valueSource: 'dynamic'
+    },
+    {
+      title: 'Signatura',
+      inputType: 'autocompleter',
+      code: 'shelf_locators',
       iconLeft: '',
       valueSource: 'dynamic'
     },
@@ -4110,6 +5053,13 @@ export class KrameriusTranslateService {
       title: 'Název',
       inputType: 'autocompleter',
       code: 'title.search',
+      iconLeft: '',
+      valueSource: 'dynamic'
+    },
+    {
+      title: 'title.search',
+      inputType: 'autocompleter',
+      code: '',
       iconLeft: '',
       valueSource: 'dynamic'
     },

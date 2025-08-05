@@ -45,10 +45,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
     });
-
-    console.log('selectedItem:', this.selectedItem);
-    console.log('items:', this.items);
-    console.log('displayWith(selectedItem):', this.displayWith?.(this.selectedItem));
   }
 
   onToggleDropdown(event: Event) {

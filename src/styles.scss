@@ -920,7 +920,7 @@ button {
         cursor: pointer;
 
         mat-icon {
-            color: $icon-primary-default;
+            color: $icon-secondary-default;
             width: $gap-16;
             height: $gap-16;
         }
@@ -1528,7 +1528,8 @@ button {
         width: 100%;
         cursor: pointer;
         color: $text-base;
-
+        padding: 0;
+        height: unset;
     }
 
     .trigger-value {

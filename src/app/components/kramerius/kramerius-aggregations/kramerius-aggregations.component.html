@@ -37,87 +37,162 @@
 
             <div class="scroll-container #sc" #sc (scroll)="onHScroll(sc)">
 
-                <table class="results-table">
-                    <thead class="main-head">
-                        <tr>
-                            <th class="sortable first sticky-col" (click)="onSortByColumn('libraryName', '')">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">
-                                        Kramerius
-                                    </span>
-                                    <mat-icon class="col-icon" *ngIf="sortColumn === 'libraryName'"
-                                        [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
-                                </div>
-                            </th>
-                            <th class="sortable " (click)="onSortByColumn('pageCount', '')">
-                                <div class="main-header number-column">
-                                    <span class="header-text s-small medium">{{ "common.total" | translate }}</span>
-                                    <mat-icon class="col-icon" *ngIf="sortColumn === 'pageCount'"
-                                        [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
-                                </div>
-                            </th>
-                            <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
-                                <th *ngIf="!isColumnHidden(column)" class="sortable "
-                                    (click)="onSortByColumn(column, krameriusService.additionalColumnsFilterName)">
-                                    <div class="main-header number-column">
+
+                <ng-container *ngIf="!krameriusService.libsInColumns; else colsTable">
+                    <table class="results-table">
+                        <thead class="main-head">
+                            <tr>
+                                <th class="sortable first sticky-col" (click)="onSortByColumn('libraryName', '')">
+                                    <div class="main-header">
                                         <span class="header-text s-small medium">
-                                            {{ column }}
                                         </span>
 
-                                        <mat-icon class="col-icon" *ngIf="sortColumn === 'column'"
+                                    </div>
+                                </th>
+                                <th class="sortable " (click)="onSortByColumn('pageCount', '')">
+                                    <div class="main-header number-column">
+                                        <span class="header-text s-small medium">{{ "common.total" | translate }}</span>
+                                        <mat-icon class="col-icon" *ngIf="sortColumn === 'pageCount'"
                                             [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
                                         </mat-icon>
-
-                                        <mat-icon class="col-icon remove" (click)="onRemoveColumn(column)"
-                                            *ngIf="sortColumn === 'column'" svgIcon="x">
-                                        </mat-icon>
-
                                     </div>
-
                                 </th>
+                                <ng-container *ngFor="let column of krameriusService.colsFacetValues">
+                                    <th *ngIf="!isColumnHidden(column)" class="sortable "
+                                        (click)="onSortByColumn(column, krameriusService.colsFacetName)">
+                                        <div class="main-header number-column">
+                                            <span class="header-text s-small medium">
+                                                {{ column }}
+                                            </span>
 
-                            </ng-container>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let library of krameriusService.selectedLibrariesData" class="table-row">
-                            <td class="row-head sticky-col">
-                                <div class=" s-small regular cell">
-                                    <img [src]="library.logo" alt="{{ library.name }} logo" />
-                                    <span class="lib-name">{{ library.name }}</span>
-                                </div>
-                            </td>
+                                            <mat-icon class="col-icon" *ngIf="sortColumn === 'column'"
+                                                [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
 
-                            <td class="cell" (click)="onClickTableNumber(library, 'Celkem', '')"
-                                [class.active]="krameriusService.recordsTableAdditionalFilter && 'Celkem' === krameriusService.recordsTableAdditionalFilter.filterName && library.id === krameriusService.selectedLibrary.id">
-                                <app-loader *ngIf="library.loadingAggs" class="loader"></app-loader>
-                                <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
-                                    <span>
-                                        {{ library.pageCount | formatNumber }}
-                                    </span>
-                                </div>
-                            </td>
+                                            <mat-icon class="col-icon remove" (click)="onRemoveColumn(column)"
+                                                *ngIf="sortColumn === 'column'" svgIcon="x">
+                                            </mat-icon>
 
-                            <ng-container *ngFor="let column of krameriusService.additionalColumnsValueList">
-                                <td *ngIf="!isColumnHidden(column)" class="cell"
-                                    [class.active]="krameriusService.recordsTableAdditionalFilter && column === krameriusService.recordsTableAdditionalFilter.filterValue && library.id === krameriusService.selectedLibrary.id"
-                                    (click)="onClickTableNumber(library, krameriusService.additionalColumnsFilterName, column)">
+                                        </div>
+
+                                    </th>
+
+                                </ng-container>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let library of krameriusService.selectedLibrariesData" class="table-row">
+                                <td class="row-head sticky-col">
+                                    <div class=" s-small regular cell">
+                                        <img [src]="library.logo" alt="{{ library.name }} logo" />
+                                        <span class="lib-name">{{ library.name }}</span>
+                                    </div>
+                                </td>
+
+                                <td class="cell" (click)="openRecords(library, '', '')">
+                                    <app-loader *ngIf="library.loadingAggs" class="loader"></app-loader>
                                     <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
                                         <span>
-                                            {{
-                                            (library.aggregations?.[krameriusService.additionalColumnsFilterName]?.[column]
-                                            || 0)
-                                            | formatNumber}}
+                                            {{ library.pageCount | formatNumber }}
                                         </span>
                                     </div>
                                 </td>
-                            </ng-container>
 
-                        </tr>
-                    </tbody>
-                </table>
+                                <ng-container *ngFor="let column of krameriusService.colsFacetValues">
+                                    <td *ngIf="!isColumnHidden(column)" class="cell"
+                                        (click)="openRecords(library, krameriusService.colsFacetName, column)">
+                                        <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
+                                            <span>
+                                                {{
+                                                (library.aggregations?.[krameriusService.colsFacetName]?.[column]
+                                                || 0)
+                                                | formatNumber}}
+                                            </span>
+                                        </div>
+                                    </td>
+                                </ng-container>
+
+                            </tr>
+                        </tbody>
+                    </table>
+                </ng-container>
+
+
+                <ng-template #colsTable>
+                    <table class="results-table">
+                        <!-- HLAVIČKA -->
+                        <thead class="main-head">
+                            <tr>
+                                <th class="sticky-col first">
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">
+                                        </span>
+                                    </div>
+                                </th>
+                                <ng-container *ngFor="let lib of krameriusService.selectedLibrariesData">
+                                    <th>
+                                        <div class="main-header number-column">
+                                            <img [src]="lib.logo" [title]="lib.code" />
+                                            <span class="header-text s-small medium">
+                                                {{ lib.code }}
+                                            </span>
+                                        </div>
+                                    </th>
+                                </ng-container>
+                            </tr>
+                        </thead>
+
+                        <!-- TĚLO -->
+                        <tbody>
+                            <tr class="table-row">
+                                <td class="row-head sticky-col">
+                                    <div class="s-small regular cell">
+                                        <span class="header-text s-small medium">{{ "common.total" | translate }}</span>
+
+                                    </div>
+                                </td>
+                                <td class="cell" *ngFor="let lib of krameriusService.selectedLibrariesData"
+                                    (click)="openRecords(lib, '', '')">
+                                    <app-loader *ngIf="lib.loadingAggs" class="loader"></app-loader>
+                                    <div class="monospace s-small regular cell" *ngIf="!lib.loadingAggs">
+                                        <span>
+                                            {{ lib.pageCount | formatNumber }}
+                                        </span>
+                                    </div>
+                                </td>
+
+
+                            </tr>
+                            <tr *ngFor="let row of krameriusService.rowsFacetValues" class="table-row">
+                                <!-- název řádku -->
+                                <td class="sticky-col">
+                                    <div class="s-small regular cell">
+                                        <span class="header-text s-small medium"> {{ row }}</span>
+
+                                    </div>
+
+                                </td>
+
+                                <!-- hodnoty -->
+                                <ng-container *ngFor="let lib of krameriusService.selectedLibrariesData">
+                                    <td class="cell" (click)="openRecords(lib, krameriusService.rowsFacetName, row)">
+                                        <div class="monospace s-small regular cell">
+                                            <span>
+                                                {{
+                                                (lib.code === row
+                                                ? lib.pageCount
+                                                : lib.aggregations?.[krameriusService.rowsFacetName]?.[row] || 0)
+                                                | formatNumber
+                                                }}
+                                            </span>
+                                        </div>
+
+                                    </td>
+                                </ng-container>
+                            </tr>
+                        </tbody>
+                    </table>
+                </ng-template>
             </div>
 
 

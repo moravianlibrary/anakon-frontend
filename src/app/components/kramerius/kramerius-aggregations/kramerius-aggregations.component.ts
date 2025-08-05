@@ -2,7 +2,6 @@ import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild }
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
-import { ApiKrameriusService } from '../../../services/api-kramerius.service';
 import { LocalStorage } from '../../../utils/local-storage.service';
 
 @Component({
@@ -16,7 +15,6 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   @ViewChild('sc', { static: true })
   private sc!: ElementRef<HTMLDivElement>;
 
-
   sortColumn: string = 'pageCount';
   sortDirection: 'asc' | 'desc' = 'desc';
   sortColumnKey: string = '';
@@ -24,33 +22,9 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
 
-  additionalColumnNamesList: string[] = [
-    'root.model',
-    'model',
-    'licenses.facet',
-    'licenses',
-    'contains_licenses',
-    'licenses_of_ancestors',
-    'ds.img_full.mime',
-    'accessibility',
-    'page.type'
-  ];
-  additionalRowNamesList: string[] = [
-    'root.model',
-    'model',
-    'licenses.facet',
-    'licenses',
-    'contains_licenses',
-    'licenses_of_ancestors',
-    'ds.img_full.mime',
-    'accessibility',
-    'page.type'
-  ];
-
   constructor(
     public krameriusService: KrameriusSearchService,
-    public dropdownService: DropdownService,
-    public apiKramerius: ApiKrameriusService) { }
+    public dropdownService: DropdownService) { }
 
   ngOnInit(): void {
     this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
@@ -59,7 +33,6 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     });
   }
 
-
   ngAfterViewInit(): void {
     this.sc.nativeElement.addEventListener('scroll', () => {
       this.tableScrolled = this.sc.nativeElement.scrollLeft > 0;
@@ -67,32 +40,29 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   }
 
   onBackToSearch() {
-    this.krameriusService.visibleView = 'search';
+    this.krameriusService.setVisibleView('search');
   }
 
   onChangeColumns(filterName: string): void {
-    if (filterName === this.krameriusService.additionalColumnsFilterName) {
+    if (filterName === this.krameriusService.colsFacetName) {
       filterName = '';
     }
-    this.krameriusService.addColumns(filterName);
+    this.krameriusService.changeColumns(filterName);
   }
 
   onRemoveColumn(column: string): void {
-    const index = this.krameriusService.additionalColumns.indexOf(column);
+    const index = this.krameriusService.colsFacetValues.indexOf(column);
 
     if (index > -1) {
-      this.krameriusService.additionalColumns.splice(index, 1);
+      this.krameriusService.colsFacetValues.splice(index, 1);
     }
   }
 
   onChangeRows(filterName: string): void {
-    if (!this.krameriusService.doubleAggsLibrary) {
-      this.krameriusService.doubleAggsLibrary = this.krameriusService.selectedLibrariesData[0];
-    }
-    if (filterName === this.krameriusService.additionalRowsFilterName) {
+    if (filterName === this.krameriusService.rowsFacetName) {
       filterName = '';
     }
-    this.krameriusService.addRows(filterName);
+    this.krameriusService.changeRows(filterName);
   }
 
   onSortByColumn(column: string, columnKey: string): void {
@@ -117,9 +87,9 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     else {
       const columnsToHide: string[] = [];
 
-      this.krameriusService.additionalColumns.forEach((column) => {
+      this.krameriusService.colsFacetValues.forEach((column) => {
         const isAllZero = this.krameriusService.selectedLibrariesData.every(
-          (library) => (library.aggregations?.[this.krameriusService.additionalColumnsFilterName]?.[column] || 0) === 0
+          (library) => (library.aggregations?.[this.krameriusService.colsFacetName]?.[column] || 0) === 0
         );
         if (isAllZero) {
           columnsToHide.push(column);
@@ -134,44 +104,95 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     return this.hiddenColumns.includes(column);
   }
 
-  sortTableData(): void {
-    if (!this.sortColumn || !this.sortDirection) return;
+  // sortTableData(): void {
+  //   if (!this.sortColumn || !this.sortDirection) return;
 
-    this.krameriusService.selectedLibrariesData.sort((a, b) => {
-      if (this.sortColumn === 'libraryName') {
-        const valueA = a.name;
-        const valueB = b.name;
-        return this.sortDirection === 'asc' ? valueA.localeCompare(valueB) : valueB.localeCompare(valueA);
-      }
-      else {
-        if (this.sortColumn === 'pageCount') {
-          const valueA = Number(a[this.sortColumn]);
-          const valueB = Number(b[this.sortColumn]);
+  //   this.krameriusService.selectedLibrariesData.sort((a, b) => {
+  //     if (this.sortColumn === 'libraryName') {
+  //       const valueA = a.name;
+  //       const valueB = b.name;
+  //       return this.sortDirection === 'asc' ? valueA.localeCompare(valueB) : valueB.localeCompare(valueA);
+  //     }
+  //     else {
+  //       if (this.sortColumn === 'pageCount') {
+  //         const valueA = Number(a[this.sortColumn]);
+  //         const valueB = Number(b[this.sortColumn]);
 
-          if (valueA !== undefined && valueB !== undefined) {
-            return this.sortDirection === 'asc'
-              ? valueA - valueB
-              : valueB - valueA;
-          }
-          return 0;
-        }
-        else {
-          const valueA = Number(a.aggregations[this.sortColumnKey][this.sortColumn] || 0);
-          const valueB = Number(b.aggregations[this.sortColumnKey][this.sortColumn] || 0);
+  //         if (valueA !== undefined && valueB !== undefined) {
+  //           return this.sortDirection === 'asc'
+  //             ? valueA - valueB
+  //             : valueB - valueA;
+  //         }
+  //         return 0;
+  //       }
+  //       else {
+  //         const valueA = Number(a.aggregations[this.sortColumnKey][this.sortColumn] || 0);
+  //         const valueB = Number(b.aggregations[this.sortColumnKey][this.sortColumn] || 0);
 
-          return this.sortDirection === 'asc'
-            ? valueA - valueB
-            : valueB - valueA;
-        }
-      }
+  //         return this.sortDirection === 'asc'
+  //           ? valueA - valueB
+  //           : valueB - valueA;
+  //       }
+  //     }
+  //   });
+  // }
+
+  /** otevře Results:
+ *  • library  – vybraná knihovna
+ *  • facetFld – název facet-pole  ('' ⇒ bez dodatečného filtru)
+ *  • facetVal – hodnota facetu    ('' ⇒ bez dodatečného filtru)
+ */
+  openRecords(library: KrameriusLibrary,
+    facetFld: string,
+    facetVal: string): void {
+
+    const s = this.krameriusService;
+    s.recordsLibrary = library;
+
+    if (facetFld && facetVal) {
+      s.recordsTableAdditionalFilter = { filterName: facetFld, filterValue: facetVal };
+    } else {
+      s.recordsTableAdditionalFilter = undefined!;
+    }
+
+    s.page = 1;
+    s.setVisibleView('records');      // pamatuje si previousView
+    s.startSearchTableRecords();
+  }
+
+
+  sortTableData() {
+    if (!this.sortColumn) { return; }
+
+    const { multiAggData, rowsFacetValues, libsInColumns } = this.krameriusService;
+    const factor = this.sortDirection === 'asc' ? 1 : -1;
+
+    /* třídíme vždy seznam řádků */
+    rowsFacetValues.sort((a, b) => {
+      const vA = libsInColumns
+        ? multiAggData[a]?.[this.sortColumn] ?? 0
+        : (this.sortColumn === 'pageCount'
+          ? this.krameriusService.selectedLibrariesData
+            .find(l => l.code === a)?.pageCount ?? 0   // knihovna = řádek
+          : multiAggData[a]?.[this.sortColumn] ?? 0);
+
+      const vB = libsInColumns
+        ? multiAggData[b]?.[this.sortColumn] ?? 0
+        : (this.sortColumn === 'pageCount'
+          ? this.krameriusService.selectedLibrariesData
+            .find(l => l.code === b)?.pageCount ?? 0
+          : multiAggData[b]?.[this.sortColumn] ?? 0);
+
+      return (vA - vB) * factor;
     });
   }
 
+
   onClickTableNumber(library: KrameriusLibrary, filterName: string, filterValue: string) {
-    this.krameriusService.selectedLibrary = library;
+    this.krameriusService.recordsLibrary = library;
     this.krameriusService.recordsTableAdditionalFilter = { filterName: filterName, filterValue: filterValue };
     this.krameriusService.page = 1;
-    this.krameriusService.visibleView = 'results';
+    this.krameriusService.setVisibleView('records');
     this.krameriusService.startSearchTableRecords();
   }
 

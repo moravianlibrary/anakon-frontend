@@ -103,7 +103,7 @@ export class KrameriusSearchComponent implements OnInit {
   }
 
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
-    this.krameriusService.dateRangeChanged(event, 'year');
+    // this.krameriusService.dateRangeChanged(event, 'year');
   }
 
   findRuleById(ruleId: string): KrameriusRule | undefined {

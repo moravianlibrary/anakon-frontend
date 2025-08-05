@@ -162,21 +162,20 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return ['N/A'];
   }
 
-  onChangeTableField(value: any) {
-    const fieldCode = value.item.code;
+  onAddTableField(value: any) {
+    const fieldCode = value.groupCode;
+    const subfieldCode = value.itemCode;
     const fieldType = determineFieldType(fieldCode);
 
-    this.changeableDataField(value);
+    const fullCode = fieldType + '_' + fieldCode + '.' + subfieldCode;
+
+    console.log(fullCode);
+
+    this.addTableField(fullCode);
   }
 
-  changeableDataField(value: any) {
-    const fieldCode = value.item.code;
-    let subfieldCode = value.subfield.code;
-    const dataType = determineFieldType(fieldCode) + '_';
-    if (subfieldCode !== '') {
-      subfieldCode = '.' + subfieldCode;
-    }
-    const fullCode = dataType + fieldCode + subfieldCode;
+  addTableField(fullCode: string) {
+
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);

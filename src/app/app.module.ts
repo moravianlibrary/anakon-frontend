@@ -50,6 +50,8 @@ import { SwitcherDropdownComponent } from './components/shared/dropdowns/switche
 import { KrameriusTemplatesComponent } from './components/kramerius/kramerius-templates/kramerius-templates.component';
 import { MarcHelpComponent } from './components/marc/marc-help/marc-help.component';
 import { KrameriusHelpComponent } from './components/kramerius/kramerius-help/kramerius-help.component';
+import { KrameriusAggsDoubleComponent } from './components/kramerius/kramerius-aggs-double/kramerius-aggs-double.component';
+import { UserDropdownComponent } from './components/shared/dropdowns/user-dropdown/user-dropdown.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -974,7 +976,9 @@ export function initializeIcons(
         SwitcherDropdownComponent,
         KrameriusTemplatesComponent,
         MarcHelpComponent,
-        KrameriusHelpComponent
+        KrameriusHelpComponent,
+        KrameriusAggsDoubleComponent,
+        UserDropdownComponent
     ],
     imports: [
         BrowserModule,

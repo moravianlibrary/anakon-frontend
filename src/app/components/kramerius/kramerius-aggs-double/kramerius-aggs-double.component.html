@@ -1,0 +1,126 @@
+<div class="results">
+
+    <div class="table-actions">
+        <div class="row first">
+            <div class="left">
+                <button class="btn-secondary btn-m-icon-only" (click)="onBackToSearch()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
+                </button>
+
+                <!-- <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
+                            [placeholder]="'-'" [items]="[structuredLibraries]" [groupTitlesClickable]="true"
+                            [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
+                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                            [listStyleClasses]="['structured-dropdown-menu-primary']"
+                            [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
+                            [showDefaultIcon]="true" (selectionChange)="onChangeIndex($event)"
+                            (clearSelection)="onClearIndex()">
+                        </app-structured-dropdown> -->
+            </div>
+
+            <div class="right">
+                <!-- <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
+                    <span>Uložit</span>
+                </button> -->
+                <!-- <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
+                    <span>Stáhnout CSV</span>
+                </button> -->
+            </div>
+
+        </div>
+
+    </div>
+    <div class="tables-container">
+
+        <app-loader *ngIf="krameriusService.tableDoubleAggsLoading" class="loader"></app-loader>
+
+        <div [class.visible]="!krameriusService.tableDoubleAggsLoading" class="table-wrapper"
+            [class.scrolled]="tableScrolled">
+
+            <div class="scroll-container" #sc (scroll)="onHScroll(sc)">
+
+                <table class="results-table">
+                    <thead class="main-head">
+                        <tr>
+                            <th class="sortable first sticky-col">
+                                <div class="main-header">
+                                    <span class="header-text s-small medium">
+                                    </span>
+
+                                </div>
+                            </th>
+                            <ng-container *ngFor="let col of krameriusService.colsFacetValues">
+                                <th (click)="sort(col)" class="sortable">
+                                    <div class="main-header number-column">
+                                        <span class="header-text s-small medium">{{ col }}</span>
+                                        <mat-icon class="col-icon" *ngIf="sortColumn === col"
+                                            [svgIcon]="sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                        </mat-icon>
+                                    </div>
+                                </th>
+                            </ng-container>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let row of krameriusService.rowsFacetValues" class="table-row">
+                            <td class="row-head sticky-col">
+                                <div class=" s-small medium cell">
+                                    <span class="header-text s-small medium">{{ row }}</span>
+                                </div>
+                            </td>
+
+                            <ng-container *ngFor="let col of krameriusService.colsFacetValues">
+                                <td class="cell" (click)="openRecordsDouble(col, row)">
+                                    <div class="monospace s-small regular cell">
+                                        <span>
+                                            {{ (krameriusService.doubleAggsData[row][col] || 0) | formatNumber }}
+
+                                        </span>
+                                    </div>
+                                </td>
+                            </ng-container>
+
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+        </div>
+        <!-- <div class="down-section">
+
+                <div class="counts">
+                    <div class="results-count" class="results-count xs regular">
+                        <span>{{ ((krameriusService.resultsCount === 0? 0 :
+                            (krameriusService.searchTableRecordsFrom() + 1)) | formatNumber) + " - " +
+                            (krameriusService.resultsCount < (krameriusService.searchTableRecordsFrom() +
+                                krameriusService.itemsPerPage)? (krameriusService.resultsCount | formatNumber) :
+                                (krameriusService.searchTableRecordsFrom() + krameriusService.itemsPerPage) |
+                                formatNumber) + " / " + (krameriusService.resultsCount | formatNumber)}}</span>
+                    </div>
+                </div>
+
+                <div class="paginator">
+                    <app-paginator *ngIf="!krameriusService.tableRecordsLoading" [page]="krameriusService.page"
+                        [batch]="krameriusService.itemsPerPage" [total]="krameriusService.resultsCount"
+                        (change)="onChangeResultsPage($event)">
+                    </app-paginator>
+                </div>
+
+                <div class="items-per-page-dropdown">
+                    <app-dropdown [id]="'kramerius-results-count-dropdown'"
+                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
+                        [listStyleClasses]="['dropdown-list-secondary']"
+                        [title]="krameriusService.itemsPerPage.toString()"
+                        [selectedItem]="krameriusService.itemsPerPage.toString()" [items]="itemsPerPageList"
+                        [showSelectedItem]="true" [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
+                        [formatNumbers]="true" (selectionChange)="onChangeItemsPerPage($event)">
+                    </app-dropdown>
+                </div>
+
+
+            </div> -->
+
+
+    </div>
+</div>

@@ -1,6 +1,7 @@
 <div class="container">
     <app-kramerius-search *ngIf="krameriusService.visibleView === 'search'"></app-kramerius-search>
-    <app-kramerius-aggregations *ngIf="krameriusService.visibleView === 'aggs'"></app-kramerius-aggregations>
-    <app-kramerius-results *ngIf="krameriusService.visibleView === 'results'"></app-kramerius-results>
+    <app-kramerius-aggregations *ngIf="krameriusService.visibleView === 'aggs-multi'"></app-kramerius-aggregations>
+    <app-kramerius-aggs-double *ngIf="krameriusService.visibleView === 'aggs-double'"></app-kramerius-aggs-double>
+    <app-kramerius-results *ngIf="krameriusService.visibleView === 'records'"></app-kramerius-results>
 
 </div>

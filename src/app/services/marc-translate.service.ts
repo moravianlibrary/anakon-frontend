@@ -144,6 +144,11 @@ export class MARCTranslateService {
     return fieldName + ' ' + subfieldName;
   }
 
+  deleteFieldTypePrefix(fullCode: string): string {
+    return fullCode.replace(/^(df_|cf_)/, '');
+  }
+
+
   formatToMARCNotation(fullCode: string): string {
     const { fieldCode, subfieldCode } = this.parseFullCode(fullCode);
     return subfieldCode ? `${fieldCode}$${subfieldCode}` : fieldCode;

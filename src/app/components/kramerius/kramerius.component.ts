@@ -24,9 +24,9 @@ export class KrameriusComponent implements OnInit {
 
     this.route.url.subscribe(segments => {
       const path = segments.map(s => s.path).join('/');
-      if (path.endsWith('aggregations')) this.krameriusService.visibleView = 'aggs';
-      else if (path.endsWith('results')) this.krameriusService.visibleView = 'results';
-      else this.krameriusService.visibleView = 'search';
+      if (path.endsWith('aggregations')) this.krameriusService.setVisibleView('aggs-multi');
+      else if (path.endsWith('results')) this.krameriusService.setVisibleView('records');
+      else this.krameriusService.setVisibleView('search');
     });
 
     this.krameriusService.loadAllLibraries().subscribe((libraries) => {

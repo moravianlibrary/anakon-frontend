@@ -137,22 +137,22 @@ export class UsersComponent implements OnInit {
   }
 
   editUser() {
-    if (!this.editUserRequiredFilled()) {
-      return;
-    }
+    // if (!this.editUserRequiredFilled()) {
+    //   return;
+    // }
     let updatePromises = [];
     let changed = false;
 
-    if (this.selectedUser.name !== this.newUserName) {
-      changed = true;
-      updatePromises.push(
-        this.userApi.changeUserName(this.selectedUser.id, this.newUserName)
-          .toPromise()
-          .then(user => {
-            this.selectedUser.name = this.newUserName;
-          })
-      );
-    }
+    // if (this.selectedUser.name !== this.newUserName) {
+    //   changed = true;
+    //   updatePromises.push(
+    //     this.userApi.changeUserName(this.selectedUser.id, this.newUserName)
+    //       .toPromise()
+    //       .then(user => {
+    //         this.selectedUser.name = this.newUserName;
+    //       })
+    //   );
+    // }
 
     if (!this.arraysEqual(this.selectedUser.accessRights, this.newUserAccessRights)) {
       changed = true;

@@ -1,67 +1,67 @@
-@import './../../../../../variables';
+// @import './../../../../../variables';
 
-.dropdown {
-    position: relative;
-    width: 100%;
+// .dropdown {
+//     position: relative;
+//     width: 100%;
 
-    .btn {
-        width: 100%;
-        gap: $gap;
-    }
+//     .btn {
+//         width: 100%;
+//         gap: $gap;
+//     }
 
-    .dropdown-menu {
-        ul {
-            list-style: none;
-            padding: 0;
-        }
+//     .dropdown-menu {
+//         ul {
+//             list-style: none;
+//             padding: 0;
+//         }
 
-        .list {
-            max-height: 300px;
-            height: max-content;
-            overflow: auto;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            width: max-content;
-            background-color: $background-color-0;
-            border: 1px solid $text-color-200;
-            border-radius: $border-radius;
-            padding: 0;
-            margin: 0;
-            list-style: none;
-            z-index: 1000;
-            box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
+//         .list {
+//             max-height: 300px;
+//             height: max-content;
+//             overflow: auto;
+//             position: absolute;
+//             top: 100%;
+//             left: 0;
+//             width: max-content;
+//             background-color: $background-color-0;
+//             border: 1px solid $text-color-200;
+//             border-radius: $border-radius;
+//             padding: 0;
+//             margin: 0;
+//             list-style: none;
+//             z-index: 1000;
+//             box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.2);
 
-            &.align-right {
-                left: unset;
-                right: 0;
-            }
+//             &.align-right {
+//                 left: unset;
+//                 right: 0;
+//             }
 
-            .item:first-child .title-field:first-child {
-                border-radius: $border-radius 0 0 0;
-            }
+//             .item:first-child .title-field:first-child {
+//                 border-radius: $border-radius 0 0 0;
+//             }
 
-            .hover-item {
-                padding: $gap-1 $gap-2;
-                cursor: pointer;
+//             .hover-item {
+//                 padding: $gap-1 $gap-2;
+//                 cursor: pointer;
 
-                &:hover {
-                    background-color: $background-color-50;
-                }
+//                 &:hover {
+//                     background-color: $background-color-50;
+//                 }
 
-                &.active {
-                    background-color: $background-color-50;
-                }
+//                 &.active {
+//                     background-color: $background-color-50;
+//                 }
 
-            }
+//             }
 
-            .field.left-align {
-                display: flex;
-                flex-direction: row;
-                justify-content: flex-start;
-                gap: $gap-2;
-            }
+//             .field.left-align {
+//                 display: flex;
+//                 flex-direction: row;
+//                 justify-content: flex-start;
+//                 gap: $gap-2;
+//             }
 
-        }
-    }
-}
+//         }
+//     }
+// }

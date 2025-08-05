@@ -674,10 +674,6 @@ export class ApiKrameriusService {
     return this.http.get<any[]>(this.registrURL);
   }
 
-  getFilters(url: string, params: HttpParams): Observable<any> {
-    return this.http.get<any>(`${url}/search/api/client/v7.0/search`, { params });
-  }
-
 
   /**
    * Vrátí paginovaný seznam dokumentů.

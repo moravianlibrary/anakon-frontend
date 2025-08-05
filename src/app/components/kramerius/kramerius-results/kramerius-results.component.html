@@ -1,4 +1,4 @@
-<div class="results" *ngIf="krameriusService.showRecordsTable">
+<div class="results">
     <!-- <div class="left">
         <div class="breadcrumbs">
 
@@ -29,7 +29,7 @@
     <div class="table-actions">
         <div class="row first">
             <div class="left">
-                <button class="btn-secondary btn-m-icon-only" (click)="onBackToSearch()">
+                <button class="btn-secondary btn-m-icon-only" (click)="onBack()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
 
@@ -78,8 +78,7 @@
     <div class="tables-container">
 
 
-        <app-loader *ngIf="krameriusService.tableRecordsLoading || krameriusService.tableRecordsAndToolsLoading"
-            class="loader"></app-loader>
+        <app-loader *ngIf="krameriusService.tableRecordsLoading " class="loader"></app-loader>
 
         <div *ngIf="!krameriusService.tableRecordsLoading">
             <div class="table-wrapper">

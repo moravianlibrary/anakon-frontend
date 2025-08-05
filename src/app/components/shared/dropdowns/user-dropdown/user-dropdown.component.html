@@ -1,0 +1,28 @@
+<div class="user-card">
+    <div class="avatar">
+        <span class="xxs">{{initials}}</span>
+    </div>
+    <div class="user-info">
+        <span class="user-name xs">{{name}}</span>
+        <span class="user-email xxs">{{email}}</span>
+    </div>
+    <button class="dropdown-toggle-btn" (click)="onToggleDropdown($event)">
+        <mat-icon svgIcon="more-horizontal"></mat-icon>
+
+    </button>
+
+    <div class="dropdown-menu" [ngClass]="listStyleClasses" *ngIf="isOpen">
+        <div class="email s-big medium">
+            {{email}}
+        </div>
+        <ul class="list">
+            <li class="item" tabindex="0" [class.active]="0 === activeIndex" (click)="onClickLogOut($event)">
+                <mat-icon class="icon" svgIcon="logout">
+                </mat-icon>
+                <div class="field hover-item">
+                    <span> Odhlásit se</span>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>

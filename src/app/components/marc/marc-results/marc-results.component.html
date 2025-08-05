@@ -49,7 +49,7 @@
                         [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
                         [title]="'Přidat sloupec'" [listStyleClasses]="['structured-dropdown-menu-secondary']"
                         [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
-                        [isMarcDropdown]="true" (selectionChange)="onChangeTableField($event)">
+                        [isMarcDropdown]="true" (selectionChange)="onAddTableField($event)">
                     </app-structured-dropdown>
                 </div>
 
@@ -62,14 +62,14 @@
                         class="btn-secondary btn-m-icon-only" (click)="onClickPrevAggResult()">
                         <mat-icon svgIcon="arrow-left-1"></mat-icon>
                     </button>
-
+                    <!-- 
                     <app-dropdown [id]="'marc-agg-values-dropdown'" [title]="marcSearchService.query.base"
                         [selectedItem]="(marcSearchService.query.base || '').toUpperCase()"
                         [displayWith]="displayAggData" [showSelectedItem]="true" [showDefaultIcon]="true"
                         [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']"
                         [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.aggResults"
                         (selectionChange)="onChangeAggResult($event)">
-                    </app-dropdown>
+                    </app-dropdown> -->
 
                     <div class="key">
                         <span *ngFor="let aggValue of marcSearchService.searchInAggValues">
@@ -111,7 +111,8 @@
                                 (click)="onSortAgg(aggKey)">
                                 <div class="main-header">
                                     <span class="header-text s-small medium">
-                                        {{marcTranslateService.getCombinedName(aggKey, marcSearchService.showCodes) }}
+                                        {{marcTranslateService.getCombinedName(marcTranslateService.deleteFieldTypePrefix(aggKey),
+                                        marcSearchService.showCodes) }}
                                     </span>
                                     <mat-icon class="col-icon" *ngIf="marcSearchService.sortAggField === aggKey"
                                         [svgIcon]="marcSearchService.sortAggOrder === 'asc'? 'arrow-up' : 'arrow-down'"></mat-icon>
@@ -169,7 +170,9 @@
                                 (mouseover)="onHoverHeader(i)" (mouseleave)="onLeaveHeader()">
                                 <div class="main-header">
                                     <span class="header-text s-small medium">
-                                        {{ marcTranslateService.getCombinedName(field, marcSearchService.showCodes) }}
+                                        {{
+                                        marcTranslateService.getCombinedName(marcTranslateService.deleteFieldTypePrefix(field),
+                                        marcSearchService.showCodes) }}
                                     </span>
                                     <mat-icon class="col-icon"
                                         *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"

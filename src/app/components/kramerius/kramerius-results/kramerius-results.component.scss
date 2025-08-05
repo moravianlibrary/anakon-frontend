@@ -76,9 +76,9 @@
 
 .down-section {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: $gap-16;
+    padding: $gap-16 0;
 
     .counts {
         display: flex;
