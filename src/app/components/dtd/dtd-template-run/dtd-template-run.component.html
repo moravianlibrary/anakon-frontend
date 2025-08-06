@@ -1,0 +1,46 @@
+<div class="container">
+
+    <div class="content-wrapper">
+        <div class="row">
+            <div class="left">
+                <button class="btn-secondary btn-m-icon-only" (click)="onBackToTemplateList()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
+                    <span>Zpět na seznam</span>
+                </button>
+            </div>
+        </div>
+
+        <section class="template-container">
+            <div class="template">
+                <div class="header">
+                    <h2 class="l medium">{{ code }}</h2>
+
+                </div>
+                <div class="content">
+                    <div class="content-title m-small regular">
+                        Zadejte parametry dotazu
+                    </div>
+                    <div class="group">
+                        <span class="label s-small medium">max_duration</span>
+                        <input type="number" [(ngModel)]="maxDurationInput">
+                    </div>
+
+                    <div class="group">
+                        <span class="label s-small medium">failure_strategy</span>
+                        <input type="text" [(ngModel)]="failureStrategy">
+                    </div>
+                </div>
+
+
+
+                <div class="bottom">
+                    <button class="btn-primary btn-m" type="button" (click)="run()">
+                        <span>Spustit</span>
+                        <mat-icon svgIcon="play"></mat-icon>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+    </div>
+</div>

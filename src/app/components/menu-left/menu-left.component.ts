@@ -10,14 +10,13 @@ import { AuthService } from '../../services/auth.service';
 })
 export class MenuLeftComponent {
 
-  basePath = '/marc';
+  url = '';
 
   constructor(private router: Router, public authService: AuthService, public auth: AuthService) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
-        const url = this.router.url;
-        this.basePath = url.includes('/kramerius') ? '/kramerius' : '/marc';
+        this.url = ('/' + this.router.url.split('/')[1]) || '';
       });
   }
 

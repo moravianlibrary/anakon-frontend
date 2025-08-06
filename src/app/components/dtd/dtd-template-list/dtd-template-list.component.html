@@ -1,0 +1,33 @@
+<div class="container">
+
+    <div class="actions">
+        <div class="left">
+            <h2 class="m-small medium title">Vyberte dotaz, který chcete spustit</h2>
+
+        </div>
+
+        <div class="right">
+            <div class="search">
+                <label class="label" for="user-login-input">
+                    <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                </label>
+
+                <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input" class="search"
+                    placeholder="Hledat" [(ngModel)]="searchInput">
+            </div>
+        </div>
+    </div>
+
+    <ul class="list">
+        <li class="template-card" *ngFor="let t of templates">
+            <div class="body">
+                <div class="title m-small medium">{{ t.name }}</div>
+                <div class="subtitle s-small regular">parametry: {{ t.params }}</div>
+            </div>
+            <button class="btn-secondary btn-m" [routerLink]="['/dtd/new', t.code]">
+                Spustit <mat-icon svgIcon="play"></mat-icon>
+            </button>
+        </li>
+    </ul>
+
+</div>

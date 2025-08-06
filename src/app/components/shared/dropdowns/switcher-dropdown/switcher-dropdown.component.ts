@@ -34,7 +34,14 @@ export class SwitcherDropdownComponent implements OnInit, OnDestroy {
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
         const path = this.router.url;
-        this.currentLabel = path.includes('kramerius') ? 'Kramerius' : 'MARC Scanner';
+
+        if (path.includes('/kramerius')) {
+          this.currentLabel = 'Kramerius';
+        } else if (path.includes('/marc')) {
+          this.currentLabel = 'MARC Scanner';
+        } else if (path.includes('/dtd')) {
+          this.currentLabel = 'Dlouhotrvající dotazy';
+        }
       });
   }
 
@@ -48,12 +55,27 @@ export class SwitcherDropdownComponent implements OnInit, OnDestroy {
   }
 
   navigateTo(path: string) {
-    const fullPath = path === '/kramerius' ? '/kramerius/search' : '/marc/search';
+    let fullPath = '';
+
+    switch (path) {
+      case '/kramerius':
+        fullPath = '/kramerius/search';
+        this.currentLabel = 'Kramerius';
+        break;
+
+      case '/marc':
+        fullPath = '/marc/search';
+        this.currentLabel = 'MARC Scanner';
+        break;
+
+      case '/dtd':
+        fullPath = '/dtd';                 // úvodní seznam DTD
+        this.currentLabel = 'Dlouhotrvající dotazy';
+        break;
+    }
+
     this.router.navigate([fullPath]);
-    this.currentLabel = fullPath.includes('kramerius') ? 'Kramerius' : 'MARC Scanner';
-    setTimeout(() => {
-      this.dropdownService.closeDropdown(this.id);
-    }, 0);
+    setTimeout(() => this.dropdownService.closeDropdown(this.id), 0);
     this.switched.emit(fullPath);
   }
 

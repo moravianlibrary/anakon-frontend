@@ -1,0 +1,68 @@
+<div class="container">
+
+
+    <div class="content-wrapper">
+        <div class="row">
+            <div class="left">
+                <button class="btn-secondary btn-m-icon-only" (click)="onBackToTable()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
+                    <span>Zpět na tabulku</span>
+                </button>
+            </div>
+        </div>
+        <section class="template-container">
+            <div class="template">
+
+                <!-- HLAVIČKA -->
+                <div class="header">
+                    <h2 class="l medium">{{ dtd?.type }}</h2>
+                </div>
+
+                <!-- TĚLO -->
+                <div class="content">
+
+                    <div class="group">
+                        <div class="label s-small medium">
+                            Zadané parametry dotazu
+                        </div>
+                        <pre class="s-big regular value">{{ dtd?.input_data | json }}</pre>
+                    </div>
+                    <ng-container *ngIf="log">
+                        <div class="group">
+                            <div class="label s-small medium">Log</div>
+                            <pre class="s-big regular value">{{ log }}</pre>
+                        </div>
+                    </ng-container>
+
+                    <div class="group">
+                        <span class="label s-small medium">Spuštěno</span>
+                        <div class="value s-big regular ">
+                            <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
+                            <span class="text-light">{{ dtd?.started | date:'H:mm:ss'}}</span>
+                        </div>
+                    </div>
+
+                    <div class="group">
+                        <span class="label s-small medium">Dokončeno</span>
+                        <div class="value s-big regular ">
+                            <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
+                            <span class="text-light">{{ dtd?.finished | date:'H:mm:ss'}}</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SPODNÍ LIŠTA -->
+                <div class="bottom"
+                    *ngIf="dtd?.status === 'COMPLETE' || dtd?.status === 'FAILED' || dtd?.status === 'KILLED'">
+                    <button class="btn-secondary btn-m" type="button" (click)="download()">
+                        <span>Stáhnout výsledek</span>
+                        <mat-icon svgIcon="download"></mat-icon>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+</div>

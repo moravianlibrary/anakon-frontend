@@ -1,0 +1,102 @@
+<div class="container">
+
+    <div class="actions">
+        <div class="left">
+            <button class="btn-primary btn-m" (click)="goNew()">
+                <mat-icon class="icon" svgIcon="timer-start"></mat-icon>
+                <span>
+                    Spustit nový dotaz
+                </span>
+                <mat-icon class="icon" svgIcon="arrow-right-1"></mat-icon>
+            </button>
+        </div>
+
+        <div class="right">
+            <div class="search">
+                <label class="label" for="user-login-input">
+                    <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                </label>
+
+                <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input" class="search"
+                    placeholder="Hledat" [(ngModel)]="searchInput">
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table class="table" *ngIf="(dtds$ | async) as dtds">
+                <thead class="main-head">
+                    <tr>
+                        <th class="first">
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">
+                                    Název
+                                </span>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">
+                                    Vytvořeno
+                                </span>
+                            </div>
+
+                        </th>
+                        <th>
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">
+                                    Dokončeno
+                                </span>
+                            </div>
+
+                        </th>
+                        <th>
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">
+                                    Status
+                                </span>
+                            </div>
+
+                        </th>
+                        <th class="last small"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let d of filtered(dtds, searchInput)" (click)="open(d.id)" class="table-row">
+                        <td>
+                            <div class="s-small regular cell">
+                                {{ d.type }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="s-small regular cell">
+                                {{ d.created | date:'d.M.yyyy HH:mm' }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="s-small regular cell">
+                                {{ d.started | date:'d.M.yyyy HH:mm' }}
+                            </div>
+                        </td>
+                        <td [ngClass]="d.status">
+                            <div class="s-small regular cell">
+                                {{ d.status }}
+                            </div>
+                        </td>
+                        <td class="small clickable delete">
+                            <div class=" icon-wrapper" (click)="del($event,d.id)"
+                                *ngIf="d.status==='COMPLETE' || d.status==='FAILED' || d.status==='KILLED'">
+                                <mat-icon class="icon" svgIcon="trash">
+                                </mat-icon>
+                            </div>
+
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+</div>

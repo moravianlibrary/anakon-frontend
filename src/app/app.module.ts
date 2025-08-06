@@ -52,6 +52,10 @@ import { MarcHelpComponent } from './components/marc/marc-help/marc-help.compone
 import { KrameriusHelpComponent } from './components/kramerius/kramerius-help/kramerius-help.component';
 import { KrameriusAggsDoubleComponent } from './components/kramerius/kramerius-aggs-double/kramerius-aggs-double.component';
 import { UserDropdownComponent } from './components/shared/dropdowns/user-dropdown/user-dropdown.component';
+import { DtdListComponent } from './components/dtd/dtd-list/dtd-list.component';
+import { DtdTemplateListComponent } from './components/dtd/dtd-template-list/dtd-template-list.component';
+import { DtdTemplateRunComponent } from './components/dtd/dtd-template-run/dtd-template-run.component';
+import { DtdDetailComponent } from './components/dtd/dtd-detail/dtd-detail.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -978,7 +982,11 @@ export function initializeIcons(
         MarcHelpComponent,
         KrameriusHelpComponent,
         KrameriusAggsDoubleComponent,
-        UserDropdownComponent
+        UserDropdownComponent,
+        DtdListComponent,
+        DtdTemplateListComponent,
+        DtdTemplateRunComponent,
+        DtdDetailComponent
     ],
     imports: [
         BrowserModule,
