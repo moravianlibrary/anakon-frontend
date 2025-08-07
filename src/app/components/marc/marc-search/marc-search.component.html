@@ -23,13 +23,14 @@
                     <span>Nápověda k vyhledávání</span>
                 </button>
                 <div class="saved-queries">
-                    <!-- <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']" [alignRight]="true"
+                    <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
                         [listStyleClasses]="['dropdown-list-secondary']"
-                        [items]="(marcSearchService.savedQueries$ | async) ?? []"
-                        [loading]="!(marcSearchService.queriesLoaded$ | async)" [displayWith]="displaySavedQuery"
+                        [items]="(marcSearchService.savedQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
+                        [loading]="!(marcSearchService.savedQueries$ | async)"
                         (selectionChange)="onChooseSavedQuery($event)">
-                    </app-dropdown> -->
+                    </app-dropdown>
+
 
                 </div>
             </div>

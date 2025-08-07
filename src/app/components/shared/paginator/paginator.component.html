@@ -7,19 +7,29 @@
 
     <ul class="pages-list">
         <li *ngIf="firstPageListed > 1">
-            <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(1)">1</button>
+            <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(1)">
+                <span>
+                    1
+                </span>
+            </button>
         </li>
         <li *ngIf="firstPageListed > 2" class="ellipsis">…</li>
 
         <li *ngFor="let i of pagesList()">
-            <button class="btn-tertiary btn-s" [class.active]="i === page" type="button" (click)="onChangePage(i)">{{ i
-                | formatNumber }}</button>
+            <button class="btn-tertiary btn-s" [class.active]="i === page" type="button" (click)="onChangePage(i)">
+                <span>
+                    {{ i | formatNumber }}
+                </span>
+            </button>
         </li>
 
         <li *ngIf="lastPageListed < getNumberOfPages() - 1" class="ellipsis xs medium">…</li>
         <li *ngIf="lastPageListed < getNumberOfPages()">
-            <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(getNumberOfPages())">{{
-                getNumberOfPages() | formatNumber }}</button>
+            <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(getNumberOfPages())">
+                <span>
+                    {{getNumberOfPages() | formatNumber }}
+                </span>
+            </button>
         </li>
     </ul>
 

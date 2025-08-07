@@ -18,7 +18,6 @@ export class MarcSearchComponent implements OnInit {
   maxAggCount = 3;
 
   displaySavedQuery = (query: MARCQuery) => query.label;
-  trackSavedQuery = (query: MARCQuery) => query.id;
 
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
   displayBase = (libraryBase: string) => libraryBase.toUpperCase();
@@ -341,6 +340,10 @@ export class MarcSearchComponent implements OnInit {
     console.log(this.marcSearchService.query);
 
     this.marcSearchService.search().subscribe(() => { });
+  }
+
+  onChooseSavedQuery(query: MARCQuery) {
+    this.marcSearchService.selectSavedQuery(query.id);
   }
 
   onCancelSearch() {

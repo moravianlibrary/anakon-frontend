@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
-import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
+import { determineFieldType, extractFieldCode, extractSubfieldCode } from '../utils/marc-utils';
 import { EnvironmentService } from './environment.service';
 
 @Injectable({
@@ -206,10 +206,9 @@ export class ApiService {
     let sort: any = undefined;
 
     if (sortField && sortOrder && !searchAgg) {
-
-      const fieldCode = sortField.slice(0, 3);
-      const subfieldCode = sortField.slice(3);
-      const fieldType = determineFieldType(extractFieldCode(sortField));
+      const fieldCode = extractFieldCode(sortField);
+      const subfieldCode = extractSubfieldCode(sortField);
+      const fieldType = determineFieldType(fieldCode);
       const elasticField = `${fieldType}_${fieldCode}.${subfieldCode}.keyword`;
 
       sort = [
@@ -353,46 +352,7 @@ export class ApiService {
   }
 
 
-  saveQuery(label: string, query: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    const body = {
-      label: label,
-      query: query
-    }
-    return this.http.post(this.anakonApiServiceBaseUrl + `/user-queries`, body, { headers: headers });
-  }
 
-  updateUserQuery(label: string, template: string, templateId: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    const body = {
-      label: label,
-      query: template
-    };
-
-    return this.http.patch(this.anakonApiServiceBaseUrl + `/user-queries/${templateId}`, body, { headers: headers });
-  }
-
-  deleteUserQuery(templateId: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    return this.http.delete(this.anakonApiServiceBaseUrl + `/user-queries/` + templateId, { headers: headers });
-  }
-
-  getSavedQueries(): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    return this.http.get(this.anakonApiServiceBaseUrl + `/user-queries`, { headers: headers });
-  }
 
   private createDfCondition(rule: MarcRule, fieldCode: string): any {
     const fieldPath = `df_${fieldCode}.${rule.subfieldCode}.keyword`;
@@ -603,8 +563,61 @@ export class ApiService {
   }
 
 
+  private headers() {
+    return new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+  }
+  private post<T>(url: string, body: any) {
+    return this.http.post<T>(`${this.anakonApiServiceBaseUrl}${url}`, body,
+      { headers: this.headers() });
+  }
+  private patch<T>(url: string, body: any) {
+    return this.http.patch<T>(`${this.anakonApiServiceBaseUrl}${url}`, body,
+      { headers: this.headers() });
+  }
+  private del(url: string) {
+    return this.http.delete(`${this.anakonApiServiceBaseUrl}${url}`,
+      { headers: this.headers() });
+  }
+  private get<T>(url: string) {
+    return this.http.get<T>(`${this.anakonApiServiceBaseUrl}${url}`,
+      { headers: this.headers() });
+  }
 
+  getSavedQueries(): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+    return this.http.get(this.anakonApiServiceBaseUrl + `/user-queries`, { headers: headers });
+  }
 
+  saveQuery(label: string, query: MARCQuery) {
+    return this.post('/user-queries', {
+      label,
+      type: 'marc',
+      query: JSON.stringify(query)
+    });
+  }
+
+  updateQuery(id: string, label: string, query: MARCQuery) {
+    return this.patch(`/user-queries/${id}`, {
+      label,
+      type: 'marc',
+      query: JSON.stringify(query)
+    });
+  }
+
+  deleteQuery(id: string) {
+    return this.del(`/user-queries/${id}`);
+  }
 
 
 }
+
+
+
+
+

@@ -44,14 +44,14 @@ export class MARCQuery {
     }
 
     static fromJson(json: any): MARCQuery {
-        const parsedQuery = JSON.parse(json?.query);
-        const groups = parsedQuery?.query?.groups ? parsedQuery.query.groups.map((g: any) => MARCGroup.fromJson(g)) : [];
-        const aggregation1 = MarcAggregation.fromJson(parsedQuery.query?.aggregation1 || {});
-        const aggregation2 = MarcAggregation.fromJson(parsedQuery.query?.aggregation2 || {});
-        const aggregation3 = MarcAggregation.fromJson(parsedQuery.query?.aggregation3 || {});
+        const parsed = JSON.parse(json.query);
 
-        const tableFields = parsedQuery?.query?.tableFields || [];
-        const library = parsedQuery?.query?.library || "MZK";
+        const q = parsed.query ?? parsed;
+
+        const groups = q.groups ? MARCGroup.fromJsonArray(q.groups) : [];
+        const agg1 = MarcAggregation.fromJson(q.aggregation1 || {});
+        const agg2 = MarcAggregation.fromJson(q.aggregation2 || {});
+        const agg3 = MarcAggregation.fromJson(q.aggregation3 || {});
 
         return new MARCQuery(
             json.id,
@@ -59,15 +59,14 @@ export class MARCQuery {
             json.last_modified,
             json.label,
             groups,
-            parsedQuery.query.operator,
-            parsedQuery.query.base,
-            library,
-            aggregation1,
-            aggregation2,
-            aggregation3,
-            tableFields
+            q.operator,
+            q.base,
+            q.library ?? 'MZK',
+            agg1, agg2, agg3,
+            q.tableFields || []
         );
     }
+
 
     static fromJsonArray(jsonArray: any[]): MARCQuery[] {
         return jsonArray.map((jsonItem: any) => MARCQuery.fromJson(jsonItem));

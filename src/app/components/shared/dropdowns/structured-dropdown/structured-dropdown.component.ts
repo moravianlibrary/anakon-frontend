@@ -408,7 +408,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
-    if (this.disabled) return;
 
     if (this.isOpen) {
       if (event.key === 'ArrowDown') {

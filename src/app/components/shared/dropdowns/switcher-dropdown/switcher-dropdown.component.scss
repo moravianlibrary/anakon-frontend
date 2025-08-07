@@ -75,10 +75,10 @@
     .dropdown-list-secondary {
         .item {
             padding: $gap-12 $gap-16;
-            background-color: $bg-main-light;
+            background-color: $bg-table-grey;
 
             &:hover {
-                background-color: $bg-main-bright;
+                background-color: $bg-table-grey-hover;
             }
         }
     }

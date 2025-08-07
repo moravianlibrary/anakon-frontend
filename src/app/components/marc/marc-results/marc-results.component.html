@@ -3,37 +3,62 @@
 </app-snack-bar>
 <div *ngIf="showSaveQueryDialog" class="dialog-background">
     <div class="dialog">
-        <ng-container *ngIf="!isQuerySaved">
-            <h2 class="title">
-                Uložit vyhledávání
-            </h2>
-
-            <div class="input-container">
-                <label for="saveQueryName">Název:</label>
-                <input #dialogInput type="text" id="queryName" [(ngModel)]="queryName">
+        <div class="dialog-header">
+            <div class="dialog-title">
+                <div class="dialog-title">
+                    <div class="title m-small medium">Uložit vyhledávání</div>
+                </div>
             </div>
-            <div class="action-btns">
-                <button class="btn white-color big" (click)="closeQueryDialog()">Zavřít</button>
-                <button class="btn primary-color big" (click)="saveQuery()">Uložit</button>
-            </div>
-        </ng-container>
-        <ng-container *ngIf="isQuerySaved">
+            <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+        </div>
 
-            <div class="icon-container">
-                <span class="material-symbols-outlined">
-                    check_circle
+        <div class="dialog-content">
+            <div class="dialog-group ">
+                <div class="label s-small medium required-label">
+                    <span>Zadejte název uloženého dotazu</span>
+                </div>
+                <input type="text" id="save-new-query-name" class="text-input m-big regular" [(ngModel)]="queryName"
+                    (focus)="selectAll($event)">
+            </div>
+
+        </div>
+        <div class="dialog-btns">
+            <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                <span>
+                    Zrušit
                 </span>
-            </div>
-            <h2 class="title margin-0">
-                Uloženo
-            </h2>
-            <div class="action-btns">
-                <button class="btn" (click)="closeQueryDialog()">Zavřít</button>
-            </div>
-        </ng-container>
+            </button>
 
+            <button class="btn-primary btn-m" (click)="saveQuery()" [disabled]="!queryNameFilled()">
+                <span>
+                    Uložit dotaz
+                </span>
+            </button>
+        </div>
     </div>
 </div>
+<div *ngIf="showSavedQueryDialog" class="dialog-background">
+    <div class="dialog">
+        <div class="dialog-header">
+            <div class="dialog-title">
+                <div class="dialog-title">
+                    <div class="title m-small medium">Uloženo</div>
+                </div>
+            </div>
+            <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+        </div>
+
+        <div class="dialog-btns">
+            <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                <span>
+                    Zavřít
+                </span>
+            </button>
+
+        </div>
+    </div>
+</div>
+
 <div class="results">
 
     <div class="table-actions">
@@ -190,9 +215,11 @@
 
                                 <div class="tools" [class.visible]="hoveredHeaderIndex === i">
                                     <div *ngIf="editingField === field" class="regex-edit-container">
-                                        <input type="text" placeholder="Upravit obsah" [(ngModel)]="writingRegex" />
-                                        <button class="btn primary-color-light" (click)="confirmRegexChange(field)">
-                                            <span class="material-symbols-outlined">check</span>
+                                        <input [id]="'marc-input-col-' + field" type="text"
+                                            class="text-input s-big regular" placeholder="Upravit obsah"
+                                            [(ngModel)]="writingRegex" />
+                                        <button class="btn-primary btn-s-icon-only" (click)="confirmRegexChange(field)">
+                                            <mat-icon svgIcon="check"></mat-icon>
                                         </button>
                                     </div>
                                     <ng-container *ngIf="editingField !== field">
@@ -266,19 +293,26 @@
                                     </span>
                                     <ng-container
                                         *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl && result[field]">
-                                        <a *ngFor="let link of (result[field].split('|')); let i = index"
-                                            class="link s-small regular" [href]="sanitizeUrl(link)" target="_blank"
-                                            [title]="link">
-                                            {{'[' + (i + 1) + ']'}}
-                                        </a>
+                                        <span class="link-cell">
+                                            <a *ngFor="let link of (result[field].split('|')); let i = index"
+                                                class="link s-small regular" [href]="sanitizeUrl(link)" target="_blank"
+                                                [title]="link">
+                                                {{'[' + (i + 1) + ']'}}
+                                            </a>
+                                        </span>
+
                                     </ng-container>
                                     <ng-container
                                         *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl && result[field]">
                                         <div *ngFor="let link of (result[field].split('|'))"
                                             class="link-container  s-small regular">
-                                            <a class="link" [href]="sanitizeUrl(link)" target="_blank" [title]="link">
-                                                {{ formatLink(link) }}
-                                            </a>
+                                            <span class="link-cell">
+                                                <a class="link " [href]="sanitizeUrl(link)" target="_blank"
+                                                    [title]="link">
+                                                    {{ formatLink(link) }}
+                                                </a>
+                                            </span>
+
                                         </div>
 
                                     </ng-container>

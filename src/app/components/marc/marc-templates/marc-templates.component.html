@@ -101,25 +101,12 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let template of sortedTemplates" class="table-row">
-                        <td *ngIf="showChangeNameInput && selectedTemplate && selectedTemplate.id === template.id; else defaultTD"
-                            class="data data-input clickable">
-                            <input type="text" [(ngModel)]="editingTemplateName">
-                            <div class="btn primary-color-light" (click)="changeTemplateNameClicked()">
-                                <span class="material-symbols-outlined">
-                                    check
-                                </span>
-                            </div>
-                        </td>
 
-                        <ng-template #defaultTD>
-                            <td class="data clickable" (click)="editTemplateNameClicked(template)">
-                                <span class="s-small regular cell"
-                                    [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
-                                <!-- <span class="material-symbols-outlined icon">
-                                    edit
-                                </span> -->
-                            </td>
-                        </ng-template>
+                        <td class="data clickable" (click)="onOpenTemplateClicked(template)">
+                            <span class="s-small regular cell"
+                                [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
+
+                        </td>
                         <td>
                             <div class="s-small regular cell">
                                 <span class="date">{{ template.created | date:'d.M.yyyy' }}</span>
@@ -135,7 +122,7 @@
                                     }}</span>
                             </div>
                         </td>
-                        <td class="cell small" (click)="onOpenTemplateClicked(template)">
+                        <td class="cell small" (click)="editTemplateNameClicked(template)">
                             <mat-icon svgIcon="edit-2"></mat-icon>
                         </td>
                         <td class="cell small" (click)="onDeleteTemplateClicked(template)">

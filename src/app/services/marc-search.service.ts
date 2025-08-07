@@ -57,7 +57,7 @@ export class MarcSearchService {
   private idFieldCounter = 0;
 
   private savedQueriesSubject = new BehaviorSubject<MARCQuery[]>([]);
-  public savedQueries$: Observable<MARCQuery[]> = this.savedQueriesSubject.asObservable();
+  savedQueries$ = this.savedQueriesSubject.asObservable();
   savedQuerySelected = new EventEmitter<any>();
 
   private queriesLoadedSubject = new BehaviorSubject<boolean>(false);
@@ -186,7 +186,7 @@ export class MarcSearchService {
     this.generateStructuredDropdownValues();
     this.query.tableFields = this.tableFieldFullCodes;
     this.searchedQuery.tableFields = this.tableFieldFullCodes;
-    this.getSavedQueries();
+    this.getSavedMarcQueries();
   }
 
   search(searchVisibleQuery = true): Observable<any> {
@@ -211,13 +211,13 @@ export class MarcSearchService {
     requestQuery.groups.forEach(group => {
       group.fields.forEach(field => {
         field.rules.forEach(rule => {
-          const fullCode = field.fieldCode + '.' + rule.subfieldCode;
+          const fullCode = 'df_' + field.fieldCode + '.' + rule.subfieldCode;
           if (
             !(determineFieldType(field.fieldCode) === 'df' && (!rule.subfieldCode)) &&
             !requestQuery.tableFields.includes(fullCode) &&
             field.fieldUserSelected
           ) {
-            requestQuery.tableFields.push('df_' + fullCode);
+            requestQuery.tableFields.push(fullCode);
           }
         });
       });
@@ -230,6 +230,8 @@ export class MarcSearchService {
     });
 
     requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
+
+    console.log(requestQuery.tableFields);
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(requestQuery);
@@ -636,28 +638,40 @@ export class MarcSearchService {
     this.resultsCount = this.aggResultsCount;
   }
 
-
-  getSavedQueries(): Observable<MARCQuery[]> {
+  getSavedMarcQueries(): Observable<MARCQuery[]> {
     return this.api.getSavedQueries().pipe(
-      tap((response: any) => {
-
-        const queries = MARCQuery.fromJsonArray(response);
-        this.savedQueriesSubject.next(queries);
-        this.queriesLoadedSubject.next(true);
-      })
+      map((all: any[]) => all.filter(q => !q.type || q.type === 'marc')),
+      map(MARCQuery.fromJsonArray),
+      tap(list => this.savedQueriesSubject.next(list))
     );
   }
 
-  // selectSavedQuery(queryId: any) {
-  //   const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
+  pushNewQuery(q: MARCQuery) {
+    this.savedQueriesSubject.next([q, ...this.savedQueriesSubject.value]);
+  }
 
-  //   if (selectedQuery) {
-  //     const deepCopiedQuery = this.deepCopyQuery(selectedQuery);
-  //     this.savedQuerySelected.emit(deepCopiedQuery);
-  //   } else {
-  //     alert('Dotaz nebyl nalezen.');
-  //   }
-  // }
+
+  refreshSavedMarcQueries(): void {
+    this.getSavedMarcQueries().subscribe();
+  }
+
+
+
+  selectSavedQuery(queryId: any) {
+    const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
+
+    if (selectedQuery) {
+      const deepCopiedQuery = this.deepCopyQuery(selectedQuery);
+      this.savedQuerySelected.emit(deepCopiedQuery);
+    } else {
+      alert('Dotaz nebyl nalezen.');
+    }
+  }
+
+  setQueryFromTemplate(template: MARCQuery) {
+    const copy = this.deepCopyQuery(template);
+    this.processSelectedQuery(copy);
+  }
 
   calculateRowCount(buckets: any[]): number {
     let rowCount = 0;

@@ -17,7 +17,7 @@ export class MarcComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.marcSearchService.getSavedQueries().subscribe();
+    this.marcSearchService.getSavedMarcQueries().subscribe();
     this.marcSearchService.loadLibrariesWithBases();
 
     this.marcSearchService.visibleView = 'search';

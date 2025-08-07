@@ -10,3 +10,8 @@ export function extractFieldCode(fullCode: string): string {
     fieldCode = fieldCode.includes('.') ? fieldCode.split('.')[0] : fieldCode;
     return fieldCode;
 }
+
+export function extractSubfieldCode(fullCode: string): string {
+    const subfieldCode = fullCode.includes('.') ? fullCode.split('.')[1] : fullCode;
+    return subfieldCode;
+}

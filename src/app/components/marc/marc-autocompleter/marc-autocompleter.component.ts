@@ -21,9 +21,8 @@ import { ApiService } from '../../../services/api.service';
   styleUrl: './marc-autocompleter.component.scss'
 })
 export class MarcAutocompleterComponent implements OnInit, OnDestroy {
-  @ViewChild('inputField', { static: true }) inputField!: ElementRef;
+  @ViewChild('inputField', { static: false }) inputField!: ElementRef;
   @ViewChild('textAreaRef') textAreaRef!: ElementRef<HTMLTextAreaElement>;
-
 
   @Input() id!: string;
   @Input() fullCode!: string;
@@ -89,7 +88,6 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     this.inputTermChange.emit(value);
   }
 
-
   fetchAutocomplete(): void {
     this.items = [];
     const inputSearched = this.inputTerm;
@@ -151,6 +149,21 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     const clickedInside = this.elementRef.nativeElement.contains(event.target);
     if (!clickedInside && this.isOpen && !(event.target as HTMLElement).closest('.autocompleter')) {
       this.dropdownService.closeDropdown(this.id);
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if (this.isOpen) {
+      if (event.key === 'Enter') {
+        const term = this.inputTerm;
+        this.autocompleterTermEntered.emit(term);
+        this.inputTermChange.emit(term);
+        this.dropdownService.closeDropdown(this.id);
+        this.inputField.nativeElement.blur();
+
+        event.preventDefault();
+      }
     }
   }
 

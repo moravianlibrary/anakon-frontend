@@ -42,8 +42,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   snackbarStatus: 'info' | 'success' | 'error' = 'info';
 
   showSaveQueryDialog = false;
+  showSavedQueryDialog = false;
   queryName: string = '';
-  isQuerySaved = false;
 
   displayAggData = (aggResult: AggregationTableData) => aggResult.keyValuePairs.toString();
 
@@ -78,10 +78,20 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }, 0);
   }
 
-  closeQueryDialog() {
+  closeAnyDialog() {
     this.queryName = '';
     this.showSaveQueryDialog = false;
+    this.showSavedQueryDialog = false;
   }
+
+  selectAll(event: any) {
+    event.target.select();
+  }
+
+  queryNameFilled() {
+    return this.queryName.length !== 0;
+  }
+
 
   onMoveFieldLeft(index: number): void {
     if (index > 0) {
@@ -207,6 +217,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onSort(sortField: string) {
     const fieldType = determineFieldType(extractFieldCode(sortField));
+    console.log(sortField);
+
     if (fieldType === 'cf' && (this.marcTranslateService.parseFullCode(sortField).subfieldCode)) {
       return;
     }
@@ -590,64 +602,46 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return rowCount;
   }
 
+
   saveQuery() {
-    let queryName = this.queryName.trim();
+    const queryName = this.queryName.trim();
     if (queryName === '') {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
-    // let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
 
-    // deepCopyQuery.aggregations = deepCopyQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
-    // const queryCopy = {
-    //   name: this.queryName,
-    //   query: {
-    //     ...deepCopyQuery
-    //   }
-    // };
+    const copy = this.marcSearchService.deepCopyQuery(
+      this.marcSearchService.searchedQuery
+    );
 
-    // this.api.saveQuery(queryName, JSON.stringify(queryCopy)).subscribe({
-    //   next: (response: any) => {
-    //     if (response && response.id) {
-    //       this.isQuerySaved = true;
-    //       this.marcSearchService.getSavedQueries().subscribe();
-    //       setTimeout(() => {
-    //         this.isQuerySaved = false;
-    //         this.showSaveQueryDialog = false;
-    //       }, 2000);
-    //     } else {
-    //       console.error("Nesprávná odpověď od serveru", response);
-    //       alert("Nastala chyba při ukládání dotazu.");
-    //     }
-    //   },
-    //   error: (err) => {
-    //     if (err.status === 400) {
-    //       console.error("Nesprávná vstupní data:", err);
-    //       alert("Nastala chyba: Nesprávná vstupní data.");
-    //     } else if (err.status === 403) {
-    //       console.error("Neplatné nebo chybějící pověření:", err);
-    //       alert("Nemáš oprávnění k této operaci.");
-    //     } else if (err.status === 500) {
-    //       console.error("Interní chyba serveru:", err);
-    //       alert("Došlo k chybě na serveru. Zkus to prosím znovu později.");
-    //     } else {
-    //       console.error("Neočekávaná chyba:", err);
-    //       alert("Nastala neočekávaná chyba.");
-    //     }
-    //   }
-    // });
+    this.api.saveQuery(queryName, copy).subscribe({
+      next: () => {
+        this.showSaveQueryDialog = false;
+        this.showSavedQueryDialog = true;
+
+        this.marcSearchService.refreshSavedMarcQueries();
+
+        setTimeout(() => (this.showSavedQueryDialog = false), 2000);
+      },
+      error: err => {
+        console.error('Chyba při ukládání dotazu', err);
+        alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
+      }
+    });
   }
 
 
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
 
+    const el = event.target as HTMLElement;
 
-
-  @HostListener('click', ['$event']) handleClick(event: MouseEvent) {
-    const clickedElement = event.target as HTMLElement;
-    if (clickedElement.classList.contains('dialog-background')) {
-      this.closeQueryDialog();
+    /* zavřít modální dialog */
+    if (el.classList.contains('dialog-background')) {
+      this.closeAnyDialog();
     }
   }
+
 
   @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
     this.dropdownService.isAnyDropdownOpen()
