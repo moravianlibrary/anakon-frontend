@@ -31,7 +31,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   ];
   modalOpen = false;
 
-  hoveredHeaderIndex: number = -1;
+  openHeaderIndex: number = -1;
 
   columnRegexes: { [key: string]: string } = {};
   editingField: string | null = null;
@@ -351,13 +351,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  onHoverHeader(index: number): void {
-    this.hoveredHeaderIndex = index;
-  }
+  // onHoverHeader(index: number): void {
+  //   this.hoveredHeaderIndex = index;
+  // }
 
-  onLeaveHeader(): void {
-    this.hoveredHeaderIndex = -1;
-  }
+  // onLeaveHeader(): void {
+  //   this.hoveredHeaderIndex = -1;
+  // }
 
   onSplitValues(index: number, fullCode: string): void {
     this.marcSearchService.splitByFullCode = fullCode;
@@ -532,7 +532,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
-    console.log(this.marcSearchService.filteredResults);
 
   }
 
@@ -629,16 +628,25 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       }
     });
   }
+  toggleTools(idx: number, ev: MouseEvent): void {
+    ev.stopPropagation();                    // nezavřeme hned v HostListeneru
+    this.openHeaderIndex = this.openHeaderIndex === idx ? -1 : idx;
+  }
 
-
-  @HostListener('click', ['$event'])
+  @HostListener('document:click', ['$event'])
   handleClick(event: MouseEvent) {
-
     const el = event.target as HTMLElement;
 
-    /* zavřít modální dialog */
     if (el.classList.contains('dialog-background')) {
       this.closeAnyDialog();
+    }
+
+    if (
+      this.openHeaderIndex !== -1 &&
+      !el.closest('.tools')
+    ) {
+      this.openHeaderIndex = -1;
+      this.editingField = null;
     }
   }
 

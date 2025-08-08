@@ -306,7 +306,7 @@ export class ApiService {
         let expandedHandled = false;
 
         for (const rule of field.rules) {
-          if (rule.expanded && typeof rule.input === 'string') {
+          if (rule.expanded) {
             const values = rule.input
               .split('\n')
               .map(v => v.trim())

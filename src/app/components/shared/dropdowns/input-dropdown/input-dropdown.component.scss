@@ -20,6 +20,8 @@
             outline: none;
             color: $text-base;
             cursor: pointer;
+            padding: 0;
+            height: unset;
         }
 
         mat-icon {

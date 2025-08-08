@@ -396,6 +396,11 @@
                             border-bottom: $border-light 1px solid;
                             padding: $gap-12;
 
+                            &:hover,
+                            &.open {
+                                background-color: $bg-table-header-hover;
+                            }
+
                             .main-header {
                                 display: flex;
                                 gap: $gap-4;

@@ -192,7 +192,7 @@
                             <th *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
                                 [class.first]="i === 0"
                                 [class.last]="i === marcSearchService.searchedQuery.tableFields.length - 1"
-                                (mouseover)="onHoverHeader(i)" (mouseleave)="onLeaveHeader()">
+                                (click)="toggleTools(i, $event)" [class.open]="openHeaderIndex === i">
                                 <div class="main-header">
                                     <span class="header-text s-small medium">
                                         {{
@@ -213,57 +213,66 @@
 
                                 </div>
 
-                                <div class="tools" [class.visible]="hoveredHeaderIndex === i">
+                                <div class="tools" [class.visible]="openHeaderIndex === i"
+                                    (click)="$event.stopPropagation()">
                                     <div *ngIf="editingField === field" class="regex-edit-container">
                                         <input [id]="'marc-input-col-' + field" type="text"
                                             class="text-input s-big regular" placeholder="Upravit obsah"
-                                            [(ngModel)]="writingRegex" />
-                                        <button class="btn-primary btn-s-icon-only" (click)="confirmRegexChange(field)">
+                                            [(ngModel)]="writingRegex" (click)="$event.stopPropagation()" />
+                                        <button class="btn-primary btn-s-icon-only"
+                                            (click)="confirmRegexChange(field);$event.stopPropagation()">
                                             <mat-icon svgIcon="check"></mat-icon>
                                         </button>
                                     </div>
                                     <ng-container *ngIf="editingField !== field">
-                                        <button class="btn-secondary btn-s-icon-only" (click)="onMoveFieldLeft(i)"
+                                        <button class="btn-secondary btn-s-icon-only"
+                                            (click)="onMoveFieldLeft(i);$event.stopPropagation()"
                                             [class.disabled]="i === 0">
                                             <mat-icon svgIcon="arrow-left-1"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleEditField(field)">
+                                            (click)="onToggleEditField(field);$event.stopPropagation()">
                                             <mat-icon svgIcon="filter-edit"></mat-icon>
                                         </button>
 
                                         <button *ngIf="marcSearchService.splitByFullCode === field"
-                                            class="btn-secondary btn-s-icon-only" (click)="onMergeValues()">
+                                            class="btn-secondary btn-s-icon-only"
+                                            (click)="onMergeValues();$event.stopPropagation()">
                                             <mat-icon svgIcon="merge"></mat-icon>
                                         </button>
 
                                         <button *ngIf="marcSearchService.splitByFullCode !== field"
-                                            class="btn-secondary btn-s-icon-only" (click)="onSplitValues(i, field)">
+                                            class="btn-secondary btn-s-icon-only"
+                                            (click)="onSplitValues(i, field);$event.stopPropagation()">
                                             <mat-icon svgIcon="split"></mat-icon>
                                         </button>
 
                                         <button *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
-                                            class="btn-secondary btn-s-icon-only" (click)="onToggleShowFullUrl(true)">
+                                            class="btn-secondary btn-s-icon-only"
+                                            (click)="onToggleShowFullUrl(true);$event.stopPropagation()">
                                             <mat-icon svgIcon="text"></mat-icon>
                                         </button>
 
                                         <button *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
-                                            class="btn-secondary btn-s-icon-only" (click)="onToggleShowFullUrl(false)">
+                                            class="btn-secondary btn-s-icon-only"
+                                            (click)="onToggleShowFullUrl(false);$event.stopPropagation()">
                                             <mat-icon svgIcon="text"></mat-icon>
                                         </button>
 
-                                        <button class="btn-secondary btn-s-icon-only" (click)="onSort(field)">
+                                        <button class="btn-secondary btn-s-icon-only"
+                                            (click)="onSort(field);$event.stopPropagation()">
                                             <mat-icon
                                                 [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onRemoveTableField(field)">
+                                            (click)="onRemoveTableField(field);$event.stopPropagation()">
                                             <mat-icon svgIcon="trash"></mat-icon>
                                         </button>
 
-                                        <button class="btn-secondary btn-s-icon-only" (click)="onMoveFieldRight(i)"
+                                        <button class="btn-secondary btn-s-icon-only"
+                                            (click)="onMoveFieldRight(i);$event.stopPropagation()"
                                             [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1">
                                             <mat-icon svgIcon="arrow-right-1"></mat-icon>
                                         </button>
