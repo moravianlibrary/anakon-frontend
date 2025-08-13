@@ -1,4 +1,78 @@
 <section class="content">
+    <div *ngIf="showHelpDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title l medium">Nápověda k vyhledávání</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="subtitle ">
+                        <span class="m-big medium">Knihovna</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-small regular">
+                            Vyberte knihovnu pro vyhledávání. Pokud má daná knihovna bázi, můžete zvolit i bázi nebo
+                            vyhledávat ve všech bázích knihovny.
+                        </p>
+                    </div>
+                </div>
+                <div class="dialog-group">
+                    <div class="subtitle ">
+                        <span class="m-big medium">Četnosti</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-small regular">
+                            Můžete zvolit až 3 sloupce, podle kterých se zobrazí tabulka četností. Tabulka četností
+                            zobrazuje počet záznamů obsahující kombinaci pro dané hodnoty polí.
+                        </p>
+                    </div>
+                </div>
+                <div class="dialog-group">
+                    <div class="subtitle ">
+                        <span class="m-big medium">Filtry</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-small regular">
+                            Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete
+                            seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět
+                            pomocí logického AND nebo OR.
+                        </p>
+                        <p class="paragraph s-small regular">
+                            Můžete také přidávat vnořené podmínky k vybranému poli a vybrat podpole, které odkazuje na
+                            stejný objekt v záznamu.
+                        </p>
+                        <p class="paragraph s-small regular">
+                            Můžete zadávat více hodnot pro jedno pole rozbalením inputu pomocí dvou čar vpravo dole,
+                            hodnoty oddělujte pomocí Enteru. Hodnoty oddělené Enterem mají mezi sebou logický operátor
+                            OR.
+                        </p>
+                        <p class="paragraph s-small regular">
+                            V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
+                            znaků.
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="dialog-btns">
+
+                <button class="btn-primary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+
+            </div>
+        </div>
+    </div>
     <div class="search-window">
         <div class="search-window__header">
             <div class="title">
@@ -18,14 +92,14 @@
                         <span class="text s-small">Kód</span>
                     </button>
                 </div>
-                <button class="btn-secondary btn-m">
+                <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
                     <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
                     <span>Nápověda k vyhledávání</span>
                 </button>
                 <div class="saved-queries">
                     <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
-                        [listStyleClasses]="['dropdown-list-secondary']"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']" [alignRight]="true"
+                        [itemsAreEmptyMessage]="'Žádné uložené dotazy'" [listStyleClasses]="['dropdown-list-secondary']"
                         [items]="(marcSearchService.savedQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
                         [loading]="!(marcSearchService.savedQueries$ | async)"
                         (selectionChange)="onChooseSavedQuery($event)">
@@ -105,7 +179,8 @@
                                                 [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                 [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                 [title]="marcTranslateService.getFieldName(field.fieldCode + '.', marcSearchService.showCodes)"
-                                                [showDefaultIcon]="true" [isMarcDropdown]="true"
+                                                [showDefaultIcon]="true" [isMarcDropdown]="true" [showDeleteIcon]="true"
+                                                (clearSelection)="onClearField(field.id)"
                                                 (selectionChange)="onChangeField($event, field.id)">
                                             </app-structured-dropdown>
                                         </div>
@@ -124,6 +199,8 @@
                                                         [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                         [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
                                                         [showDefaultIcon]="true" [isMarcDropdown]="true"
+                                                        [showDeleteIcon]="true"
+                                                        (clearSelection)="onClearSubfield(field.id, rule.id)"
                                                         (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
                                                     </app-structured-dropdown>
                                                 </div>
@@ -138,10 +215,11 @@
 
 
                                                     <app-marc-autocompleter class="input"
-                                                        *ngIf="!rule.expanded && ! rule.subfieldCode.startsWith('ind')"
+                                                        *ngIf="!rule.subfieldCode.startsWith('ind')"
                                                         [id]="'autocompleter-' + rule.id"
                                                         [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
-                                                        [(inputTerm)]="rule.input"
+                                                        [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                        (expandedChange)="changeRuleExpanded($event, rule.id)"
                                                         (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
                                                     </app-marc-autocompleter>
 
@@ -193,7 +271,6 @@
                                     </a>
                                 </div>
 
-
                             </div>
                             <div *ngIf="group.operator !== undefined" (click)="onChangeOperator(group.id)"
                                 class="group-operator">
@@ -216,7 +293,6 @@
                     (click)="onAddGroup()">
                     <div class="link-black link-s add-group-btn-text">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-
                         <span>
                             {{ marcSearchService.query.groups.length === 0? 'Přidat podmínku' : 'Přidat skupinu'}}
                         </span>
@@ -227,10 +303,12 @@
         </div>
         <div class="search-window__actions">
             <button class="btn-secondary btn-m" (click)="onCancelSearch()">
+                <!-- <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon> -->
                 <span>Smazat vše</span>
             </button>
 
             <button class="btn-primary btn-m" (click)="onSearch()">
+                <!-- <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon> -->
                 <span>Hledat</span>
             </button>
 

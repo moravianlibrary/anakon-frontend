@@ -31,6 +31,10 @@
                 display: flex;
                 flex-direction: row;
                 gap: $gap-8;
+
+                app-structured-dropdown {
+                    width: 180px;
+                }
             }
 
             .right {

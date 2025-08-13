@@ -7,3 +7,147 @@
     width: calc(100vw - $left-menu-width);
     overflow: auto;
 }
+
+.dialog-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: $bg-other-subdued-black500-10;
+    z-index: 1003;
+    display: flex;
+    justify-content: center;
+
+    .dialog {
+        background-color: $bg-main-base;
+        position: absolute;
+        top: 10vh;
+        border-radius: $border-radius;
+        display: flex;
+        flex-direction: column;
+        min-width: 500px;
+        width: max-content;
+        max-width: 80vh;
+        height: max-content;
+
+
+        .dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            border-radius: 10px 10px 0 0;
+            padding: $gap-16;
+
+            .dialog-title {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                align-items: center;
+
+                .title {
+                    color: $text-secondary;
+                }
+            }
+
+            .close {
+                cursor: pointer;
+                color: $bg-main-tetriary-dark-default;
+                width: $gap-20;
+                height: $gap-20;
+
+                &:hover {
+                    color: $bg-main-tetriary-dark-hover;
+                }
+            }
+        }
+
+        .dialog-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: $gap-16 $gap-16 0 $gap-16;
+            margin-bottom: $gap-16;
+            gap: $gap-8;
+
+            input {
+                width: 100%;
+            }
+
+            .link-black {
+                gap: $gap-8;
+
+                .icon {
+                    display: flex;
+                    align-items: center;
+                    width: $gap-20;
+                    height: $gap-20;
+                    font-size: $gap-20;
+                    color: $icon-primary-hover;
+                }
+            }
+        }
+
+        .dialog-content {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: $gap-8 0;
+            height: max-content;
+            max-height: calc(80vh - 52px - 80px - 73px);
+            overflow: auto;
+
+            .dialog-line {
+                display: grid;
+                align-items: center;
+                grid-template-columns: max-content max-content auto max-content;
+                gap: $gap-8;
+                padding: $gap-2 $gap-16;
+                cursor: pointer;
+
+                &:hover {
+                    background-color: $bg-main-light;
+                }
+
+                .name {
+                    color: $text-secondary;
+                }
+
+                .icon {
+                    display: flex;
+                    align-items: center;
+                    width: $gap-20;
+                    height: $gap-20;
+                    font-size: $gap-20;
+                    color: $icon-primary-hover;
+                }
+
+                .code {
+                    color: $text-tertiary;
+                    margin-left: $gap-32;
+                    float: right;
+                }
+
+                img {
+                    width: 17px;
+                    height: auto;
+                    vertical-align: middle;
+                }
+            }
+        }
+
+        .dialog-btns {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            gap: $gap-8;
+            padding: $gap-16;
+            border-top: 1px solid $border-light;
+        }
+
+
+    }
+}

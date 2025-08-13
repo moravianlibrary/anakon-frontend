@@ -76,10 +76,28 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     this.fetchAutocomplete();
   }
 
-  onClickInput(): void {
-    if (this.inputTerm.length >= this.threshold) {
+  onClickInput(evt?: MouseEvent): void {
+    const t = evt?.target as HTMLElement | undefined;
+    if (t && (t.closest('.toggle-mode-btn') || t.closest('mat-icon'))) {
+      return;
+    }
+    this.focusInput();
+
+    if ((this.inputTerm?.length ?? 0) >= this.threshold) {
       this.dropdownService.openDropdown(this.id);
       this.fetchAutocomplete();
+    } else {
+      this.dropdownService.openDropdown(this.id);
+    }
+  }
+
+  private focusInput(): void {
+    if (this.inputField?.nativeElement) {
+      setTimeout(() => {
+        const el = this.inputField.nativeElement;
+        el.focus();
+        el.selectAll();
+      }, 0);
     }
   }
 
@@ -92,6 +110,9 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     this.items = [];
     const inputSearched = this.inputTerm;
     this.loading = true;
+
+    console.log(this.fullCode);
+
 
     this.api.getAutocompleteResults(inputSearched, this.marcSearchService.query.library, this.marcSearchService.query.base, this.fullCode).subscribe((results) => {
       if (this.inputTerm === inputSearched) {

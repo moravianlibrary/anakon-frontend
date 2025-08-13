@@ -33,21 +33,22 @@
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
 
-                <!-- <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
-                            [placeholder]="'-'" [items]="[structuredLibraries]" [groupTitlesClickable]="true"
-                            [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [listStyleClasses]="['structured-dropdown-menu-primary']"
-                            [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
-                            [showDefaultIcon]="true" (selectionChange)="onChangeIndex($event)"
-                            (clearSelection)="onClearIndex()">
-                        </app-structured-dropdown> -->
+                <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'" [placeholder]="'-'"
+                    [items]="krameriusService.structuredLibraries" [groupTitlesClickable]="true" [showIconsLeft]="false"
+                    [showCodesRight]="true" [displayCode]="false"
+                    [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']" [showDeleteIcon]="true"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']"
+                    [title]="krameriusService.query.libraryCode || krameriusService.recordsLibrary.code || ''"
+                    [groupTitlesClickable]="false" [showDefaultIcon]="true"
+                    (selectionChange)="krameriusService.onChangeIndex($event, true)"
+                    (clearSelection)="krameriusService.onClearIndex(true)">
+                </app-structured-dropdown>
             </div>
 
             <div class="right">
-                <!-- <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
+                <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
                     <span>Uložit</span>
-                </button> -->
+                </button>
                 <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
                     <span>Stáhnout CSV</span>
                 </button>

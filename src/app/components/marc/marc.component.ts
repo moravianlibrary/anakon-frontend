@@ -20,7 +20,7 @@ export class MarcComponent implements OnInit, OnDestroy {
     this.marcSearchService.getSavedMarcQueries().subscribe();
     this.marcSearchService.loadLibrariesWithBases();
 
-    this.marcSearchService.visibleView = 'search';
+    this.marcSearchService.setVisibleView('search');
 
     this.savedQuerySubscription = this.marcSearchService.savedQuerySelected.subscribe(
       (query) => this.marcSearchService.processSelectedQuery(query)

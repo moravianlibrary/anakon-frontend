@@ -1,40 +1,50 @@
-<div class="paginator-container" *ngIf="getNumberOfPages() > 1">
+<!-- FINITE režim (klasika s ellipsis a první/poslední stránkou) -->
+<div class="paginator-container" *ngIf="mode === 'finite' && finiteIsVisible()">
 
-    <button type="button" (click)="onPreviousPage()" [disabled]="!hasPreviousPage()"
-        class="btn-secondary btn-s-icon-only">
+    <button type="button" (click)="onPrev()" [disabled]="!canPrev()" class="btn-secondary btn-s-icon-only">
         <mat-icon svgIcon="arrow-left-1"></mat-icon>
     </button>
 
     <ul class="pages-list">
         <li *ngIf="firstPageListed > 1">
             <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(1)">
-                <span>
-                    1
-                </span>
+                <span>1</span>
             </button>
         </li>
+
         <li *ngIf="firstPageListed > 2" class="ellipsis">…</li>
 
         <li *ngFor="let i of pagesList()">
             <button class="btn-tertiary btn-s" [class.active]="i === page" type="button" (click)="onChangePage(i)">
-                <span>
-                    {{ i | formatNumber }}
-                </span>
+                <span>{{ i | formatNumber }}</span>
             </button>
         </li>
 
-        <li *ngIf="lastPageListed < getNumberOfPages() - 1" class="ellipsis xs medium">…</li>
+        <li *ngIf="lastPageListed < getNumberOfPages() - 1" class="ellipsis">…</li>
+
         <li *ngIf="lastPageListed < getNumberOfPages()">
             <button class="btn-tertiary btn-s" type="button" (click)="onChangePage(getNumberOfPages())">
-                <span>
-                    {{getNumberOfPages() | formatNumber }}
-                </span>
+                <span>{{ getNumberOfPages() | formatNumber }}</span>
             </button>
         </li>
     </ul>
 
-    <button type="button" (click)="onNextPage()" [disabled]="!hasNextPage()" class="btn-secondary btn-s-icon-only">
+    <button type="button" (click)="onNext()" [disabled]="!canNext()" class="btn-secondary btn-s-icon-only">
         <mat-icon svgIcon="arrow-right-1"></mat-icon>
     </button>
+</div>
 
+<!-- INFINITE režim (jen šipky + aktuální stránka) -->
+<div class="paginator-container" *ngIf="mode === 'infinite'">
+    <button type="button" (click)="onPrev()" [disabled]="!canPrev()" class="btn-secondary btn-s-icon-only">
+        <mat-icon svgIcon="arrow-left-1"></mat-icon>
+    </button>
+
+    <div class="page-indicator">
+        <span class="xs regular">{{ page }}</span>
+    </div>
+
+    <button type="button" (click)="onNext()" [disabled]="!canNext()" class="btn-secondary btn-s-icon-only">
+        <mat-icon svgIcon="arrow-right-1"></mat-icon>
+    </button>
 </div>

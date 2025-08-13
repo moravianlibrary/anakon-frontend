@@ -43,28 +43,41 @@ export class KrameriusQuery {
     }
 
     static fromJson(json: any): KrameriusQuery {
-        const parsedQuery = JSON.parse(json?.query);
-        const groups = parsedQuery?.query?.groups ? parsedQuery?.query?.groups : [];
-        const tableFields = parsedQuery?.query?.tableFields;
-        const librariesCodes = parsedQuery.query.librariesCodes ? parsedQuery.query.librariesCodes : [];
+        const raw = json?.query ?? {};
+        const parsed = ((): any => {
+            if (typeof raw === 'string') {
+                try { return JSON.parse(raw); } catch { return {}; }
+            }
+            return (raw && typeof raw === 'object') ? raw : {};
+        })();
+
+        const groups = Array.isArray(parsed.groups)
+            ? KrameriusGroup.fromJsonArray(parsed.groups)
+            : [];
+
+        const tableFields = Array.isArray(parsed.tableFields) ? parsed.tableFields : [];
+        const librariesCodes = Array.isArray(parsed.librariesCodes) ? parsed.librariesCodes : [];
+
         return new KrameriusQuery(
-            json.id,
-            json.created,
-            json.last_modified,
-            json.label,
+            json.id ?? parsed.id ?? '',
+            json.created ?? parsed.created ?? '',
+            json.lastModified ?? json.last_modified ?? parsed.lastModified ?? '',
+            json.label ?? parsed.label ?? '',
             groups,
-            parsedQuery.query.operator,
-            json.libraryCode,
-            json.rows,
+            (parsed.operator as ('AND' | 'OR' | undefined)) ?? undefined,
+            parsed.libraryCode ?? '',
+            parsed.rows ?? '',
             librariesCodes,
-            json.columns,
-            tableFields
+            parsed.columns ?? '',
+            tableFields,
+            Boolean(parsed.modifiedAfterSearch)
         );
     }
 
-    static fromJsonArray(jsonArray: any[]): KrameriusQuery[] {
-        return jsonArray.map((jsonItem: any) => KrameriusQuery.fromJson(jsonItem));
+    static fromJsonArray(arr: any[]): KrameriusQuery[] {
+        return (arr ?? []).map(item => KrameriusQuery.fromJson(item));
     }
+
 }
 
 export class KrameriusGroup {
@@ -79,8 +92,8 @@ export class KrameriusGroup {
     }
 
     static fromJson(json: any): KrameriusGroup {
-        const rules = json.rules ? json.rules.map((rule: any) => KrameriusRule.fromJson(rule)) : [];
-        return new KrameriusGroup(json.id, rules, json.operator);
+        const rules = Array.isArray(json?.rules) ? json.rules.map((r: any) => KrameriusRule.fromJson(r)) : [];
+        return new KrameriusGroup(json?.id ?? '', rules, json?.operator as ('AND' | 'OR' | undefined));
     }
 
     static fromJsonArray(jsonArray: any[]): KrameriusGroup[] {
@@ -121,13 +134,13 @@ export class KrameriusRule {
 
     static fromJson(json: any): KrameriusRule {
         return new KrameriusRule(
-            json.id,
-            json.key,
-            json.inputType,
-            json.value,
-            json.input,
-            json.comparison,
-            json.userSelected
+            json?.id ?? '',
+            json?.key ?? '',
+            json?.inputType as KrameriusInputType,
+            json?.value ?? '',
+            json?.input ?? '',
+            (json?.comparison as ('equals' | 'not-equals')) ?? 'equals',
+            Boolean(json?.userSelected)
         );
     }
 }

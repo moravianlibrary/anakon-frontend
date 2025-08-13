@@ -31,6 +31,32 @@
                 display: flex;
                 flex-direction: row;
                 gap: $gap-8;
+
+                app-structured-dropdown {
+                    width: 180px;
+                }
+
+                .indexes-btn {
+                    display: flex;
+                    justify-content: space-between;
+                    width: 180px;
+
+                    .text {
+                        color: $text-btn-tertiary-default;
+                    }
+
+                    .number {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background-color: $bg-main-bright;
+                        color: $text-base;
+                        border-radius: 38px;
+                        width: $gap-20;
+                        height: $gap-20;
+                        font-size: 11.5px;
+                    }
+                }
             }
 
             .right {

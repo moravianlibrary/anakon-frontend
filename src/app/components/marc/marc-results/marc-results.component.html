@@ -64,7 +64,7 @@
     <div class="table-actions">
         <div class="row first">
             <div class="left">
-                <button class="btn-secondary btn-m-icon-only" (click)="onBackToSearch()">
+                <button class="btn-secondary btn-m-icon-only" (click)="onClickBack()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
                 <div class="add-column-dropdown-wrapper">
@@ -82,7 +82,8 @@
 
 
             <div class="agg">
-                <ng-container *ngIf="marcSearchService.showBackToAggResults && marcSearchService.showResults">
+                <ng-container
+                    *ngIf="marcSearchService.visibleView === 'results' && marcSearchService.previousView === 'agg'">
                     <button [class.active]="marcSearchService.currentAggResultIndex > 0"
                         class="btn-secondary btn-m-icon-only" (click)="onClickPrevAggResult()">
                         <mat-icon svgIcon="arrow-left-1"></mat-icon>
@@ -125,7 +126,7 @@
     <div class="tables-container">
 
         <app-loader *ngIf="marcSearchService.isLoading"></app-loader>
-        <div *ngIf="marcSearchService.showAggResults">
+        <div *ngIf="marcSearchService.visibleView === 'agg'">
             <div class="table-wrapper">
 
                 <table class="results-table">
@@ -160,7 +161,8 @@
                 <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
                     <table class="results-table">
                         <tbody>
-                            <ng-container *cdkVirtualFor="let row of marcSearchService.aggResults; let i = index">
+                            <ng-container
+                                *cdkVirtualFor="let row of marcSearchService.getAggPageSlice(); let i = index">
                                 <tr class="table-row" (click)="onClickAggRow(row,  i + marcSearchService.searchFrom())">
                                     <td *ngFor="let key of marcSearchService.searchedAggKeys">
                                         <span class="s-small regular cell">
@@ -183,7 +185,7 @@
             </div>
         </div>
 
-        <div *ngIf="marcSearchService.showResults">
+        <div *ngIf="marcSearchService.visibleView === 'results'">
             <div class="table-wrapper">
 
                 <table class="results-table">
@@ -331,48 +333,57 @@
                     </table>
                 </cdk-virtual-scroll-viewport>
             </div>
-            <div class="down-section">
 
-                <div class="counts">
-                    <div *ngIf="marcSearchService.showResults" class="results-count xs regular">
-                        <span>{{ (marcSearchService.resultsCount === 0? 0 :
-                            (marcSearchService.searchFrom() + 1) | formatNumber) + " - " +
-                            (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
-                                marcSearchService.itemsPerPage)? (marcSearchService.resultsCount | formatNumber) :
-                                ((marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) | formatNumber)
-                                + " / " + ( marcSearchService.resultsCount | formatNumber )}}</span>
-                    </div>
+        </div>
+        <div class="down-section">
 
-                    <div *ngIf="marcSearchService.showAggResults" class="results-count xs regular">
-                        <span>{{ (marcSearchService.aggResults.length === 0? 0 :
-                            (marcSearchService.searchFrom() + 1)) + " - " +
-                            marcSearchService.aggResults.length}}</span>
-                    </div>
-
-                    <div *ngIf="marcSearchService.results.length && marcSearchService.showResults && marcSearchService.splitByFullCode !== ''"
-                        class="results-info xs regular">
-                        <span>{{ marcSearchService.filteredResults.length + " řádků" }}</span>
-                    </div>
+            <div class="counts">
+                <div *ngIf="marcSearchService.visibleView === 'agg'" class="results-count xs regular">
+                    <span>{{ marcSearchService.aggDisplayFrom() }} - {{ marcSearchService.aggDisplayTo() }}</span>
                 </div>
 
-                <div class="paginator">
-                    <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
-                        [total]="marcSearchService.resultsCount" (change)="onPageChanged($event)">
-                    </app-paginator>
+                <div *ngIf="marcSearchService.visibleView === 'results'" class="results-count xs regular">
+                    <span>
+                        {{ (marcSearchService.resultsCount === 0? 0 :
+                        (marcSearchService.searchFrom() + 1) | formatNumber) + " - " +
+                        (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
+                            marcSearchService.itemsPerPage)? (marcSearchService.resultsCount | formatNumber) :
+                            ((marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) | formatNumber) + " / "
+                            + ( marcSearchService.resultsCount | formatNumber )}} </span>
                 </div>
 
-                <div class="items-per-page-dropdown">
-                    <app-dropdown [id]="'marc-results-count-dropdown'"
-                        [title]="marcSearchService.itemsPerPage.toString()"
-                        [selectedItem]="marcSearchService.itemsPerPage.toString()" [showSelectedItem]="true"
-                        [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
-                        [listStyleClasses]="['dropdown-list-secondary']" [items]="itemsPerPageList"
-                        (selectionChange)="onChangeItemsPerPage($event)">
-                    </app-dropdown>
+                <div *ngIf="marcSearchService.results.length && marcSearchService.visibleView === 'results' && marcSearchService.splitByFullCode !== ''"
+                    class="results-info xs regular">
+                    <span>{{ marcSearchService.filteredResults.length + " řádků" }}</span>
                 </div>
-
             </div>
+
+            <div *ngIf="marcSearchService.visibleView === 'results'" class="paginator">
+                <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
+                    [mode]="'finite'" [total]="marcSearchService.resultsCount" (change)="onPageChanged($event)">
+                </app-paginator>
+            </div>
+
+            <div *ngIf="marcSearchService.visibleView === 'agg'" class="paginator">
+                <app-paginator [mode]="'infinite'" [page]="marcSearchService.pageAgg"
+                    [batch]="marcSearchService.itemsPerPageAgg" [hasMore]="marcSearchService.canGoRightInAgg()"
+                    (change)="marcSearchService.onPageAggChanged($event).subscribe()">
+                </app-paginator>
+            </div>
+
+
+
+
+            <div class="items-per-page-dropdown">
+                <app-dropdown [id]="'marc-results-count-dropdown'" [title]="marcSearchService.itemsPerPage.toString()"
+                    [selectedItem]="marcSearchService.itemsPerPage.toString()" [showSelectedItem]="true"
+                    [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
+                    [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
+                    [listStyleClasses]="['dropdown-list-secondary']" [items]="itemsPerPageList"
+                    (selectionChange)="onChangeItemsPerPage($event)">
+                </app-dropdown>
+            </div>
+
         </div>
     </div>
 

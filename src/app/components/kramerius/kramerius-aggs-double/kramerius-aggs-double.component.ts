@@ -137,4 +137,6 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     this.tableScrolled = el.scrollLeft > 0;
   }
 
+  onDownloadTableAsCSV() { }
+
 }

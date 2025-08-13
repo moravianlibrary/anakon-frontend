@@ -15,6 +15,15 @@
     .dropdown-menu {
         .list {
 
+            .message {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding: $gap-8 $gap-12;
+                color: $text-light;
+            }
+
             .item {
                 display: flex;
                 flex-direction: row;

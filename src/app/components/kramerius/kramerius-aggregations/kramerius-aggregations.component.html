@@ -7,24 +7,57 @@
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
 
-                <!-- <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
-                            [placeholder]="'-'" [items]="[structuredLibraries]" [groupTitlesClickable]="true"
-                            [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [listStyleClasses]="['structured-dropdown-menu-primary']"
-                            [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
-                            [showDefaultIcon]="true" (selectionChange)="onChangeIndex($event)"
-                            (clearSelection)="onClearIndex()">
-                        </app-structured-dropdown> -->
+                <ng-container *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName">
+                    <button class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
+                        <span class="text regular">Vybrané indexy</span>
+                        <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
+                            vše
+                        </span>
+                        <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
+                            {{krameriusService.selectedLibrariesData.length}}
+                        </span>
+                    </button>
+
+                    <app-structured-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.ruleKeyAggItems"
+                        [placeholder]="'Sloupce'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                        [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
+                        [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                        [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
+                        (selectionChangeTitle)="krameriusService.onChangeCols($event, true)"
+                        (clearSelection)="krameriusService.onClearCols(true)">
+                    </app-structured-dropdown>
+                </ng-container>
+
+                <ng-container *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName">
+                    <app-structured-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.ruleKeyAggItems"
+                        [placeholder]="'Řádky'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                        [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
+                        [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                        [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
+                        (selectionChangeTitle)="krameriusService.onChangeRows($event, true)"
+                        (clearSelection)="krameriusService.onClearRows(true)">
+                    </app-structured-dropdown>
+
+                    <button class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
+                        <span class="text regular">Vybrané indexy</span>
+                        <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
+                            vše
+                        </span>
+                        <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
+                            {{krameriusService.selectedLibrariesData.length}}
+                        </span>
+                    </button>
+                </ng-container>
+
             </div>
 
             <div class="right">
-                <!-- <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
+                <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
                     <span>Uložit</span>
-                </button> -->
-                <!-- <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
+                </button>
+                <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
                     <span>Stáhnout CSV</span>
-                </button> -->
+                </button>
             </div>
 
         </div>

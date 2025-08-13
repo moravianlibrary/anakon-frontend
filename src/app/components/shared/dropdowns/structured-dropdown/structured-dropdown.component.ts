@@ -240,6 +240,35 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
               ...group,
               groupItems: filteredItems
             };
+          } else {
+            if (this.isMarcDropdown && this.showCodesRight && group.groupCode) {
+              const groupCode = group.groupCode;
+              const searchPrefix = search.slice(0, 3);
+
+              if (searchPrefix === groupCode) {
+                const searchRest = search.slice(3);
+
+                const filteredItems = group.groupItems.filter((item) => {
+                  const itemSearchValues: string[] = [];
+
+                  if (item.groupItemCode) {
+                    itemSearchValues.push(item.groupItemCode.toLowerCase());
+                  }
+
+                  return itemSearchValues.some((val) =>
+                    val.includes(searchRest)
+                  );
+                });
+
+                if (filteredItems.length > 0) {
+                  return {
+                    ...group,
+                    groupItems: filteredItems
+                  };
+                }
+
+              }
+            }
           }
         }
 

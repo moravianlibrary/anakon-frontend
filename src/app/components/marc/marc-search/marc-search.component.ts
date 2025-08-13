@@ -22,6 +22,7 @@ export class MarcSearchComponent implements OnInit {
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
   displayBase = (libraryBase: string) => libraryBase.toUpperCase();
 
+  showHelpDialog: boolean = false;
 
   resetKeys: any = {
     aggregation1: 0,
@@ -117,6 +118,17 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+  onClearField(fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const field = this.findFieldById(fieldId);
+
+    if (field) {
+      field.fieldUserSelected = false;
+      field.fieldCode = '';
+      field.rules = [];
+    }
+  }
+
   determineFieldType(fieldCode: string) {
     return determineFieldType(fieldCode);
   }
@@ -127,12 +139,27 @@ export class MarcSearchComponent implements OnInit {
     const field = this.findFieldById(fieldId);
     const rule = this.findRuleById(ruleId);
 
-    console.log(value);
-
     if (rule && field) {
       rule.subfieldCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
       rule.subfieldUserSelected = true;
       rule.input = '';
+      rule.expanded = false;
+      if (!rule.comparison) {
+        rule.comparison = 'equals';
+      }
+    }
+  }
+
+  onClearSubfield(fieldId: string, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const field = this.findFieldById(fieldId);
+    const rule = this.findRuleById(ruleId);
+
+    if (rule && field) {
+      rule.subfieldCode = '';
+      rule.subfieldUserSelected = true;
+      rule.input = '';
+      rule.expanded = false;
       if (!rule.comparison) {
         rule.comparison = 'equals';
       }
@@ -173,6 +200,15 @@ export class MarcSearchComponent implements OnInit {
 
     if (rule) {
       rule.input = event;
+    }
+  }
+
+  changeRuleExpanded(expanded: boolean, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.expanded = expanded;
     }
   }
 
@@ -336,8 +372,6 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;
-    this.marcSearchService.visibleView = 'results';
-    console.log(this.marcSearchService.query);
 
     this.marcSearchService.search().subscribe(() => { });
   }
@@ -379,12 +413,26 @@ export class MarcSearchComponent implements OnInit {
       modifiedAfterSearch: false
     };
     this.marcSearchService.itemsPerPage = 50;
-    this.marcSearchService.showResults = false;
-    this.marcSearchService.showAggResults = false;
-    this.marcSearchService.showBackToAggResults = false;
-    this.marcSearchService.searchAgg = false;
+    this.marcSearchService.visibleView = 'search';
+    this.marcSearchService.previousView = 'search';
     this.marcSearchService.aggResults = [];
     this.marcSearchService.results = [];
   }
 
+  onOpenHelpDialog() {
+    this.showHelpDialog = true;
+
+  }
+
+  closeAnyDialog() {
+    this.showHelpDialog = false;
+  }
+
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const clickedElement = event.target as HTMLElement;
+    if (clickedElement.classList.contains('dialog-background')) {
+      this.closeAnyDialog();
+    }
+  }
 }

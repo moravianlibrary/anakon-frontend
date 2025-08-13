@@ -180,7 +180,6 @@ input {
     color: $text-secondary;
     padding: $gap-8 $gap-12;
     outline: none;
-    font-family: "Poppins", sans-serif;
     font-weight: 400;
     font-style: normal;
 
@@ -911,7 +910,7 @@ button {
     min-width: 100%;
     background-color: $bg-main-base;
     border-radius: $border-radius;
-    z-index: 1000;
+    z-index: 1002;
     box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
 
     li {
@@ -1049,7 +1048,7 @@ button {
     min-width: 100%;
     background-color: $bg-main-base;
     border-radius: $border-radius;
-    z-index: 1000;
+    z-index: 1002;
     box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
 
     li {
@@ -1197,7 +1196,7 @@ button {
     min-width: 100%;
     background-color: $bg-main-base;
     border-radius: $border-radius;
-    z-index: 1000;
+    z-index: 1002;
     box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
 
     li {
@@ -1302,6 +1301,11 @@ button {
         }
     }
 
+    &.white {
+        background-color: $bg-main-base;
+
+    }
+
     input {
         flex: 1 1 auto;
         min-width: 0;
@@ -1357,7 +1361,7 @@ button {
     min-width: 100%;
     background-color: $bg-main-base;
     border-radius: $border-radius;
-    z-index: 1000;
+    z-index: 1002;
     box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
 
     li {
@@ -1459,6 +1463,17 @@ button {
                 span {
                     color: $text-btn-secondary-pressed;
                 }
+            }
+        }
+
+        &.item-placeholder {
+            padding: $gap-8 $gap-12;
+            gap: $gap-8;
+            cursor: auto;
+
+            .item-title {
+                flex: 1 1 auto;
+                color: $text-tertiary;
             }
         }
     }
@@ -1570,7 +1585,7 @@ button {
     min-width: 100%;
     background-color: $bg-main-base;
     border-radius: $border-radius;
-    z-index: 1000;
+    z-index: 1002;
     box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.1);
 
     li {

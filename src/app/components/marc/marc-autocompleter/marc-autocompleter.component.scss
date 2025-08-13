@@ -75,7 +75,7 @@
         display: flex;
         flex-direction: row;
         align-items: center;
-        padding: $gap-8 $gap-12;
+        padding: $gap-8 18px $gap-8 $gap-12;
         gap: $gap-8;
         background-color: $bg-main-light;
         border-radius: $border-radius;
@@ -236,48 +236,4 @@
             }
         }
     }
-
-    // ul {
-    //     display: none;
-    //     position: absolute;
-    //     top: 100%;
-    //     left: 0;
-    //     background: white;
-    //     z-index: 101;
-    //     padding: 0;
-    //     margin: 0;
-    //     height: max-content;
-    //     max-height: 200px;
-    //     width: 300px;
-    //     overflow: auto;
-    //     border-radius: 0 0 $border-radius $border-radius;
-    //     border: $secondary-color-200 1px solid;
-
-    //     li {
-    //         cursor: pointer;
-    //         color: $text-color-850;
-    //         padding: $gap-1 $gap-2;
-    //         min-height: 34px;
-
-    //         &:hover {
-    //             background-color: $background-color-50;
-    //         }
-
-    //         &.hovered {
-    //             background-color: $background-color-50;
-    //         }
-    //     }
-
-    //     .loader-row {
-    //         display: flex;
-    //         align-items: center;
-    //         justify-content: center;
-    //         padding: $gap 0 $gap 0;
-
-    //         .loader {
-    //             height: 34px;
-    //         }
-    //     }
-    // }
-
 }

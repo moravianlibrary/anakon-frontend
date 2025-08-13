@@ -1,4 +1,117 @@
 <div class="container">
+    <div *ngIf="showLibrariesDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title m-small medium">Vyberte indexy krameria</div>
+                    <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
+                        [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
+                        [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
+                        (selectionChange)="onChangeRows($event)">
+                    </app-radio-dropdown> -->
+                </div>
+                <mat-icon class="close" svgIcon="x" (click)="closeAnyDialog()"></mat-icon>
+            </div>
+
+            <div class="dialog-actions">
+                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
+                    (input)="onLibraryDialogInputChange($event)">
+
+                <button class="link-black link-m" (click)="dialogLibraryToggleAllClicked()">
+                    <span class="material-symbols-outlined icon">
+                        {{ krameriusService.allDialogLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
+                    </span>
+                    <span class="regular">
+                        {{ (krameriusService.allDialogLibrariesSelected ? 'odebrat' : 'vybrat') + ' vše' }}
+
+                    </span>
+                </button>
+
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-line" *ngFor="let library of filteredLibraries"
+                    (click)="toggleDialogLibrary(library)">
+                    <span class="material-symbols-outlined icon">
+                        {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
+                    </span>
+                    <img [src]="library.logo" alt="{{ library.name }} logo" />
+                    <span class="s-big regular name">{{ library.name }}</span>
+                    <span class="s-big regular code">{{ library.code }}</span>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zrušit
+                    </span>
+                </button>
+                <button class="btn-primary btn-m" (click)="onSaveLibraryDialogSelection()">
+                    <span>
+                        Uložit
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="krameriusService.showSaveQueryDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Uložit vyhledávání</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group ">
+                    <div class="label s-small medium required-label">
+                        <span>Zadejte název uloženého dotazu</span>
+                    </div>
+                    <input type="text" id="save-new-query-name" class="text-input m-big regular" [(ngModel)]="queryName"
+                        (focus)="selectAll($event)">
+                </div>
+
+            </div>
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zrušit
+                    </span>
+                </button>
+
+                <button class="btn-primary btn-m" (click)="saveQuery()" [disabled]="!queryNameFilled()">
+                    <span>
+                        Uložit dotaz
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="krameriusService.showSavedQueryDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Uloženo</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+
+            </div>
+        </div>
+    </div>
     <app-kramerius-search *ngIf="krameriusService.visibleView === 'search'"></app-kramerius-search>
     <app-kramerius-aggregations *ngIf="krameriusService.visibleView === 'aggs-multi'"></app-kramerius-aggregations>
     <app-kramerius-aggs-double *ngIf="krameriusService.visibleView === 'aggs-double'"></app-kramerius-aggs-double>

@@ -53,7 +53,7 @@ export class MarcTemplatesComponent implements OnInit, OnDestroy {
   }
 
   loadTemplates() {
-    this.api.getSavedQueries().subscribe((templates) => {
+    this.marcSearchService.getSavedMarcQueries().subscribe((templates) => {
       this.templates = MARCQuery.fromJsonArray(templates);
       this.sortedTemplates = this.templates;
       this.sort();
@@ -152,7 +152,7 @@ export class MarcTemplatesComponent implements OnInit, OnDestroy {
           ...requestTemplate
         }
       };
-      this.api.updateQuery(this.editingTemplateName, JSON.stringify(queryCopy), requestTemplate).subscribe({
+      this.api.updateQuery(this.editingTemplateName, JSON.stringify(queryCopy), 'marc', requestTemplate).subscribe({
         next: (response) => {
           this.updateTemplateLabel(requestTemplate.id, this.editingTemplateName);
         },

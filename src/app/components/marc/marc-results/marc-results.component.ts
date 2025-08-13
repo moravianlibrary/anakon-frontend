@@ -206,7 +206,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
     this.marcSearchService.itemsPerPage = count;
-    if (this.marcSearchService.showBackToAggResults) {
+    if (this.marcSearchService.visibleView === 'agg') {
       this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
     }
     else {
@@ -278,10 +278,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.page = 1;
     this.marcSearchService.searchInAgg(row, index).subscribe(() => {
     });
-  }
-
-  onBackToAgg() {
-    this.marcSearchService.backToAgg();
   }
 
   onSortAggClick(sortField: string) {
@@ -577,8 +573,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   }
 
-  onBackToSearch() {
-    this.marcSearchService.visibleView = 'search';
+  onClickBack() {
+    if (this.marcSearchService.visibleView === 'agg') {
+      this.marcSearchService.setVisibleView('search');
+    } else {
+      this.marcSearchService.setVisibleView(this.marcSearchService.previousView);
+    }
   }
 
   getDisplayedRowCount(): number {
@@ -613,7 +613,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.searchedQuery
     );
 
-    this.api.saveQuery(queryName, copy).subscribe({
+    this.api.saveQuery(queryName, 'marc', copy).subscribe({
       next: () => {
         this.showSaveQueryDialog = false;
         this.showSavedQueryDialog = true;

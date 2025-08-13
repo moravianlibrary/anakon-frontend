@@ -45,37 +45,3 @@
         </div>
     </ng-container>
 </div>
-
-
-<!-- <div class="autocompleter" [class.focus]="isOpen">
-    <div class="dropdown-trigger" [class.open]="isOpen" (click)="onClickInput()">
-        <input class="m-big regular" [class.open]="isOpen" id="autocompleter-input-{{id}}" autocomplete="off"
-            type="text" [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)" name="inputTerm"
-            tabindex="-1">
-        <mat-icon class="icon" *ngIf="inputTerm !== ''" svgIcon="x" (click)="onCleanInput()">
-        </mat-icon>
-    </div>
-
-    <div class="dropdown-menu" *ngIf="isOpen">
-        <ul (mouseover)="isAutocompleteHovered = true" (mouseleave)="isAutocompleteHovered = false">
-            <ng-container *ngIf="!loading">
-                <li class="item" *ngFor="let result of items; let i = index" (click)="onClickSearchTerm(result)"
-                    [class.hovered]="(i === currentHoveredTermIndex) && isAutocompleteHovered"
-                    (mouseover)="currentHoveredTerm = result; currentHoveredTermIndex = i;"
-                    (mouseleave)="currentHoveredTerm = ''; currentHoveredTermIndex = -1;">
-                    <ng-container *ngIf="highlightMatch(result) as parts">
-                        {{ parts.before }}<b>{{ parts.match }}</b>{{ parts.after }}
-                    </ng-container>
-                </li>
-                <li class="placeholder" *ngIf="items.length === 0">
-                    Žádné výsledky
-                </li>
-
-            </ng-container>
-            <div *ngIf="loading" class="loader-row">
-                <app-loader class="loader"></app-loader>
-            </div>
-        </ul>
-    </div>
-
-</div> -->

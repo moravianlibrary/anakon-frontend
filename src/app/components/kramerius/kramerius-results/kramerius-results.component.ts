@@ -13,7 +13,6 @@ export class KrameriusResultsComponent {
 
   @ViewChild('krameriusResultComponent', { static: false }) krameriusResultComponent: KrameriusResultComponent;
 
-
   modalOpen = false;
 
   itemsPerPageList = [

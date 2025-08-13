@@ -10,8 +10,9 @@
             <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>
         </div>
 
-        <input *ngIf="isOpen" [id]="'dropdown-input-' + id" #inputField type="text" [(ngModel)]="inputText"
-            [placeholder]="placeholder" (input)="filterItems()" [class.open]="isOpen" class="m-big regular" />
+        <input *ngIf="isOpen" [id]="'dropdown-input-' + id" #inputField type="text" autocomplete="off"
+            [(ngModel)]="inputText" [placeholder]="placeholder" (input)="filterItems()" [class.open]="isOpen"
+            class="m-big regular" />
 
         <mat-icon class="icon" *ngIf="showDeleteIcon && title" svgIcon="x" (click)="onClearSelection($event)">
         </mat-icon>
@@ -27,7 +28,7 @@
     <div [ngClass]="btnStyleClasses" class="dropdown-trigger disabled" *ngIf="disabled">
         <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
 
-        <input #inputField type="text" [placeholder]="placeholder" class="m-big" [disabled]="true" />
+        <input #inputField type="text" [placeholder]="placeholder" autocomplete="off" class="m-big" [disabled]="true" />
 
         <mat-icon class="icon" *ngIf="showDefaultIcon" svgIcon="arrow-down-1"></mat-icon>
     </div>
@@ -35,6 +36,12 @@
 
     <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen">
         <ul class="list">
+            <li *ngIf="filteredItems.length === 0" class="item-placeholder">
+                <span class="item-title s-big">
+                    <span class="medium">Enter</span>
+                    přidá zadaný kód
+                </span>
+            </li>
             <ng-container *ngFor="let group of filteredItems; let groupIdx = index">
                 <li #groupTitle class="group-title" *ngIf="group.groupTitle || group.groupCode"
                     [class.clickable]="groupTitlesClickable"

@@ -12,11 +12,15 @@
     </button>
 
     <div class="dropdown-menu" *ngIf="isOpen">
-        <div *ngIf="loading" class="dropdown-loading">
+        <div *ngIf="loading" class="list">
             <span>Načítám...</span>
         </div>
-        <ul *ngIf="!loading" [ngClass]="listStyleClasses" class="list" [class.align-right]="alignRight"
-            [class.align-top]="alignTop" [class.text-right]="formatNumbers">
+        <div *ngIf="!loading && items.length === 0" class="list" [ngClass]="listStyleClasses"
+            [class.align-right]="alignRight" [class.align-top]="alignTop" [class.text-right]="formatNumbers">
+            <span class="message s-big">{{ itemsAreEmptyMessage }}</span>
+        </div>
+        <ul *ngIf="!loading && items.length > 0" [ngClass]="listStyleClasses" class="list"
+            [class.align-right]="alignRight" [class.align-top]="alignTop" [class.text-right]="formatNumbers">
             <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex"
                 [class.selected]="showSelectedItem && displayWith && ( displayWith(item).toUpperCase() === displayWith(selectedItem).toUpperCase())"
                 (click)="onSelectItem(item, $event)">

@@ -1,59 +1,3 @@
-<div *ngIf="showLibrariesDialog" class="dialog-background">
-    <div class="dialog">
-        <div class="dialog-header">
-            <div class="dialog-title">
-                <div class="title m-small medium">Vyberte indexy krameria</div>
-                <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
-                    [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
-                    [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
-                    (selectionChange)="onChangeRows($event)">
-                </app-radio-dropdown> -->
-            </div>
-            <mat-icon class="close" svgIcon="x" (click)="closeAnyDialog()"></mat-icon>
-        </div>
-
-        <div class="dialog-actions">
-            <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
-                (input)="onLibraryDialogInputChange($event)">
-
-            <button class="link-black link-m" (click)="dialogLibraryToggleAllClicked()">
-                <span class="material-symbols-outlined icon">
-                    {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
-                </span>
-                <span class="regular">
-                    {{ (allLibrariesSelected ? 'odebrat' : 'vybrat') + ' vše' }}
-
-                </span>
-            </button>
-
-        </div>
-
-        <div class="dialog-content">
-            <div class="dialog-line" *ngFor="let library of filteredLibraries" (click)="toggleDialogLibrary(library)">
-                <span class="material-symbols-outlined icon">
-                    {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
-                </span>
-                <img [src]="library.logo" alt="{{ library.name }} logo" />
-                <span class="s-big regular name">{{ library.name }}</span>
-                <span class="s-big regular code">{{ library.code }}</span>
-            </div>
-        </div>
-
-        <div class="dialog-btns">
-            <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                <span>
-                    Zrušit
-                </span>
-            </button>
-            <button class="btn-primary btn-m" (click)="onSaveLibraryDialogSelection()">
-                <span>
-                    Uložit
-                </span>
-            </button>
-        </div>
-    </div>
-</div>
-
 <section class="content">
     <div class="search-window">
         <div class="search-window__header">
@@ -68,13 +12,14 @@
                     <span>Nápověda k vyhledávání</span>
                 </button>
                 <div class="saved-queries">
-                    <!-- <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']" [alignRight]="true"
+                    <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
                         [listStyleClasses]="['dropdown-list-secondary']"
-                        [items]="(marcSearchService.savedQueries$ | async) ?? []"
-                        [loading]="!(marcSearchService.queriesLoaded$ | async)" [displayWith]="displaySavedQuery"
+                        [items]="(krameriusService.savedQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
+                        [loading]="!(krameriusService.savedQueries$ | async)"
                         (selectionChange)="onChooseSavedQuery($event)">
-                    </app-dropdown> -->
+                    </app-dropdown>
+
 
                 </div>
             </div>
@@ -86,13 +31,13 @@
                     <div class="dropdowns">
 
                         <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
-                            [placeholder]="'-'" [items]="structuredLibraries" [groupTitlesClickable]="true"
-                            [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']" [showDeleteIcon]="true"
-                            [listStyleClasses]="['structured-dropdown-menu-primary']"
+                            [placeholder]="'-'" [items]="krameriusService.structuredLibraries"
+                            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
+                            [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                            [showDeleteIcon]="true" [listStyleClasses]="['structured-dropdown-menu-primary']"
                             [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
-                            [showDefaultIcon]="true" (selectionChange)="onChangeIndex($event)"
-                            (clearSelection)="onClearIndex()">
+                            [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event)"
+                            (clearSelection)="krameriusService.onClearIndex()">
                         </app-structured-dropdown>
 
                     </div>
@@ -104,43 +49,47 @@
                     <div class="aggs-list">
 
                         <span class="label xs regular">řádky</span>
-                        <app-structured-dropdown [id]="'kramerius-rows-dropdown'" [items]="ruleKeyAggItems"
-                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                        <app-structured-dropdown [id]="'kramerius-rows-dropdown'"
+                            [items]="krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                            [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                             [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
-                            (selectionChangeTitle)="onChangeRows($event)" (clearSelection)="onClearRows()">
+                            (selectionChangeTitle)="krameriusService.onChangeRows($event)"
+                            (clearSelection)="krameriusService.onClearRows()">
                         </app-structured-dropdown>
 
 
                         <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
-                            class="btn-secondary btn-m indexes-btn" (click)="onShowLibrariesDialog()">
+                            class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
                             <span class="text regular">Vybrané indexy</span>
-                            <span class="text regular" *ngIf="allLibrariesSelected">
+                            <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
                                 vše
                             </span>
-                            <span *ngIf="!allLibrariesSelected" class="number xs regular">
+                            <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
                                 {{krameriusService.selectedLibrariesData.length}}
                             </span>
                         </button>
 
                         <span class="label xs regular">sloupce</span>
 
-                        <app-structured-dropdown [id]="'kramerius-cols-dropdown'" [items]="ruleKeyAggItems"
-                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                        <app-structured-dropdown [id]="'kramerius-cols-dropdown'"
+                            [items]="krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                            [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                             [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
-                            (selectionChangeTitle)="onChangeCols($event)" (clearSelection)="onClearCols()">
+                            (selectionChangeTitle)="krameriusService.onChangeCols($event)"
+                            (clearSelection)="krameriusService.onClearCols()">
                         </app-structured-dropdown>
 
                         <button *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName"
-                            class="btn-secondary btn-m indexes-btn" (click)="onShowLibrariesDialog()">
+                            class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
                             <span class="text regular">Vybrané indexy</span>
-                            <span class="text regular" *ngIf="allLibrariesSelected">
+                            <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
                                 vše
                             </span>
-                            <span *ngIf="!allLibrariesSelected" class="number xs regular">
+                            <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
                                 {{krameriusService.selectedLibrariesData.length}}
                             </span>
                         </button>
@@ -161,7 +110,7 @@
 
                                         <div class="field-dropdown-wrapper">
                                             <app-structured-dropdown [id]="'kramerius-rule-key-' + rule.id"
-                                                [items]="ruleKeyItems" [placeholder]="'Vyberte pole'"
+                                                [items]="krameriusService.ruleKeyItems" [placeholder]="'Vyberte pole'"
                                                 [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                                                 [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                 [listStyleClasses]="['structured-dropdown-menu-primary']"

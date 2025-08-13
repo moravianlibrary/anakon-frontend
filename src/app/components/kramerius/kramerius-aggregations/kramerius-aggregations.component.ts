@@ -104,6 +104,8 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     return this.hiddenColumns.includes(column);
   }
 
+  onDownloadTableAsCSV() { }
+
   // sortTableData(): void {
   //   if (!this.sortColumn || !this.sortDirection) return;
 
@@ -137,27 +139,21 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   //   });
   // }
 
-  /** otevře Results:
- *  • library  – vybraná knihovna
- *  • facetFld – název facet-pole  ('' ⇒ bez dodatečného filtru)
- *  • facetVal – hodnota facetu    ('' ⇒ bez dodatečného filtru)
- */
   openRecords(library: KrameriusLibrary,
     facetFld: string,
     facetVal: string): void {
 
-    const s = this.krameriusService;
-    s.recordsLibrary = library;
+    this.krameriusService.recordsLibrary = library;
 
     if (facetFld && facetVal) {
-      s.recordsTableAdditionalFilter = { filterName: facetFld, filterValue: facetVal };
+      this.krameriusService.recordsTableAdditionalFilter = { filterName: facetFld, filterValue: facetVal };
     } else {
-      s.recordsTableAdditionalFilter = undefined!;
+      this.krameriusService.recordsTableAdditionalFilter = undefined!;
     }
 
-    s.page = 1;
-    s.setVisibleView('records');      // pamatuje si previousView
-    s.startSearchTableRecords();
+    this.krameriusService.page = 1;
+    this.krameriusService.setVisibleView('records');
+    this.krameriusService.startSearchTableRecords();
   }
 
 
