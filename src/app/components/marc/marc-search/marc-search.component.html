@@ -192,6 +192,7 @@
                                                     <app-structured-dropdown class="subfield-dropdown"
                                                         [id]="rule.id + '-subfield'"
                                                         [placeholder]="determineFieldType(field.fieldCode) === 'cf'? 'Zadejte indexy' : 'Vyberte podpole'"
+                                                        [itemPlaceholder]="determineFieldType(field.fieldCode) === 'cf'? 'přidá zadané indexy' : 'přidá zadaný kód'"
                                                         [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
                                                         [groupTitlesClickable]="false" [showIconsLeft]="false"
                                                         [showCodesRight]="true" [displayCode]="false"
@@ -224,7 +225,7 @@
                                                     </app-marc-autocompleter>
 
                                                     <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
-                                                        [id]="'indicator-{{rule.id}}'" [showDefaultIcon]="true"
+                                                        [id]="'indicator-' + rule.id" [showDefaultIcon]="true"
                                                         [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-m', 'btn-width-fill']"
                                                         [listStyleClasses]="['dropdown-list-tertiary']"
                                                         [title]="rule.input" [selectedItem]="rule.input"

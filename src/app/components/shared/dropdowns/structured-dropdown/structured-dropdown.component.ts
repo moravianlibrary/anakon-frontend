@@ -13,6 +13,7 @@ import { StructuredDropdownGroup, StructuredDropdownItem } from '../../../../mod
 export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy {
   @Input() id!: string;
   @Input() placeholder: string = '';
+  @Input() itemPlaceholder: string = 'přidá zadaný kód';
   @Input() inputText: string = '';
   @Input() items: StructuredDropdownGroup[] = [];
   @Input() title: string = '';
@@ -452,13 +453,9 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
           if (this.isMarcDropdown && custom.length >= 3) {
             let code = '';
             let rest = '';
-            if (!custom.includes('-')) {
-              code = custom.slice(0, 3);
-              rest = custom.slice(3);
-            }
-            else {
-              code = custom;
-            }
+            code = custom.slice(0, 3);
+            rest = custom.slice(3);
+
 
             this.lastSelectedGroupCode = code;
             this.lastSelectedItemCode = rest;

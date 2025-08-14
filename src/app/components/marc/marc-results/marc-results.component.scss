@@ -195,7 +195,7 @@
             color: $text-secondary;
         }
 
-        .result-info {
+        .results-info {
             color: $text-secondary;
         }
     }
@@ -265,7 +265,7 @@
             border-radius: $border-radius;
 
             .scroll-container {
-                height: calc(100vh - 72px - 40.5px - 66px);
+                height: calc(100vh - 72px - 40.5px - 68px - 1px);
                 overflow: auto;
 
                 .results-table {

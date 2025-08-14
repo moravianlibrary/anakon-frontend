@@ -39,7 +39,7 @@
             <li *ngIf="filteredItems.length === 0" class="item-placeholder">
                 <span class="item-title s-big">
                     <span class="medium">Enter</span>
-                    přidá zadaný kód
+                    {{ itemPlaceholder}}
                 </span>
             </li>
             <ng-container *ngFor="let group of filteredItems; let groupIdx = index">

@@ -12,6 +12,6 @@ export function extractFieldCode(fullCode: string): string {
 }
 
 export function extractSubfieldCode(fullCode: string): string {
-    const subfieldCode = fullCode.includes('.') ? fullCode.split('.')[1] : fullCode;
+    const subfieldCode = fullCode.includes('.') ? fullCode.split('.')[1] : '';
     return subfieldCode;
 }

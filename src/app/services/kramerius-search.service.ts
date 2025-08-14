@@ -194,8 +194,6 @@ export class KrameriusSearchService {
     return this.refreshSavedKrameriusQueries();
   }
 
-
-
   private applyLibrariesCodes(codes: string[] | null | undefined) {
     const list = Array.isArray(codes) ? codes.filter(Boolean) : [];
 

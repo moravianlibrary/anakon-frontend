@@ -67,7 +67,7 @@
                 <button class="btn-secondary btn-m-icon-only" (click)="onClickBack()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
-                <div class="add-column-dropdown-wrapper">
+                <div *ngIf="marcSearchService.visibleView === 'results'" class="add-column-dropdown-wrapper">
                     <app-structured-dropdown class="field-dropdown" [id]="'add-marc-table-column-dropdown'"
                         [placeholder]="'Přidat sloupec'" [items]="marcSearchService.structuredAllFields"
                         [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
@@ -84,33 +84,33 @@
             <div class="agg">
                 <ng-container
                     *ngIf="marcSearchService.visibleView === 'results' && marcSearchService.previousView === 'agg'">
-                    <button [class.active]="marcSearchService.currentAggResultIndex > 0"
-                        class="btn-secondary btn-m-icon-only" (click)="onClickPrevAggResult()">
+
+
+
+                    <button class="btn-secondary btn-m-icon-only" (click)="onClickPrevAggResult()"
+                        [disabled]="!marcSearchService.canGoPrevInAggOrigin()">
                         <mat-icon svgIcon="arrow-left-1"></mat-icon>
                     </button>
-                    <!-- 
-                    <app-dropdown [id]="'marc-agg-values-dropdown'" [title]="marcSearchService.query.base"
-                        [selectedItem]="(marcSearchService.query.base || '').toUpperCase()"
-                        [displayWith]="displayAggData" [showSelectedItem]="true" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']"
-                        [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.aggResults"
+
+                    <app-dropdown [id]="'marc-agg-values-dropdown'"
+                        [title]="marcSearchService.getAggOptionLabel(marcSearchService.currentAggResultRow)"
+                        [selectedItem]="marcSearchService.currentAggResultRow" [displayWith]="getAggLabel"
+                        [showSelectedItem]="true" [showDefaultIcon]="true"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
+                        [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.getAggOriginSlice()"
                         (selectionChange)="onChangeAggResult($event)">
-                    </app-dropdown> -->
+                    </app-dropdown>
 
-                    <div class="key">
-                        <span *ngFor="let aggValue of marcSearchService.searchInAggValues">
-                            {{ aggValue }}
-                        </span>
-                    </div>
 
-                    <button
-                        [class.active]="marcSearchService.currentAggResultIndex < (marcSearchService.aggResults.length - 1)"
-                        class="btn-secondary btn-m-icon-only" (click)="onClickNextAggResult()">
+
+                    <button class="btn-secondary btn-m-icon-only" (click)="onClickNextAggResult()"
+                        [class.active]="marcSearchService.canGoNextInAggOrigin()"
+                        [disabled]="!marcSearchService.canGoNextInAggOrigin()">
                         <mat-icon svgIcon="arrow-right-1"></mat-icon>
                     </button>
                 </ng-container>
-
             </div>
+
 
             <div class="right">
                 <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
@@ -163,7 +163,8 @@
                         <tbody>
                             <ng-container
                                 *cdkVirtualFor="let row of marcSearchService.getAggPageSlice(); let i = index">
-                                <tr class="table-row" (click)="onClickAggRow(row,  i + marcSearchService.searchFrom())">
+                                <tr class="table-row"
+                                    (click)="onClickAggRow(row, i + marcSearchService.aggPageStart())">
                                     <td *ngFor="let key of marcSearchService.searchedAggKeys">
                                         <span class="s-small regular cell">
                                             {{ row.keyValuePairs[key] || 'NaN' }}

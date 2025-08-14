@@ -465,6 +465,7 @@ button {
     &:disabled {
         background-color: transparent;
         box-shadow: inset 0 0 0 1px $border-secondary-disable;
+        transition: all 0s ease-in-out;
 
         mat-icon {
             color: $icon-secondary-disable;

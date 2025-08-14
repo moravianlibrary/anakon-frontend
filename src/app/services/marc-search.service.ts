@@ -38,6 +38,9 @@ export class MarcSearchService {
   aggRowCount: number = 0;
   searchInAggValues: string[] = [];
 
+  originAggPage = 1;
+  originAggPageSize = 50;
+
   itemsPerPage = 50;
   page = 1;
 
@@ -194,6 +197,8 @@ export class MarcSearchService {
     if (searchVisibleQuery) {
       this.query.modifiedAfterSearch = false;
     }
+    console.log('this.searchedQuery:', this.searchedQuery);
+    console.log('this.query:', this.query);
 
     let requestQuery = searchVisibleQuery
       ? this.deepCopyQuery(this.query)
@@ -206,9 +211,10 @@ export class MarcSearchService {
     requestQuery.groups.forEach(group => {
       group.fields.forEach(field => {
         field.rules.forEach(rule => {
-          const fullCode = 'df_' + field.fieldCode + '.' + rule.subfieldCode;
+          const fieldType = (determineFieldType(field.fieldCode));
+          const fullCode = fieldType + '_' + field.fieldCode + (rule.subfieldCode ? ('.' + rule.subfieldCode) : '');
           if (
-            !(determineFieldType(field.fieldCode) === 'df' && (!rule.subfieldCode)) &&
+            !(fieldType === 'df' && (!rule.subfieldCode)) &&
             !requestQuery.tableFields.includes(fullCode) &&
             field.fieldUserSelected
           ) {
@@ -225,18 +231,21 @@ export class MarcSearchService {
     // });
 
     requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
+    console.log(requestQuery.tableFields);
+
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(requestQuery);
       this.searchedAggKeys = validAggregations.map(agg => 'df_' + agg.fieldCode + '.' + agg.subfieldCode);
       this.previousView = this.visibleView;
+
+      if (validAggregations.length === 0) {
+        this.visibleView = 'results';
+      } else {
+        this.visibleView = 'agg';
+      }
     }
 
-    if (validAggregations.length === 0) {
-      this.visibleView = 'results';
-    } else {
-      this.visibleView = 'agg';
-    }
 
     // if (this.visibleView === 'agg') {
     //   const searchedAggKeys = this.searchedAggKeys;
@@ -339,6 +348,49 @@ export class MarcSearchService {
     }
   }
 
+
+  setAggOrigin(page: number, size: number) {
+    this.originAggPage = page;
+    this.originAggPageSize = size;
+  }
+
+  aggOriginStart(): number {
+    return (this.originAggPage - 1) * this.originAggPageSize;
+  }
+
+  aggOriginEnd(): number {
+    return Math.min(this.aggResults.length, this.aggOriginStart() + this.originAggPageSize) - 1;
+  }
+
+  getAggOriginSlice(): AggregationTableData[] {
+    const start = this.aggOriginStart();
+    return this.aggResults.slice(start, start + this.originAggPageSize);
+  }
+
+  canGoPrevInAggOrigin(): boolean {
+    return this.currentAggResultIndex > this.aggOriginStart();
+  }
+
+  canGoNextInAggOrigin(): boolean {
+    return this.currentAggResultIndex < this.aggOriginEnd();
+  }
+
+  aggPageStart(): number {
+    return (this.pageAgg - 1) * this.itemsPerPageAgg;
+  }
+
+  getAggOptionLabel = (row: AggregationTableData): string => {
+    return this.searchedAggKeys.map(k => row.keyValuePairs[k] ?? 'NaN').join(' | ');
+  };
+
+  getGlobalIndexForAggRow(row: AggregationTableData): number {
+    const idx = this.aggResults.indexOf(row);
+    if (idx >= 0) return idx;
+    const want = this.getAggOptionLabel(row);
+    return this.aggResults.findIndex(r => this.getAggOptionLabel(r) === want);
+  }
+
+
   aggSearchFrom(): number {
     return (this.pageAgg - 1) * this.itemsPerPageAgg;
   }
@@ -437,7 +489,7 @@ export class MarcSearchService {
     return this.api
       .search(
         requestQuery,
-        '_count',
+        this.sortFieldFullCode || undefined,
         this.sortOrder,
         false,
         this.itemsPerPage,
@@ -479,10 +531,6 @@ export class MarcSearchService {
       this.previousView = this.visibleView;
     }
     this.visibleView = next;
-
-    if (this.visibleView === 'search') {
-      this.query = this.searchedQuery;
-    }
   }
 
   resetData(): void {
@@ -557,9 +605,10 @@ export class MarcSearchService {
     [query.aggregation1, query.aggregation2, query.aggregation3].forEach((aggregation: MarcAggregation) => {
       if (aggregation?.fieldCode) {
         aggregation.userSelected = true;
-        this.visibleView = 'agg';
       }
     });
+
+    this.visibleView = 'search';
 
     this.idGroupCounter = maxGroupId + 1;
     this.idRuleCounter = maxRuleId + 1;
@@ -598,6 +647,26 @@ export class MarcSearchService {
     const group = this.structuredAllFields.find(g => g.groupCode === groupCode);
 
     if (!group) {
+      const isDataField = Number(groupCode) >= 100;
+
+      if (isDataField) {
+        return [{
+          groupTitle: groupCode,
+          groupCode: groupCode,
+          groupItems: [
+            {
+              groupItemTitle: 'indikátor 1',
+              groupItemCode: 'ind_1',
+              iconLeft: ''
+            },
+            {
+              groupItemTitle: 'indikátor 2',
+              groupItemCode: 'ind_2',
+              iconLeft: ''
+            }
+          ]
+        }];
+      }
       return [];
     }
 
@@ -732,39 +801,60 @@ export class MarcSearchService {
     this.visibleView = 'agg';
   }
 
-  // kolik už máme načteno „stránek“ v bufferu
   private loadedAggPages(): number {
     return Math.ceil(this.aggResults.length / this.itemsPerPageAgg) || 1;
   }
 
-  // jestli lze vpravo ve „finite“ paginatoru pro agregace (infinite mód) –
-  // buď už máme další stránku v bufferu, nebo aspoň víme, že je na serveru ještě co načíst
   canGoRightInAgg(): boolean {
     const loaded = this.loadedAggPages();
-    if (this.pageAgg < loaded) return true;      // už máme další v bufferu
-    return this.hasMoreAgg();                     // jinak povolit jen pokud může být další na serveru
+    if (this.pageAgg < loaded) return true;
+    return this.hasMoreAgg();
+  }
+
+  refreshSavedMarcQueries(): Observable<MARCQuery[]> {
+    return this.api.getSavedQueries().pipe(
+      map((all: any[]) => all.filter(q => String(q.type ?? '').trim().toLowerCase() === 'marc')),
+      map(MARCQuery.fromJsonArray),
+      tap(list => {
+        this.savedQueriesSubject.next(list);
+        this.queriesLoadedSubject.next(true);
+      })
+    );
+  }
+
+  addSavedQueryFromServer(raw: any): void {
+    // if (!raw) return;
+    // const { type, label } = this.stripTypePrefix(raw.label);
+    // if ((type || '').toLowerCase() !== 'kramerius') return; // ignoruj jiné typy
+
+    // // připrav objekt pro náš model (fromJson snese string i objekt v `query`)
+    // const normalized = {
+    //   id: raw.id,
+    //   created: raw.created,
+    //   lastModified: raw.last_modified ?? raw.lastModified,
+    //   label,
+    //   query: raw.query
+    // };
+
+    // const item = KrameriusQuery.fromJson(normalized);
+    // const list = this.savedQueriesSubject.getValue();
+    // const idx = list.findIndex(q => q.id === item.id);
+
+    // const next = [...list];
+    // if (idx >= 0) next[idx] = item;      // update
+    // else next.unshift(item);             // insert navrch (řazení si stejně řešíš ve UI)
+
+    // this.savedQueriesSubject.next(next);
   }
 
 
-
-
   getSavedMarcQueries(): Observable<MARCQuery[]> {
-    return this.api.getSavedQueries().pipe(
-      map((all: any[]) => all.filter(q => !q.type || q.type === 'marc')),
-      map(MARCQuery.fromJsonArray),
-      tap(list => this.savedQueriesSubject.next(list))
-    );
+    return this.refreshSavedMarcQueries();
   }
 
   pushNewQuery(q: MARCQuery) {
     this.savedQueriesSubject.next([q, ...this.savedQueriesSubject.value]);
   }
-
-
-  refreshSavedMarcQueries(): void {
-    this.getSavedMarcQueries().subscribe();
-  }
-
 
 
   selectSavedQuery(queryId: any) {

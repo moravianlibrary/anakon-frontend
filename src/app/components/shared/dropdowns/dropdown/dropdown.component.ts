@@ -10,7 +10,7 @@ import { DropdownService } from '../../../../services/dropdown.service';
 export class DropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
   @Input() title: string = '';
-  @Input() selectedItem: string = '';
+  @Input() selectedItem: any = null;
   @Input() showSelectedItem: boolean = false;
   @Input() icon: string = '';
   @Input() showIcon: boolean = false;
@@ -48,6 +48,19 @@ export class DropdownComponent implements OnInit, OnDestroy {
     });
   }
 
+  labelOf(item: any): string {
+    try {
+      if (this.displayWith) {
+        const v = this.displayWith(item);
+        return (v ?? '').toString();
+      }
+      return (item ?? '').toString();
+    } catch {
+      return '';
+    }
+  }
+
+
   onToggleDropdown(event: Event) {
     event.stopPropagation();
 
@@ -70,11 +83,10 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
   onSelectItem(item: any, event: Event) {
     event.stopPropagation();
-
     this.selectedItem = item;
     this.selectionChange.emit(item);
     if (this.changeTitle) {
-      this.title = item;
+      this.title = this.labelOf(item);
     }
     this.dropdownService.closeDropdown(this.id);
   }

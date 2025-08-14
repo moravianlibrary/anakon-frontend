@@ -44,28 +44,34 @@ export class MARCQuery {
     }
 
     static fromJson(json: any): MARCQuery {
-        const parsed = JSON.parse(json.query);
+        const parsed =
+            typeof json?.query === 'string'
+                ? JSON.parse(json.query)
+                : (json?.query ?? {});
 
         const q = parsed.query ?? parsed;
 
-        const groups = q.groups ? MARCGroup.fromJsonArray(q.groups) : [];
-        const agg1 = MarcAggregation.fromJson(q.aggregation1 || {});
-        const agg2 = MarcAggregation.fromJson(q.aggregation2 || {});
-        const agg3 = MarcAggregation.fromJson(q.aggregation3 || {});
+        const groups = Array.isArray(q.groups) ? MARCGroup.fromJsonArray(q.groups) : [];
+
+        const agg1 = MarcAggregation.fromJson(q.aggregation1 ?? { id: 'agg-1', fieldCode: '', subfieldCode: '', userSelected: false });
+        const agg2 = MarcAggregation.fromJson(q.aggregation2 ?? { id: 'agg-2', fieldCode: '', subfieldCode: '', userSelected: false });
+        const agg3 = MarcAggregation.fromJson(q.aggregation3 ?? { id: 'agg-3', fieldCode: '', subfieldCode: '', userSelected: false });
 
         return new MARCQuery(
-            json.id,
-            json.created,
-            json.last_modified,
-            json.label,
+            json.id ?? q.id ?? 'new-query',
+            json.created ?? q.created ?? '',
+            (json.last_modified ?? json.lastModified ?? q.lastModified ?? '') as string,
+            json.label ?? q.label ?? '',
             groups,
-            q.operator,
-            q.base,
-            q.library ?? 'MZK',
+            (q.operator as ('AND' | 'OR' | undefined)) ?? undefined,
+            q.base ?? 'VŠE',
+            q.library ?? 'mzk',
             agg1, agg2, agg3,
-            q.tableFields || []
+            Array.isArray(q.tableFields) ? q.tableFields : [],
+            Boolean(q.modifiedAfterSearch)
         );
     }
+
 
 
     static fromJsonArray(jsonArray: any[]): MARCQuery[] {

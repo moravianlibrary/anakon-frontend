@@ -105,6 +105,8 @@ export class MarcSearchComponent implements OnInit {
       field.fieldUserSelected = true;
       field.fieldCode = value.groupCode;
       field.rules = [];
+      console.log(value);
+
 
       const newRule = new MarcRule(
         this.marcSearchService.generateRuleUniqueId(),

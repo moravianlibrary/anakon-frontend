@@ -300,7 +300,7 @@ export class ApiService {
       const fieldCode = extractFieldCode(sortField);
       const subfieldCode = extractSubfieldCode(sortField);
       const fieldType = determineFieldType(fieldCode);
-      const elasticField = `${fieldType}_${fieldCode}.${subfieldCode}.keyword`;
+      const elasticField = fieldType + '_' + fieldCode + (subfieldCode ? ('.' + subfieldCode) : '') + '.keyword';
 
       sort = [
         {
@@ -933,13 +933,29 @@ export class ApiService {
 
     // --- DATA FIELD (df) ---
     const nestedPath = `df_${field}`;
+    const kw = `df_${fullCode}.keyword`;
+
+    // Pokud je něco napsáno, přidej nested wildcard do QUERY (case-insensitive)
+    const term = (searchTerm || '').trim();
+    if (term) {
+      query.bool.filter.push({
+        nested: {
+          path: nestedPath,
+          query: {
+            wildcard: {
+              [kw]: { value: `${term}*`, case_insensitive: true }
+            }
+          }
+        }
+      });
+    }
+
     const dfTerms = {
       terms: {
-        field: `df_${fullCode}.keyword`,
+        field: kw,
         size: 20,
-        shard_size: 200,
-        order: { _count: 'desc' },
-        ...(searchRegex ? { include: `${searchRegex}.*` } : {})
+        shard_size: 500,
+        order: { _count: 'desc' }
       }
     };
 
@@ -973,6 +989,7 @@ export class ApiService {
         return of([]);
       })
     );
+
   }
 
 

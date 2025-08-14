@@ -83,4 +83,6 @@ export class PaginatorComponent implements OnInit {
     this.page = p;
     this.change.emit(this.page);
   }
+
+
 }
