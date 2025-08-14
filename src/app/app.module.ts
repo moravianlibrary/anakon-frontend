@@ -1,6 +1,5 @@
 import { APP_INITIALIZER, NgModule } from "@angular/core";
 import { AppComponent } from "./app.component";
-import { HeaderComponent } from "./components/header/header.component";
 import { BrowserModule, DomSanitizer } from "@angular/platform-browser";
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from "@angular/common/http";
@@ -19,21 +18,16 @@ import { AuthService } from "./services/auth.service";
 import { PaginatorComponent } from './components/shared/paginator/paginator.component';
 import { LoaderComponent } from './components/shared/loader/loader.component';
 import { StructuredDropdownComponent } from './components/shared/dropdowns/structured-dropdown/structured-dropdown.component';
-import { MarcQueryDropdownComponent } from './components/shared/dropdowns/marc-query-dropdown/marc-query-dropdown.component';
 import { MarcTemplatesComponent } from './components/marc/marc-templates/marc-templates.component';
 import { SnackBarComponent } from './components/shared/snack-bar/snack-bar.component';
 import { KrameriusComponent } from './components/kramerius/kramerius.component';
-import { FilterDropdownComponent } from './components/shared/dropdowns/filter-dropdown/filter-dropdown.component';
 import { DateDropdownComponent } from './components/shared/dropdowns/date-dropdown/date-dropdown.component';
 import { FormatNumberPipe } from "./pipes/format-number.pipe";
 import { KrameriusResultsComponent } from './components/kramerius/kramerius-results/kramerius-results.component';
 import { KrameriusResultComponent } from './components/kramerius/kramerius-result/kramerius-result.component';
 import { NumberInputDropdownComponent } from './components/shared/dropdowns/number-input-dropdown/number-input-dropdown.component';
-import { SubfieldDropdownComponent } from './components/shared/dropdowns/subfield-dropdown/subfield-dropdown.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { RadioDropdownComponent } from './components/shared/dropdowns/radio-dropdown/radio-dropdown.component';
 import { AutocompleterComponent } from './components/kramerius/autocompleter/kr-autocompleter.component';
-import { KrameriusDropdownComponent } from './components/shared/dropdowns/kramerius-dropdown/kramerius-dropdown.component';
 import { CacheInterceptor } from "./interceptors/cache.interceptor";
 import { MarcAutocompleterComponent } from './components/marc/marc-autocompleter/marc-autocompleter.component';
 import { EnvironmentService } from './services/environment.service';
@@ -943,7 +937,6 @@ export function initializeIcons(
 @NgModule({
     declarations: [
         AppComponent,
-        HeaderComponent,
         MarcSearchComponent,
         MarcComponent,
         DropdownComponent,
@@ -955,20 +948,15 @@ export function initializeIcons(
         PaginatorComponent,
         LoaderComponent,
         StructuredDropdownComponent,
-        MarcQueryDropdownComponent,
         MarcTemplatesComponent,
         SnackBarComponent,
         KrameriusComponent,
-        FilterDropdownComponent,
         DateDropdownComponent,
         FormatNumberPipe,
         KrameriusResultsComponent,
         KrameriusResultComponent,
         NumberInputDropdownComponent,
-        SubfieldDropdownComponent,
-        RadioDropdownComponent,
         AutocompleterComponent,
-        KrameriusDropdownComponent,
         MarcAutocompleterComponent,
         KrameriusSearchComponent,
         KrameriusAggregationsComponent,

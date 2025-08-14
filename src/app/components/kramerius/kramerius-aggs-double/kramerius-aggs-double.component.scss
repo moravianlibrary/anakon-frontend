@@ -47,7 +47,6 @@
         }
     }
 
-    /* === vlastní tabulka agregací === */
     .tables-container {
         padding: 0 $gap-16;
         height: 100%;
@@ -55,7 +54,7 @@
         .table-wrapper {
             background: $bg-main-base;
             border-radius: $border-radius;
-            overflow-x: hidden; // kvůli stínu
+            overflow-x: hidden;
             position: relative;
             display: none;
 
@@ -221,7 +220,6 @@
                         }
                     }
 
-                    /* ---------- obecné šířky ---------- */
                     // první sloupec (logo + název)
                     .sticky-col {
                         position: sticky;

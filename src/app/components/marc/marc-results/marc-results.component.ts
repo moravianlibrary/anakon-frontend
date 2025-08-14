@@ -438,404 +438,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return regex;
   }
 
-  // prepareFilteredResults(): void {
-  //   this.marcSearchService.filteredResults = [];
-
-  //   const splitField = this.marcSearchService.splitByFullCode?.split('.')[0];
-  //   const splitSubfield = this.marcSearchService.splitByFullCode?.split('.')[1];
-
-  //   const updatedTableFields = this.marcSearchService.searchedQuery.tableFields.map(field => {
-  //     const [fieldCode, subfield] = field.split('.');
-  //     if (determineFieldType(extractFieldCode(fieldCode)) === 'cf') {
-  //       if (!subfield) {
-  //         return `${field}.fullValue`;
-  //       } else {
-  //         return field;
-  //       }
-  //     } else {
-  //       return field;
-  //     }
-  //   });
-
-  //   this.marcSearchService.results.forEach((result, originalIndex) => {
-  //     let regexedValues: MARCProcessedData = {};
-
-
-  //     updatedTableFields.forEach(tableFieldFullCode => {
-
-  //       // 1. Zpracování dat
-  //       const [tableField, tableSubfield] = tableFieldFullCode.split('.');
-  //       const tableFieldType = determineFieldType(extractFieldCode(tableField));
-
-  //       let fieldValues = result._source?.[tableField];
-
-  //       if (!Array.isArray(fieldValues)) {
-  //         fieldValues = fieldValues ? [fieldValues] : [];
-  //       }
-
-  //       if (tableFieldType === 'cf') {
-  //         if (!regexedValues[tableField]) {
-  //           regexedValues[tableField] = [{}];
-  //         }
-
-  //         fieldValues.forEach((item: any) => {
-  //           const subfieldValue = this.getControlFieldValue(tableFieldFullCode, item);
-
-  //           Object.entries(subfieldValue).forEach(([subfield, value]) => {
-  //             regexedValues[tableField][0][subfield] = value;
-  //           });
-  //         });
-
-
-  //       } else {
-  //         if (!regexedValues[tableField]) {
-  //           regexedValues[tableField] = [];
-  //         }
-
-  //         fieldValues.forEach((item: any, index: number) => {
-  //           if (!regexedValues[tableField][index]) {
-  //             regexedValues[tableField][index] = {};
-  //           }
-
-  //           if (tableSubfield && item[tableSubfield] !== undefined) {
-  //             regexedValues[tableField][index][tableSubfield] = item[tableSubfield];
-  //           }
-  //         });
-  //       }
-
-  //       // 2. Filtrace podle regexů
-  //       const regexString = this.columnRegexes[tableFieldFullCode];
-
-  //       if (regexString) {
-  //         const regex = this.parseRegex(regexString);
-
-  //         regexedValues[tableField].forEach((item: any) => {
-  //           if (item[tableSubfield] !== undefined) {
-  //             let valueToFilter = item[tableSubfield];
-  //             if (!regex.test(valueToFilter)) {
-  //               item[tableSubfield] = '';
-  //             }
-  //           }
-  //         });
-  //       }
-
-  //     });
-
-  //     // 3. Splitování hodnot
-  //     if (splitField) {
-  //       const splitValues = regexedValues[splitField] || [];
-  //       if (splitValues.length > 0) {
-  //         splitValues.forEach((splitItem: any) => {
-  //           const splitRow: any = { index: originalIndex };
-
-  //           updatedTableFields.forEach(tableFieldFullCode => {
-  //             const [tableField, tableSubfield] = tableFieldFullCode.split('.');
-  //             const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
-
-  //             if (tableField === splitField) {
-  //               splitRow[modifiedTableFieldFullCode] = splitItem[tableSubfield] || '';
-  //             } else {
-  //               const values = regexedValues[tableField] || [];
-  //               splitRow[modifiedTableFieldFullCode] = values.map((item: any) => item[tableSubfield] || '').join(' | ');
-  //             }
-  //           });
-
-  //           this.marcSearchService.filteredResults.push(splitRow);
-  //         });
-  //       } else {
-  //         const emptyRow: any = { index: originalIndex };
-  //         updatedTableFields.forEach(tableFieldFullCode => {
-  //           const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
-  //           const [tableField, tableSubfield] = tableFieldFullCode.split('.');
-  //           if (tableField === splitField) {
-  //             emptyRow[modifiedTableFieldFullCode] = '';
-  //           } else {
-  //             let values = regexedValues[tableField] || [];
-
-  //             emptyRow[modifiedTableFieldFullCode] = values.map((item: any) => item[tableSubfield] || '').join(' | ');
-  //           }
-  //         });
-
-  //         this.marcSearchService.filteredResults.push(emptyRow);
-  //       }
-  //     } else {
-  //       // Bez splitování
-  //       const newRow: any = { index: originalIndex };
-  //       updatedTableFields.forEach(tableFieldFullCode => {
-  //         const [fieldMain, fieldSub] = tableFieldFullCode.split('.');
-  //         const values = regexedValues[fieldMain] || [];
-
-  //         const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
-  //         newRow[modifiedTableFieldFullCode] = values.map((item: any) => item[fieldSub] || '').join(' | ');
-
-  //       });
-
-  //       if (Object.values(newRow).some(value => value !== '')) {
-  //         this.marcSearchService.filteredResults.push(newRow);
-  //       }
-  //     }
-  //     // 3. Splitování hodnot
-  //     // if (splitField) {
-  //     //   const splitFieldType = determineFieldType(extractFieldCode(splitField));
-  //     //   const effectiveSplitSubfield =
-  //     //     splitSubfield || (splitFieldType === 'cf' ? 'fullValue' : undefined);
-
-  //     //   const allSplitValues = (regexedValues[splitField] || []) as Array<Record<string, string>>;
-
-  //     //   // Je na split sloupci aktivní regex?
-  //     //   // (u CF bez subpole používáme '.fullValue', jinak konkrétní subpole)
-  //     //   const splitRegexKey = effectiveSplitSubfield
-  //     //     ? `${splitField}.${effectiveSplitSubfield}`
-  //     //     : undefined;
-  //     //   const hasSplitRegex = !!(splitRegexKey && this.columnRegexes[splitRegexKey]);
-
-  //     //   // Pokud je aktivní regex, vyhoď opakování, která po "2. Filtraci" skončila prázdná
-  //     //   const filteredSplitValues = hasSplitRegex
-  //     //     ? allSplitValues.filter(v => (v?.[effectiveSplitSubfield!] ?? '') !== '')
-  //     //     : allSplitValues;
-
-  //     //   // Pokud po filtraci něco zbylo → renderuj jen to.
-  //     //   // Pokud nezbylo nic (nebo opakování vůbec nejsou) → jeden prázdný řádek.
-  //     //   const valuesToRender = filteredSplitValues;
-
-  //     //   if (valuesToRender.length > 0) {
-  //     //     valuesToRender.forEach((splitItem: any) => {
-  //     //       const splitRow: any = { index: originalIndex };
-
-  //     //       updatedTableFields.forEach(tableFieldFullCode => {
-  //     //         const [tableField, tableSubfield] = tableFieldFullCode.split('.');
-  //     //         const modifiedKey = tableFieldFullCode.replace('.fullValue', '');
-
-  //     //         if (tableField === splitField) {
-  //     //           const cellVal = effectiveSplitSubfield
-  //     //             ? (splitItem[effectiveSplitSubfield] || '')
-  //     //             : '';
-  //     //           splitRow[modifiedKey] = cellVal;
-  //     //         } else {
-  //     //           const values = regexedValues[tableField] || [];
-  //     //           splitRow[modifiedKey] = values
-  //     //             .map((item: any) => item[tableSubfield] || '')
-  //     //             .join(' | ');
-  //     //         }
-  //     //       });
-
-  //     //       this.marcSearchService.filteredResults.push(splitRow);
-  //     //     });
-  //     //   } else {
-  //     //     // Jeden prázdný řádek, když žádné opakování nesplnilo podmínku
-  //     //     const emptyRow: any = { index: originalIndex };
-
-  //     //     updatedTableFields.forEach(tableFieldFullCode => {
-  //     //       const [tableField, tableSubfield] = tableFieldFullCode.split('.');
-  //     //       const modifiedKey = tableFieldFullCode.replace('.fullValue', '');
-
-  //     //       if (tableField === splitField) {
-  //     //         emptyRow[modifiedKey] = '';
-  //     //       } else {
-  //     //         const values = regexedValues[tableField] || [];
-  //     //         emptyRow[modifiedKey] = values
-  //     //           .map((item: any) => item[tableSubfield] || '')
-  //     //           .join(' | ');
-  //     //       }
-  //     //     });
-
-  //     //     this.marcSearchService.filteredResults.push(emptyRow);
-  //     //   }
-  //     // } else {
-  //     //   // Bez splitování (beze změny)
-  //     //   const newRow: any = { index: originalIndex };
-  //     //   updatedTableFields.forEach(tableFieldFullCode => {
-  //     //     const [fieldMain, fieldSub] = tableFieldFullCode.split('.');
-  //     //     const values = regexedValues[fieldMain] || [];
-  //     //     const modifiedKey = tableFieldFullCode.replace('.fullValue', '');
-  //     //     newRow[modifiedKey] = values.map((item: any) => item[fieldSub] || '').join(' | ');
-  //     //   });
-
-  //     //   if (Object.values(newRow).some(value => value !== '')) {
-  //     //     this.marcSearchService.filteredResults.push(newRow);
-  //     //   }
-  //     // }
-
-  //   });
-  //   console.log(this.marcSearchService.filteredResults);
-
-  // }
-
-
-  // prepareFilteredResults(): void {
-  //   this.marcSearchService.filteredResults = [];
-
-  //   // ---- helper: srovná kód sloupce
-  //   // - odstraní náhodnou koncovou tečku ("cf_008.")
-  //   // - u CF bez subpole sjednotí na ".fullValue" (např. "cf_008.fullValue")
-  //   const normalizeFullCode = (code: string): string => {
-  //     if (!code) return code;
-  //     if (code.endsWith('.')) code = code.slice(0, -1);
-  //     const [main, sub] = code.split('.');
-  //     const isCF = determineFieldType(extractFieldCode(main)) === 'cf';
-  //     return isCF && !sub ? `${main}.fullValue` : code;
-  //   };
-
-  //   // split nastavení
-  //   const rawSplitField = this.marcSearchService.splitByFullCode?.split('.')[0];
-  //   const rawSplitSub = this.marcSearchService.splitByFullCode?.split('.')[1];
-
-  //   // normalizované kódy sloupců v tabulce
-  //   const updatedTableFields = this.marcSearchService.searchedQuery.tableFields
-  //     .map(f => normalizeFullCode(f));
-
-  //   this.marcSearchService.results.forEach((result, originalIndex) => {
-  //     // regexedValues: { [df_245]: [ { a: '...', b: '...' }, ... ], [cf_008]: [ { fullValue: '...' } ] }
-  //     const regexedValues: Record<string, Array<Record<string, string>>> = {};
-
-  //     // 1) načtení hodnot ze záznamu do regexedValues
-  //     updatedTableFields.forEach((tableFieldFullCode) => {
-  //       const normFull = normalizeFullCode(tableFieldFullCode);
-  //       const [tableField, tableSubfield] = normFull.split('.');
-  //       const tableFieldType = determineFieldType(extractFieldCode(tableField));
-
-  //       let fieldValues = result._source?.[tableField];
-  //       if (!Array.isArray(fieldValues)) {
-  //         fieldValues = fieldValues ? [fieldValues] : [];
-  //       }
-
-  //       if (tableFieldType === 'cf') {
-  //         // u CF držíme vždy jeden objekt v poli -> [ { fullValue: '...' , ... případná indexová subpole } ]
-  //         if (!regexedValues[tableField]) regexedValues[tableField] = [{}];
-
-  //         fieldValues.forEach((item: any) => {
-  //           // CF bez indexu => 'fullValue'
-  //           if (tableSubfield === 'fullValue') {
-  //             const v = (typeof item === 'string') ? item : (item ?? '');
-  //             regexedValues[tableField][0]['fullValue'] = String(v);
-  //           } else {
-  //             // CF s indexy – použij tvůj helper
-  //             const subfieldValue = this.getControlFieldValue(normFull, item);
-  //             Object.entries(subfieldValue).forEach(([sub, val]) => {
-  //               regexedValues[tableField][0][sub] = String(val ?? '');
-  //             });
-  //           }
-  //         });
-
-  //       } else {
-  //         // DF – jedna položka pole = jeden objekt (kvůli splitování)
-  //         if (!regexedValues[tableField]) regexedValues[tableField] = [];
-  //         fieldValues.forEach((item: any, idx: number) => {
-  //           if (!regexedValues[tableField][idx]) regexedValues[tableField][idx] = {};
-  //           if (tableSubfield && item?.[tableSubfield] !== undefined) {
-  //             regexedValues[tableField][idx][tableSubfield] = String(item[tableSubfield] ?? '');
-  //           }
-  //         });
-  //       }
-
-  //       // 2) filtrace přes regex na správném klíči
-  //       const regexString = this.columnRegexes[normFull];
-  //       if (regexString) {
-  //         const regex = this.parseRegex(regexString);
-  //         const keyForItem =
-  //           (tableFieldType === 'cf' && tableSubfield === 'fullValue')
-  //             ? 'fullValue'
-  //             : tableSubfield;
-
-  //         if (keyForItem) {
-  //           regexedValues[tableField].forEach((obj: any) => {
-  //             if (obj[keyForItem] !== undefined) {
-  //               if (!regex.test(obj[keyForItem])) obj[keyForItem] = '';
-  //             }
-  //           });
-  //         }
-  //       }
-  //     });
-
-  //     // 3) Splitování hodnot
-  //     if (rawSplitField) {
-  //       const splitFieldType = determineFieldType(extractFieldCode(rawSplitField));
-  //       const effectiveSplitSub = rawSplitSub || (splitFieldType === 'cf' ? 'fullValue' : undefined);
-  //       const splitField = rawSplitField; // samostatná proměnná pro čitelnost
-
-  //       const allSplitValues = (regexedValues[splitField] || []) as Array<Record<string, string>>;
-
-  //       // je na split sloupci aktivní regex?
-  //       const splitRegexKey = effectiveSplitSub ? `${splitField}.${effectiveSplitSub}` : undefined;
-  //       const hasSplitRegex = !!(splitRegexKey && this.columnRegexes[normalizeFullCode(splitRegexKey)]);
-
-  //       // pokud je aktivní regex, vyhoď opakování, která skončila prázdná
-  //       const filteredSplitValues = hasSplitRegex
-  //         ? allSplitValues.filter(v => (v?.[effectiveSplitSub!] ?? '') !== '')
-  //         : allSplitValues;
-
-  //       const valuesToRender = filteredSplitValues;
-
-  //       if (valuesToRender.length > 0) {
-  //         // vyrob řádek pro každé opakování, které prošlo filtrem
-  //         valuesToRender.forEach((splitItem: any) => {
-  //           const splitRow: any = { index: originalIndex };
-
-  //           updatedTableFields.forEach(tableFieldFullCode => {
-  //             const normFull = normalizeFullCode(tableFieldFullCode);
-  //             const [tableField, tableSubfield] = normFull.split('.');
-  //             const keyOut = normFull.replace('.fullValue', '');
-  //             const values = regexedValues[tableField] || [];
-
-  //             if (tableField === splitField) {
-  //               // hodnota split subpole do buňky
-  //               const cellVal = effectiveSplitSub
-  //                 ? (splitItem[effectiveSplitSub] || '')
-  //                 : '';
-  //               splitRow[keyOut] = cellVal;
-  //             } else {
-  //               splitRow[keyOut] = values
-  //                 .map((obj: any) => obj?.[tableSubfield] || '')
-  //                 .join(' | ');
-  //             }
-  //           });
-
-  //           this.marcSearchService.filteredResults.push(splitRow);
-  //         });
-
-  //       } else {
-  //         // žádné opakování nesplnilo podmínku -> jeden prázdný řádek
-  //         const emptyRow: any = { index: originalIndex };
-  //         updatedTableFields.forEach(tableFieldFullCode => {
-  //           const normFull = normalizeFullCode(tableFieldFullCode);
-  //           const [tableField, tableSubfield] = normFull.split('.');
-  //           const keyOut = normFull.replace('.fullValue', '');
-  //           const values = regexedValues[tableField] || [];
-
-  //           if (tableField === splitField) {
-  //             emptyRow[keyOut] = '';
-  //           } else {
-  //             emptyRow[keyOut] = values
-  //               .map((obj: any) => obj?.[tableSubfield] || '')
-  //               .join(' | ');
-  //           }
-  //         });
-
-  //         this.marcSearchService.filteredResults.push(emptyRow);
-  //       }
-
-  //     } else {
-  //       // Bez splitu – jeden řádek na záznam
-  //       const newRow: any = { index: originalIndex };
-  //       updatedTableFields.forEach(tableFieldFullCode => {
-  //         const normFull = normalizeFullCode(tableFieldFullCode);
-  //         const [fieldMain, fieldSub] = normFull.split('.');
-  //         const values = regexedValues[fieldMain] || [];
-  //         const keyOut = normFull.replace('.fullValue', '');
-  //         newRow[keyOut] = values.map((obj: any) => obj?.[fieldSub] || '').join(' | ');
-  //       });
-
-  //       if (Object.values(newRow).some(v => v !== '')) {
-  //         this.marcSearchService.filteredResults.push(newRow);
-  //       }
-  //     }
-  //   });
-  // }
-
   prepareFilteredResults(): void {
     this.marcSearchService.filteredResults = [];
 
-    // --- helper: normalizace kódu sloupce
     const normalizeFullCode = (code: string): string => {
       if (!code) return code;
       if (code.endsWith('.')) code = code.slice(0, -1);
@@ -844,19 +449,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       return isCF && !sub ? `${main}.fullValue` : code;
     };
 
-    // split nastavení
     const rawSplitField = this.marcSearchService.splitByFullCode?.split('.')[0];
     const rawSplitSub = this.marcSearchService.splitByFullCode?.split('.')[1];
 
-    // normalizované kódy sloupců do tabulky
     const updatedTableFields = this.marcSearchService.searchedQuery.tableFields
       .map(f => normalizeFullCode(f));
 
     this.marcSearchService.results.forEach((result, originalIndex) => {
-      // { df_700: [ { __idx:0, a:'', d:'' }, ... ], cf_008: [ { fullValue:'...' } ], ... }
       const regexedValues: Record<string, Array<Record<string, any>>> = {};
 
-      // 1) načtení hodnot do regexedValues
       updatedTableFields.forEach((tableFieldFullCode) => {
         const normFull = normalizeFullCode(tableFieldFullCode);
         const [tableField, tableSubfield] = normFull.split('.');
@@ -876,12 +477,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
             if (tableSubfield === 'fullValue') {
               regexedValues[tableField][0]['fullValue'] = s;
             } else if (/^\d+$/.test(tableSubfield)) {
-              // jeden index → jeden znak
               const idx = parseInt(tableSubfield, 10);
               const ch = (idx >= 0 && idx < s.length) ? s.charAt(idx) : '';
               regexedValues[tableField][0][tableSubfield] = ch;
             } else if (/^\d+-\d+$/.test(tableSubfield)) {
-              // rozsah včetně konce
               const [fs, ts] = tableSubfield.split('-');
               let from = parseInt(fs, 10);
               let to = parseInt(ts, 10);
@@ -894,7 +493,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
               const sub = end > start ? s.substring(start, end) : '';
               regexedValues[tableField][0][tableSubfield] = sub;
             } else {
-              // fallback: celé pole
               regexedValues[tableField][0][tableSubfield] = s;
             }
           });
@@ -1023,30 +621,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     });
   }
 
-
-  private getControlFieldValue(fullFieldCode: string, value: string): { [subfieldCode: string]: string } {
-    const [field, subfield] = fullFieldCode.split('.');
-
-    if (!subfield || subfield === 'fullValue') {
-      return { 'fullValue': value };
-    }
-
-    let [indexFrom, indexTo] = subfield.split('-').map(Number);
-    if (!isNaN(indexFrom)) {
-      return !isNaN(indexTo)
-        ? { [subfield]: value.substring(indexFrom, indexTo + 1) }
-        : { [subfield]: value.substring(indexFrom) };
-    }
-
-    return { 'fullValue': value };
-  }
-
-
-
   formatLink(link: string): string {
     return link.replace(/\//g, '/\u200B');
   }
-
 
   onToggleEditField(field: string): void {
     this.editingField = field;
@@ -1118,33 +695,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       }
     });
   }
-
-  // saveQuery() {
-  //   const queryName = this.queryName.trim();
-  //   if (queryName === '') {
-  //     alert('Prosím, zadejte název dotazu.');
-  //     return;
-  //   }
-
-  //   const copy = this.marcSearchService.deepCopyQuery(
-  //     this.marcSearchService.searchedQuery
-  //   );
-
-  //   this.api.saveQuery(queryName, 'marc', copy).subscribe({
-  //     next: () => {
-  //       this.showSaveQueryDialog = false;
-  //       this.showSavedQueryDialog = true;
-
-  //       this.marcSearchService.refreshSavedMarcQueries();
-
-  //       setTimeout(() => (this.showSavedQueryDialog = false), 2000);
-  //     },
-  //     error: err => {
-  //       console.error('Chyba při ukládání dotazu', err);
-  //       alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
-  //     }
-  //   });
-  // }
 
   toggleTools(idx: number, ev: MouseEvent): void {
     ev.stopPropagation();                    // nezavřeme hned v HostListeneru
