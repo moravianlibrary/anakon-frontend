@@ -391,6 +391,27 @@
                                     }
                                 }
 
+                                @media (max-width: 1620px) {
+                                    .add-rule {
+                                        margin-left: calc(180px + $gap-8);
+                                        max-width: max-content;
+                                    }
+                                }
+
+                                @media (max-width: 1410px) {
+                                    .add-rule {
+                                        margin-left: calc(150px + $gap-8);
+                                        max-width: max-content;
+                                    }
+                                }
+
+                                @media (max-width: 1270px) {
+                                    .add-rule {
+                                        margin-left: calc(120px + $gap-8);
+                                        max-width: max-content;
+                                    }
+                                }
+
                                 .group-actions {
                                     display: flex;
                                     flex-direction: row;
