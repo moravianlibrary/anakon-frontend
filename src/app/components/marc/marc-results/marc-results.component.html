@@ -374,9 +374,10 @@
 
 
             <div class="items-per-page-dropdown">
-                <app-dropdown [id]="'marc-results-count-dropdown'" [title]="marcSearchService.itemsPerPage.toString()"
-                    [selectedItem]="marcSearchService.itemsPerPage.toString()" [showSelectedItem]="true"
-                    [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
+                <app-dropdown [id]="'marc-results-count-dropdown'"
+                    [title]="marcSearchService.visibleView === 'agg'? marcSearchService.itemsPerPageAgg.toString() : marcSearchService.itemsPerPage.toString()"
+                    [selectedItem]="marcSearchService.visibleView === 'agg'? marcSearchService.itemsPerPageAgg.toString() : marcSearchService.itemsPerPage.toString()"
+                    [showSelectedItem]="true" [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
                     [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
                     [listStyleClasses]="['dropdown-list-secondary']" [items]="itemsPerPageList"
                     (selectionChange)="onChangeItemsPerPage($event)">

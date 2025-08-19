@@ -211,7 +211,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }
     else {
       this.marcSearchService.itemsPerPage = count;
-      this.marcSearchService.search(false).subscribe(() => { });
+      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe(() => { });
     }
   }
 
