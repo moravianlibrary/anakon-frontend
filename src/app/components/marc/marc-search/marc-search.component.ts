@@ -388,6 +388,14 @@ export class MarcSearchComponent {
     this.showHelpDialog = false;
   }
 
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (this.showHelpDialog && event.key === 'Escape') {
+      this.closeAnyDialog();
+    }
+
+  }
+
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;

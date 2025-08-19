@@ -1,6 +1,5 @@
-<app-snack-bar [isVisible]="snackbarVisible" [message]="snackbarMessage" [status]="snackbarStatus"
-    (close)="snackbarVisible = false">
-</app-snack-bar>
+<app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
+
 <div *ngIf="showSaveQueryDialog" class="dialog-background">
     <div class="dialog">
         <div class="dialog-header">
@@ -37,27 +36,7 @@
         </div>
     </div>
 </div>
-<div *ngIf="showSavedQueryDialog" class="dialog-background">
-    <div class="dialog">
-        <div class="dialog-header">
-            <div class="dialog-title">
-                <div class="dialog-title">
-                    <div class="title m-small medium">Uloženo</div>
-                </div>
-            </div>
-            <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
-        </div>
 
-        <div class="dialog-btns">
-            <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                <span>
-                    Zavřít
-                </span>
-            </button>
-
-        </div>
-    </div>
-</div>
 
 <div class="results">
 

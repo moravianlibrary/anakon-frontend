@@ -1651,6 +1651,8 @@ button {
             gap: $gap-8;
             cursor: pointer;
 
+
+
             .item-title {
                 flex: 1 1 auto;
             }
@@ -1688,6 +1690,17 @@ button {
                 span {
                     color: $text-btn-secondary-pressed;
                 }
+            }
+        }
+
+        &.item-placeholder {
+            padding: $gap-8 $gap-12;
+            gap: $gap-8;
+            cursor: auto;
+
+            .item-title {
+                flex: 1 1 auto;
+                color: $text-tertiary;
             }
         }
     }

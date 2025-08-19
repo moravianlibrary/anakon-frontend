@@ -42,8 +42,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   snackbarStatus: 'info' | 'success' | 'error' = 'info';
 
   showSaveQueryDialog = false;
-  showSavedQueryDialog = false;
   queryName: string = '';
+
+  snackBarVisible: boolean = false;
+  snackBarMessage = '';
 
   displayAggData = (aggResult: AggregationTableData) => aggResult.keyValuePairs.toString();
 
@@ -84,7 +86,11 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   closeAnyDialog() {
     this.queryName = '';
     this.showSaveQueryDialog = false;
-    this.showSavedQueryDialog = false;
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
   }
 
   selectAll(event: any) {
@@ -683,11 +689,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.api.saveQuery(queryName, 'marc', copy).subscribe({
       next: (res) => {
         this.showSaveQueryDialog = false;
-        this.showSavedQueryDialog = true;
 
         this.marcSearchService.addSavedQueryFromServer(res);
 
-        setTimeout(() => (this.showSavedQueryDialog = false), 2000);
+        this.snackBarVisible = true;
+        this.snackBarMessage = 'Uloženo jako: ' + queryName;
+        setTimeout(() => {
+          this.snackBarVisible = false;
+          this.snackBarMessage = '';
+        }, 2000);
       },
 
       error: err => {

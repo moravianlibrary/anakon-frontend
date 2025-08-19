@@ -1,6 +1,4 @@
 <div class="snack-bar" [ngClass]="status" *ngIf="isVisible">
-    <span>{{ message }}</span>
-    <button (click)="onCloseSnackbar()">
-        <span class="material-symbols-outlined">close</span>
-    </button>
+    <span class="message m-big">{{ message }}</span>
+    <mat-icon (click)="onCloseSnackbar()" class="icon" aria-hidden="false" svgIcon="x"></mat-icon>
 </div>
