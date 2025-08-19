@@ -74,7 +74,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'VŠE',
+    base: 'VŠECHNY BÁZE',
     library: 'mzk',
     aggregation1: new MarcAggregation('agg-1', '', '', false),
     aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -90,7 +90,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'VŠE',
+    base: 'VŠECHNY BÁZE',
     library: 'mzk',
     aggregation1: new MarcAggregation('agg-1', '', '', false),
     aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -537,7 +537,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'VŠE',
+      base: 'VŠECHNY BÁZE',
       library: 'MZK',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -553,7 +553,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'VŠE',
+      base: 'VŠECHNY BÁZE',
       library: 'MZK',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -582,7 +582,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'VŠE',
+      base: 'VŠECHNY BÁZE',
       library: 'mzk',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -754,7 +754,7 @@ export class MarcSearchService {
     } else if (this.bases.length === 1) {
       this.query.base = this.bases[0];
     } else {
-      this.query.base = 'VŠE';
+      this.query.base = 'VŠECHNY BÁZE';
     }
   }
 
