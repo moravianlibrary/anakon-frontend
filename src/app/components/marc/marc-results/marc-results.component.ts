@@ -205,11 +205,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
-    this.marcSearchService.itemsPerPage = count;
     if (this.marcSearchService.visibleView === 'agg') {
-      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
+      this.marcSearchService.itemsPerPageAgg = count;
+      this.marcSearchService.search(false).subscribe();
     }
     else {
+      this.marcSearchService.itemsPerPage = count;
       this.marcSearchService.search(false).subscribe(() => { });
     }
   }
@@ -262,10 +263,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
 
   onClickPrevAggResult() {
-    const svc = this.marcSearchService;
-    const newIndex = svc.currentAggResultIndex - 1;
-    if (newIndex >= svc.aggOriginStart()) {
-      this.onClickAggRow(svc.aggResults[newIndex], newIndex);
+    const newIndex = this.marcSearchService.currentAggResultIndex - 1;
+    if (newIndex >= this.marcSearchService.aggOriginStart()) {
+      this.onClickAggRow(this.marcSearchService.aggResults[newIndex], newIndex);
     }
   }
 
@@ -287,6 +287,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onClickAggRow(row: AggregationTableData, index: number) {
     this.marcSearchService.page = 1;
+    console.log(row);
+
 
     this.marcSearchService.setAggOrigin(
       this.marcSearchService.pageAgg,

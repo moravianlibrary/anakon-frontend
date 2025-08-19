@@ -85,8 +85,6 @@
                 <ng-container
                     *ngIf="marcSearchService.visibleView === 'results' && marcSearchService.previousView === 'agg'">
 
-
-
                     <button class="btn-secondary btn-m-icon-only" (click)="onClickPrevAggResult()"
                         [disabled]="!marcSearchService.canGoPrevInAggOrigin()">
                         <mat-icon svgIcon="arrow-left-1"></mat-icon>

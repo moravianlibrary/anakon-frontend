@@ -24,7 +24,7 @@ export class ApiService {
 
     const mainMust: any = [libraryCondition]; // Přidání podmínky na library
 
-    if (MARCQuery.base !== 'VŠE' && MARCQuery.base !== '') {
+    if (MARCQuery.base !== 'VŠECHNY BÁZE' && MARCQuery.base !== '') {
       const baseCondition = {
         match: { base: MARCQuery.base }
       };
@@ -827,7 +827,7 @@ export class ApiService {
 
     // 1) FILTER kontext + term na .keyword ⇒ lépe se cachuje
     const filters: any[] = [{ term: { 'library.keyword': library } }];
-    if (base && base !== 'VŠE') filters.push({ term: { 'base.keyword': base } });
+    if (base && base !== 'VŠECHNY BÁZE') filters.push({ term: { 'base.keyword': base } });
 
     const query: any = { bool: { filter: filters } };
 

@@ -716,7 +716,7 @@ export class MarcSearchService {
 
         this.libraries.forEach(library => {
           if (this.librariesWithBases[library].length > 2) {
-            this.librariesWithBases[library].unshift('VŠE');
+            this.librariesWithBases[library].unshift('VŠECHNY BÁZE');
           }
         });
 
@@ -731,7 +731,7 @@ export class MarcSearchService {
         } else if (this.bases.length === 1) {
           this.query.base = this.bases[0];
         } else {
-          this.query.base = 'VŠE';
+          this.query.base = 'VŠECHNY BÁZE';
         }
       }),
       catchError(error => {
