@@ -289,6 +289,29 @@
                                     .field-dropdown-wrapper {
                                         min-width: 230px;
                                         max-width: 230px;
+
+
+                                    }
+
+                                    @media (max-width: 1620px) {
+                                        .field-dropdown-wrapper {
+                                            min-width: 180px;
+                                            max-width: 180px;
+                                        }
+                                    }
+
+                                    @media (max-width: 1410px) {
+                                        .field-dropdown-wrapper {
+                                            min-width: 150px;
+                                            max-width: 150px;
+                                        }
+                                    }
+
+                                    @media (max-width: 1270px) {
+                                        .field-dropdown-wrapper {
+                                            min-width: 120px;
+                                            max-width: 120px;
+                                        }
                                     }
 
 
@@ -312,14 +335,48 @@
 
                                             }
 
+
                                             .input-wrapper {
-                                                flex: 1 1 0; // může růst, může se zmenšit, počáteční šířka 0
-                                                min-width: 230px; // dovolí zmenšování pod implicitní min-content
+                                                flex: 1 1 0;
+                                                min-width: 230px;
                                                 width: 100%;
+
                                             }
 
-                                            .input-wrapper app-marc-autocompleter {
-                                                width: 100%; // ať komponenta vyplní wrapper
+                                            @media (max-width: 1620px) {
+                                                .input-wrapper {
+                                                    min-width: 180px;
+                                                }
+
+                                                .subfield-dropdown-wrapper {
+                                                    min-width: 180px;
+                                                    max-width: 180px;
+
+                                                }
+                                            }
+
+                                            @media (max-width: 1410px) {
+                                                .input-wrapper {
+                                                    min-width: 150px;
+                                                }
+
+                                                .subfield-dropdown-wrapper {
+                                                    min-width: 150px;
+                                                    max-width: 150px;
+
+                                                }
+                                            }
+
+                                            @media (max-width: 1270px) {
+                                                .input-wrapper {
+                                                    min-width: 120px;
+                                                }
+
+                                                .subfield-dropdown-wrapper {
+                                                    min-width: 120px;
+                                                    max-width: 120px;
+
+                                                }
                                             }
                                         }
                                     }
