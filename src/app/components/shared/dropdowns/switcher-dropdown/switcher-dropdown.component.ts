@@ -2,6 +2,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, On
 import { NavigationEnd, Router } from '@angular/router';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { Subscription, filter } from 'rxjs';
+import { AuthService } from '../../../../services/auth.service';
 
 @Component({
   selector: 'app-switcher-dropdown',
@@ -20,7 +21,8 @@ export class SwitcherDropdownComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private dropdownService: DropdownService,
-    private elementRef: ElementRef
+    private elementRef: ElementRef,
+    public auth: AuthService,
   ) {
 
   }

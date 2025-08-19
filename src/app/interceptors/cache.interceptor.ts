@@ -48,7 +48,10 @@ import { tap } from 'rxjs/operators';
 export class CacheInterceptor implements HttpInterceptor {
   private cache = new Map<string, HttpResponse<any>>();
 
-  private readonly noCachePatterns = [/\/user-queries(\/|$)/];
+  private readonly noCachePatterns = [
+    /\/user(\/|$)/,
+    /\/user-queries(\/|$)/
+  ];
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const isGet = req.method === 'GET';

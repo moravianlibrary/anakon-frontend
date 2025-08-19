@@ -62,11 +62,11 @@
 
     <div class="side-nav__user">
         <app-user-dropdown id="user-dropdown" [listStyleClasses]="['dropdown-list-secondary']"
-            [email]="authService.user?.email || ''" [name]="authService.user?.name || ''" (logOut)="logout()">
+            [email]="auth.user?.email || ''" [name]="auth.user?.name || ''" (logOut)="logout()">
         </app-user-dropdown>
 
 
-        <ul class="side-nav__admin">
+        <ul class="side-nav__admin" *ngIf="auth.canAdminRead() || auth.canAdminWrite()">
             <li>
                 <a routerLink="/users" routerLinkActive="active">
                     <span class="nav">

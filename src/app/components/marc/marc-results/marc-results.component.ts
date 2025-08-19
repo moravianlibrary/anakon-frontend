@@ -95,7 +95,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return this.queryName.length !== 0;
   }
 
-
   onMoveFieldLeft(index: number): void {
     if (index > 0) {
       const fields = this.marcSearchService.searchedQuery.tableFields;
@@ -118,7 +117,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.openHeaderIndex = -1;
     }
   }
-
 
   onOpenMarcModal(index: number, event: any) {
     const target = event.target as HTMLElement;
@@ -670,6 +668,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
     return rowCount;
   }
+
   saveQuery() {
     const queryName = this.queryName.trim();
     if (queryName === '') {

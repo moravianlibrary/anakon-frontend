@@ -197,8 +197,6 @@ export class MarcSearchService {
     if (searchVisibleQuery) {
       this.query.modifiedAfterSearch = false;
     }
-    console.log('this.searchedQuery:', this.searchedQuery);
-    console.log('this.query:', this.query);
 
     let requestQuery = searchVisibleQuery
       ? this.deepCopyQuery(this.query)
@@ -231,8 +229,6 @@ export class MarcSearchService {
     // });
 
     requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
-    console.log(requestQuery.tableFields);
-
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(requestQuery);
@@ -542,14 +538,31 @@ export class MarcSearchService {
       groups: [],
       operator: undefined,
       base: 'VŠE',
-      library: 'mzk',
+      library: 'MZK',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
       aggregation3: new MarcAggregation('agg-3', '', '', false),
-      tableFields: [],
+      tableFields: this.tableFieldFullCodes,
       modifiedAfterSearch: false
     };
-    this.setResults([]);
+
+    this.searchedQuery = {
+      id: 'new-query',
+      created: '',
+      lastModified: '',
+      label: '',
+      groups: [],
+      operator: undefined,
+      base: 'VŠE',
+      library: 'MZK',
+      aggregation1: new MarcAggregation('agg-1', '', '', false),
+      aggregation2: new MarcAggregation('agg-2', '', '', false),
+      aggregation3: new MarcAggregation('agg-3', '', '', false),
+      tableFields: this.tableFieldFullCodes,
+      modifiedAfterSearch: false
+    };
+    this.itemsPerPage = 50;
+    this.results = [];
     this.aggResults = [];
     this.visibleView = 'search';
     this.previousView = 'search';
@@ -639,7 +652,6 @@ export class MarcSearchService {
       LocalStorage.setBoolProperty('showCodes', true);
       this.showCodes = true;
     }
-    console.log(this.query);
 
   }
 
@@ -763,8 +775,6 @@ export class MarcSearchService {
 
   setResults(results: any[]): void {
     this.results = results;
-    console.log(results);
-
     this.showResultsSubject.next(true);
   }
 

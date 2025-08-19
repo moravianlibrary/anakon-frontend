@@ -1,10 +1,7 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
-import { ApiService } from '../../../services/api.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
-import { Subscription } from 'rxjs';
-import { LocalStorage } from '../../../utils/local-storage.service';
 import { DropdownService } from '../../../services/dropdown.service';
 import { determineFieldType } from '../../../utils/marc-utils';
 
@@ -13,7 +10,7 @@ import { determineFieldType } from '../../../utils/marc-utils';
   templateUrl: './marc-search.component.html',
   styleUrl: './marc-search.component.scss'
 })
-export class MarcSearchComponent implements OnInit {
+export class MarcSearchComponent {
 
   maxAggCount = 3;
 
@@ -33,11 +30,7 @@ export class MarcSearchComponent implements OnInit {
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
-    private api: ApiService,
     private dropdownService: DropdownService) {
-  }
-
-  ngOnInit(): void {
   }
 
   onAddGroup(openDropdown = true) {
@@ -383,42 +376,7 @@ export class MarcSearchComponent implements OnInit {
   }
 
   onCancelSearch() {
-    this.marcSearchService.query = {
-      id: 'new-query',
-      created: '',
-      lastModified: '',
-      label: '',
-      groups: [],
-      operator: undefined,
-      base: 'VŠE',
-      library: 'MZK',
-      aggregation1: new MarcAggregation('agg-1', '', '', false),
-      aggregation2: new MarcAggregation('agg-2', '', '', false),
-      aggregation3: new MarcAggregation('agg-3', '', '', false),
-      tableFields: this.marcSearchService.tableFieldFullCodes,
-      modifiedAfterSearch: false
-    };
-
-    this.marcSearchService.searchedQuery = {
-      id: 'new-query',
-      created: '',
-      lastModified: '',
-      label: '',
-      groups: [],
-      operator: undefined,
-      base: 'VŠE',
-      library: 'MZK',
-      aggregation1: new MarcAggregation('agg-1', '', '', false),
-      aggregation2: new MarcAggregation('agg-2', '', '', false),
-      aggregation3: new MarcAggregation('agg-3', '', '', false),
-      tableFields: this.marcSearchService.tableFieldFullCodes,
-      modifiedAfterSearch: false
-    };
-    this.marcSearchService.itemsPerPage = 50;
-    this.marcSearchService.visibleView = 'search';
-    this.marcSearchService.previousView = 'search';
-    this.marcSearchService.aggResults = [];
-    this.marcSearchService.results = [];
+    this.marcSearchService.resetData();
   }
 
   onOpenHelpDialog() {

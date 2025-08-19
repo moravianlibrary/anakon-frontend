@@ -999,6 +999,11 @@ export function initializeIcons(
             deps: [EnvironmentService, AuthService],
             multi: true
         },
+        // {
+        //     provide: HTTP_INTERCEPTORS,
+        //     useClass: AuthHeaderInterceptor,
+        //     multi: true
+        // },
         {
             provide: HTTP_INTERCEPTORS,
             useClass: CacheInterceptor,

@@ -13,7 +13,7 @@ export class MenuLeftComponent {
 
   url = '';
 
-  constructor(private router: Router, public authService: AuthService, public auth: AuthService,
+  constructor(private router: Router, public auth: AuthService,
     private envService: EnvironmentService) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
