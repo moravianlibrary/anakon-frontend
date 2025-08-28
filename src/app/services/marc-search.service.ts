@@ -74,7 +74,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'VŠECHNY BÁZE',
+    base: 'Všechny báze',
     library: 'mzk',
     aggregation1: new MarcAggregation('agg-1', '', '', false),
     aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -90,7 +90,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: 'VŠECHNY BÁZE',
+    base: 'Všechny báze',
     library: 'mzk',
     aggregation1: new MarcAggregation('agg-1', '', '', false),
     aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -537,7 +537,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'VŠECHNY BÁZE',
+      base: 'Všechny báze',
       library: 'MZK',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -553,7 +553,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'VŠECHNY BÁZE',
+      base: 'Všechny báze',
       library: 'MZK',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -582,7 +582,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: 'VŠECHNY BÁZE',
+      base: 'Všechny báze',
       library: 'mzk',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -716,7 +716,7 @@ export class MarcSearchService {
 
         this.libraries.forEach(library => {
           if (this.librariesWithBases[library].length > 2) {
-            this.librariesWithBases[library].unshift('VŠECHNY BÁZE');
+            this.librariesWithBases[library].unshift('Všechny báze');
           }
         });
 
@@ -731,7 +731,7 @@ export class MarcSearchService {
         } else if (this.bases.length === 1) {
           this.query.base = this.bases[0];
         } else {
-          this.query.base = 'VŠECHNY BÁZE';
+          this.query.base = 'Všechny báze';
         }
       }),
       catchError(error => {
@@ -754,7 +754,7 @@ export class MarcSearchService {
     } else if (this.bases.length === 1) {
       this.query.base = this.bases[0];
     } else {
-      this.query.base = 'VŠECHNY BÁZE';
+      this.query.base = 'Všechny báze';
     }
   }
 

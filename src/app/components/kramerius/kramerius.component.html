@@ -1,9 +1,11 @@
+<app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
+
 <div class="container">
-    <div *ngIf="showLibrariesDialog" class="dialog-background">
+    <div *ngIf="showLibrariesDialog" class="dialog-background-library">
         <div class="dialog">
             <div class="dialog-header">
                 <div class="dialog-title">
-                    <div class="title m-small medium">Vyberte indexy krameria</div>
+                    <div class="title m-small medium">Vyberte kramerie</div>
                     <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
                         [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
                         [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
@@ -14,7 +16,7 @@
             </div>
 
             <div class="dialog-actions">
-                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
+                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput" placeholder="Hledat"
                     (input)="onLibraryDialogInputChange($event)">
 
                 <button class="link-black link-m" (click)="dialogLibraryToggleAllClicked()">
@@ -88,27 +90,6 @@
                         Uložit dotaz
                     </span>
                 </button>
-            </div>
-        </div>
-    </div>
-    <div *ngIf="krameriusService.showSavedQueryDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <div class="dialog-title">
-                    <div class="dialog-title">
-                        <div class="title m-small medium">Uloženo</div>
-                    </div>
-                </div>
-                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
-            </div>
-
-            <div class="dialog-btns">
-                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                    <span>
-                        Zavřít
-                    </span>
-                </button>
-
             </div>
         </div>
     </div>

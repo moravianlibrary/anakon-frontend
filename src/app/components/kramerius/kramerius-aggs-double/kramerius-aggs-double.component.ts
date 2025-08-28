@@ -54,13 +54,21 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     }
   }
 
+  escapeSolrQuery(value: unknown): string {
+    const v = (value ?? '').toString();
+    if (v === '') return '""'; // prázdný řetězec
+    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
+    return /\s/.test(v) ? `"${escaped}"` : escaped;
+  }
+
+
   openRecordsDouble(colKey: string, rowKey: string): void {
 
     this.krameriusService.recordsLibrary = this.krameriusService.doubleAggsLibrary;
 
-    this.krameriusService.doubleAggRowFilter = { filterName: this.krameriusService.rowsFacetName, filterValue: rowKey };
+    this.krameriusService.doubleAggRowFilter = { filterName: this.krameriusService.rowsFacetName, filterValue: this.escapeSolrQuery(rowKey) };
 
-    this.krameriusService.doubleAggColFilter = { filterName: this.krameriusService.colsFacetName, filterValue: colKey };
+    this.krameriusService.doubleAggColFilter = { filterName: this.krameriusService.colsFacetName, filterValue: this.escapeSolrQuery(colKey) };
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
@@ -123,14 +131,6 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
       const vB = this.krameriusService.doubleAggsData[b]?.[colKey] ?? 0;
       return (vA - vB) * factor;
     });
-  }
-
-  onClickTableNumber(library: KrameriusLibrary, filterName: string, filterValue: string) {
-    this.krameriusService.recordsLibrary = library;
-    this.krameriusService.recordsTableAdditionalFilter = { filterName: filterName, filterValue: filterValue };
-    this.krameriusService.page = 1;
-    this.krameriusService.setVisibleView('records');
-    this.krameriusService.startSearchTableRecords();
   }
 
   onHScroll(el: HTMLElement): void {

@@ -95,7 +95,7 @@
                                         (click)="onSortByColumn(column, krameriusService.colsFacetName)">
                                         <div class="main-header number-column">
                                             <span class="header-text s-small medium">
-                                                {{ column }}
+                                                {{ escapeSolrQuery(column) }}
                                             </span>
 
                                             <mat-icon class="col-icon" *ngIf="sortColumn === 'column'"
@@ -200,7 +200,10 @@
                                 <!-- název řádku -->
                                 <td class="sticky-col">
                                     <div class="s-small regular cell">
-                                        <span class="header-text s-small medium"> {{ row }}</span>
+                                        <span class="header-text s-small medium">
+                                            {{ escapeSolrQuery(row) }}
+
+                                        </span>
 
                                     </div>
 

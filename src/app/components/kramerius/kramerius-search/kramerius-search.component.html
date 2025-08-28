@@ -1,4 +1,67 @@
 <section class="content">
+    <div *ngIf="showHelpDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title l medium">Nápověda k vyhledávání</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="subtitle ">
+                        <span class="m-big medium">Kramerius</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-small regular">
+                            Vyberte, pokud chcete vyhledávat pouze v jednom indexu.
+                        </p>
+                    </div>
+                </div>
+                <div class="dialog-group">
+                    <div class="subtitle ">
+                        <span class="m-big medium">Četnosti</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-small regular">
+                            Vybrané hodnoty se zobrazí v tabulce četností.
+                            Pokud je zvolen jeden kramerius nahoře, do sloupců i řádků lze zvolit libovolné hodnoty.
+                        </p>
+                    </div>
+                </div>
+                <div class="dialog-group">
+                    <div class="subtitle ">
+                        <span class="m-big medium">Filtry</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-small regular">
+                            Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete
+                            seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět
+                            pomocí logického AND nebo OR.
+                        </p>
+                        <p class="paragraph s-small regular">
+                            V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
+                            znaků.
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+
+                <button class="btn-primary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+
+            </div>
+        </div>
+    </div>
     <div class="search-window">
         <div class="search-window__header">
             <div class="title">
@@ -7,7 +70,7 @@
             </div>
             <div class="selection-container">
 
-                <button class="btn-secondary btn-m">
+                <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
                     <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
                     <span>Nápověda k vyhledávání</span>
                 </button>
@@ -27,7 +90,7 @@
         <div class="search-window__query">
             <div class="properties">
                 <div class="library">
-                    <h5 class="medium m-small">Index Krameria</h5>
+                    <h5 class="medium m-small">Kramerius</h5>
                     <div class="dropdowns">
 
                         <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
@@ -62,7 +125,7 @@
 
                         <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
                             class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                            <span class="text regular">Vybrané indexy</span>
+                            <span class="text regular">Vybrané</span>
                             <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
                                 vše
                             </span>

@@ -43,6 +43,39 @@
                     (selectionChange)="krameriusService.onChangeIndex($event, true)"
                     (clearSelection)="krameriusService.onClearIndex(true)">
                 </app-structured-dropdown>
+
+                <app-dropdown *ngIf="krameriusService.doubleAggRowFilter?.filterValue"
+                    [id]="'kramerius-rows-values-dropdown'" [items]="krameriusService.rowsFacetValues"
+                    [title]="krameriusService.doubleAggRowFilter?.filterValue || ''" [changeTitle]="true"
+                    [selectedItem]="krameriusService.doubleAggRowFilter?.filterValue || ''" [showSelectedItem]="true"
+                    [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white', 'btn-m']"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                    [title]="krameriusService.doubleAggRowFilter?.filterValue || ''" [showDefaultIcon]="true"
+                    (selectionChangeTitle)="krameriusService.onChangeRows($event, true)"
+                    (clearSelection)="krameriusService.onClearRows(true)">
+                </app-dropdown>
+
+                <app-dropdown *ngIf="krameriusService.doubleAggColFilter?.filterValue"
+                    [id]="'kramerius-cols-values-dropdown'" [items]="krameriusService.colsFacetValues"
+                    [title]="krameriusService.doubleAggColFilter?.filterValue || ''"
+                    [selectedItem]="krameriusService.doubleAggColFilter?.filterValue || ''" [showSelectedItem]="true"
+                    [changeTitle]="true" [btnStyleClasses]="[ 'btn-m','structured-dropdown-trigger-primary', 'white']"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                    [title]="krameriusService.doubleAggColFilter?.filterValue || ''" [showDefaultIcon]="true"
+                    (selectionChangeTitle)="krameriusService.onChangeCols($event, true)"
+                    (clearSelection)="krameriusService.onClearCols(true)">
+                </app-dropdown>
+
+                <div class="add-column-dropdown-wrapper">
+                    <app-structured-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
+                        [items]="krameriusService.ruleKeyItems" [placeholder]="'Přidat sloupec'" [showIconsLeft]="true"
+                        [showCodesRight]="true" [displayCode]="false"
+                        [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
+                        [listStyleClasses]="['structured-dropdown-menu-secondary']" [title]="'Přidat sloupec'"
+                        [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
+                        (selectionChangeTitle)="onAddTableField($event)">
+                    </app-structured-dropdown>
+                </div>
             </div>
 
             <div class="right">

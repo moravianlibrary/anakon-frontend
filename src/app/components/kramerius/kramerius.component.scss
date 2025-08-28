@@ -15,18 +15,18 @@
     width: 100vw;
     height: 100vh;
     background-color: $bg-other-subdued-black500-10;
-    z-index: 1003;
+    z-index: 1010;
     display: flex;
     justify-content: center;
+    align-items: center;
 
     .dialog {
         background-color: $bg-main-base;
         position: absolute;
-        top: 10vh;
         border-radius: $border-radius;
         display: flex;
         flex-direction: column;
-        min-width: 500px;
+        min-width: 400px;
         width: max-content;
         max-width: 80vh;
         height: max-content;
@@ -64,20 +64,207 @@
             }
         }
 
+        // .dialog-actions {
+        //     display: flex;
+        //     flex-direction: column;
+        //     align-items: flex-start;
+        //     padding: $gap-16 $gap-16 0 $gap-16;
+        //     margin-bottom: $gap-16;
+        //     gap: $gap-8;
+
+        //     input {
+        //         width: 100%;
+        //     }
+
+        //     .link-black {
+        //         gap: $gap-8;
+
+        //         .icon {
+        //             display: flex;
+        //             align-items: center;
+        //             width: $gap-20;
+        //             height: $gap-20;
+        //             font-size: $gap-20;
+        //             color: $icon-primary-hover;
+        //         }
+        //     }
+        // }
+
+        .dialog-content {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: $gap-8 $gap-16 $gap-16 $gap-16;
+            height: max-content;
+            max-height: calc(80vh - 52px - 80px - 73px);
+            overflow: auto;
+            gap: $gap-16;
+
+            .loader-wrapper {
+                padding-bottom: $gap-32;
+            }
+
+            .dialog-group {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                gap: $gap-8;
+
+                .label {
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: space-between;
+                    color: $text-tertiary;
+                }
+
+                input {
+                    width: 100%;
+                }
+
+                .value {
+                    color: $text-secondary;
+
+                    &.extra-padding {
+                        padding: $gap-16 0;
+                    }
+
+                    &.error {
+                        color: $text-error;
+
+                    }
+                }
+
+                .value-list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-8;
+
+                    .tag {
+                        display: flex;
+                        flex-direction: row;
+                        align-items: center;
+                        padding: $gap-4 $gap-8 $gap-4 6px;
+                        width: max-content;
+                        gap: $gap-4;
+                        border-radius: $border-radius;
+                        border: 1px solid $border-bright;
+                        cursor: pointer;
+
+                        &.checked {
+                            border: 1px solid $border-tetriary-dark-default;
+                        }
+
+                        &:hover {
+                            border: 1px solid $border-tetriary-dark-default;
+                        }
+
+                        .text {
+                            color: $text-base;
+                            user-select: none;
+                        }
+
+                        .icon {
+                            color: $bg-main-tetriary-dark-hover;
+                            width: $gap-16;
+                            height: $gap-16;
+                            font-size: $gap-16;
+                        }
+                    }
+                }
+            }
+        }
+
+        .dialog-btns {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            gap: $gap-8;
+            padding: $gap-16;
+            border-top: 1px solid $border-light;
+        }
+
+
+    }
+}
+
+.dialog-background-library {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: $bg-other-subdued-black500-10;
+    z-index: 1003;
+    display: flex;
+    justify-content: center;
+
+    .dialog {
+        background-color: $bg-main-base;
+        position: absolute;
+        top: 10vh;
+        border-radius: $border-radius;
+        display: flex;
+        flex-direction: column;
+        min-width: 500px;
+        width: max-content;
+        max-width: 80vh;
+        height: max-content;
+
+
+        .dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            border-radius: 10px 10px 0 0;
+            padding: $gap-16;
+            border-bottom: 1px solid $border-light;
+
+
+            .dialog-title {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                align-items: center;
+
+                .title {
+                    color: $text-secondary;
+                }
+            }
+
+            .close {
+                cursor: pointer;
+                color: $bg-main-tetriary-dark-default;
+                width: $gap-20;
+                height: $gap-20;
+
+                &:hover {
+                    color: $bg-main-tetriary-dark-hover;
+                }
+            }
+        }
+
         .dialog-actions {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            padding: $gap-16 $gap-16 0 $gap-16;
-            margin-bottom: $gap-16;
-            gap: $gap-8;
+            // justify-content: space-between;
+            padding: $gap-16 $gap-32 $gap-16 $gap-32;
+            gap: $gap-12;
+            border-bottom: 1px solid $border-light;
+
 
             input {
+                // flex: 1 1 auto;
                 width: 100%;
+                border: 1px solid $border-secondary-default;
+                background-color: $bg-main-light;
             }
 
             .link-black {
-                gap: $gap-8;
+                gap: $gap-4;
 
                 .icon {
                     display: flex;
@@ -94,7 +281,7 @@
             display: flex;
             flex-direction: column;
             width: 100%;
-            padding: $gap-8 0;
+            padding: $gap-8 $gap-16 $gap-16 $gap-16;
             height: max-content;
             max-height: calc(80vh - 52px - 80px - 73px);
             overflow: auto;
@@ -104,11 +291,11 @@
                 align-items: center;
                 grid-template-columns: max-content max-content auto max-content;
                 gap: $gap-8;
-                padding: $gap-2 $gap-16;
+                padding: $gap-8 $gap-16;
                 cursor: pointer;
 
                 &:hover {
-                    background-color: $bg-main-light;
+                    background-color: $bg-table-base-hover;
                 }
 
                 .name {

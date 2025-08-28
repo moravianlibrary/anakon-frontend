@@ -27,7 +27,7 @@ export class KrameriusSearchComponent implements OnInit {
 
   displaySavedQuery = (query: KrameriusQuery) => query.label;
 
-
+  showHelpDialog: boolean = false;
 
   constructor(
     public krameriusService: KrameriusSearchService,
@@ -244,6 +244,14 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
+  onOpenHelpDialog() {
+    this.showHelpDialog = true;
+  }
+
+  closeAnyDialog() {
+    this.showHelpDialog = false;
+  }
+
   getAutocompleteLibraries(): KrameriusLibrary[] {
     if (this.krameriusService.query.libraryCode) {
       const lib = this.krameriusService.allLoadedLibraries
@@ -253,5 +261,12 @@ export class KrameriusSearchComponent implements OnInit {
     return this.krameriusService.selectedLibrariesData;
   }
 
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (this.showHelpDialog && event.key === 'Escape') {
+      this.closeAnyDialog();
+    }
+
+  }
 
 }

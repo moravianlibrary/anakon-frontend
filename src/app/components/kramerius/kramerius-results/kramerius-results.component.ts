@@ -36,6 +36,14 @@ export class KrameriusResultsComponent {
     this.krameriusService.onPageChanged(index);
   }
 
+  onAddTableField(value: any) {
+    const fieldCode = value.groupCode;
+    const subfieldCode = value.itemCode;
+
+    // const fullCode = fieldType + '_' + fieldCode + (subfieldCode ? '.' + subfieldCode : '');
+    // this.addTableField(fullCode);
+  }
+
   onOpenKrameriusModal(index: number, event: any): void {
     const target = event.target as HTMLElement;
     if (target.tagName === 'A') {

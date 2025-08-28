@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { KrameriusInputType, RuleDefinition } from '../models/kramerius-query.model';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { Observable, map, of, tap } from 'rxjs';
-import { ApiKrameriusService } from './api-kramerius.service';
 import { HttpClient } from '@angular/common/http';
+
 
 @Injectable({
   providedIn: 'root'
@@ -40,7 +40,7 @@ export class KrameriusTranslateService {
     {
       title: 'Autor',
       inputType: 'autocompleter',
-      code: 'authors.search, authors.facet',
+      code: 'authors.search',
       iconLeft: '',
       valueSource: 'dynamic'
     },
@@ -224,14 +224,21 @@ export class KrameriusTranslateService {
       valueSource: 'none'
     },
     {
-      title: 'Počet stran',
+      title: 'page.number',
       inputType: 'number',
-      code: 'page.number',
+      code: '',
       iconLeft: '',
       valueSource: 'none'
     },
     {
-      title: 'page.number',
+      title: 'Počet stran',
+      inputType: 'number',
+      code: 'count_page',
+      iconLeft: '',
+      valueSource: 'none'
+    },
+    {
+      title: 'count_page',
       inputType: 'number',
       code: '',
       iconLeft: '',
@@ -459,7 +466,7 @@ export class KrameriusTranslateService {
     {
       title: 'Žánr',
       inputType: 'autocompleter',
-      code: 'genres.facet, genres.search',
+      code: 'genres.search',
       iconLeft: '',
       valueSource: 'dynamic'
     },
@@ -480,7 +487,7 @@ export class KrameriusTranslateService {
     {
       title: 'Geografický název',
       inputType: 'autocompleter',
-      code: 'geographic_names.facet, geographic_names.search',
+      code: 'geographic_names.search',
       iconLeft: '',
       valueSource: 'dynamic'
     },
@@ -669,7 +676,7 @@ export class KrameriusTranslateService {
     {
       title: 'Klíčové slovo',
       inputType: 'autocompleter',
-      code: 'keywords.facet, keywords.search',
+      code: 'keywords.search',
       iconLeft: '',
       valueSource: 'dynamic'
     },
@@ -2131,11 +2138,6 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "FlyLea",
-            "groupItemCode": "",
-            "iconLeft": ""
-          },
-          {
             "groupItemTitle": "flyLeaf",
             "groupItemCode": "",
             "iconLeft": ""
@@ -2481,17 +2483,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "titlePage",
-            "groupItemCode": "",
-            "iconLeft": ""
-          },
-          {
             "groupItemTitle": "TitlePage",
-            "groupItemCode": "",
-            "iconLeft": ""
-          },
-          {
-            "groupItemTitle": "TitlePge",
             "groupItemCode": "",
             "iconLeft": ""
           },
@@ -3033,11 +3025,6 @@ export class KrameriusTranslateService {
           },
           {
             "groupItemTitle": "titlePage",
-            "groupItemCode": "",
-            "iconLeft": ""
-          },
-          {
-            "groupItemTitle": "titlePage",
             "groupItemCode": "",
             "iconLeft": ""
           },
@@ -4893,7 +4880,7 @@ export class KrameriusTranslateService {
     {
       title: 'Místo vydání',
       inputType: 'autocompleter',
-      code: 'publication_places.facet, publication_places.search',
+      code: 'publication_places.search',
       iconLeft: '',
       valueSource: 'dynamic',
     },
@@ -4914,7 +4901,7 @@ export class KrameriusTranslateService {
     {
       title: 'Nakladatel',
       inputType: 'autocompleter',
-      code: 'publishers.facet, publishers.search',
+      code: 'publishers.search',
       iconLeft: '',
       valueSource: 'dynamic',
     },
@@ -5111,6 +5098,17 @@ export class KrameriusTranslateService {
     );
   }
 
+  toLanguageCode(title: string): string {
+    if (title == null) return title as any;
+
+    const items = this.languageCache ?? [];
+    const hit = items.find(i => i.groupItemTitle === title);
+
+    return (hit && hit.groupItemCode && hit.groupItemCode !== '')
+      ? hit.groupItemCode
+      : title;
+  }
+
 
   /** privátní – stejná logika řazení, ať ji nepíšeme 2× */
   private sortRuleDefinitions(defs: RuleDefinition[]): RuleDefinition[] {
@@ -5138,7 +5136,7 @@ export class KrameriusTranslateService {
     }];
   }
 
-  /** 🔸 Nová funkce – vrátí jen definice daných typů */
+  /**  Nová funkce – vrátí jen definice daných typů */
   getRuleKeyDropdownItemsByTypes(allowed: KrameriusInputType[]): StructuredDropdownGroup[] {
     const filtered = this.RULE_DEFINITIONS.filter(def =>
       allowed.includes(def.inputType)

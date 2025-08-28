@@ -1307,6 +1307,34 @@ button {
 
     }
 
+    &.btn-m {
+        padding: $gap-12 $gap-16;
+        gap: $gap-12;
+
+        mat-icon {
+            width: $gap-16;
+            height: $gap-16;
+        }
+
+        span {
+            @include text-s-small;
+        }
+    }
+
+    &.btn-l {
+        padding: $gap-12 $gap-20;
+        gap: $gap-16;
+
+        mat-icon {
+            width: $gap-20;
+            height: $gap-20;
+        }
+
+        span {
+            @include text-m-big;
+        }
+    }
+
     input {
         flex: 1 1 auto;
         min-width: 0;

@@ -64,7 +64,7 @@ export class MARCQuery {
             json.label ?? q.label ?? '',
             groups,
             (q.operator as ('AND' | 'OR' | undefined)) ?? undefined,
-            q.base ?? 'VŠECHNY BÁZE',
+            q.base ?? 'Všechny báze',
             q.library ?? 'mzk',
             agg1, agg2, agg3,
             Array.isArray(q.tableFields) ? q.tableFields : [],

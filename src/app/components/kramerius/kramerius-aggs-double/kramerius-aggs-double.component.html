@@ -70,7 +70,9 @@
                             <ng-container *ngFor="let col of krameriusService.colsFacetValues">
                                 <th (click)="sort(col)" class="sortable">
                                     <div class="main-header number-column">
-                                        <span class="header-text s-small medium">{{ col }}</span>
+                                        <span class="header-text s-small medium">
+                                            {{ escapeSolrQuery(col) }}
+                                        </span>
                                         <mat-icon class="col-icon" *ngIf="sortColumn === col"
                                             [svgIcon]="sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'">
                                         </mat-icon>
@@ -83,7 +85,9 @@
                         <tr *ngFor="let row of krameriusService.rowsFacetValues" class="table-row">
                             <td class="row-head sticky-col">
                                 <div class=" s-small medium cell">
-                                    <span class="header-text s-small medium">{{ row }}</span>
+                                    <span class="header-text s-small medium">
+                                        {{ escapeSolrQuery(row) }}
+                                    </span>
                                 </div>
                             </td>
 

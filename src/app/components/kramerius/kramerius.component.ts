@@ -23,6 +23,9 @@ export class KrameriusComponent implements OnInit {
   filteredLibraries: KrameriusLibrary[] = [];
   @ViewChild('libraryFilterInput') libraryFilterInputElement!: ElementRef<HTMLInputElement>;
 
+  snackBarVisible: boolean = false;
+  snackBarMessage = '';
+
   queryName: string = '';
 
   constructor(
@@ -148,6 +151,11 @@ export class KrameriusComponent implements OnInit {
   }
 
 
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
+  }
+
   saveQuery() {
     const queryName = this.queryName.trim();
     if (queryName === '') {
@@ -160,11 +168,16 @@ export class KrameriusComponent implements OnInit {
     this.api.saveQuery(queryName, 'kramerius', copy).subscribe({
       next: (res) => {
         this.krameriusService.showSaveQueryDialog = false;
-        this.krameriusService.showSavedQueryDialog = true;
 
         this.krameriusService.addSavedQueryFromServer(res);
 
-        setTimeout(() => (this.krameriusService.showSavedQueryDialog = false), 2000);
+        this.snackBarVisible = true;
+        this.snackBarMessage = 'Uloženo jako: ' + queryName;
+
+        setTimeout(() => {
+          this.snackBarVisible = false;
+          this.snackBarMessage = '';
+        }, 2000);
       },
 
       error: err => {
@@ -286,6 +299,7 @@ export class KrameriusComponent implements OnInit {
 
   closeAnyDialog() {
     this.showLibrariesDialog = false;
+    this.krameriusService.showSaveQueryDialog = false;
   }
 
 

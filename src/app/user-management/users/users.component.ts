@@ -43,7 +43,7 @@ export class UsersComponent implements OnInit {
   identityProviders: string[] = [];
   filteredIdentityProviders: string[] = [];
   libraries: string[] = [];
-  adminRights: string[] = ["ADMIN_READ", "ADMIN_WRITE", "READ_ALL", "WRITE_ALL", "SHEDULE_DTD"];
+  adminRights: string[] = ["MARC", "KRAMERIUS", "USERS", "DTD"];
 
   newUserEmail: string = "";
   newUserName: string = "";

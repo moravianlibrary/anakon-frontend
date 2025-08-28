@@ -52,14 +52,13 @@
 
             <div class="dialog-btns">
 
-                <button class="btn-secondary btn-m" *ngIf="authService.canAdminWrite()"
-                    (click)="onResetPasswordClicked()">
+                <button class="btn-secondary btn-m" (click)="onResetPasswordClicked()">
                     <span>
                         Resetovat heslo
                     </span>
                 </button>
 
-                <button class="btn-secondary btn-m" *ngIf="authService.canAdminWrite()" (click)="onEditUserClicked()">
+                <button class="btn-secondary btn-m" (click)="onEditUserClicked()">
                     <span>
                         Upravit
                     </span>
@@ -383,7 +382,7 @@
                 <input class="m-big regular" id="user-login-input" type="text" autocomplete="off"
                     (input)="onUserInputChange()" [(ngModel)]="userInputTerm" placeholder="Hledat uživatele">
             </div>
-            <button *ngIf="authService.canAdminWrite()" class="btn-secondary btn-m" (click)="onAddUserClicked()">
+            <button class="btn-secondary btn-m" (click)="onAddUserClicked()">
                 <mat-icon class="icon" svgIcon="add"></mat-icon>
                 <span>
                     Přidat uživatele
@@ -480,8 +479,8 @@
                             </div>
 
                         </td>
-                        <td class="small clickable">
-                            <div class="icon-wrapper" (click)="onUserClick(user)">
+                        <td class="small clickable" (click)="onUserClick(user)">
+                            <div class="icon-wrapper">
                                 <mat-icon class="icon" *ngIf="sortingColumn === 'lastModified'"
                                     svgIcon="more-horizontal">
                                 </mat-icon>

@@ -99,24 +99,20 @@ export class AuthService {
       );
   }
 
-  canAdminRead() {
-    return this.user?.accessRights.includes("ADMIN_READ");
+  canUsers() {
+    return this.user?.accessRights.includes("USERS");
   }
 
-  canAdminWrite() {
-    return this.user?.accessRights.includes("ADMIN_WRITE");
+  canMarc() {
+    return this.user?.accessRights.includes("MARC");
   }
 
-  canReadAll() {
-    return this.user?.accessRights.includes("READ_ALL");
-  }
-
-  canWriteAll() {
-    return this.user?.accessRights.includes("WRITE_ALL");
+  canKramerius() {
+    return this.user?.accessRights.includes("KRAMERIUS");
   }
 
   canDtd() {
-    return this.user?.accessRights.includes("SHEDULE_DTD");
+    return this.user?.accessRights.includes("DTD");
   }
 
 }

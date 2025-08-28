@@ -24,7 +24,7 @@ export class ApiService {
 
     const mainMust: any = [libraryCondition]; // Přidání podmínky na library
 
-    if (MARCQuery.base !== 'VŠECHNY BÁZE' && MARCQuery.base !== '') {
+    if (MARCQuery.base !== 'Všechny báze' && MARCQuery.base !== '') {
       const baseCondition = {
         match: { base: MARCQuery.base }
       };
@@ -821,13 +821,13 @@ export class ApiService {
       'Authorization': 'Basic ' + this.getAuth()
     });
 
-    const fieldType = determineFieldType(fullCode); // 'df' | 'cf'
+    const fieldType = determineFieldType(fullCode);
     const [field, subfieldCode] = fullCode.split('.');
     const keywordField = `${fieldType}_${field}.keyword`;
 
     // 1) FILTER kontext + term na .keyword ⇒ lépe se cachuje
     const filters: any[] = [{ term: { 'library.keyword': library } }];
-    if (base && base !== 'VŠECHNY BÁZE') filters.push({ term: { 'base.keyword': base } });
+    if (base && base !== 'Všechny báze') filters.push({ term: { 'base.keyword': base } });
 
     const query: any = { bool: { filter: filters } };
 
@@ -916,7 +916,7 @@ export class ApiService {
       const body = { size: 0, query, aggs: { sample: sampleAgg } };
 
       return this.http.post<any>(
-        `${this.anakonApiServiceBaseUrl}/search?request_cache=true`, // povol request cache
+        `${this.anakonApiServiceBaseUrl}/search`,
         body,
         { headers }
       ).pipe(
@@ -976,7 +976,7 @@ export class ApiService {
     };
 
     return this.http.post<any>(
-      `${this.anakonApiServiceBaseUrl}/search?request_cache=true`,
+      `${this.anakonApiServiceBaseUrl}/search`,
       body,
       { headers }
     ).pipe(
@@ -1064,6 +1064,151 @@ export class ApiService {
   deleteQuery(id: string) {
     return this.del(`/user-queries/${id}`);
   }
+
+  searchAllAuthorsStartWithQuery(prefix: string, size = 50) {
+    if (!prefix) {
+      throw new Error('prefix is required');
+    }
+
+    const value = `${prefix}*`; // začíná na prefix (bez ^)
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size,
+      query: {
+        bool: {
+          // musí existovat aspoň jeden autor
+          filter: [
+            {
+              nested: {
+                path: 'df_100',
+                query: { exists: { field: 'df_100.a.keyword' } }
+              }
+            }
+          ],
+          // vyřaď záznamy, kde existuje NĚJAKÝ autor,
+          // jehož jméno NEzačíná na prefix (tj. neodpovídá wildcardu)
+          must_not: [
+            {
+              nested: {
+                path: 'df_100',
+                query: {
+                  bool: {
+                    must: [
+                      { exists: { field: 'df_100.a.keyword' } }
+                    ],
+                    must_not: [
+                      {
+                        wildcard: {
+                          'df_100.a.keyword': {
+                            value,                 // např. "J*"
+                            case_insensitive: true // klíčové pro "J/j"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.anakonApiServiceBaseUrl}/search`,
+      body,
+      { headers }
+    ).subscribe(res => console.log(res));
+  }
+
+
+  searchAuthorsExactlyTwoStartWithJ(prefix: string = 'A', size = 50) {
+    if (!prefix) {
+      throw new Error('prefix is required');
+    }
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size,
+      track_total_hits: true,
+      query: {
+        script: {
+          script: {
+            lang: 'painless',
+            params: { pfx: prefix },
+            source: `
+              def names = doc['df_100.a.keyword'];
+              if (names == null || names.size() != 2) return false;
+  
+              String p = params.pfx.toUpperCase();
+              for (int i = 0; i < names.size(); i++) {
+                def v = names.get(i);
+                if (v == null) return false;
+                String s = v.value;
+                if (s == null) return false;
+                if (!s.toUpperCase().startsWith(p)) return false;
+              }
+              return true;
+            `
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.anakonApiServiceBaseUrl}/search`,
+      body,
+      { headers }
+    ).subscribe(res => console.log(res));
+  }
+
+  searchDocsWithExactlyTwoDf100(size = 50) {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size,
+      track_total_hits: true,
+      // Vypočítáme si za běhu počet položek df_100 a uložíme do runtime pole df100_count
+      runtime_mappings: {
+        df100_count: {
+          type: 'long',
+          script: {
+            lang: 'painless',
+            source: `def s = params._source;
+                     if (s == null) { emit(0); return; }
+                     def arr = s['df_100'];
+                     emit(arr == null ? 0 : arr.size());`
+          }
+        }
+      },
+      // A pak jen vyfiltrujeme přesně dva
+      query: {
+        term: { df100_count: 2 }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.anakonApiServiceBaseUrl}/search`,
+      body,
+      { headers }
+    ).subscribe(res => console.log(res));
+  }
+
+
+
 
 
 }

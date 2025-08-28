@@ -139,16 +139,32 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   //   });
   // }
 
+  escapeSolrQuery(value: unknown): string {
+    const v = (value ?? '').toString();
+    if (v === '') return '""'; // prázdný řetězec
+    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
+    return /\s/.test(v) ? `"${escaped}"` : escaped;
+  }
+
+
   openRecords(library: KrameriusLibrary,
     facetFld: string,
     facetVal: string): void {
 
     this.krameriusService.recordsLibrary = library;
 
-    if (facetFld && facetVal) {
-      this.krameriusService.recordsTableAdditionalFilter = { filterName: facetFld, filterValue: facetVal };
+    if (this.krameriusService.libsInColumns) {
+      if (facetFld || facetVal) {
+        this.krameriusService.doubleAggRowFilter = { filterName: facetFld, filterValue: this.escapeSolrQuery(facetVal) };
+      } else {
+        this.krameriusService.doubleAggRowFilter = null;
+      }
     } else {
-      this.krameriusService.recordsTableAdditionalFilter = undefined!;
+      if (facetFld || facetVal) {
+        this.krameriusService.doubleAggColFilter = { filterName: facetFld, filterValue: this.escapeSolrQuery(facetVal) };
+      } else {
+        this.krameriusService.doubleAggColFilter = null;
+      }
     }
 
     this.krameriusService.page = 1;
@@ -181,15 +197,6 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
       return (vA - vB) * factor;
     });
-  }
-
-
-  onClickTableNumber(library: KrameriusLibrary, filterName: string, filterValue: string) {
-    this.krameriusService.recordsLibrary = library;
-    this.krameriusService.recordsTableAdditionalFilter = { filterName: filterName, filterValue: filterValue };
-    this.krameriusService.page = 1;
-    this.krameriusService.setVisibleView('records');
-    this.krameriusService.startSearchTableRecords();
   }
 
   onHScroll(el: HTMLElement): void {

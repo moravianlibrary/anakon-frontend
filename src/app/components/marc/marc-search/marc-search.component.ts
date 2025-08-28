@@ -381,7 +381,6 @@ export class MarcSearchComponent {
 
   onOpenHelpDialog() {
     this.showHelpDialog = true;
-
   }
 
   closeAnyDialog() {

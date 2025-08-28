@@ -57,9 +57,7 @@ export class KrameriusSearchService {
   allDialogLibrariesSelected: boolean = false;
 
   showSaveQueryDialog: boolean = false;
-  showSavedQueryDialog: boolean = false;
 
-  recordsTableAdditionalFilter: ActiveFilter;
   recordsTableSortingColumn: string = '';
   sortOrder: 'asc' | 'desc' | undefined;
   tableRecordsLoading: boolean = false;
@@ -83,7 +81,7 @@ export class KrameriusSearchService {
   visibleView: 'search' | 'aggs-multi' | 'aggs-double' | 'records' = 'search';
   previousView: 'search' | 'aggs-multi' | 'aggs-double' = 'search';
 
-  krameriusIndexesName: string = 'Indexy krameriů';
+  krameriusIndexesName: string = 'Kramerius';
   ruleKeyItems: StructuredDropdownGroup[] = [];
   ruleKeyAggItems: StructuredDropdownGroup[] = [];
   structuredLibraries: StructuredDropdownGroup[] = [];
@@ -368,63 +366,129 @@ export class KrameriusSearchService {
 
 
   /** Z veřejného KrameriusQuery udělá Solr‑ready variantu. */
+  // private buildSolrFilterStrings(src: KrameriusQuery): string[] {
+
+  //   const toFq = (r: KrameriusRule): string | null => {
+
+  //     const def = this.krTranslate.getDefinition(r.key);
+  //     if (!def) { return null; }
+
+  //     let field = def.code || def.title;
+
+  //     let value = r.value as string | number | boolean | null;
+
+  //     if (typeof value === 'string' && value !== '') {
+  //       const opt = def.staticOptions?.flatMap((g: any) => g.groupItems)
+  //         .find((i: any) => i.groupItemTitle === value);
+
+  //       if (opt?.groupItemCode) {
+  //         value = opt.groupItemCode;
+  //       } else if (def.code === 'languages.facet') {
+  //         value = this.krTranslate.toLanguageCode(value);
+  //       }
+  //     }
+
+
+  //     /* toggle bez hodnoty = existence / ne‑existence */
+  //     if (def.inputType === 'toggle' && (value === null || value === '')) {
+  //       const existsQ = `(${field}:*)`;
+  //       return r.comparison === 'equals' ? existsQ : `-*:* AND -${existsQ}`;
+  //     }
+
+  //     const safeVal = typeof value === 'string'
+  //       ? `"${this.escapeSolrQuery(value)}"`
+  //       : value;
+
+  //     const op = r.comparison === 'equals' ? '' : '-';
+  //     return `${op}${field}:${safeVal}`;
+  //   };
+
+  //   /** Rekurzivně poskládá group‑tree. */
+  //   const evalGroup = (g: KrameriusGroup): string | null => {
+  //     const parts = g.rules
+  //       .map(toFq)
+  //       .filter(Boolean) as string[];
+
+  //     if (!parts.length) { return null; }
+  //     if (parts.length === 1) { return parts[0]; }
+
+  //     const joiner = ` ${g.operator ?? 'AND'} `;
+  //     return `(${parts.join(joiner)})`;
+  //   };
+
+  //   const groupFilters = src.groups
+  //     .map(evalGroup)
+  //     .filter(Boolean) as string[];
+
+  //   if (!groupFilters.length) { return []; }
+
+  //   if (groupFilters.length === 1) { return [groupFilters[0]]; }
+
+  //   const joiner = ` ${src.operator ?? 'AND'} `;
+  //   return [`(${groupFilters.join(joiner)})`];
+  // }
+
   private buildSolrFilterStrings(src: KrameriusQuery): string[] {
 
     const toFq = (r: KrameriusRule): string | null => {
-
       const def = this.krTranslate.getDefinition(r.key);
-      if (!def) { return null; }
+      const field = def ? (def.code || def.title || r.key) : r.key;
+      if (!field) { return null; }
 
-      let field = def.code || def.title;
-      if (field.includes(', ')) {                     // více kódů
-        const parts = field.split(/,\s*/);
-        const withSearch = parts.find((p: any) => p.includes('.search'));
-        const withFacet = parts.find((p: any) => p.includes('.facet'));
-        field = withSearch ?? withFacet ?? parts[0];
+      // --- jen string hodnota (teď řešíme pouze string) ---
+      const raw = r.value as string | null | undefined;
+      const val = (raw ?? ''); // null/undefined -> ''
+
+      // 1) prázdná hodnota => existence / neexistence pole
+      if (val === '') {
+        const exists = `${field}:[* TO *]`;
+        return r.comparison === 'equals'
+          ? exists                      // pole existuje (libovolná hodnota)
+          : `*:* AND -(${exists})`;     // pole neexistuje (bez čistě negativního dotazu)
       }
 
-      /* hodnota (už přeložená, pokud bylo třeba) */
-      let value = r.value as string | number | boolean | null;
-
-      if (typeof value === 'string' && value !== '') {
-        const opt = def.staticOptions?.flatMap((g: any) => g.groupItems)
-          .find((i: any) => i.groupItemTitle === value);
-        if (opt && opt.groupItemCode) { value = opt.groupItemCode; }
+      // 2) ne-prázdná hodnota => případné mapování na kód (jen pokud máme def)
+      let finalVal = val;
+      if (def) {
+        // a) zkusit najít v definici (staticOptions)
+        const defItems = def.staticOptions?.flatMap((g: any) => g.groupItems) ?? [];
+        const byDef = defItems.find((i: any) => i?.groupItemTitle === val);
+        if (byDef?.groupItemCode) {
+          finalVal = byDef.groupItemCode;
+        } else {
+          // b) zkusit v pravidle (valueOptions) – fallback, když def nemá seznam
+          const ruleItems = (r as any)?.valueOptions?.flatMap((g: any) => g.groupItems) ?? [];
+          const byRule = ruleItems.find((i: any) => i?.groupItemTitle === val);
+          if (byRule?.groupItemCode) {
+            finalVal = byRule.groupItemCode;
+          } else if (def.code === 'languages.facet') {
+            // c) speciální mapování jazyků
+            const langCode = this.krTranslate.toLanguageCode(val);
+            if (langCode) finalVal = langCode;
+          }
+        }
       }
+      // Pozn.: pokud nic z výše uvedeného nenašlo mapování, použije se přesně uživatelský string `val`.
 
-      /* toggle bez hodnoty = existence / ne‑existence */
-      if (def.inputType === 'toggle' && (value === null || value === '')) {
-        const existsQ = `(${field}:*)`;
-        return r.comparison === 'equals' ? existsQ : `-*:* AND -${existsQ}`;
-      }
-
-      const safeVal = typeof value === 'string'
-        ? `"${this.escapeSolrQuery(value)}"`
-        : value;
-
+      // 3) bezpečný Lucene výraz (bez URL-encodingu)
+      const escaped = this.escapeSolrQuery(finalVal);
+      const quoted = `"${escaped}"`;           // přesná shoda
       const op = r.comparison === 'equals' ? '' : '-';
-      return `${op}${field}:${safeVal}`;
+
+      return `${op}${field}:${quoted}`;
     };
 
-    /** Rekurzivně poskládá group‑tree. */
+    // --- group strom beze změny ---
     const evalGroup = (g: KrameriusGroup): string | null => {
-      const parts = g.rules
-        .map(toFq)
-        .filter(Boolean) as string[];
-
+      const parts = g.rules.map(toFq).filter(Boolean) as string[];
       if (!parts.length) { return null; }
       if (parts.length === 1) { return parts[0]; }
-
       const joiner = ` ${g.operator ?? 'AND'} `;
       return `(${parts.join(joiner)})`;
     };
 
-    const groupFilters = src.groups
-      .map(evalGroup)
-      .filter(Boolean) as string[];
-
+    const groupFilters = src.groups.map(evalGroup).filter(Boolean) as string[];
     if (!groupFilters.length) { return []; }
-
     if (groupFilters.length === 1) { return [groupFilters[0]]; }
 
     const joiner = ` ${src.operator ?? 'AND'} `;
@@ -451,7 +515,6 @@ export class KrameriusSearchService {
 
     /* 3. Scénář  A  – více knihoven (rows = Indexy krameriů) */
     if (!this.query.libraryCode) {
-
       this.setVisibleView('aggs-multi');
       this.colsFacetName = colsFacet;
       this.rowsFacetName = rowsFacet;
@@ -486,7 +549,7 @@ export class KrameriusSearchService {
     }
 
     /* 4. Scénář B – dvoj-agregace nad jedním indexem ---------------- */
-    if (this.query.rows || this.query.columns) {
+    if (this.query.rows !== '' || this.query.columns !== '') {
 
       this.setVisibleView('aggs-double');
       this.doubleAggsLibrary = this.allLoadedLibraries.find(l => l.code === this.query.libraryCode)!;
@@ -524,7 +587,6 @@ export class KrameriusSearchService {
     this.setVisibleView('records');
     this.recordsLibrary = this.allLoadedLibraries
       .find(l => l.code === this.query.libraryCode)!;
-    this.recordsTableAdditionalFilter = undefined!;
     this.page = 1;
     this.sortOrder = undefined;
     this.recordsTableSortingColumn = '';
@@ -611,6 +673,14 @@ export class KrameriusSearchService {
   }
 
   onChangeIndex(value: any, search: boolean = false) {
+    if (this.visibleView === 'records') {
+      this.recordsLibrary = this.allLoadedLibraries
+        .find(l => l.code === this.query.libraryCode)!;
+      this.page = 1;
+      this.startSearchTableRecords();
+      return;
+    }
+
     this.query.modifiedAfterSearch = true;
 
     this.query.libraryCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
@@ -701,12 +771,12 @@ export class KrameriusSearchService {
 
     if (this.doubleAggRowFilter) {
       const r = this.doubleAggRowFilter;
-      extra.push(`${r.filterName}:${this.escapeSolrQuery(r.filterValue)}`);
+      extra.push(`${r.filterName}:${r.filterValue}`);
     }
 
     if (this.doubleAggColFilter) {
       const c = this.doubleAggColFilter;
-      extra.push(`${c.filterName}:${this.escapeSolrQuery(c.filterValue)}`);
+      extra.push(`${c.filterName}:${c.filterValue}`);
     }
 
     if (extra.length === 1) {
@@ -991,8 +1061,12 @@ export class KrameriusSearchService {
   }
 
   escapeSolrQuery(value: string): string {
-    return value.replace(/([+\-!():^[\]{}~?"\\])/g, '\\$1').replace(/ /g, '\\ ');
+    const v = (value ?? '').toString();
+    if (v === '') return '""';
+    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
+    return /\s/.test(v) ? `"${escaped}"` : escaped;
   }
+
 
 
   setFamilyResult(pid: string) {
