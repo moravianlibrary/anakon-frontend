@@ -96,6 +96,7 @@ export class KrameriusSearchComponent implements OnInit {
       ruleId,
       '',
       'text',
+      false,
       '',
       'text',
       'equals',
@@ -180,6 +181,31 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
+  onToggleRuleRange(toggle: boolean, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    const t = rule.inputType;
+    const base: 'date' | 'number' | null =
+      (t === 'date' || t === 'range:date') ? 'date' :
+        (t === 'number' || t === 'range:number') ? 'number' :
+          null;
+
+    if (base === null) {
+      return;
+    }
+
+    rule.inputType = toggle
+      ? (base === 'date' ? 'range:date' : 'range:number')
+      : (base === 'date' ? 'date' : 'number');
+
+    if (toggle) rule.value = { from: rule.value, to: null };
+    else rule.value = rule.value?.from || null;
+  }
+
+
   onCancelQuery() {
     this.krameriusService.query = {
       id: 'new-query',
@@ -215,10 +241,9 @@ export class KrameriusSearchComponent implements OnInit {
   onSearch() {
     console.log(this.krameriusService.query);
 
+    this.krameriusService.resetTableColumns();
     this.krameriusService.searchQuery();
   }
-
-
 
   onRuleKeySelected(value: any, ruleId: string): void {
     const rule = this.findRuleById(ruleId);
@@ -228,6 +253,7 @@ export class KrameriusSearchComponent implements OnInit {
 
     rule.key = value.itemTitle;
     rule.inputType = def.inputType;
+    rule.isRange = def.isRange;
     rule.value = null;
     rule.comparison = 'equals';
     rule.userSelected = true;

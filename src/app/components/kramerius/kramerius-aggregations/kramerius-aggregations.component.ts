@@ -41,6 +41,7 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
+    this.krameriusService.query = this.krameriusService.searchedQuery;
   }
 
   onChangeColumns(filterName: string): void {
@@ -104,40 +105,85 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     return this.hiddenColumns.includes(column);
   }
 
-  onDownloadTableAsCSV() { }
+  private csvCell(v: unknown): string {
+    const s = String(v ?? '');
+    return `"${s.replace(/"/g, '""')}"`;
+  }
 
-  // sortTableData(): void {
-  //   if (!this.sortColumn || !this.sortDirection) return;
+  onDownloadTableAsCSV(): void {
+    const lines: string[] = [];
+    const ts = new Date().toISOString().replace(/[:.]/g, '-');
 
-  //   this.krameriusService.selectedLibrariesData.sort((a, b) => {
-  //     if (this.sortColumn === 'libraryName') {
-  //       const valueA = a.name;
-  //       const valueB = b.name;
-  //       return this.sortDirection === 'asc' ? valueA.localeCompare(valueB) : valueB.localeCompare(valueA);
-  //     }
-  //     else {
-  //       if (this.sortColumn === 'pageCount') {
-  //         const valueA = Number(a[this.sortColumn]);
-  //         const valueB = Number(b[this.sortColumn]);
+    if (!this.krameriusService.libsInColumns) {
+      // ▼ KNIHOVNY v řádcích (aktuální šablona #1)
+      const colsFacetName = this.krameriusService.colsFacetName;
+      const visibleCols = (this.krameriusService.colsFacetValues || [])
+        .filter(c => !this.isColumnHidden(c));
 
-  //         if (valueA !== undefined && valueB !== undefined) {
-  //           return this.sortDirection === 'asc'
-  //             ? valueA - valueB
-  //             : valueB - valueA;
-  //         }
-  //         return 0;
-  //       }
-  //       else {
-  //         const valueA = Number(a.aggregations[this.sortColumnKey][this.sortColumn] || 0);
-  //         const valueB = Number(b.aggregations[this.sortColumnKey][this.sortColumn] || 0);
+      // hlavička
+      lines.push(
+        ['Knihovna', 'Celkem', ...visibleCols]
+          .map(v => this.csvCell(v))
+          .join(',')
+      );
 
-  //         return this.sortDirection === 'asc'
-  //           ? valueA - valueB
-  //           : valueB - valueA;
-  //       }
-  //     }
-  //   });
-  // }
+      // data
+      for (const lib of this.krameriusService.selectedLibrariesData) {
+        const row = [
+          lib.name ?? '',
+          Number(lib.pageCount ?? 0),
+          ...visibleCols.map(col => Number(lib.aggregations?.[colsFacetName]?.[col] ?? 0)),
+        ];
+        lines.push(row.map(v => this.csvCell(v)).join(','));
+      }
+
+    } else {
+      // ▼ KNIHOVNY ve sloupcích (aktuální šablona #2)
+      const libs = this.krameriusService.selectedLibrariesData || [];
+      const rowsFacetName = this.krameriusService.rowsFacetName;
+      const rowsVals = this.krameriusService.rowsFacetValues || [];
+
+      // hlavička
+      lines.push(
+        ['Hodnota', ...libs.map(l => l.code)]
+          .map(v => this.csvCell(v))
+          .join(',')
+      );
+
+      // řádek "Celkem"
+      lines.push(
+        ['Celkem', ...libs.map(l => Number(l.pageCount ?? 0))]
+          .map(v => this.csvCell(v))
+          .join(',')
+      );
+
+      // ostatní řádky (facet hodnoty)
+      for (const rv of rowsVals) {
+        const vals = libs.map(lib =>
+          lib.code === rv
+            ? Number(lib.pageCount ?? 0)
+            : Number(lib.aggregations?.[rowsFacetName]?.[rv] ?? 0)
+        );
+        lines.push([rv, ...vals].map(v => this.csvCell(v)).join(','));
+      }
+    }
+
+    const csv = lines.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const filename = this.krameriusService.libsInColumns
+      ? `kramerius_table_libs-in-columns_${ts}.csv`
+      : `kramerius_table_libs-in-rows_${ts}.csv`;
+
+    a.href = url;
+    a.setAttribute('download', filename);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
 
   escapeSolrQuery(value: unknown): string {
     const v = (value ?? '').toString();
@@ -173,31 +219,60 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   }
 
 
-  sortTableData() {
-    if (!this.sortColumn) { return; }
+  sortTableData(): void {
+    if (!this.sortColumn) return;
 
-    const { multiAggData, rowsFacetValues, libsInColumns } = this.krameriusService;
     const factor = this.sortDirection === 'asc' ? 1 : -1;
 
-    /* třídíme vždy seznam řádků */
-    rowsFacetValues.sort((a, b) => {
-      const vA = libsInColumns
-        ? multiAggData[a]?.[this.sortColumn] ?? 0
-        : (this.sortColumn === 'pageCount'
-          ? this.krameriusService.selectedLibrariesData
-            .find(l => l.code === a)?.pageCount ?? 0   // knihovna = řádek
-          : multiAggData[a]?.[this.sortColumn] ?? 0);
+    if (!this.krameriusService.libsInColumns) {
+      // ▼ KNIHOVNY v řádcích
+      const key = this.sortColumnKey; // např. "model" / "rights" apod.
 
-      const vB = libsInColumns
-        ? multiAggData[b]?.[this.sortColumn] ?? 0
-        : (this.sortColumn === 'pageCount'
-          ? this.krameriusService.selectedLibrariesData
-            .find(l => l.code === b)?.pageCount ?? 0
-          : multiAggData[b]?.[this.sortColumn] ?? 0);
+      this.krameriusService.selectedLibrariesData.sort((a, b) => {
+        if (this.sortColumn === 'libraryName') {
+          const av = a.name || '';
+          const bv = b.name || '';
+          return factor * av.localeCompare(bv, 'cs');
+        }
 
-      return (vA - vB) * factor;
+        if (this.sortColumn === 'pageCount') {
+          const av = Number(a.pageCount ?? 0);
+          const bv = Number(b.pageCount ?? 0);
+          return factor * (av - bv);
+        }
+
+        const av = Number(a.aggregations?.[key]?.[this.sortColumn] ?? 0);
+        const bv = Number(b.aggregations?.[key]?.[this.sortColumn] ?? 0);
+        return factor * (av - bv);
+      });
+
+      return;
+    }
+
+    // ▼ KNIHOVNY ve sloupcích → řadíme FACET řádky
+    const libByCode = new Map(
+      this.krameriusService.selectedLibrariesData.map(l => [l.code, l] as const)
+    );
+    const rowsField = this.krameriusService.rowsFacetName;
+
+    this.krameriusService.rowsFacetValues.sort((ra, rb) => {
+      // vytažení hodnoty pro danou facet-hodnotu a vybranou knihovnu
+      const val = (row: string): number => {
+        const lib = libByCode.get(this.sortColumn);
+        if (lib) {
+          return Number(lib.aggregations?.[rowsField]?.[row] ?? 0);
+        }
+        // fallback: seřadit podle součtu přes knihovny (když by sortColumn nebyl kód knihovny)
+        return this.krameriusService.selectedLibrariesData.reduce((sum, l) =>
+          sum + Number(l.aggregations?.[rowsField]?.[row] ?? 0), 0);
+      };
+
+      const a = val(ra);
+      const b = val(rb);
+      return (a - b) * factor;
     });
   }
+
 
   onHScroll(el: HTMLElement): void {
     this.tableScrolled = el.scrollLeft > 0;

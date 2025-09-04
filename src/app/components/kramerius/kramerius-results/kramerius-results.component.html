@@ -34,14 +34,11 @@
                 </button>
 
                 <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'" [placeholder]="'-'"
-                    [items]="krameriusService.structuredLibraries" [groupTitlesClickable]="true" [showIconsLeft]="false"
-                    [showCodesRight]="true" [displayCode]="false"
-                    [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']" [showDeleteIcon]="true"
+                    [items]="krameriusService.structuredLibraries" [showIconsLeft]="false" [showCodesRight]="true"
+                    [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.query.libraryCode || krameriusService.recordsLibrary.code || ''"
-                    [groupTitlesClickable]="false" [showDefaultIcon]="true"
-                    (selectionChange)="krameriusService.onChangeIndex($event, true)"
-                    (clearSelection)="krameriusService.onClearIndex(true)">
+                    [title]="krameriusService.recordsLibrary?.code ?? ''" [groupTitlesClickable]="false"
+                    [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event, true)">
                 </app-structured-dropdown>
 
                 <app-dropdown *ngIf="krameriusService.doubleAggRowFilter?.filterValue"
@@ -49,10 +46,9 @@
                     [title]="krameriusService.doubleAggRowFilter?.filterValue || ''" [changeTitle]="true"
                     [selectedItem]="krameriusService.doubleAggRowFilter?.filterValue || ''" [showSelectedItem]="true"
                     [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white', 'btn-m']"
-                    [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']"
                     [title]="krameriusService.doubleAggRowFilter?.filterValue || ''" [showDefaultIcon]="true"
-                    (selectionChangeTitle)="krameriusService.onChangeRows($event, true)"
-                    (clearSelection)="krameriusService.onClearRows(true)">
+                    (selectionChange)="krameriusService.onChangeRowsFilter($event, true)">
                 </app-dropdown>
 
                 <app-dropdown *ngIf="krameriusService.doubleAggColFilter?.filterValue"
@@ -60,16 +56,15 @@
                     [title]="krameriusService.doubleAggColFilter?.filterValue || ''"
                     [selectedItem]="krameriusService.doubleAggColFilter?.filterValue || ''" [showSelectedItem]="true"
                     [changeTitle]="true" [btnStyleClasses]="[ 'btn-m','structured-dropdown-trigger-primary', 'white']"
-                    [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']"
                     [title]="krameriusService.doubleAggColFilter?.filterValue || ''" [showDefaultIcon]="true"
-                    (selectionChangeTitle)="krameriusService.onChangeCols($event, true)"
-                    (clearSelection)="krameriusService.onClearCols(true)">
+                    (selectionChange)="krameriusService.onChangeColsFilter($event, true)">
                 </app-dropdown>
 
                 <div class="add-column-dropdown-wrapper">
                     <app-structured-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
-                        [items]="krameriusService.ruleKeyItems" [placeholder]="'Přidat sloupec'" [showIconsLeft]="true"
-                        [showCodesRight]="true" [displayCode]="false"
+                        [items]="krameriusService.ruleKeyAddColumnItems" [placeholder]="'Přidat sloupec'"
+                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
                         [listStyleClasses]="['structured-dropdown-menu-secondary']" [title]="'Přidat sloupec'"
                         [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
@@ -120,68 +115,50 @@
                 <table class="results-table">
                     <thead class="main-head">
                         <tr>
-                            <th class="sortable first" (click)="onSortClick('pid')">
+                            <th *ngFor="let col of krameriusService.recordsTableColumns; let i = index"
+                                [class.first]="i === 0"
+                                [class.last]="i === krameriusService.recordsTableColumns.length - 1"
+                                (click)="toggleHeaderTools(i, $event)" [class.open]="openHeaderIndex === i">
+
                                 <div class="main-header">
-                                    <span class="header-text s-small medium">pid</span>
+                                    <span class="header-text s-small medium">{{ col }}</span>
+
+                                    <!-- stavová ikonka řazení (jen indikace) -->
                                     <mat-icon class="col-icon"
-                                        *ngIf="krameriusService.recordsTableSortingColumn === 'pid'"
-                                        [svgIcon]="krameriusService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
+                                        *ngIf="krameriusService.recordsTableSortingColumn === col"
+                                        [svgIcon]="krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'">
                                     </mat-icon>
                                 </div>
 
-                            </th>
-                            <th class="sortable" (click)="onSortClick('root.title')">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">root.title</span>
-                                    <mat-icon class="col-icon"
-                                        *ngIf="krameriusService.recordsTableSortingColumn === 'root.title'"
-                                        [svgIcon]="krameriusService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
+                                <!-- TOOLS BAR: objeví se po kliku na hlavičku -->
+                                <div class="tools" [class.visible]="openHeaderIndex === i"
+                                    (click)="$event.stopPropagation()">
+                                    <button class="btn-secondary btn-s-icon-only" (click)="moveLeft(i)">
+                                        <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                                    </button>
 
+                                    <button class="btn-secondary btn-s-icon-only" (click)="sortBy(col)">
+                                        <mat-icon [svgIcon]="
+                                   krameriusService.recordsTableSortingColumn === col
+                                     ? (krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down')
+                                     : 'arrow-up'
+                                "></mat-icon>
+                                    </button>
+
+                                    <button class="btn-secondary btn-s-icon-only" (click)="removeColumnAt(i)">
+                                        <mat-icon svgIcon="trash"></mat-icon>
+                                    </button>
+
+                                    <button class="btn-secondary btn-s-icon-only" (click)="moveRight(i)"
+                                        [class.disabled]="i === krameriusService.recordsTableColumns.length - 1">
+                                        <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                                    </button>
                                 </div>
-
-                            </th>
-                            <th class="sortable" (click)="onSortClick('title.search')">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">title.search</span>
-                                    <mat-icon class="col-icon"
-                                        *ngIf="krameriusService.recordsTableSortingColumn === 'title.search'"
-                                        [svgIcon]="krameriusService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
-
-                                </div>
-
-                            </th>
-                            <th class="sortable" (click)="onSortClick('date.str')">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">date.str</span>
-                                    <mat-icon class="col-icon"
-                                        *ngIf="krameriusService.recordsTableSortingColumn === 'date.str'"
-                                        [svgIcon]="krameriusService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
-
-                                </div>
-
-                            </th>
-                            <th class="sortable" (click)="onSortClick('model')">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">model</span>
-                                    <mat-icon class="col-icon"
-                                        *ngIf="krameriusService.recordsTableSortingColumn === 'model'"
-                                        [svgIcon]="krameriusService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
-
-                                </div>
-
-                            </th>
-                            <th class="last">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">url</span>
-                                </div>
-
                             </th>
                         </tr>
                     </thead>
+
+
                 </table>
                 <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
                     <table class="results-table">
@@ -190,40 +167,21 @@
                                 *cdkVirtualFor="let result of krameriusService.solrDataForTable; let i = index"
                                 (click)="onOpenKrameriusModal(i, $event)"
                                 [class.active]="krameriusService.currentRecordPid === result.pid">
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ result.pid }}
-                                    </span>
 
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ result.rootTitle }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ result.titleSearch }}
-                                    </span>
-
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ result.dateStr }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ result.model }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <a class="link s-small regular" [href]="result.url" target="_blank">{{ '[1]' }}</a>
+                                <td *ngFor="let col of krameriusService.recordsTableColumns">
+                                    <ng-container [ngSwitch]="col === 'url'">
+                                        <a *ngSwitchCase="true" class="link s-small regular"
+                                            [href]="krameriusService.getCell(result, col)" target="_blank">[1]</a>
+                                        <span *ngSwitchDefault class="s-small regular cell">
+                                            {{ krameriusService.getCell(result, col) }}
+                                        </span>
+                                    </ng-container>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </cdk-virtual-scroll-viewport>
+
             </div>
             <div class="down-section">
 

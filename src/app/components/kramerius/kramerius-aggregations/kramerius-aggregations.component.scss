@@ -11,6 +11,7 @@
     height: 18px;
 }
 
+
 /* ---------- obal celé stránky ---------- */
 .results {
     display: flex;
@@ -40,6 +41,7 @@
                     display: flex;
                     justify-content: space-between;
                     width: 180px;
+                    max-height: 40px;
 
                     .text {
                         color: $text-btn-tertiary-default;
@@ -157,9 +159,15 @@
                                 z-index: 1001;
                             }
 
+                            &:hover {
+                                background-color: $bg-table-base-hover;
+                            }
+
                             .main-header {
                                 display: flex;
                                 gap: $gap-4;
+
+
 
                                 &.number-column {
                                     justify-content: flex-end;
@@ -173,7 +181,6 @@
                                     width: $gap-16;
                                     height: $gap-16;
                                     color: $icon-secondary-default;
-                                    opacity: 0;
                                 }
 
                                 img {

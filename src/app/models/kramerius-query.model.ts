@@ -108,6 +108,7 @@ export class KrameriusRule {
     id: string;
     key: string;
     inputType: KrameriusInputType;
+    isRange: boolean;
     value: any;
     input: string;
     comparison: 'equals' | 'not-equals';
@@ -118,6 +119,7 @@ export class KrameriusRule {
         id: string,
         key: string,
         inputType: KrameriusInputType,
+        isRange: boolean,
         value: any,
         input: string,
         comparison: 'equals' | 'not-equals',
@@ -126,6 +128,7 @@ export class KrameriusRule {
         this.id = id;
         this.key = key;
         this.inputType = inputType;
+        this.isRange = isRange;
         this.value = value;
         this.input = input;
         this.comparison = comparison;
@@ -137,6 +140,7 @@ export class KrameriusRule {
             json?.id ?? '',
             json?.key ?? '',
             json?.inputType as KrameriusInputType,
+            json?.isRange ?? false,
             json?.value ?? '',
             json?.input ?? '',
             (json?.comparison as ('equals' | 'not-equals')) ?? 'equals',
@@ -154,6 +158,8 @@ export interface RuleDefinition {
     /** Jedinečný kód – ten se ukládá do KrameriusRule.key */
     code: string;
     iconLeft: string;
+    /** Zda jde vstup zobrazit jako rozsah dvou hodnot */
+    isRange: boolean;
     /**
      * Zdroj hodnot pro následný dropdown / autocompleter
      *  - 'static'  … výčtové hodnoty jsou v paměti

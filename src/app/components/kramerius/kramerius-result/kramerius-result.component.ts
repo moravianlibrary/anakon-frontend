@@ -53,6 +53,9 @@ export class KrameriusResultComponent {
   onCloseModal(): void {
     this.viewedResultsPidsAndStates = [];
     this.isVisible = false;
+    this.krameriusSearchService.currentSolrRecord = null;
+    this.krameriusSearchService.currentRecordPid = '';
+
   }
 
   onOpenFamilyModal(pid: string) {

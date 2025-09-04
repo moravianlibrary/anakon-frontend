@@ -102,7 +102,7 @@
                 <tbody>
                     <tr *ngFor="let template of sortedTemplates" class="table-row">
 
-                        <td class="data clickable" (click)="onOpenTemplateClicked(template)">
+                        <td class="data clickable">
                             <span class="s-small regular cell"
                                 [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
 
@@ -121,6 +121,9 @@
                                 <span class="text-light">{{ template.lastModified | date:'HH:mm:ss'
                                     }}</span>
                             </div>
+                        </td>
+                        <td class="cell small" (click)="onOpenTemplateClicked(template)">
+                            <mat-icon svgIcon="export-3"></mat-icon>
                         </td>
                         <td class="cell small" (click)="editTemplateNameClicked(template)">
                             <mat-icon svgIcon="edit-2"></mat-icon>

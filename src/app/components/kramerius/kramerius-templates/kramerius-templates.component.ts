@@ -1,6 +1,6 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ApiService } from '../../../services/api.service';
-import { Subscription, catchError, of, switchMap, tap } from 'rxjs';
+import { Subscription, catchError, filter, of, switchMap, take, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { KrameriusQuery } from '../../../models/kramerius-query.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
@@ -208,6 +208,7 @@ export class KrameriusTemplatesComponent implements OnInit, OnDestroy {
 
     }
   }
+
 
 
   onOpenTemplateClicked(tpl: KrameriusQuery) {

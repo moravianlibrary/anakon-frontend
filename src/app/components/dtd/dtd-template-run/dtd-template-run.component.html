@@ -3,36 +3,94 @@
     <div class="content-wrapper">
         <div class="row">
             <div class="left">
-                <button class="btn-secondary btn-m-icon-only" (click)="onBackToTemplateList()">
+                <button class="btn-secondary btn-m-icon-only" (click)="backToTemplateList()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                     <span>Zpět na seznam</span>
                 </button>
             </div>
         </div>
 
-        <section class="template-container">
-            <div class="template">
+        <section class="template-container" *ngIf="!loading">
+            <div class="template" *ngIf="definition; else errOrLoading">
+
+                <!-- HLAVIČKA -->
                 <div class="header">
-                    <h2 class="l medium">{{ code }}</h2>
-
+                    <h2 class="l medium">{{ definition?.type }}</h2>
+                    <div class="s-small regular" *ngIf="definition?.description">
+                        {{ definition?.description }}
+                    </div>
                 </div>
+
+                <!-- TĚLO -->
                 <div class="content">
-                    <div class="content-title m-small regular">
-                        Zadejte parametry dotazu
+                    <div class="content-title m-small regular" *ngIf="inputs?.length">Zadejte parametry dotazu</div>
+
+                    <div class="group" *ngFor="let inp of inputs">
+                        <span class="label s-small medium">
+                            {{ inp.name }}
+                            <span *ngIf="inp.mandatory" class="required">*</span>
+                        </span>
+
+                        <!-- integer -->
+                        <input *ngIf="inp.type === 'integer'" type="number" [attr.placeholder]="inp.example ?? ''"
+                            [ngModel]="values[inp.name]" (ngModelChange)="values[inp.name]=$event">
+
+                        <!-- boolean -->
+                        <div class="bool-control" *ngIf="inp.type === 'boolean'">
+                            <span class="material-symbols-outlined icon" role="checkbox"
+                                [attr.aria-checked]="!!values[inp.name]" tabindex="0" (click)="toggleBool(inp.name)"
+                                (keydown)="onBoolKeydown(inp.name, $event)">
+                                {{ values[inp.name] ? 'check_box' : 'check_box_outline_blank' }}
+                            </span>
+                            <span class="s-small regular bool-label">
+                                {{ values[inp.name] ? 'Zapnuto' : 'Vypnuto' }}
+                            </span>
+                        </div>
+
+
+                        <!-- date -->
+                        <input *ngIf="inp.type === 'date'" type="date" [ngModel]="values[inp.name]"
+                            (ngModelChange)="values[inp.name]=$event">
+
+                        <!-- enum (jen input + datalist, žádné <select>) -->
+                        <ng-container *ngIf="inp.type === 'enum'">
+                            <input type="text" [attr.list]="getDatalistId(inp.name)"
+                                [attr.placeholder]="inp.example ?? ''" [ngModel]="values[inp.name]"
+                                (ngModelChange)="values[inp.name]=$event">
+                            <datalist [id]="getDatalistId(inp.name)">
+                                <option *ngFor="let opt of inp.options || []" [value]="opt"></option>
+                            </datalist>
+                        </ng-container>
+
+                        <!-- list[string] (comma-separated) -->
+                        <input *ngIf="inp.type === 'list[string]'" type="text"
+                            [attr.placeholder]="(inp.example?.join?.(', ') || inp.example || 'např. a, b, c')"
+                            [ngModel]="values[inp.name]" (ngModelChange)="values[inp.name]=$event">
+
+                        <!-- fallback -->
+                        <input *ngIf="['integer','boolean','date','enum','list[string]'].indexOf(inp.type) === -1"
+                            type="text" [attr.placeholder]="inp.example ?? ''" [ngModel]="values[inp.name]"
+                            (ngModelChange)="values[inp.name]=$event">
+
+                        <div class="hint xs regular" *ngIf="inp.description">{{ inp.description }}</div>
                     </div>
-                    <div class="group">
-                        <span class="label s-small medium">max_duration</span>
-                        <input type="number" [(ngModel)]="maxDurationInput">
+                    <div class="group" *ngIf="outputs?.length">
+                        <div class="label s-small medium">Výstup</div>
+
+                        <ul class="outputs">
+                            <li *ngFor="let o of outputs" class="s-small regular">
+                                <span class="mono">{{ o.file }}</span>
+                                <span class="muted"> ({{ o.mime_type || o.mile_type || 'typ neznámý' }})</span>
+                            </li>
+                        </ul>
                     </div>
 
-                    <div class="group">
-                        <span class="label s-small medium">failure_strategy</span>
-                        <input type="text" [(ngModel)]="failureStrategy">
+                    <div class="errors" *ngIf="errors.length">
+                        <div class="error s-small regular" *ngFor="let e of errors">{{ e }}</div>
                     </div>
                 </div>
 
-
-
+                <!-- SPODNÍ LIŠTA -->
                 <div class="bottom">
                     <button class="btn-primary btn-m" type="button" (click)="run()">
                         <span>Spustit</span>
@@ -41,6 +99,19 @@
                 </div>
 
             </div>
+
+            <ng-template #errOrLoading>
+                <div class="template">
+                    <div class="content">
+                        <div class="s-small regular" *ngIf="error; else justLoading">{{ error }}</div>
+                        <ng-template #justLoading>
+                            <div class="s-small regular">Načítám…</div>
+                        </ng-template>
+                    </div>
+                </div>
+            </ng-template>
+
         </section>
     </div>
+
 </div>

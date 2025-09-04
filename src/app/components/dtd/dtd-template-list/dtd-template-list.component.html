@@ -3,31 +3,52 @@
     <div class="actions">
         <div class="left">
             <h2 class="m-small medium title">Vyberte dotaz, který chcete spustit</h2>
-
         </div>
 
         <div class="right">
             <div class="search">
-                <label class="label" for="user-login-input">
+                <label class="label" for="dtd-list-input">
                     <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
                 </label>
-
-                <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input" class="search"
-                    placeholder="Hledat" [(ngModel)]="searchInput">
+                <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input" placeholder="Hledat"
+                    [(ngModel)]="searchInput">
             </div>
         </div>
     </div>
 
-    <ul class="list">
-        <li class="template-card" *ngFor="let t of templates">
-            <div class="body">
-                <div class="title m-small medium">{{ t.name }}</div>
-                <div class="subtitle s-small regular">parametry: {{ t.params }}</div>
-            </div>
-            <button class="btn-secondary btn-m" [routerLink]="['/dtd/new', t.code]">
-                Spustit <mat-icon svgIcon="play"></mat-icon>
-            </button>
-        </li>
-    </ul>
+    <!-- načtené definice -->
+    <ng-container *ngIf="(definitions$ | async) as defs; else loading">
+        <ul class="list" *ngIf="filtered(defs, searchInput).length; else empty">
+            <li class="template-card" *ngFor="let d of filtered(defs, searchInput)">
+                <div class="body">
+                    <div class="body-title">
+                        <div class="title m-small medium">{{ d.type }}</div>
+                        <div class="subtitle s-small regular" *ngIf="d.description">
+                            {{ d.description }}
+                        </div>
+                    </div>
+                    <div class="subtitle s-small regular">
+                        {{ paramsList(d) }}
+                    </div>
+                </div>
+                <button class="btn-secondary btn-m" [routerLink]="['/dtd/new', d.type]">
+                    Otevřít
+                    <mat-icon svgIcon="export-3"></mat-icon>
+                </button>
+            </li>
+        </ul>
+    </ng-container>
+
+    <ng-template #loading>
+        <div class="list">
+            <div class="template-card skeleton">Načítám šablony…</div>
+        </div>
+    </ng-template>
+
+    <ng-template #empty>
+        <div class="list">
+            <div class="template-card">Žádné šablony neodpovídají filtru.</div>
+        </div>
+    </ng-template>
 
 </div>

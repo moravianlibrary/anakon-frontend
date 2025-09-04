@@ -62,7 +62,39 @@
                         input {
                             width: 300px;
                         }
+
+                        .bool-control {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 8px;
+
+                            .icon {
+                                cursor: pointer;
+                                user-select: none;
+                                font-size: 20px;
+                                /* nebo co se ti hodí */
+                                line-height: 1;
+                            }
+                        }
+
                     }
+
+                    .outputs {
+                        display: flex;
+                        flex-direction: column;
+                        gap: $gap-4;
+
+                        .mono {
+                            font-family: monospace;
+                            color: $text-secondary;
+                        }
+
+                        .muted {
+                            color: $text-tertiary;
+                            margin-left: $gap-8;
+                        }
+                    }
+
                 }
 
                 .bottom {

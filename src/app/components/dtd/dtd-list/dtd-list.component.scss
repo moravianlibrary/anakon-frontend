@@ -147,11 +147,7 @@
 
                 .table-row {
                     border-bottom: $border-light 1px solid;
-                    cursor: pointer;
 
-                    &:hover {
-                        background-color: $bg-table-base-hover;
-                    }
 
                     td {
                         color: $text-secondary;
@@ -212,6 +208,10 @@
                                 width: $gap-16;
                                 height: $gap-16;
                                 color: $icon-secondary-default;
+                            }
+
+                            &:hover {
+                                background-color: $bg-table-base-hover;
                             }
 
                             &.delete {

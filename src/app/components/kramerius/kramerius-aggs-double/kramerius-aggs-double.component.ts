@@ -37,6 +37,7 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
 
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
+    this.krameriusService.query = this.krameriusService.searchedQuery;
   }
 
   onChangeColumns(filterName: string): void {
@@ -137,6 +138,49 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     this.tableScrolled = el.scrollLeft > 0;
   }
 
-  onDownloadTableAsCSV() { }
+  private csvCell(v: unknown): string {
+    const s = String(v ?? '');
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
+  onDownloadTableAsCSV(): void {
+    const colsAll = this.krameriusService.colsFacetValues ?? [];
+    const visibleCols = colsAll.filter(c => !this.isColumnHidden(c)); // podporuje skryté sloupce
+    const rows = this.krameriusService.rowsFacetValues ?? [];
+    const data = this.krameriusService.doubleAggsData ?? {};
+
+    const lines: string[] = [];
+
+    // hlavička
+    const headerFirst = this.krameriusService.rowsFacetName || '';
+    lines.push([headerFirst, ...visibleCols].map(v => this.csvCell(v)).join(','));
+
+    // data
+    for (const r of rows) {
+      const vals = visibleCols.map(c => Number(data?.[r]?.[c] ?? 0));
+      lines.push([r, ...vals].map(v => this.csvCell(v)).join(','));
+    }
+
+    // název souboru: knihovna + timestamp
+    const ts = new Date().toISOString().replace(/[:.]/g, '-');
+    const libCode =
+      this.krameriusService.doubleAggsLibrary?.code ||
+      this.krameriusService.query?.libraryCode ||
+      'library';
+    const filename = `kramerius_double-aggs_${libCode}_${ts}.csv`;
+
+    // uložení (s BOM kvůli Excelu)
+    const csv = '\uFEFF' + lines.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.setAttribute('download', filename);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
 
 }

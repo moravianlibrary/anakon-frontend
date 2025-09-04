@@ -123,6 +123,19 @@ export class KrameriusComponent implements OnInit {
       ...this.krTranslate.getRuleKeyDropdownItemsByTypes(['dropdown', 'text', 'autocompleter'])
     ];
 
+    this.krameriusService.ruleKeyAggItemsWithoutKramerius = this.krTranslate.getRuleKeyDropdownItemsByTypes(['dropdown', 'text', 'autocompleter']);
+
+    const keep = (t: string = '') =>
+      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t) && t.trim().toLowerCase() !== 'datum' && t.trim().toLowerCase() !== 'obsahuje souřadnice';
+
+    this.krameriusService.ruleKeyAddColumnItems = (this.krameriusService.ruleKeyItems || [])
+      .map(g => ({
+        ...g,
+        groupItems: (g.groupItems || []).filter(it => keep(it.groupItemTitle || ''))
+      }))
+      .filter(g => (g.groupItems?.length ?? 0) > 0);
+
+
     this.route.url.subscribe(segments => {
       const path = segments.map(s => s.path).join('/');
       if (path.endsWith('aggregations')) this.krameriusService.setVisibleView('aggs-multi');
@@ -158,6 +171,7 @@ export class KrameriusComponent implements OnInit {
 
   saveQuery() {
     const queryName = this.queryName.trim();
+    this.queryName = '';
     if (queryName === '') {
       alert('Prosím, zadejte název dotazu.');
       return;

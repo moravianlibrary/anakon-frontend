@@ -42,7 +42,7 @@
                     display: flex;
                     flex-direction: column;
                     padding: $gap-16 $gap-16 $gap-24 $gap-16;
-                    gap: $gap-20;
+                    gap: $gap-24;
 
                     .content-title {
                         color: $text-secondary;
@@ -53,6 +53,17 @@
                         flex-direction: column;
                         gap: $gap-8;
                         width: max-content;
+
+                        .list {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-8;
+                            margin-top: $gap-8;
+
+                            .list-label {
+                                color: $text-secondary;
+                            }
+                        }
 
                         .label {
                             color: $text-tertiary;
@@ -80,6 +91,7 @@
                 .bottom {
                     display: flex;
                     padding: $gap-16;
+                    gap: $gap-16;
                     border-top: 1px solid $border-light;
                 }
             }
@@ -87,4 +99,65 @@
         }
     }
 
+}
+
+
+.two-cols {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.log {
+    max-height: 280px;
+    overflow: auto;
+    background: $bg-main-base;
+    border: 1px solid $border-light;
+    border-radius: $border-radius;
+    padding: $gap-12;
+    color: $text-secondary;
+    white-space: pre-wrap;
+}
+
+.result-view {
+    margin: 16px;
+    border-top: 1px solid var(--border, #e5e7eb);
+    padding-top: 16px;
+
+    .table-wrapper {
+        overflow: auto;
+        max-height: 480px;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 8px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+
+        th,
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            background: #fafafa;
+        }
+    }
+
+    .plain {
+        max-height: 480px;
+        overflow: auto;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 8px;
+        padding: 12px;
+        white-space: pre;
+    }
+
+    .note {
+        color: #6b7280;
+    }
 }

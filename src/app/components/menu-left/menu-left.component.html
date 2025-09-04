@@ -57,6 +57,15 @@
                 <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
             </a>
         </li>
+        <li *ngIf="url.startsWith('/kramerius')">
+            <a [routerLink]="[url + '/diagnosis']" routerLinkActive="active">
+                <span class="nav">
+                    <mat-icon class="icon" aria-hidden="true" svgIcon="radar"></mat-icon>
+                    <span class="nav-text s-big">Diagnostika</span>
+                </span>
+                <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
+            </a>
+        </li>
     </ul>
 
 

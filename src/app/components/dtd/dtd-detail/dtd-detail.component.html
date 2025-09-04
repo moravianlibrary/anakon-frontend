@@ -1,6 +1,6 @@
+<!-- dtd-detail.component.html -->
+
 <div class="container">
-
-
     <div class="content-wrapper">
         <div class="row">
             <div class="left">
@@ -10,6 +10,7 @@
                 </button>
             </div>
         </div>
+
         <section class="template-container">
             <div class="template">
 
@@ -21,48 +22,98 @@
                 <!-- TĚLO -->
                 <div class="content">
 
+                    <!-- Parametry (label → hodnota) -->
                     <div class="group">
-                        <div class="label s-small medium">
-                            Zadané parametry dotazu
+                        <div class="label s-small medium">Zadané parametry</div>
+                        <div class="list">
+                            <div class="list-item" *ngFor="let p of inputPairs">
+                                <div class="list-label s-small medium">{{ p.label }}</div>
+                                <div class="value s-big regular">{{ p.value }}</div>
+                            </div>
+                            <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
                         </div>
-                        <pre class="s-big regular value">{{ dtd?.input_data | json }}</pre>
                     </div>
+
+                    <!-- Log (scroll) -->
                     <ng-container *ngIf="log">
                         <div class="group">
                             <div class="label s-small medium">Log</div>
-                            <pre class="s-big regular value">{{ log }}</pre>
+                            <pre class="log s-small regular">{{ log }}</pre>
                         </div>
                     </ng-container>
 
-                    <div class="group">
-                        <span class="label s-small medium">Spuštěno</span>
-                        <div class="value s-big regular ">
-                            <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
-                            <span class="text-light">{{ dtd?.started | date:'H:mm:ss'}}</span>
+                    <!-- Časy -->
+                    <div class="two-cols">
+                        <div class="group">
+                            <span class="label s-small medium">Spuštěno</span>
+                            <div class="value s-big regular">
+                                <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ dtd?.started | date:'H:mm:ss' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <span class="label s-small medium">Dokončeno</span>
+                            <div class="value s-big regular">
+                                <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ dtd?.finished | date:'H:mm:ss' }}</span>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="group">
-                        <span class="label s-small medium">Dokončeno</span>
-                        <div class="value s-big regular ">
-                            <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
-                            <span class="text-light">{{ dtd?.finished | date:'H:mm:ss'}}</span>
-                        </div>
-                    </div>
-
                 </div>
 
                 <!-- SPODNÍ LIŠTA -->
-                <div class="bottom"
-                    *ngIf="dtd?.status === 'COMPLETE' || dtd?.status === 'FAILED' || dtd?.status === 'KILLED'">
-                    <button class="btn-secondary btn-m" type="button" (click)="download()">
+                <div class="bottom" *ngIf="dtd">
+                    <button class="btn-secondary btn-m" type="button" (click)="download()"
+                        [disabled]="!outputExists || !outputFile">
                         <span>Stáhnout výsledek</span>
                         <mat-icon svgIcon="download"></mat-icon>
                     </button>
+
+                    <button class="btn-primary btn-m" type="button" (click)="viewResult()"
+                        [disabled]="!outputExists || !outputFile">
+                        <span>Zobrazit výsledek</span>
+                        <mat-icon svgIcon="eye"></mat-icon>
+                    </button>
+                </div>
+
+                <!-- NÁHLED VÝSLEDKU -->
+                <div class="result-view" *ngIf="viewing">
+                    <div class="label s-small medium">Náhled výsledku</div>
+
+                    <app-loader *ngIf="loadingResult" class="loader"></app-loader>
+
+                    <div *ngIf="!loadingResult">
+                        <!-- JSON -->
+                        <div *ngIf="resultKind === 'json'" [innerHTML]="jsonHtml"></div>
+
+                        <!-- CSV tabulka -->
+                        <div *ngIf="resultKind === 'csv'" class="table-wrapper">
+                            <table class="table">
+                                <thead *ngIf="csvRows.length > 0">
+                                    <tr>
+                                        <th *ngFor="let h of csvRows[0]">{{ h }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let r of csvRows.slice(1)">
+                                        <td *ngFor="let c of r">{{ c }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Prostý text -->
+                        <pre *ngIf="resultKind === 'text'" class="plain s-small regular">{{ textContent }}</pre>
+
+                        <!-- Nepodporované -->
+                        <div *ngIf="resultKind === 'unsupported'" class="note s-small regular">
+                            Tento typ souboru nelze zobrazit. Použijte prosím tlačítko „Stáhnout“.
+                        </div>
+                    </div>
                 </div>
 
             </div>
         </section>
     </div>
-
 </div>

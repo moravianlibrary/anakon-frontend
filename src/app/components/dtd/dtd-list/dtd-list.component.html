@@ -1,4 +1,35 @@
 <div class="container">
+    <div *ngIf="showDeleteDtdDialog" class="dialog-background" (click)="closeAnyDialog()">
+        <div class="dialog" (click)="$event.stopPropagation()">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title m-small medium">Odstranit dotaz</div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value m-small regular extra-padding">
+                        <span>
+                            Opravdu chcete odstranit
+                            <span class="medium">{{ selectedDtd?.type }}</span>?
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>Zavřít</span>
+                </button>
+                <button class="btn-primary btn-m" (click)="confirmDelete()" [disabled]="deleting">
+                    <span *ngIf="!deleting">Odstranit</span>
+                    <span *ngIf="deleting">Odstraňuji…</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <div class="actions">
         <div class="left">
@@ -63,7 +94,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let d of filtered(dtds, searchInput)" (click)="open(d.id)" class="table-row">
+                    <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row">
                         <td>
                             <div class="s-small regular cell">
                                 {{ d.type }}
@@ -84,13 +115,18 @@
                                 {{ d.status }}
                             </div>
                         </td>
-                        <td class="small clickable delete">
-                            <div class=" icon-wrapper" (click)="del($event,d.id)"
-                                *ngIf="d.status==='COMPLETE' || d.status==='FAILED' || d.status==='KILLED'">
-                                <mat-icon class="icon" svgIcon="trash">
+                        <td class="small clickable" (click)="open(d.id)">
+                            <div class=" icon-wrapper">
+                                <mat-icon class="icon" svgIcon="export-3">
                                 </mat-icon>
                             </div>
 
+                        </td>
+                        <td class="small clickable delete">
+                            <div class="icon-wrapper" (click)="openDeleteDialog($event, d)"
+                                *ngIf="d.status==='COMPLETED' || d.status==='FAILED' || d.status==='KILLED'">
+                                <mat-icon class="icon" svgIcon="trash"></mat-icon>
+                            </div>
                         </td>
                     </tr>
                 </tbody>

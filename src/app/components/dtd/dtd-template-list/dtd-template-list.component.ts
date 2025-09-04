@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { map } from 'rxjs';
+import { DtdService, DtdDefinition } from '../../../services/dtd.service';
 
 @Component({
   selector: 'app-dtd-template-list',
@@ -6,10 +8,28 @@ import { Component } from '@angular/core';
   styleUrl: './dtd-template-list.component.scss'
 })
 export class DtdTemplateListComponent {
+  searchInput = '';
 
-  searchInput: string = '';
+  definitions$ = this.dtd.getDefinitions().pipe(
+    map(res => (res?.definitions ?? []).sort((a, b) =>
+      a.type.localeCompare(b.type, 'cs', { sensitivity: 'base' })
+    ))
+  );
 
-  templates = [
-    { code: 'TEST', name: 'Test', params: 'max_duration, failure_strategy' }
-  ];
+  constructor(private dtd: DtdService) { }
+
+  filtered(defs: DtdDefinition[], term: string): DtdDefinition[] {
+    const t = (term ?? '').toLowerCase().trim();
+    if (!t) return defs;
+    return defs.filter(d =>
+      d.type.toLowerCase().includes(t) ||
+      (d.description ?? '').toLowerCase().includes(t) ||
+      (d.inputs ?? []).some(i => i.name.toLowerCase().includes(t))
+    );
+  }
+
+  paramsList(d: DtdDefinition): string {
+    const names = (d.inputs ?? []).map(i => i.name).filter(Boolean);
+    return names.length ? names.join(', ') : 'bez parametrů';
+  }
 }

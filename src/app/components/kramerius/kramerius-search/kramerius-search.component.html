@@ -171,91 +171,116 @@
                                 <div class="rule-rows">
                                     <div *ngFor="let rule of group.rules" class="rule-row">
 
-                                        <div class="field-dropdown-wrapper">
-                                            <app-structured-dropdown [id]="'kramerius-rule-key-' + rule.id"
-                                                [items]="krameriusService.ruleKeyItems" [placeholder]="'Vyberte pole'"
-                                                [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
-                                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                                                [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                                [title]="rule.key" [showDefaultIcon]="true"
-                                                (selectionChangeTitle)="onRuleKeySelected($event, rule.id)">
-                                            </app-structured-dropdown>
-                                        </div>
+                                        <div class="rule-row-wrapper">
 
-                                        <button class="btn-no-bg-accent btn-slim-m-icon-only"
-                                            [class.red]="rule.comparison === 'not-equals'"
-                                            (click)="onChangeComparison(rule.id)">
-                                            <mat-icon
-                                                [svgIcon]="rule.comparison === 'not-equals'? 'not-equals' : 'equals'">
-                                            </mat-icon>
-                                        </button>
+                                            <div class="field-dropdown-wrapper">
+                                                <app-structured-dropdown [id]="'kramerius-rule-key-' + rule.id"
+                                                    [items]="krameriusService.ruleKeyItems"
+                                                    [placeholder]="'Vyberte pole'" [showIconsLeft]="true"
+                                                    [showCodesRight]="true" [displayCode]="false"
+                                                    [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                    [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                    [title]="rule.key" [showDefaultIcon]="true"
+                                                    (selectionChangeTitle)="onRuleKeySelected($event, rule.id)">
+                                                </app-structured-dropdown>
+                                            </div>
 
-                                        <div class="input-wrapper" [ngSwitch]="rule.inputType">
-
-                                            <!-- text ---------------------------------------------------------->
-                                            <input *ngSwitchCase="'text'" class="input" type="text"
-                                                [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
-
-                                            <!-- number -------------------------------------------------------->
-                                            <input *ngSwitchCase="'number'" class="input" type="number"
-                                                [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
-
-                                            <!-- toggle -------------------------------------------------------->
-                                            <button *ngSwitchCase="'toggle'"
-                                                class="btn-tertiary btn-m btn-width-fill regular"
-                                                (click)="rule.value = !rule.value">
-                                                <span>
-                                                    {{ rule.value.toString().toUpperCase() }}
-                                                </span>
+                                            <button class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                [class.red]="rule.comparison === 'not-equals'"
+                                                (click)="onChangeComparison(rule.id)">
+                                                <mat-icon
+                                                    [svgIcon]="rule.comparison === 'not-equals'? 'not-equals' : 'equals'">
+                                                </mat-icon>
                                             </button>
 
-                                            <!-- date (jedno) --------------------------------------------------->
-                                            <input *ngSwitchCase="'date'" class="input" type="date"
-                                                [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+                                            <div class="input-wrapper" [ngSwitch]="rule.inputType">
 
-                                            <!-- range:number --------------------------------------------------->
-                                            <!-- <app-range-slider *ngSwitchCase="'range:number'"
-                                                              [from]="rule.value?.from"
-                                                              [to]="rule.value?.to"
-                                                              (rangeChange)="rule.value = $event">
-                                            </app-range-slider> -->
+                                                <!-- text ---------------------------------------------------------->
+                                                <input *ngSwitchCase="'text'" class="input" type="text"
+                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
 
-                                            <!-- range:date ----------------------------------------------------->
-                                            <!-- <mat-date-range-input *ngSwitchCase="'range:date'"
-                                                                  [rangePicker]="picker"
-                                                                  (dateChange)="rule.value = {from: $event.value?.begin, to: $event.value?.end}">
-                                              <input matStartDate [value]="rule.value?.from" placeholder="Od">
-                                              <input matEndDate   [value]="rule.value?.to"   placeholder="Do">
-                                            </mat-date-range-input>
-                                            <mat-date-range-picker #picker></mat-date-range-picker> -->
+                                                <!-- number -------------------------------------------------------->
+                                                <input *ngSwitchCase="'number'" class="input" type="number"
+                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
 
-                                            <!-- dropdown (statický/dynamický) --------------------------------->
-                                            <app-structured-dropdown *ngSwitchCase="'dropdown'"
-                                                [id]="'rule-value-dropdown-' + rule.id"
-                                                [items]="rule.valueOptions || []" [placeholder]="'Vyberte hodnotu'"
-                                                [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="true"
-                                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                                                [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                                [showDeleteIcon]="true" [showSelectedItem]="true" [title]="rule.value"
-                                                [showDefaultIcon]="true"
-                                                (selectionChangeTitle)="rule.value = $event.itemTitle"
-                                                (clearSelection)="rule.value = ''">
-                                            </app-structured-dropdown>
+                                                <!-- toggle -------------------------------------------------------->
+                                                <button *ngSwitchCase="'toggle'"
+                                                    class="btn-tertiary btn-m btn-width-fill regular"
+                                                    (click)="rule.value = !rule.value">
+                                                    <span>
+                                                        {{ rule.value.toString().toUpperCase() }}
+                                                    </span>
+                                                </button>
 
-                                            <!-- autocompleter -------------------------------------------------->
-                                            <app-kr-autocompleter *ngSwitchCase="'autocompleter'"
-                                                [id]="'rule-auto-' + rule.id" [field]="rule.key"
-                                                [libraryScope]="getAutocompleteLibraries()"
-                                                [inputTerm]="rule.value || ''" (inputTermChange)="rule.value = $event">
-                                            </app-kr-autocompleter>
+                                                <!-- date (jedno) --------------------------------------------------->
+                                                <input *ngSwitchCase="'date'" class="input" type="date"
+                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+
+                                                <!-- range:number --------------------------------------------------->
+                                                <div *ngSwitchCase="'range:number'" class="range">
+                                                    <input class="input" type="number" [ngModel]="rule.value?.from"
+                                                        (ngModelChange)="rule.value.from = $event" />
+                                                    <span>-</span>
+                                                    <input class="input" type="number" [ngModel]="rule.value?.to"
+                                                        (ngModelChange)="rule.value.to = $event" />
+                                                </div>
+
+                                                <!-- range:date ----------------------------------------------------->
+
+                                                <div *ngSwitchCase="'range:date'" class="range">
+                                                    <input class="input" type="date" [ngModel]="rule.value?.from"
+                                                        (ngModelChange)="rule.value.from = $event" />
+                                                    <span>-</span>
+                                                    <input class="input" type="date" [ngModel]="rule.value?.to"
+                                                        (ngModelChange)="rule.value.to = $event" />
+                                                </div>
+
+
+
+
+                                                <!-- dropdown (statický/dynamický) --------------------------------->
+                                                <app-structured-dropdown *ngSwitchCase="'dropdown'"
+                                                    [id]="'rule-value-dropdown-' + rule.id"
+                                                    [items]="rule.valueOptions || []" [placeholder]="'Vyberte hodnotu'"
+                                                    [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="true"
+                                                    [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                    [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                    [showDeleteIcon]="true" [showSelectedItem]="true"
+                                                    [title]="rule.value" [showDefaultIcon]="true"
+                                                    (selectionChangeTitle)="rule.value = $event.itemTitle"
+                                                    (clearSelection)="rule.value = ''">
+                                                </app-structured-dropdown>
+
+                                                <!-- autocompleter -------------------------------------------------->
+                                                <app-kr-autocompleter *ngSwitchCase="'autocompleter'"
+                                                    [id]="'rule-auto-' + rule.id" [field]="rule.key"
+                                                    [libraryScope]="getAutocompleteLibraries()"
+                                                    [inputTerm]="rule.value || ''"
+                                                    (inputTermChange)="rule.value = $event">
+                                                </app-kr-autocompleter>
+
+                                            </div>
+
+
+                                            <button class="btn-tertiary btn-m-icon-only"
+                                                (click)="onRemoveRule(group.id, rule.id)">
+                                                <mat-icon svgIcon="trash"></mat-icon>
+                                            </button>
+                                        </div>
+                                        <div *ngIf="rule.isRange" class="range-toggle-row">
+                                            <div></div>
+                                            <div></div>
+                                            <div class="range-toggle">
+                                                <app-toggle [checked]="rule.inputType.includes('range')"
+                                                    (checkedChange)="onToggleRuleRange($event, rule.id)">
+                                                </app-toggle>
+                                                <span class="xs regular">
+                                                    Změnit na rozpětí (od-do)
+                                                </span>
+                                            </div>
+                                            <div></div>
 
                                         </div>
-
-
-                                        <button class="btn-tertiary btn-m-icon-only"
-                                            (click)="onRemoveRule(group.id, rule.id)">
-                                            <mat-icon svgIcon="trash"></mat-icon>
-                                        </button>
                                     </div>
 
                                 </div>

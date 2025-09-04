@@ -18,8 +18,9 @@
                         </span>
                     </button>
 
-                    <app-structured-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.ruleKeyAggItems"
-                        [placeholder]="'Sloupce'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                    <app-structured-dropdown [id]="'kramerius-cols-dropdown'"
+                        [items]="krameriusService.ruleKeyAggItemsWithoutKramerius" [placeholder]="'Sloupce'"
+                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                         [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                         [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
@@ -29,8 +30,9 @@
                 </ng-container>
 
                 <ng-container *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName">
-                    <app-structured-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.ruleKeyAggItems"
-                        [placeholder]="'Řádky'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                    <app-structured-dropdown [id]="'kramerius-rows-dropdown'"
+                        [items]="krameriusService.ruleKeyAggItemsWithoutKramerius" [placeholder]="'Řádky'"
+                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                         [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                         [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
@@ -98,13 +100,14 @@
                                                 {{ escapeSolrQuery(column) }}
                                             </span>
 
-                                            <mat-icon class="col-icon" *ngIf="sortColumn === 'column'"
+                                            <mat-icon class="col-icon" *ngIf="sortColumn === column"
                                                 [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
                                             </mat-icon>
 
-                                            <mat-icon class="col-icon remove" (click)="onRemoveColumn(column)"
-                                                *ngIf="sortColumn === 'column'" svgIcon="x">
-                                            </mat-icon>
+                                            <!-- <mat-icon class="col-icon remove"
+                                                (click)="onRemoveColumn(column); $event.stopPropagation()"
+                                                svgIcon="trash">
+                                            </mat-icon> -->
 
                                         </div>
 
@@ -163,12 +166,15 @@
                                     </div>
                                 </th>
                                 <ng-container *ngFor="let lib of krameriusService.selectedLibrariesData">
-                                    <th>
+                                    <th (click)="onSortByColumn(lib.code, krameriusService.rowsFacetName)">
                                         <div class="main-header number-column">
                                             <img [src]="lib.logo" [title]="lib.code" />
                                             <span class="header-text s-small medium">
                                                 {{ lib.code }}
                                             </span>
+                                            <mat-icon class="col-icon" *ngIf="sortColumn === lib.code"
+                                                [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
                                         </div>
                                     </th>
                                 </ng-container>

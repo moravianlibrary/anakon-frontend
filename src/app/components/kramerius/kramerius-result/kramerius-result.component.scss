@@ -77,6 +77,14 @@
                 padding: $gap-16 $gap-16 $gap-16 0;
                 gap: $gap-8;
 
+                .back-button {
+                    visibility: hidden;
+
+                    &.visible {
+                        visibility: visible;
+                    }
+                }
+
                 .text {
                     color: $text-tertiary;
                 }

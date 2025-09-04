@@ -301,7 +301,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.lastSelectedGroupCode = group.groupCode || '';
     this.lastSelectedItemCode = item.groupItemCode || '';
-
     this.emitSelection(group.groupCode || '', item.groupItemCode || '', group.groupTitle || '', item.groupItemTitle || '');
     this.setSelected(group, item);
     this.closeDropdown();

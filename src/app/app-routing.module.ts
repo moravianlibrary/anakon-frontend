@@ -15,6 +15,7 @@ import { DtdListComponent } from "./components/dtd/dtd-list/dtd-list.component";
 import { DtdTemplateListComponent } from "./components/dtd/dtd-template-list/dtd-template-list.component";
 import { DtdTemplateRunComponent } from "./components/dtd/dtd-template-run/dtd-template-run.component";
 import { DtdDetailComponent } from "./components/dtd/dtd-detail/dtd-detail.component";
+import { KrameriusDiagnosisComponent } from "./components/kramerius/kramerius-diagnosis/kramerius-diagnosis.component";
 
 const routes: Routes = [
     { path: '', redirectTo: '/marc/search', pathMatch: 'full' },
@@ -29,6 +30,7 @@ const routes: Routes = [
     { path: 'kramerius/results', component: KrameriusComponent, canActivate: [AuthGuard] },
     { path: 'kramerius/saved-queries', component: KrameriusTemplatesComponent, canActivate: [AuthGuard] },
     { path: 'kramerius/help', component: KrameriusHelpComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/diagnosis', component: KrameriusDiagnosisComponent, canActivate: [AuthGuard] },
 
     { path: 'dtd', redirectTo: '/dtd/list', pathMatch: 'full' },
     { path: 'dtd/list', component: DtdListComponent },

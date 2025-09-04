@@ -131,12 +131,16 @@
                             position: sticky;
                             top: 0;
                             z-index: 1; // nad sticky-col bunkami
-                            cursor: auto;
+                            cursor: pointer;
                             border-bottom: $border-light 1px solid;
                             padding: $gap-12;
 
                             &.sticky-col {
                                 z-index: 1001;
+                            }
+
+                            &:hover {
+                                background-color: $bg-table-base-hover;
                             }
 
                             .main-header {
@@ -155,7 +159,6 @@
                                     width: $gap-16;
                                     height: $gap-16;
                                     color: $icon-secondary-default;
-                                    opacity: 0;
                                 }
 
                                 // &:hover {

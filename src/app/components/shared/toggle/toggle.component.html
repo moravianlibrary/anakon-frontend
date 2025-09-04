@@ -1,0 +1,4 @@
+<button class="a-toggle" [class.on]="checked" role="switch" [attr.aria-checked]="checked" (click)="toggle()">
+    <span class="track"><span class="thumb"></span></span>
+    <span *ngIf="label" class="label">{{ label }}</span>
+</button>

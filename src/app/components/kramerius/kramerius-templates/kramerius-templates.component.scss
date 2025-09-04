@@ -194,7 +194,7 @@
 
                         &.small {
                             cursor: pointer;
-                            padding: 0 5px;
+                            padding: 0 $gap-12;
                             border-radius: 0px;
 
                             mat-icon {
@@ -202,14 +202,15 @@
                                 height: $gap-16;
                                 color: $icon-secondary-default;
                             }
+
+
+                            &:hover {
+                                background-color: $bg-table-base-hover;
+                            }
                         }
 
                     }
 
-                    &:hover {
-                        background-color: $bg-table-base-hover;
-                        font-weight: $font-weight-medium;
-                    }
 
                     &.active {
                         background-color: $bg-table-select;
