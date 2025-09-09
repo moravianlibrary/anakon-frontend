@@ -35,11 +35,7 @@ export class MenuLeftComponent {
       environmentCode: this.envService.get('environmentCode'),
       environmentName: this.envService.get('environmentName'),
 
-      anakonApiServiceBaseUrl: this.envService.get('anakonApiServiceBaseUrl'),
-
-      elasticBaseUrl: this.envService.get('elasticBaseUrl'),
-      //elasticLogin: this.envService.get('elasticLogin'),
-      //elasticPassword: this.envService.get('elasticPassword'),    
+      anakonApiServiceBaseUrl: this.envService.get('anakonApiServiceBaseUrl'),    
 
       gitCommitHash: this.envService.get('git_commit_hash'),
       gitTag: this.envService.get('git_tag'),

@@ -18,13 +18,8 @@ The application will automatically reload if you change any of the source files.
 First define configuration in environment variables
 
 ```shell
-
 export APP_DEV_MODE=false
 export APP_ANAKON_API_SERVICE_URL="https://api.anakon.trinera.cloud/api/v3"
-
-export APP_ELASTIC_URL="https://es8.trinera.cloud/anakon_test_5"
-export APP_ELASTIC_LOGIN="elastic"
-export APP_ELASTIC_PASSWORD="password"
 
 ```
 
@@ -81,10 +76,7 @@ Run locally built Docker image
 ```
 docker run -p 1234:80 \
   -e APP_DEV_MODE=false \
-  -e APP_ANAKON_API_SERVICE_URL=https://api.anakon.trinera.cloud/api/v3 \
-  -e APP_ELASTIC_URL=https://elastic.example.com \
-  -e APP_ELASTIC_LOGIN=login \
-  -e APP_ELASTIC_PASSWORD=password \
+  -e APP_ANAKON_API_SERVICE_URL=https://api.anakon.trinera.cloud/api/v3 \  
 trinera/anakon-frontend
 ```
 
@@ -93,9 +85,6 @@ trinera/anakon-frontend
 docker run -p 1234:80 \
   -e APP_DEV_MODE=false \
   -e APP_ANAKON_API_SERVICE_URL=https://api.anakon.trinera.cloud/api/v3 \
-  -e APP_ELASTIC_URL=https://elastic.example.com \
-  -e APP_ELASTIC_LOGIN=login \
-  -e APP_ELASTIC_PASSWORD=password \
 trinera/anakon-frontend:latest
 ```
 or
@@ -104,9 +93,6 @@ or
 docker run -p 1234:80 \
   -e APP_DEV_MODE=false \
   -e APP_ANAKON_API_SERVICE_URL=https://api.anakon.trinera.cloud/api/v3 \
-  -e APP_ELASTIC_URL=https://elastic.example.com \
-  -e APP_ELASTIC_LOGIN=login \
-  -e APP_ELASTIC_PASSWORD=password \
 trinera/anakon-frontend:1.0.0
 ```
 
@@ -120,10 +106,7 @@ Run image that someone built and pushed to Dockerhub.
 docker pull trinera/anakon-frontend:latest
 docker run -p 1234:80 \
   -e APP_DEV_MODE=false \
-  -e APP_ANAKON_API_SERVICE_URL=https://api.anakon.trinera.cloud/api/v3 \
-  -e APP_ELASTIC_URL=https://elastic.example.com \
-  -e APP_ELASTIC_LOGIN=login \
-  -e APP_ELASTIC_PASSWORD=password \
+  -e APP_ANAKON_API_SERVICE_URL=https://api.anakon.trinera.cloud/api/v3 \  
 trinera/anakon-frontend
 ```
 
@@ -142,3 +125,11 @@ Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To u
 ## Further help
 
 To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+
+export APP_DEV_MODE=true
+export APP_FIREBASE_API_KEY="INSERT-API-KEY"
+export APP_FIREBASE_AUTH_DOMAIN="kramerius-page-labeling.firebaseapp.com"
+export APP_FIREBASE_PROJECT_ID="kramerius-page-labeling"
+export APP_FIREBASE_STORAGE_BUCKET="kramerius-page-labeling.firebasestorage.app"
+export APP_FIREBASE_MESSAGING_SENDER_ID="977541126447"
+export APP_FIREBASE_APP_ID="1:977541126447:web:95c12836ab863cb37ae9da"

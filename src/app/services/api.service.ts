@@ -13,8 +13,7 @@ import { KrameriusQuery } from '../models/kramerius-query.model';
 export class ApiService {
 
   anakonApiServiceBaseUrl = this.envService.get('anakonApiServiceBaseUrl');
-  elasticBaseUrl = this.envService.get('elasticBaseUrl');
-
+  
   constructor(private envService: EnvironmentService, private http: HttpClient, private auth: AuthService) { }
 
   private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggFields: MARCField[] = []): any {

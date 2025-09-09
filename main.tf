@@ -25,18 +25,6 @@ variable "APP_ANAKON_API_SERVICE_URL" {
   type = string
 }
 
-variable "APP_ELASTIC_URL" {
-  type = string
-}
-
-variable "APP_ELASTIC_LOGIN" {
-  type = string
-}
-
-variable "APP_ELASTIC_PASSWORD" {
-  type = string
-}
-
 variable "docker_host_uri" {
   type = string
 }
@@ -93,10 +81,7 @@ resource "docker_container" "anakon_frontend" {
     "APP_DEV_MODE=${var.APP_DEV_MODE}",
     "APP_ENV_NAME=${var.APP_ENV_NAME}",
     "APP_ENV_CODE=${var.APP_ENV_CODE}",
-    "APP_ANAKON_API_SERVICE_URL=${var.APP_ANAKON_API_SERVICE_URL}",
-    "APP_ELASTIC_URL=${var.APP_ELASTIC_URL}",
-    "APP_ELASTIC_LOGIN=${var.APP_ELASTIC_LOGIN}",
-    "APP_ELASTIC_PASSWORD=${var.APP_ELASTIC_PASSWORD}"
+    "APP_ANAKON_API_SERVICE_URL=${var.APP_ANAKON_API_SERVICE_URL}"
   ]
 
   labels {

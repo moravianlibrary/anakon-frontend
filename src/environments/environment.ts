@@ -8,9 +8,5 @@ export const environment = {
     environmentCode: 'd_d', // pro produkci ziskej z promenne APP_ENV_CODE (přes env.json)
 
     anakonApiServiceBaseUrl: '', // pro produkci ziskej z promenne APP_ANAKON_API_SERVICE_URL (přes env.json)
-    
-    elasticBaseUrl: '', // pro produkci ziskej z promenne APP_ELASTIC_URL (přes env.json)
-    elasticLogin: '', // pro produkci ziskej z promenne APP_ELASTIC_LOGIN (přes env.json)
-    elasticPassword: '', // pro produkci ziskej z promenne APP_ELASTIC_PASSWORD (přes env.json)
-
+        
 }

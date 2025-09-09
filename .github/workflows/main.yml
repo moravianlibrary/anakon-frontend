@@ -222,9 +222,6 @@ jobs:
           TF_VAR_APP_DEV_MODE: ${{ vars.APP_DEV_MODE }}
           TF_VAR_APP_ENV_NAME: ${{ vars.APP_ENV_NAME }}
           TF_VAR_APP_ENV_CODE: ${{ vars.APP_ENV_CODE }}
-          TF_VAR_APP_ELASTIC_URL: ${{ vars.APP_ELASTIC_URL }}
-          TF_VAR_APP_ELASTIC_LOGIN: ${{ vars.APP_ELASTIC_LOGIN }}
-          TF_VAR_APP_ELASTIC_PASSWORD: ${{ vars.APP_ELASTIC_PASSWORD }}
           TF_VAR_APP_ANAKON_API_SERVICE_URL: ${{ vars.APP_ANAKON_API_SERVICE_URL }}
         with:
           TERRAFORM_DOCKER_IMAGE: ${DOCKER_IMAGE}
