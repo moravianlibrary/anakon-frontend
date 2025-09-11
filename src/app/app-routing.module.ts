@@ -15,8 +15,10 @@ import { DtdListComponent } from "./components/dtd/dtd-list/dtd-list.component";
 import { DtdTemplateListComponent } from "./components/dtd/dtd-template-list/dtd-template-list.component";
 import { DtdTemplateRunComponent } from "./components/dtd/dtd-template-run/dtd-template-run.component";
 import { DtdDetailComponent } from "./components/dtd/dtd-detail/dtd-detail.component";
-import { KrameriusDiagnosisComponent } from "./components/kramerius/kramerius-diagnosis/kramerius-diagnosis.component";
 import { DtdOutputComponent } from "./components/dtd/dtd-output/dtd-output.component";
+import { KrameriusDiagnosticsComponent } from "./components/kramerius/kramerius-diagnostics/kramerius-diagnostics.component";
+import { KrameriusDiagnosticsResultsComponent } from "./components/kramerius/kramerius-diagnostics-results/kramerius-diagnostics-results.component";
+import { KrameriusDiagnosticsAggregationsComponent } from "./components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component";
 
 const routes: Routes = [
     { path: '', redirectTo: '/marc/search', pathMatch: 'full' },
@@ -31,7 +33,10 @@ const routes: Routes = [
     { path: 'kramerius/results', component: KrameriusComponent, canActivate: [AuthGuard] },
     { path: 'kramerius/saved-queries', component: KrameriusTemplatesComponent, canActivate: [AuthGuard] },
     { path: 'kramerius/help', component: KrameriusHelpComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius/diagnosis', component: KrameriusDiagnosisComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/diagnostics', component: KrameriusDiagnosticsComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/diagnostics/aggregations', component: KrameriusDiagnosticsAggregationsComponent, canActivate: [AuthGuard] },
+    { path: 'kramerius/diagnostics/results', component: KrameriusDiagnosticsResultsComponent },
+
 
     { path: 'dtd', redirectTo: '/dtd/list', pathMatch: 'full' },
     { path: 'dtd/list', component: DtdListComponent },

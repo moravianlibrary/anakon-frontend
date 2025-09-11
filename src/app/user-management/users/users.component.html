@@ -469,7 +469,7 @@
                                 <div class="tag" *ngFor="let right of getVisibleRights(user.accessRights)"
                                     [innerHTML]="right | highlight:userInputTerm">
                                 </div>
-                                <div *ngIf="user.accessRights.length > 3" class="tag more-tags">...</div>
+                                <div *ngIf="user.accessRights.length > 5" class="tag more-tags">...</div>
                             </div>
                         </td>
                         <td>

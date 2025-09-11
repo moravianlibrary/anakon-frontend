@@ -422,6 +422,6 @@ export class UsersComponent implements OnInit {
   }
 
   getVisibleRights(accessRights: string[]): string[] {
-    return accessRights.length > 3 ? accessRights.slice(0, 3) : accessRights;
+    return accessRights.length > 5 ? accessRights.slice(0, 5) : accessRights;
   }
 }

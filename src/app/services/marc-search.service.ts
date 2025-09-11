@@ -711,27 +711,46 @@ export class MarcSearchService {
   loadLibrariesWithBases(): void {
     this.api.getLibrariesWithBasesViaAggregation().pipe(
       tap(librariesWithBases => {
-        this.librariesWithBases = librariesWithBases;
-        this.libraries = Object.keys(librariesWithBases);
+        const ALL_BASES = 'Všechny báze';
 
+        // 1) Ulož + seřaď názvy knihoven abecedně
+        this.librariesWithBases = librariesWithBases;
+        this.libraries = Object.keys(librariesWithBases)
+          .sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
+
+        // 2) Seřaď báze pro každou knihovnu (ALL_BASES vždy na 1. místě pokud má smysl)
         this.libraries.forEach(library => {
-          if (this.librariesWithBases[library].length > 2) {
-            this.librariesWithBases[library].unshift('Všechny báze');
+          // vezmi báze, odstraň případné ALL_BASES (kdyby už přišel z backendu), a seřaď
+          const sorted = (this.librariesWithBases[library] || [])
+            .filter(b => b !== ALL_BASES)
+            .sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
+
+          // pokud má knihovna více než 2 báze, přidej ALL_BASES na začátek
+          if (sorted.length > 2) {
+            sorted.unshift(ALL_BASES);
           }
+
+          this.librariesWithBases[library] = sorted;
         });
 
+        // 3) Obnov předvolby/počáteční výběr
         const savedLibrary = LocalStorage.getStringProperty('selectedLibrary');
         const savedBase = LocalStorage.getStringProperty('selectedBase');
 
-        this.query.library = savedLibrary && this.libraries.includes(savedLibrary) ? savedLibrary : this.libraries[0];
+        this.query.library = (savedLibrary && this.libraries.includes(savedLibrary))
+          ? savedLibrary
+          : this.libraries[0];
+
         this.bases = this.librariesWithBases[this.query.library] || [];
 
         if (this.bases.length > 1) {
-          this.query.base = savedBase && this.bases.includes(savedBase) ? savedBase : this.bases[0];
+          this.query.base = (savedBase && this.bases.includes(savedBase))
+            ? savedBase
+            : this.bases[0];
         } else if (this.bases.length === 1) {
           this.query.base = this.bases[0];
         } else {
-          this.query.base = 'Všechny báze';
+          this.query.base = ALL_BASES;
         }
       }),
       catchError(error => {
@@ -740,6 +759,7 @@ export class MarcSearchService {
       })
     ).subscribe();
   }
+
 
 
   changeLibrary(library: string): void {

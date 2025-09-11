@@ -55,7 +55,7 @@
             <div class="scroll-container" #sc (scroll)="onHScroll(sc)">
 
                 <table class="results-table">
-                    <!-- <thead class="main-head">
+                    <thead class="main-head">
                         <tr>
                             <th class="sortable first sticky-col">
                                 <div class="main-header">
@@ -67,26 +67,22 @@
                             <ng-container *ngFor="let col of krameriusService.colsFacetValues">
                                 <th (click)="sort(col)" class="sortable">
                                     <div class="main-header number-column">
-                                        <span class="header-text s-small medium">
-                                            {{ escapeSolrQuery(col) }}
-                                        </span>
+                                        <span class="header-text s-small medium">{{ labelFor(col) }}</span>
                                         <mat-icon class="col-icon" *ngIf="sortColumn === col"
-                                            [svgIcon]="sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'">
-                                        </mat-icon>
+                                            [svgIcon]="sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
                                     </div>
                                 </th>
                             </ng-container>
                         </tr>
-                    </thead> -->
-                    <!-- <tbody>
+                    </thead>
+                    <tbody>
                         <tr *ngFor="let row of krameriusService.rowsFacetValues" class="table-row">
                             <td class="row-head sticky-col">
-                                <div class=" s-small medium cell">
-                                    <span class="header-text s-small medium">
-                                        {{ escapeSolrQuery(row) }}
-                                    </span>
+                                <div class="s-small medium cell">
+                                    <span class="header-text s-small medium">{{ labelFor(row) }}</span>
                                 </div>
                             </td>
+
 
                             <ng-container *ngFor="let col of krameriusService.colsFacetValues">
                                 <td class="cell" (click)="openRecordsDouble(col, row)">
@@ -100,51 +96,7 @@
                             </ng-container>
 
                         </tr>
-                    </tbody> -->
-                    <thead class="main-head">
-                        <tr>
-                            <th class="sortable first sticky-col">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium"></span>
-                                </div>
-                            </th>
-
-                            <ng-container *ngFor="let col of effectiveColsFacetValues()">
-                                <th (click)="sort(col)" class="sortable" [class.hidden]="isColumnHidden(col)">
-                                    <div class="main-header number-column">
-                                        <span class="header-text s-small medium">
-                                            {{ col === TOTAL_KEY ? TOTAL_LABEL : escapeSolrQuery(col) }}
-                                        </span>
-                                        <mat-icon class="col-icon" *ngIf="sortColumn === col"
-                                            [svgIcon]="sortDirection === 'asc' ? 'arrow-up' : 'arrow-down'">
-                                        </mat-icon>
-                                    </div>
-                                </th>
-                            </ng-container>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr *ngFor="let row of effectiveRowsFacetValues()" class="table-row">
-                            <td class="row-head sticky-col">
-                                <div class="s-small medium cell">
-                                    <span class="header-text s-small medium">
-                                        {{ row === TOTAL_KEY ? TOTAL_LABEL : escapeSolrQuery(row) }}
-                                    </span>
-                                </div>
-                            </td>
-
-                            <ng-container *ngFor="let col of effectiveColsFacetValues()">
-                                <td class="cell" (click)="openRecordsSmart(col, row)"
-                                    [class.hidden]="isColumnHidden(col)">
-                                    <div class="monospace s-small regular cell">
-                                        <span>{{ getCellValue(row, col) | formatNumber }}</span>
-                                    </div>
-                                </td>
-                            </ng-container>
-                        </tr>
                     </tbody>
-
                 </table>
             </div>
 

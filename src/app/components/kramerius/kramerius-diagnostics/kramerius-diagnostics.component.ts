@@ -1,29 +1,31 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
+import { DiagnosticSelection, KrameriusDiagnosticsService } from '../../../services/kramerius-diagnostics.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
-  selector: 'app-kramerius-diagnosis',
-  templateUrl: './kramerius-diagnosis.component.html',
-  styleUrl: './kramerius-diagnosis.component.scss'
+  selector: 'app-kramerius-diagnostics',
+  templateUrl: './kramerius-diagnostics.component.html',
+  styleUrl: './kramerius-diagnostics.component.scss'
 })
-export class KrameriusDiagnosisComponent implements OnInit {
+export class KrameriusDiagnosticsComponent implements OnInit {
 
-  allLibrariesSelected: boolean = false;
-  librarySelectedLibrariesCopy: any[] = [];
-  librariesFilterInput: string = '';
+  allLibrariesSelected = false;
+  librarySelectedLibrariesCopy: KrameriusLibrary[] = [];
+  librariesFilterInput = '';
   filteredLibraries: KrameriusLibrary[] = [];
   @ViewChild('libraryFilterInput') libraryFilterInputElement!: ElementRef<HTMLInputElement>;
 
-  diagnosisGroups: DiagnosticGroup[] = [
+  diagnosticsGroups: DiagnosticGroup[] = [
     {
-      code: 'root.model',
+      code: 'model',
       label: 'Typy dokumentu',
       items: [
         { code: 'periodical', label: 'Periodika' },
         { code: 'collection', label: 'Sbírka' },
         { code: 'monograph', label: 'Kniha' },
-        { code: 'monographunit', label: 'Kniha' },
+        { code: 'monographunit', label: 'Kniha – jednotka' },
         { code: 'map', label: 'Mapa' },
         { code: 'manuscript', label: 'Rukopisy' },
       ]
@@ -42,11 +44,15 @@ export class KrameriusDiagnosisComponent implements OnInit {
   ];
 
   selectedDiagnostics = new Set<string>();
+  showResults = false;
 
-  constructor(public krameriusService: KrameriusSearchService) { }
+  constructor(public krameriusService: KrameriusSearchService,
+    private router: Router,
+    private route: ActivatedRoute,
+    public diagService: KrameriusDiagnosticsService
+  ) { }
 
   ngOnInit() {
-
     this.krameriusService.allLibrariesLoaded$.subscribe(() => {
       this.librarySelectedLibrariesCopy = [...this.krameriusService.selectedLibrariesData];
       this.filteredLibraries = ([...this.krameriusService.allLoadedLibraries]).sort((a, b) => {
@@ -56,16 +62,14 @@ export class KrameriusDiagnosisComponent implements OnInit {
       });
       this.librariesFilterInput = '';
 
-      setTimeout(() => {
-        this.libraryFilterInputElement?.nativeElement.focus();
-      }, 0);
+      setTimeout(() => this.libraryFilterInputElement?.nativeElement.focus(), 0);
     });
 
     this.krameriusService.loadAllLibraries().subscribe(libraries => {
       this.krameriusService.allLoadedLibraries = libraries.map(l => ({
         ...l, pageCount: null, aggregations: {}, loadingAggs: true,
       }));
-      this.krameriusService.allLibrariesLoadedSubject.next(); // zůstává
+      this.krameriusService.allLibrariesLoadedSubject.next();
     });
   }
 
@@ -77,15 +81,17 @@ export class KrameriusDiagnosisComponent implements OnInit {
 
   toggleItem(groupCode: string, itemCode: string): void {
     const k = this.key(groupCode, itemCode);
-    if (this.selectedDiagnostics.has(k)) {
-      this.selectedDiagnostics.delete(k);
-    } else {
-      this.selectedDiagnostics.add(k);
-    }
+    if (this.selectedDiagnostics.has(k)) this.selectedDiagnostics.delete(k);
+    else this.selectedDiagnostics.add(k);
   }
 
   groupItems(groupCode: string): DiagnosticItem[] {
-    return this.diagnosisGroups.find(g => g.code === groupCode)?.items ?? [];
+    return this.diagnosticsGroups.find(g => g.code === groupCode)?.items ?? [];
+  }
+
+  isGroupChecked(groupCode: string): boolean {
+    const items = this.groupItems(groupCode);
+    return items.length > 0 && items.every(it => this.selectedDiagnostics.has(this.key(groupCode, it.code)));
   }
 
   groupSelectedCount(groupCode: string): number {
@@ -95,11 +101,6 @@ export class KrameriusDiagnosisComponent implements OnInit {
     return cnt;
   }
 
-  isGroupChecked(groupCode: string): boolean {
-    const items = this.groupItems(groupCode);
-    if (items.length === 0) return false;
-    return items.every(it => this.selectedDiagnostics.has(this.key(groupCode, it.code)));
-  }
 
   isGroupIndeterminate(groupCode: string): boolean {
     const items = this.groupItems(groupCode);
@@ -121,21 +122,31 @@ export class KrameriusDiagnosisComponent implements OnInit {
   }
 
   onStart() {
-    const result: Record<string, string[]> = {};
-    for (const g of this.diagnosisGroups) {
-      result[g.code] = g.items
-        .filter((it: any) => this.selectedDiagnostics.has(this.key(g.code, it.code)))
-        .map((it: any) => it.code);
+    // vybrané diagnostiky → seznam selectionů
+    const selections: DiagnosticSelection[] = [];
+    for (const g of this.diagnosticsGroups) {
+      for (const it of g.items) {
+        const key = `${g.code}:${it.code}`;
+        if (this.selectedDiagnostics.has(key)) {
+          selections.push({ groupCode: g.code, itemCode: it.code, label: it.label });
+        }
+      }
     }
-    console.log('Selected diagnostics:', result);
+    // knihovny = z dialogu (kopie)
+    const libs = [...this.librarySelectedLibrariesCopy];
 
-    // tady můžeš volat službu, která zahájí diagnostiku s result
-    // this.krameriusService.runDiagnosis(this.librarySelectedLibrariesCopy, result).subscribe(...)
+    // spustit diagnostiky a přejít na výsledky
+    this.diagService.runDiagnostics(libs, selections);
+
+    // A) pokud máš route na výsledky (doporučeno):
+    this.router.navigate(['/kramerius', 'diagnostics', 'aggregations'], { relativeTo: this.route });
   }
 
   onCancel() {
     this.selectedDiagnostics.clear();
+    this.showResults = false;
   }
+
 
   libraryToggleAllClicked(): void {
     if (this.allLibrariesSelected) {

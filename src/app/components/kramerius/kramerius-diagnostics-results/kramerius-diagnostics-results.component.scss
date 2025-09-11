@@ -1,0 +1,284 @@
+@import './../../../../variables';
+
+
+.down-section {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: $gap-16 0;
+
+    .counts {
+        display: flex;
+        flex-direction: row;
+        gap: $gap-16;
+
+        .results-count {
+            color: $text-secondary;
+        }
+
+        .result-info {
+            color: $text-secondary;
+        }
+    }
+
+    .paginator {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .items-per-page-dropdown {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+    }
+}
+
+.results {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+
+
+    .table-actions {
+        display: flex;
+        flex-direction: column;
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: $gap-16;
+
+            .left {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-8;
+
+                app-structured-dropdown {
+                    width: 180px;
+                }
+            }
+
+            .agg {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: $gap-8;
+            }
+
+            .right {
+                margin-left: auto;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: $gap-8;
+
+            }
+
+        }
+    }
+
+    .tables-container {
+        padding: 0 $gap-16;
+
+
+        .table-wrapper {
+            background-color: $bg-main-base;
+            border-radius: $border-radius;
+
+            .scroll-container {
+                height: calc(100vh - 72px - 40.5px - 66px);
+                overflow: auto;
+
+                .results-table {
+                    tbody {
+                        .table-row {
+                            border-bottom: $border-light 1px solid;
+                            cursor: pointer;
+
+                            td {
+                                color: $text-secondary;
+                                padding: $gap-12;
+                                position: relative;
+
+                                .cell {
+                                    display: block;
+                                    text-overflow: ellipsis;
+                                    white-space: nowrap;
+                                    overflow: hidden;
+
+
+                                    &.tooltip:hover::after {
+                                        content: attr(data-full-text);
+                                        position: absolute;
+                                        top: calc(100% + 4px);
+                                        left: 50%;
+                                        transform: translateX(-50%);
+                                        z-index: 1000;
+                                        background-color: $bg-main-base;
+                                        color: $text-secondary;
+                                        padding: $gap-8 $gap-12;
+                                        border: 1px solid $border-bright;
+                                        border-radius: $border-radius;
+                                        white-space: pre-wrap;
+                                        word-wrap: break-word;
+                                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                                        width: 100%;
+                                        max-width: 100%;
+                                        visibility: visible;
+                                        opacity: 1;
+                                        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+                                    }
+                                }
+
+                                a {
+                                    color: $text-link;
+                                    font-weight: $font-weight-regular;
+                                    word-break: break-word;
+
+                                    &:hover {
+                                        color: $text-btn-primary-hover;
+                                    }
+                                }
+                            }
+
+                            &:hover {
+                                background-color: $bg-table-base-hover;
+                                font-weight: $font-weight-medium;
+                            }
+
+                            &.active {
+                                background-color: $bg-table-select;
+                                font-weight: $font-weight-medium;
+                            }
+
+                            &.even {
+                                background-color: $bg-table-grey;
+
+                                &:hover {
+                                    background-color: $bg-table-grey-hover;
+                                    font-weight: $font-weight-medium;
+                                }
+
+
+                                &.active {
+                                    background-color: $bg-table-select;
+                                    font-weight: $font-weight-medium;
+                                }
+                            }
+
+                            &.odd {
+                                background-color: $bg-table-base;
+
+                                &:hover {
+                                    background-color: $bg-table-base-hover;
+                                    font-weight: $font-weight-medium;
+                                }
+
+                                &.active {
+                                    background-color: $bg-table-select;
+                                    font-weight: $font-weight-medium;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            .results-table {
+                width: 100%;
+                border-collapse: collapse;
+
+                thead,
+                tbody {
+                    display: table;
+                    width: 100%;
+                    table-layout: fixed;
+                }
+
+                .main-head {
+                    tr {
+                        th {
+                            background-color: $bg-table-header;
+                            position: sticky;
+                            top: 0;
+                            z-index: 1;
+                            cursor: pointer;
+                            transition: background-color 0.2s;
+                            border-bottom: $border-light 1px solid;
+                            padding: $gap-12;
+
+                            &:hover {
+                                background-color: $bg-table-header-hover;
+                            }
+
+                            .main-header {
+                                display: flex;
+                                gap: $gap-4;
+
+                                .header-text {
+                                    color: $text-secondary;
+                                }
+
+                                .col-icon {
+                                    width: $gap-16;
+                                    height: $gap-16;
+                                    color: $icon-secondary-default;
+                                }
+                            }
+
+                            &.first {
+                                border-radius: $border-radius 0 0 0;
+
+                                .tools {
+                                    left: 0;
+                                    transform: none;
+                                }
+                            }
+
+                            &.last {
+                                border-radius: 0 $border-radius 0 0;
+
+                                .tools {
+                                    left: auto;
+                                    right: 0;
+                                    transform: none;
+                                }
+                            }
+
+                            .tools {
+                                position: absolute;
+                                bottom: 100%;
+                                left: 50%;
+                                transform: translateX(-50%);
+                                display: none;
+                                flex-direction: row;
+                                align-items: center;
+                                justify-content: center;
+                                height: $gap-48;
+                                min-width: calc(100% + 1px);
+                                padding: $gap-8 $gap-12;
+                                background-color: $bg-main-base;
+                                gap: $gap-4;
+                                border: $border-light 1px solid;
+                                border-radius: $border-radius;
+                                z-index: 100;
+
+                                &.visible {
+                                    display: flex;
+                                }
+
+                                &:hover {
+                                    display: flex;
+                                }
+
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

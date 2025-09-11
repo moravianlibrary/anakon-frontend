@@ -113,8 +113,8 @@
 
                         <span class="label xs regular">řádky</span>
                         <app-structured-dropdown [id]="'kramerius-rows-dropdown'"
-                            [items]="krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
-                            [showCodesRight]="true" [displayCode]="false"
+                            [items]="krameriusService.query.libraryCode !== ''? krameriusService.ruleKeyAggItemsWithoutKramerius : krameriusService.ruleKeyAggItems"
+                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                             [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
@@ -137,8 +137,8 @@
                         <span class="label xs regular">sloupce</span>
 
                         <app-structured-dropdown [id]="'kramerius-cols-dropdown'"
-                            [items]="krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
-                            [showCodesRight]="true" [displayCode]="false"
+                            [items]="krameriusService.query.libraryCode !== ''? krameriusService.ruleKeyAggItemsWithoutKramerius : krameriusService.ruleKeyAggItems"
+                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                             [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"

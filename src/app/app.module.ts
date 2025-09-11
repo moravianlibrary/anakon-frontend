@@ -50,8 +50,10 @@ import { DtdTemplateListComponent } from './components/dtd/dtd-template-list/dtd
 import { DtdTemplateRunComponent } from './components/dtd/dtd-template-run/dtd-template-run.component';
 import { DtdDetailComponent } from './components/dtd/dtd-detail/dtd-detail.component';
 import { ToggleComponent } from './components/shared/toggle/toggle.component';
-import { KrameriusDiagnosisComponent } from './components/kramerius/kramerius-diagnosis/kramerius-diagnosis.component';
 import { DtdOutputComponent } from './components/dtd/dtd-output/dtd-output.component';
+import { KrameriusDiagnosticsComponent } from "./components/kramerius/kramerius-diagnostics/kramerius-diagnostics.component";
+import { KrameriusDiagnosticsResultsComponent } from './components/kramerius/kramerius-diagnostics-results/kramerius-diagnostics-results.component';
+import { KrameriusDiagnosticsAggregationsComponent } from './components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -977,8 +979,10 @@ export function initializeIcons(
         DtdTemplateRunComponent,
         DtdDetailComponent,
         ToggleComponent,
-        KrameriusDiagnosisComponent,
-        DtdOutputComponent
+        KrameriusDiagnosticsComponent,
+        DtdOutputComponent,
+        KrameriusDiagnosticsResultsComponent,
+        KrameriusDiagnosticsAggregationsComponent
     ],
     imports: [
         BrowserModule,
