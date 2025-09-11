@@ -6,7 +6,7 @@
             <div class="left">
                 <button class="btn-secondary btn-m-icon-only" (click)="onBackToTable()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
-                    <span>Zpět na tabulku</span>
+                    <span>Zpět na seznam</span>
                 </button>
             </div>
         </div>
@@ -16,7 +16,7 @@
 
                 <!-- HLAVIČKA -->
                 <div class="header">
-                    <h2 class="l medium">{{ dtd?.type }}</h2>
+                    <h2 class="l regular">{{ dtd?.type }}</h2>
                 </div>
 
                 <!-- TĚLO -->
@@ -60,58 +60,41 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                    <!-- Outputs -->
+                    <div class="group" *ngIf="outputs && outputs.length">
+                        <div class="label s-small medium">Výstupy</div>
 
-                <!-- SPODNÍ LIŠTA -->
-                <div class="bottom" *ngIf="dtd">
-                    <button class="btn-secondary btn-m" type="button" (click)="download()"
-                        [disabled]="!outputExists || !outputFile">
-                        <span>Stáhnout výsledek</span>
-                        <mat-icon svgIcon="download"></mat-icon>
-                    </button>
+                        <div class="outputs-list">
+                            <div class="output-row" *ngFor="let o of outputs">
+                                <div class="meta">
+                                    <div class="type s-small medium">{{ getFriendlyType(o.mime || o.file) }}</div>
+                                    <div class="name s-big regular">{{ o.file }}</div>
+                                    <!-- <div class="status s-small regular" [class.ok]="o.exists" [class.fail]="!o.exists">
+                                        <ng-container class="status" *ngIf="o.checking">Kontroluji…</ng-container>
+                                        <ng-container class="status" *ngIf="!o.checking">
+                                            {{ o.exists ? 'K dispozici' : 'Soubor není k dispozici' }}
+                                        </ng-container>
+                                    </div> -->
+                                </div>
 
-                    <button class="btn-primary btn-m" type="button" (click)="viewResult()"
-                        [disabled]="!outputExists || !outputFile">
-                        <span>Zobrazit výsledek</span>
-                        <mat-icon svgIcon="eye"></mat-icon>
-                    </button>
-                </div>
+                                <div class="actions">
+                                    <button class="btn-secondary btn-s" type="button" (click)="downloadOutput(o)"
+                                        [disabled]="!o.exists">
+                                        <span>Stáhnout</span>
+                                        <mat-icon svgIcon="download"></mat-icon>
+                                    </button>
 
-                <!-- NÁHLED VÝSLEDKU -->
-                <div class="result-view" *ngIf="viewing">
-                    <div class="label s-small medium">Náhled výsledku</div>
-
-                    <app-loader *ngIf="loadingResult" class="loader"></app-loader>
-
-                    <div *ngIf="!loadingResult">
-                        <!-- JSON -->
-                        <div *ngIf="resultKind === 'json'" [innerHTML]="jsonHtml"></div>
-
-                        <!-- CSV tabulka -->
-                        <div *ngIf="resultKind === 'csv'" class="table-wrapper">
-                            <table class="table">
-                                <thead *ngIf="csvRows.length > 0">
-                                    <tr>
-                                        <th *ngFor="let h of csvRows[0]">{{ h }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let r of csvRows.slice(1)">
-                                        <td *ngFor="let c of r">{{ c }}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Prostý text -->
-                        <pre *ngIf="resultKind === 'text'" class="plain s-small regular">{{ textContent }}</pre>
-
-                        <!-- Nepodporované -->
-                        <div *ngIf="resultKind === 'unsupported'" class="note s-small regular">
-                            Tento typ souboru nelze zobrazit. Použijte prosím tlačítko „Stáhnout“.
+                                    <button class="btn-primary btn-s" type="button" (click)="openOutput(o)"
+                                        [disabled]="!o.exists">
+                                        <span>Zobrazit</span>
+                                        <mat-icon svgIcon="eye"></mat-icon>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+
 
             </div>
         </section>

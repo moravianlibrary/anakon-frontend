@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { map } from 'rxjs';
 import { DtdService, DtdDefinition } from '../../../services/dtd.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-dtd-template-list',
@@ -16,7 +17,12 @@ export class DtdTemplateListComponent {
     ))
   );
 
-  constructor(private dtd: DtdService) { }
+  constructor(private dtd: DtdService, private router: Router,) { }
+
+
+  onBackToTable(): void {
+    this.router.navigate(['/dtd/list']);
+  }
 
   filtered(defs: DtdDefinition[], term: string): DtdDefinition[] {
     const t = (term ?? '').toLowerCase().trim();

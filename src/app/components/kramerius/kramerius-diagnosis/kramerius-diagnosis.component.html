@@ -1,1 +1,100 @@
-<p>kramerius-diagnosis works!</p>
+<section class="content-window">
+    <div class="search-window">
+        <div class="search-window__header">
+            <div class="title">
+                <mat-icon class="icon" aria-hidden="true" svgIcon="radar"></mat-icon>
+                <h3 class="title-text medium l">Diagnostika</h3>
+            </div>
+            <div class="selection-container">
+            </div>
+        </div>
+        <div class="search-window__query">
+            <div class="properties">
+                <div class="library">
+                    <div class="header">
+                        <div class="title">
+                            <div class="title m-small medium">Vyberte kramerie</div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <input #libraryFilterInput type="text" [(ngModel)]="librariesFilterInput" placeholder="Hledat"
+                            (input)="onLibraryInputChange($event)">
+
+                        <button class="link-black link-m" (click)="libraryToggleAllClicked()">
+                            <span class="material-symbols-outlined icon">
+                                {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box'
+                                }}
+                            </span>
+                            <span class="regular">
+                                {{ (allLibrariesSelected ? 'odebrat' : 'vybrat') + ' vše' }}
+
+                            </span>
+                        </button>
+
+                    </div>
+
+                    <div class="content">
+                        <div class="line" *ngFor="let library of filteredLibraries" (click)="toggleLibrary(library)">
+                            <div class="library-name">
+                                <span class="material-symbols-outlined icon">
+                                    {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
+                                </span>
+                                <img [src]="library.logo" alt="{{ library.name }} logo" />
+                                <span class="s-big regular name">{{ library.name }}</span>
+                            </div>
+
+                            <span class="s-big regular code">{{ library.code }}</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+            <div class="diagnosis">
+                <div class="diag-header">
+                    <div class="title">
+                        <h4 class="title-text m-big medium">Vyberte, které diagnostiky chcete spustit</h4>
+                    </div>
+                </div>
+
+                <div class="diag-groups">
+                    <div class="diag-group" *ngFor="let g of diagnosisGroups">
+                        <!-- Skupina: tri-state toggle -->
+                        <div class="group-header" (click)="toggleGroup(g.code)">
+                            <span class="material-symbols-outlined icon checkbox">
+                                {{ isGroupChecked(g.code) ? 'check_box' : (isGroupIndeterminate(g.code) ?
+                                'indeterminate_check_box' : 'check_box_outline_blank') }}
+                            </span>
+                            <span class="group-title s-big medium">{{ g.label }}</span>
+                            <span class="counter s-small regular">{{ groupSelectedCount(g.code) }}/{{ g.items.length
+                                }}</span>
+                        </div>
+
+                        <!-- Položky -->
+                        <div class="group-items">
+                            <div class="item" *ngFor="let it of g.items" (click)="toggleItem(g.code, it.code)">
+                                <span class="material-symbols-outlined icon checkbox">
+                                    {{ isItemSelected(g.code, it.code) ? 'check_box' : 'check_box_outline_blank' }}
+                                </span>
+                                <span class="label s-big regular">{{ it.label }}</span>
+                                <span class="code s-small text-light">{{ it.code }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="search-window__actions">
+            <button class="btn-secondary btn-m" (click)="onCancel()">
+                <span>Zrušit výběr</span>
+            </button>
+
+            <button class="btn-primary btn-m" (click)="onStart()">
+                <span>Spustit</span>
+            </button>
+
+        </div>
+    </div>
+</section>

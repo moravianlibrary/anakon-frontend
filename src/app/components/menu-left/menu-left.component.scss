@@ -27,13 +27,7 @@
         }
     }
 
-    &__switcher {
-        padding: 0 $gap-8;
 
-
-
-
-    }
 
     &__menu,
     &__admin {
@@ -41,78 +35,102 @@
         flex-direction: column;
         padding: 0 $gap-8;
 
+        .divider {
+            display: flex;
+            height: 1px;
+            width: 100%;
+            padding: 0 $gap-8;
 
-        li {
-            a {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
+            span {
+
                 width: 100%;
-                padding: $gap-16;
-                color: $text-secondary;
-                border-radius: $border-radius;
-                background-color: transparent;
-                cursor: pointer;
-                transition:
-                    background-color 0.2s ease-in-out 0s,
-                    color 0.1s ease-out 0.1s;
+                border-bottom: 1px solid $border-bright;
+            }
+        }
 
-                span {
-                    text-decoration: none;
-                }
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: $gap-8;
+            padding: $gap-20 0;
 
-                .nav {
-                    display: flex;
-                    align-items: center;
-                    gap: $gap-12;
-                }
+            .menu-title {
+                color: $text-tertiary;
+                padding-left: $gap-8;
+            }
 
-                .icon {
-                    width: $gap-20;
-                    height: $gap-20;
-                    color: $text-secondary;
-                    transition:
-                        color 0.1s ease-out 0.1s;
-                }
-
-                .icon-arrow {
-                    width: $gap-16;
-                    height: $gap-16;
-                }
-
-                &:hover {
-                    color: $text-base;
-                    background-color: $bg-main-light;
-
-                    span {
-                        text-decoration: none;
-                    }
-                }
-
-                &.active {
-                    background-color: $icon-primary-default;
-                    color: $text-on-color;
-
-                    span {
-                        text-decoration: none;
-                    }
-
-                    &:hover {
+            .menu-items {
+                li {
+                    a {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        width: 100%;
+                        padding: $gap-12;
+                        color: $text-secondary;
+                        border-radius: $border-radius;
+                        background-color: transparent;
+                        cursor: pointer;
+                        transition:
+                            background-color 0.2s ease-in-out 0s,
+                            color 0.1s ease-out 0.1s;
 
                         span {
                             text-decoration: none;
                         }
 
+                        .nav {
+                            display: flex;
+                            align-items: center;
+                            gap: $gap-12;
+                        }
+
+                        .icon {
+                            width: $gap-20;
+                            height: $gap-20;
+                            color: $text-secondary;
+                            transition:
+                                color 0.1s ease-out 0.1s;
+                        }
+
+                        &:hover {
+                            color: $text-base;
+                            background-color: $bg-main-light;
+
+                            span {
+                                text-decoration: none;
+                            }
+                        }
+
+                        &.active {
+                            background-color: $icon-primary-default;
+                            color: $text-on-color;
+
+                            span {
+                                text-decoration: none;
+                            }
+
+                            &:hover {
+
+                                span {
+                                    text-decoration: none;
+                                }
+
+                            }
+
+                            .icon {
+                                color: $icon-on-color;
+                            }
+                        }
                     }
 
-                    .icon {
-                        color: $icon-on-color;
-                    }
+
                 }
             }
-
-
         }
+
+
+
     }
 
 

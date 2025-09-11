@@ -7,65 +7,105 @@
         </h1>
     </header>
 
-    <div class="side-nav__switcher">
+    <!-- <div class="side-nav__switcher">
         <app-switcher-dropdown [id]="'dropdown-switcher'"></app-switcher-dropdown>
-    </div>
+    </div> -->
 
     <ul class="side-nav__menu">
-        <li *ngIf="url.startsWith('/dtd')">
-            <a [routerLink]="['/dtd/list']" routerLinkActive="active">
-                <span class="nav">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="clock-1"></mat-icon>
-                    <span class="nav-text s-big">Seznam spuštěných</span>
-                </span>
-                <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
-            </a>
-        </li>
-        <li *ngIf="url.startsWith('/dtd')">
-            <a [routerLink]="['/dtd/new']" routerLinkActive="active">
-                <span class="nav">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="timer-start"></mat-icon>
-                    <span class="nav-text s-big">Nový dotaz</span>
-                </span>
-                <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
-            </a>
-        </li>
-        <li *ngIf="url.startsWith('/marc') || url.startsWith('/kramerius')">
-            <a [routerLink]="[url + '/search']" routerLinkActive="active">
-                <span class="nav">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="receipt-search"></mat-icon>
-                    <span class="nav-text s-big">Vyhledávání</span>
-                </span>
-                <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
-            </a>
-        </li>
-        <li *ngIf="url.startsWith('/marc') || url.startsWith('/kramerius')">
-            <a [routerLink]="[url + '/saved-queries']" routerLinkActive="active">
-                <span class="nav">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="directbox-receive"></mat-icon>
-                    <span class="nav-text s-big">Uložené dotazy</span>
-                </span>
-                <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
-            </a>
-        </li>
-        <li *ngIf="url.startsWith('/marc') || url.startsWith('/kramerius')">
-            <a [routerLink]="[url + '/help']" routerLinkActive="active">
-                <span class="nav">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
-                    <span class="nav-text s-big">Nápověda</span>
-                </span>
-                <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
-            </a>
-        </li>
-        <li *ngIf="url.startsWith('/kramerius')">
-            <a [routerLink]="[url + '/diagnosis']" routerLinkActive="active">
-                <span class="nav">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="radar"></mat-icon>
-                    <span class="nav-text s-big">Diagnostika</span>
-                </span>
-                <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
-            </a>
-        </li>
+        <div class="menu-list">
+            <li class="menu-title s-small bold">Katalog</li>
+            <ul class="menu-items">
+                <li>
+                    <a [routerLink]="['marc/search']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-normal"></mat-icon>
+                            <span class="nav-text s-big">Vyhledávání</span>
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a [routerLink]="['marc/saved-queries']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="directbox-receive"></mat-icon>
+                            <span class="nav-text s-big">Uložené dotazy</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="divider">
+            <span></span>
+        </div>
+
+        <div class="menu-list">
+            <li class="menu-title s-small bold">Kramerius</li>
+            <ul class="menu-items">
+                <li>
+                    <a [routerLink]="['kramerius/search']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-normal"></mat-icon>
+                            <span class="nav-text s-big">Vyhledávání</span>
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a [routerLink]="['kramerius/saved-queries']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="directbox-receive"></mat-icon>
+                            <span class="nav-text s-big">Uložené dotazy</span>
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a [routerLink]="['kramerius/diagnosis']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="radar"></mat-icon>
+                            <span class="nav-text s-big">Diagnostika</span>
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="divider">
+            <span></span>
+        </div>
+
+        <div class="menu-list">
+            <li class="menu-title s-small bold">Procesy</li>
+            <ul class="menu-items">
+                <li>
+                    <a [routerLink]="['dtd']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-history"></mat-icon>
+                            <span class="nav-text s-big">Dlouhotrvající dotazy</span>
+                        </span>
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+
+        <div class="divider">
+            <span></span>
+        </div>
+
+        <div class="menu-list" *ngIf="auth.canUsers()">
+            <li class="menu-title s-small bold">Administrace</li>
+            <ul class="menu-items">
+                <li>
+                    <a [routerLink]="['users']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="profile-2user"></mat-icon>
+                            <span class="nav-text s-big">Správa uživatelů</span>
+                        </span>
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+
     </ul>
 
 
@@ -73,20 +113,5 @@
         <app-user-dropdown id="user-dropdown" [listStyleClasses]="['dropdown-list-secondary']"
             [email]="auth.user?.email || ''" [name]="auth.user?.name || ''" (logOut)="logout()">
         </app-user-dropdown>
-
-
-        <ul class="side-nav__admin" *ngIf="auth.canUsers()">
-            <li>
-                <a routerLink="/users" routerLinkActive="active">
-                    <span class="nav">
-                        <mat-icon class="icon" aria-hidden="true" svgIcon="profile-2user"></mat-icon>
-                        <span class="nav-text s-big">Správa uživatelů</span>
-                    </span>
-                    <mat-icon class="icon-arrow" aria-hidden="true" svgIcon="arrow-right-1"></mat-icon>
-                </a>
-            </li>
-        </ul>
     </div>
-
-
 </nav>

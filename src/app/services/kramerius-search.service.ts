@@ -926,6 +926,11 @@ export class KrameriusSearchService {
   onClearRows(search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.rows = '';
+
+    if (this.query.columns !== this.krameriusIndexesName && this.query.libraryCode === '') {
+      this.query.columns = this.krameriusIndexesName;
+    }
+
     if (search) {
       this.searchQuery();
     }
@@ -947,6 +952,10 @@ export class KrameriusSearchService {
   onClearCols(search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.columns = '';
+
+    if (this.query.rows !== this.krameriusIndexesName && this.query.libraryCode === '') {
+      this.query.rows = this.krameriusIndexesName;
+    }
 
     if (search) {
       this.searchQuery();

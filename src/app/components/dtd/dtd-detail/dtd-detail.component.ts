@@ -1,10 +1,12 @@
 // dtd-detail.component.ts
 
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Subscription, forkJoin, of } from 'rxjs';
 import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { catchError, map as rxMap } from 'rxjs/operators';
+
 
 @Component({
   selector: 'app-dtd-detail',
@@ -19,9 +21,16 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
 
   // definice & výstup
   def?: DtdDefinition;
-  outputFile?: string;            // např. "file.csv"
-  outputMime?: string | null;     // z HEAD nebo z definice
+  outputFile?: string;
+  outputMime?: string | null;
   outputExists = false;
+
+  outputs: Array<{
+    file: string;
+    mime?: string | null;
+    exists: boolean;
+    checking: boolean;
+  }> = [];
 
   // zobrazení výsledku
   viewing = false;
@@ -46,19 +55,54 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     this.sub.add(
       this.dtdService.getDtd(this.id).subscribe(d => {
         this.dtd = d;
+
         // jakmile máme typ, natáhni definici
         this.sub.add(
           this.dtdService.getDefinitionByType(d.type).subscribe(def => {
             this.def = def;
+
+            // naplň pole outputs (všechny definované výstupy)
+            const defs = def?.outputs ?? [];
+            this.outputs = defs.map(o => ({
+              file: o.file,
+              mime: o.mime_type || o.mile_type || null,
+              exists: false,
+              checking: true
+            }));
+
+            // HEAD pro všechny výstupy (existence + Content-Type z hlavičky)
+            const headCalls = this.outputs.map(o =>
+              this.dtdService.headOutputFile(this.id, o.file).pipe(
+                rxMap(res => ({
+                  file: o.file,
+                  exists: res.status === 200,
+                  mime: res.headers.get('Content-Type') || o.mime || null
+                })),
+                catchError(() => of({ file: o.file, exists: false, mime: o.mime || null }))
+              )
+            );
+
+            if (headCalls.length > 0) {
+              this.sub.add(
+                forkJoin(headCalls).subscribe(results => {
+                  results.forEach(r => {
+                    const item = this.outputs.find(x => x.file === r.file)!;
+                    item.exists = r.exists;
+                    item.mime = r.mime;
+                    item.checking = false;
+                  });
+                })
+              );
+            }
+
+            // zachování původní logiky – první výstup pro staré tlačítko (pokud by ses rozhodl ho ponechat)
             this.outputFile = def?.outputs?.[0]?.file;
             this.outputMime = def?.outputs?.[0]?.mime_type || def?.outputs?.[0]?.mile_type || null;
             if (this.outputFile) {
-              // HEAD – zjistit, zda výstup existuje
               this.sub.add(
                 this.dtdService.headOutputFile(this.id, this.outputFile).subscribe({
                   next: res => {
                     this.outputExists = (res.status === 200);
-                    // když server pošle Content-Type, použijeme ten
                     const ct = res.headers.get('Content-Type');
                     if (ct) this.outputMime = ct;
                   },
@@ -85,15 +129,74 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     this.sub.unsubscribe();
   }
 
+  getFriendlyType(mimeOrFile?: string | null): string {
+    const mime = (mimeOrFile || '').toLowerCase();
+    if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) return 'JSON';
+    if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) return 'CSV';
+    if (mime.includes('xml') || this.endsWith('.xml', mimeOrFile)) return 'XML';
+    if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) return 'Text';
+    return mime || 'Soubor';
+  }
+
+  private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
+    if (!mimeOrFile) return false;
+    return mimeOrFile.toLowerCase().endsWith(suffix);
+  }
+
+  downloadOutput(o: { file: string }) {
+    const file = o.file;
+    if (!file) return;
+
+    this.dtdService.getOutputFileBlob(this.id, file).subscribe({
+      next: res => {
+        const blob = res.body!;
+        const fn = this.filenameFromContentDisposition(res.headers.get('Content-Disposition')) || file;
+        this.saveBlob(blob, fn);
+      }
+    });
+  }
+
+
+  openOutput(o: { file: string }) {
+    this.router.navigate(['/dtd', 'list', 'output', this.id], { queryParams: { file: o.file } });
+  }
+
   onBackToTable(): void {
     this.router.navigate(['/dtd/list']);
   }
 
   download(): void {
-    if (!this.outputFile) return;
-    // stažení souboru přímo v novém okně
-    window.open(`${(this.dtdService as any).base}/dtds/${this.id}/output/${encodeURIComponent(this.outputFile)}`, '_blank');
+    const file = this.outputFile;
+    if (!file) return;
+
+    this.dtdService.getOutputFileBlob(this.id, file).subscribe({
+      next: res => {
+        const blob = res.body!;
+        const fn = this.filenameFromContentDisposition(res.headers.get('Content-Disposition')) || file;
+        this.saveBlob(blob, fn);
+      }
+    });
   }
+
+  private saveBlob(blob: Blob, fileName: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  private filenameFromContentDisposition(cd: string | null): string | undefined {
+    if (!cd) return;
+    const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd);
+    if (star?.[1]) return decodeURIComponent(star[1].replace(/["']/g, ''));
+    const plain = /filename\s*=\s*"?([^";]+)"?/i.exec(cd);
+    return plain?.[1];
+  }
+
 
   viewResult(): void {
     if (!this.outputFile) return;

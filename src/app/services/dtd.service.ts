@@ -42,6 +42,32 @@ export class DtdService {
     return this.getJson<{ definitions: DtdDefinition[] }>('dtds/definitions');
   }
 
+  getOutputFileUrl(id: string, fileName: string): string {
+    return `${this.base}/dtds/${id}/output/${encodeURIComponent(fileName)}`;
+  }
+
+  getOutputFileBlob(id: string, fileName: string): Observable<HttpResponse<Blob>> {
+    const url = `${this.base}/dtds/${id}/output/${encodeURIComponent(fileName)}`;
+    return this.http.get(url, {
+      headers: this.headers(),
+      observe: 'response',
+      responseType: 'blob'
+    });
+  }
+
+  getOutputFileBuffer(id: string, fileName: string): Observable<HttpResponse<ArrayBuffer>> {
+    const url = `${this.base}/dtds/${id}/output/${encodeURIComponent(fileName)}`;
+    const headers = new HttpHeaders()
+      .set('Authorization', 'Basic ' + btoa(this.auth.getCredentials()))
+      .set('Accept', '*/*'); // žádný Content-Type na GET
+
+    return this.http.get(url, {
+      headers,
+      observe: 'response',
+      responseType: 'arraybuffer'
+    });
+  }
+
   /** POST /dtds – vytvoření dotazu */
   createDtd(body: unknown) {
     return this.postJson<Dtd>('dtds', body);

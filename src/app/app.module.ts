@@ -51,6 +51,7 @@ import { DtdTemplateRunComponent } from './components/dtd/dtd-template-run/dtd-t
 import { DtdDetailComponent } from './components/dtd/dtd-detail/dtd-detail.component';
 import { ToggleComponent } from './components/shared/toggle/toggle.component';
 import { KrameriusDiagnosisComponent } from './components/kramerius/kramerius-diagnosis/kramerius-diagnosis.component';
+import { DtdOutputComponent } from './components/dtd/dtd-output/dtd-output.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -976,7 +977,8 @@ export function initializeIcons(
         DtdTemplateRunComponent,
         DtdDetailComponent,
         ToggleComponent,
-        KrameriusDiagnosisComponent
+        KrameriusDiagnosisComponent,
+        DtdOutputComponent
     ],
     imports: [
         BrowserModule,

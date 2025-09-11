@@ -43,6 +43,8 @@
                     flex-direction: column;
                     padding: $gap-16 $gap-16 $gap-24 $gap-16;
                     gap: $gap-24;
+                    height: calc(100vh - $gap-40 - 57px - 3 * $gap-16);
+                    overflow: auto;
 
                     .content-title {
                         color: $text-secondary;
@@ -58,7 +60,6 @@
                             display: flex;
                             flex-direction: column;
                             gap: $gap-8;
-                            margin-top: $gap-8;
 
                             .list-label {
                                 color: $text-secondary;
@@ -84,6 +85,38 @@
                                 color: $text-light;
                             }
 
+                        }
+
+                        .outputs-list {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-20;
+
+                            .output-row {
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: space-between;
+                                gap: $gap-8;
+
+                                .meta {
+                                    display: flex;
+                                    flex-direction: row;
+                                    align-items: center;
+                                    gap: $gap-16;
+                                    color: $text-secondary;
+
+                                    .status {
+                                        color: $text-tertiary;
+                                    }
+                                }
+
+                                .actions {
+                                    display: flex;
+                                    flex-direction: row;
+                                    align-items: center;
+                                    gap: $gap-16;
+                                }
+                            }
                         }
                     }
                 }
