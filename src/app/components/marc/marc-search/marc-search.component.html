@@ -186,9 +186,8 @@
                                         </div>
                                         <div class="rule-rows">
                                             <div *ngFor="let rule of field.rules" class="rule-row">
-                                                <div class="subfield-dropdown-wrapper">
-
-
+                                                <div class="subfield-dropdown-wrapper"
+                                                    [class.invalid]="hasRuleError(rule.id)">
                                                     <app-structured-dropdown class="subfield-dropdown"
                                                         [id]="rule.id + '-subfield'"
                                                         [placeholder]="determineFieldType(field.fieldCode) === 'cf'? 'Zadejte indexy' : 'Vyberte podpole'"
@@ -204,7 +203,13 @@
                                                         (clearSelection)="onClearSubfield(field.id, rule.id)"
                                                         (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
                                                     </app-structured-dropdown>
+
+                                                    <div class="error-msg" *ngIf="hasRuleError(rule.id)">
+                                                        Vyberte podpole.
+                                                    </div>
                                                 </div>
+
+
                                                 <button class="btn-no-bg-accent btn-slim-m-icon-only"
                                                     [class.red]="rule.comparison === 'not-equals'"
                                                     (click)="onChangeComparison(rule.id)">

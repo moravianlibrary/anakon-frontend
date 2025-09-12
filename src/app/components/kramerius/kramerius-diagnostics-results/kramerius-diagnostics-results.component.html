@@ -5,7 +5,16 @@
                 <button class="btn-secondary btn-m-icon-only" (click)="onBack()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
-
+                <div class="add-column-dropdown-wrapper">
+                    <app-structured-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
+                        [items]="krameriusService.ruleKeyAddColumnItems" [placeholder]="'Přidat sloupec'"
+                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                        [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
+                        [listStyleClasses]="['structured-dropdown-menu-secondary']" [title]="'Přidat sloupec'"
+                        [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
+                        (selectionChangeTitle)="onAddTableField($event)">
+                    </app-structured-dropdown>
+                </div>
             </div>
 
             <div class="right">

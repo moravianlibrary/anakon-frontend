@@ -70,17 +70,35 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
 
 
   openRecordsDouble(colKey: string, rowKey: string): void {
+    const totalKey = '__TOTAL__';
 
     this.krameriusService.recordsLibrary = this.krameriusService.doubleAggsLibrary;
 
-    this.krameriusService.doubleAggRowFilter = { filterName: this.krameriusService.rowsFacetName, filterValue: this.escapeSolrQuery(rowKey) };
+    // Aplikuj řádkový filtr jen pokud máme skutečné pole řádků a neklikli jsme na "Celkem"
+    if (this.krameriusService.rowsFacetName && rowKey !== totalKey) {
+      this.krameriusService.doubleAggRowFilter = {
+        filterName: this.krameriusService.rowsFacetName,
+        filterValue: this.escapeSolrQuery(rowKey)
+      };
+    } else {
+      this.krameriusService.doubleAggRowFilter = null;
+    }
 
-    this.krameriusService.doubleAggColFilter = { filterName: this.krameriusService.colsFacetName, filterValue: this.escapeSolrQuery(colKey) };
+    // Aplikuj sloupcový filtr jen pokud máme skutečné pole sloupců a neklikli jsme na "Celkem"
+    if (this.krameriusService.colsFacetName && colKey !== totalKey) {
+      this.krameriusService.doubleAggColFilter = {
+        filterName: this.krameriusService.colsFacetName,
+        filterValue: this.escapeSolrQuery(colKey)
+      };
+    } else {
+      this.krameriusService.doubleAggColFilter = null;
+    }
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
     this.krameriusService.startSearchTableRecords();
   }
+
 
 
 

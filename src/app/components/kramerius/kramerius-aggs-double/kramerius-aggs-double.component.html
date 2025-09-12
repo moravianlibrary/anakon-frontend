@@ -20,7 +20,8 @@
                     [placeholder]="'Řádky'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                     [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
+                    [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true" [showDeleteIcon]="true"
+                    (clearSelection)="krameriusService.onClearRows(true)"
                     (selectionChangeTitle)="krameriusService.onChangeRows($event, true)">
                 </app-structured-dropdown>
 
@@ -28,7 +29,8 @@
                     [placeholder]="'Sloupce'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
                     [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
+                    [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true" [showDeleteIcon]="true"
+                    (clearSelection)="krameriusService.onClearCols(true)"
                     (selectionChangeTitle)="krameriusService.onChangeCols($event, true)">
                 </app-structured-dropdown>
             </div>

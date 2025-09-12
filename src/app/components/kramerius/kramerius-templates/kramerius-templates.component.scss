@@ -106,59 +106,27 @@
                                 }
                             }
 
+                            &.sortable {
+                                &:hover {
+                                    background-color: $bg-table-header-hover;
+                                }
+                            }
+
                             &.first {
                                 border-radius: $border-radius 0 0 0;
-
-                                .tools {
-                                    left: 0;
-                                    transform: none;
-                                }
                             }
 
                             &.last {
                                 border-radius: 0 $border-radius 0 0;
-
-                                .tools {
-                                    left: auto;
-                                    right: 0;
-                                    transform: none;
-                                }
                             }
 
-                            .tools {
-                                position: absolute;
-                                bottom: 100%;
-                                left: 50%;
-                                transform: translateX(-50%);
-                                display: none;
-                                flex-direction: row;
-                                align-items: center;
-                                justify-content: center;
-                                height: $gap-48;
-                                min-width: calc(100% + 1px);
-                                padding: $gap-8 $gap-12;
-                                background-color: $bg-main-base;
-                                gap: $gap-4;
-                                border: $border-light 1px solid;
-                                border-radius: $border-radius;
-                                z-index: 100;
-
-                                &.visible {
-                                    display: flex;
-                                }
-
-                                &:hover {
-                                    display: flex;
-                                }
-
-                            }
                         }
                     }
                 }
 
                 .table-row {
                     border-bottom: $border-light 1px solid;
-                    cursor: pointer;
+                    // cursor: pointer;
 
                     td {
                         color: $text-secondary;
@@ -194,8 +162,11 @@
 
                         &.small {
                             cursor: pointer;
-                            padding: 0 $gap-12;
+                            padding: 0 5px;
                             border-radius: 0px;
+                            width: $gap-40;
+
+
 
                             mat-icon {
                                 width: $gap-16;
@@ -203,18 +174,13 @@
                                 color: $icon-secondary-default;
                             }
 
+                            &.clickable {
+                                &:hover {
+                                    background-color: $bg-table-base-hover;
 
-                            &:hover {
-                                background-color: $bg-table-base-hover;
+                                }
                             }
                         }
-
-                    }
-
-
-                    &.active {
-                        background-color: $bg-table-select;
-                        font-weight: $font-weight-medium;
                     }
 
 
@@ -222,5 +188,185 @@
             }
 
         }
+    }
+}
+
+.dialog-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: $bg-other-subdued-black500-10;
+    z-index: 1001;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .dialog {
+        background-color: $bg-main-base;
+        position: absolute;
+        border-radius: $border-radius;
+        display: flex;
+        flex-direction: column;
+        min-width: 500px;
+        width: max-content;
+        max-width: 80vh;
+        height: max-content;
+
+
+        .dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            border-radius: 10px 10px 0 0;
+            padding: $gap-16;
+
+            .dialog-title {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                align-items: center;
+
+                .title {
+                    color: $text-secondary;
+                }
+            }
+
+            .close {
+                cursor: pointer;
+                color: $bg-main-tetriary-dark-default;
+                width: $gap-20;
+                height: $gap-20;
+
+                &:hover {
+                    color: $bg-main-tetriary-dark-hover;
+                }
+            }
+        }
+
+        // .dialog-actions {
+        //     display: flex;
+        //     flex-direction: column;
+        //     align-items: flex-start;
+        //     padding: $gap-16 $gap-16 0 $gap-16;
+        //     margin-bottom: $gap-16;
+        //     gap: $gap-8;
+
+        //     input {
+        //         width: 100%;
+        //     }
+
+        //     .link-black {
+        //         gap: $gap-8;
+
+        //         .icon {
+        //             display: flex;
+        //             align-items: center;
+        //             width: $gap-20;
+        //             height: $gap-20;
+        //             font-size: $gap-20;
+        //             color: $icon-primary-hover;
+        //         }
+        //     }
+        // }
+
+        .dialog-content {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: $gap-8 $gap-16 $gap-16 $gap-16;
+            height: max-content;
+            max-height: calc(80vh - 52px - 80px - 73px);
+            overflow: auto;
+            gap: $gap-16;
+
+            .loader-wrapper {
+                padding-bottom: $gap-32;
+            }
+
+            .dialog-group {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                gap: $gap-8;
+
+                .label {
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: space-between;
+                    color: $text-tertiary;
+                }
+
+                input {
+                    width: 100%;
+                }
+
+                .value {
+                    color: $text-secondary;
+
+                    &.extra-padding {
+                        padding: $gap-16 0;
+                    }
+
+                    &.error {
+                        color: $text-error;
+
+                    }
+                }
+
+                .value-list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-8;
+
+                    .tag {
+                        display: flex;
+                        flex-direction: row;
+                        align-items: center;
+                        padding: $gap-4 $gap-8 $gap-4 6px;
+                        width: max-content;
+                        gap: $gap-4;
+                        border-radius: $border-radius;
+                        border: 1px solid $border-bright;
+                        cursor: pointer;
+
+                        &.checked {
+                            border: 1px solid $border-tetriary-dark-default;
+                        }
+
+                        &:hover {
+                            border: 1px solid $border-tetriary-dark-default;
+                        }
+
+                        .text {
+                            color: $text-base;
+                            user-select: none;
+                        }
+
+                        .icon {
+                            color: $bg-main-tetriary-dark-hover;
+                            width: $gap-16;
+                            height: $gap-16;
+                            font-size: $gap-16;
+                        }
+                    }
+                }
+            }
+        }
+
+        .dialog-btns {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            gap: $gap-8;
+            padding: $gap-16;
+            border-top: 1px solid $border-light;
+        }
+
+
     }
 }

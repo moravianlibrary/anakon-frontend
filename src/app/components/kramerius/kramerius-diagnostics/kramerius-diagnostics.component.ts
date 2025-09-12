@@ -122,7 +122,8 @@ export class KrameriusDiagnosticsComponent implements OnInit {
   }
 
   onStart() {
-    // vybrané diagnostiky → seznam selectionů
+    this.krameriusService.resetTableColumns();
+
     const selections: DiagnosticSelection[] = [];
     for (const g of this.diagnosticsGroups) {
       for (const it of g.items) {

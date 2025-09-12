@@ -333,6 +333,17 @@
                                                 min-width: 230px;
                                                 max-width: 230px;
 
+                                                &.invalid {
+
+
+                                                    .error-msg {
+                                                        color: #d32f2f;
+                                                        font-size: 12px;
+                                                        margin-top: 4px;
+                                                        line-height: 1.3;
+                                                    }
+
+                                                }
                                             }
 
 

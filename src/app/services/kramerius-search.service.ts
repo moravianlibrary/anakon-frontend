@@ -865,9 +865,7 @@ export class KrameriusSearchService {
     }
 
     /* 4. Scénář B – dvoj-agregace nad jedním indexem ---------------- */
-    /* 4. Scénář B – dvoj-agregace nad jedním indexem ---------------- */
     if (this.query.rows !== '' || this.query.columns !== '') {
-
       this.setVisibleView('aggs-double');
       this.doubleAggsLibrary = this.allLoadedLibraries.find(l => l.code === this.query.libraryCode)!;
       this.tableDoubleAggsLoading = true;
@@ -879,9 +877,8 @@ export class KrameriusSearchService {
         .searchDoubleAgg(this.doubleAggsLibrary.url, fqs, rowsFacet, colsFacet)
         .subscribe({
           next: res => {
-            // === NOVĚ: rozlišení 2D vs 1D ===
             if (rowsFacet && colsFacet) {
-              // standardní 2D
+              // 2D
               this.doubleAggsData = res;
               this.rowsFacetName = rowsFacet;
               this.rowsFacetValues = Object.keys(res);
@@ -890,24 +887,20 @@ export class KrameriusSearchService {
                 new Set(Object.values(res).flatMap((r: any) => Object.keys(r)))
               ).sort((a, b) => a.localeCompare(b, 'cs'));
             } else if (rowsFacet && !colsFacet) {
-              // 1D přes řádky → sloupce = Celkem
-              const norm = this.normalizeSingleAxisTo2D(res, 'rows');
-              this.doubleAggsData = norm;
+              // 1D přes řádky → sloupec = Celkem
+              this.doubleAggsData = res;                  // ← už v tvaru {row:{__TOTAL__:cnt}}
               this.rowsFacetName = rowsFacet;
-              this.rowsFacetValues = Object.keys(norm).sort((a, b) => a.localeCompare(b, 'cs'));
+              this.rowsFacetValues = Object.keys(res).sort((a, b) => a.localeCompare(b, 'cs'));
               this.colsFacetName = '';
               this.colsFacetValues = [this.TOTAL_KEY];
             } else if (!rowsFacet && colsFacet) {
-              // 1D přes sloupce → řádky = Celkem
-              const norm = this.normalizeSingleAxisTo2D(res, 'cols');
-              this.doubleAggsData = norm;
+              // 1D přes sloupce → řádek = Celkem
+              this.doubleAggsData = res;                  // ← {__TOTAL__:{col:cnt}}
               this.rowsFacetName = '';
               this.rowsFacetValues = [this.TOTAL_KEY];
               this.colsFacetName = colsFacet;
-              // v norm je všechno pod TOTAL_KEY
-              this.colsFacetValues = Object.keys(norm[this.TOTAL_KEY] || {}).sort((a, b) => a.localeCompare(b, 'cs'));
+              this.colsFacetValues = Object.keys(res[this.TOTAL_KEY] || {}).sort((a, b) => a.localeCompare(b, 'cs'));
             }
-
             this.tableDoubleAggsLoading = false;
           },
           error: () => this.tableDoubleAggsLoading = false
@@ -915,8 +908,6 @@ export class KrameriusSearchService {
 
       return;
     }
-
-
 
     /* 5. Scénář  C  – jediný index, bez rows/sloupců → zobrazit záznamy */
     this.setVisibleView('records');
@@ -1316,7 +1307,7 @@ export class KrameriusSearchService {
 
   onPageChanged(pageNumber: number) {
     this.page = pageNumber;
-    // return this.startSearchTableRecords();
+    return this.startSearchTableRecords();
   }
 
   getResults(): any[] {

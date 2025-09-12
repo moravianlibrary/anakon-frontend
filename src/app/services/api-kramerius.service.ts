@@ -759,7 +759,12 @@ export class ApiKrameriusService {
     colsField: string
   ): Observable<Record<string, Record<string, number>>> {
 
-    const pivot = `${rowsField},${colsField}`;
+    const TOTAL_KEY = '__TOTAL__';
+    const isRowsOnly = !!rowsField && !colsField;
+    const isColsOnly = !rowsField && !!colsField;
+
+    const pivot = `${rowsField || ''},${colsField || ''}`;
+
     let p = new HttpParams()
       .set('q', '*:*')
       .set('rows', '0')
@@ -769,23 +774,52 @@ export class ApiKrameriusService {
 
     fqs.forEach(f => p = p.append('fq', f));
 
-    return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params: p })
-      .pipe(
-        map(res => {
-          const pivotData = res.facet_counts?.facet_pivot?.[pivot] ?? [];
-          const table: Record<string, Record<string, number>> = {};
+    return this.http.get<any>(`${baseUrl}/search/api/client/v7.0/search`, { params: p }).pipe(
+      map(res => {
+        const pivotData = res?.facet_counts?.facet_pivot?.[pivot] ?? [];
+        const table: Record<string, Record<string, number>> = {};
 
-          pivotData.forEach((row: any) => {
-            table[row.value] = {};
-            row.pivot.forEach((col: any) => {
-              table[row.value][col.value] = col.count;
-            });
-          });
+        if (isRowsOnly) {
+          // pivot: "rowsField," → 1D seznam hodnot rows
+          // Výstup: { rowValue: { __TOTAL__: count } }
+          for (const row of pivotData) {
+            const rowKey = row?.value ?? '';
+            const cnt = Number(row?.count ?? 0);
+            if (!table[rowKey]) table[rowKey] = {};
+            table[rowKey][TOTAL_KEY] = cnt;
+          }
           return table;
-        }),
-        catchError(() => of({}))
-      );
+        }
+
+        if (isColsOnly) {
+          // pivot: ",colsField" → 1D seznam hodnot cols
+          // Výstup: { __TOTAL__: { colValue: count } }
+          table[TOTAL_KEY] = {};
+          for (const col of pivotData) {
+            const colKey = col?.value ?? '';
+            const cnt = Number(col?.count ?? 0);
+            table[TOTAL_KEY][colKey] = cnt;
+          }
+          return table;
+        }
+
+        // 2D varianta (oba fiely vyplněné)
+        for (const row of pivotData) {
+          const rowKey = row?.value ?? '';
+          table[rowKey] = table[rowKey] || {};
+          const cols = row?.pivot ?? [];
+          for (const col of cols) {
+            const colKey = col?.value ?? '';
+            const cnt = Number(col?.count ?? 0);
+            table[rowKey][colKey] = cnt;
+          }
+        }
+        return table;
+      }),
+      catchError(() => of({}))
+    );
   }
+
 
   /* ------------------------------------------------------------------ */
   /*  UTILITIES                                                          */

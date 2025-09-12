@@ -1,4 +1,4 @@
-import { Component, HostListener, ViewChild } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusResultComponent } from '../kramerius-result/kramerius-result.component';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
@@ -9,7 +9,7 @@ import { Router } from '@angular/router';
   templateUrl: './kramerius-diagnostics-results.component.html',
   styleUrls: ['./kramerius-diagnostics-results.component.scss']
 })
-export class KrameriusDiagnosticsResultsComponent {
+export class KrameriusDiagnosticsResultsComponent implements OnInit {
   @ViewChild('krameriusResultComponent', { static: false }) krameriusResultComponent: KrameriusResultComponent;
 
   modalOpen = false;
@@ -22,6 +22,21 @@ export class KrameriusDiagnosticsResultsComponent {
     public krTranslate: KrameriusTranslateService,
     private router: Router
   ) { }
+
+  ngOnInit(): void {
+    this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
+    console.log(this.krameriusService.ruleKeyItems);
+
+    const keep = (t: string = '') =>
+      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t) && t.trim().toLowerCase() !== 'datum' && t.trim().toLowerCase() !== 'obsahuje souřadnice';
+
+    this.krameriusService.ruleKeyAddColumnItems = (this.krameriusService.ruleKeyItems || [])
+      .map(g => ({
+        ...g,
+        groupItems: (g.groupItems || []).filter(it => keep(it.groupItemTitle || ''))
+      }))
+      .filter(g => (g.groupItems?.length ?? 0) > 0);
+  }
 
   onBack() {
     // zpět do agregací diagnostik
@@ -125,3 +140,7 @@ export class KrameriusDiagnosticsResultsComponent {
     this.krameriusService.startSearchTableRecords();
   }
 }
+function keep(arg0: string): unknown {
+  throw new Error('Function not implemented.');
+}
+

@@ -1,30 +1,4 @@
 <div class="results">
-    <!-- <div class="left">
-        <div class="breadcrumbs">
-
-            <span class="breadcrumb clickable" (click)="onBackToSearch()">
-                {{ 'common.search_noun' | translate}}
-            </span>
-
-            <ng-container>
-                <span class="material-symbols-outlined">
-                    chevron_right
-                </span>
-                <span class="breadcrumb clickable" (click)="onBackToAgg()">
-                    {{ "table.table_aggregations" | translate }}
-                </span>
-            </ng-container>
-
-            <ng-container>
-                <span class="material-symbols-outlined">
-                    chevron_right
-                </span>
-                <span class="breadcrumb">
-                    {{ "common.results" | translate }}
-                </span>
-            </ng-container>
-        </div>
-    </div> -->
 
     <div class="table-actions">
         <div class="row first">
@@ -81,31 +55,10 @@
                     <span>Stáhnout CSV</span>
                 </button>
             </div>
-
-            <!-- 
-            <div class="library-name">
-                <img [src]="krameriusService.selectedLibrary.logo"
-                    alt="{{ krameriusService.selectedLibrary.name }} logo" />
-                <span>
-                    {{krameriusService.selectedLibrary.name}}
-                </span>
-            </div>
-            <div class="right">
-                <div class="btn white-color csv" (click)="onDownloadTableAsCSV()">
-                    <span>Stáhnout tabulku jako CSV</span>
-                </div>
-                 <app-structured-dropdown id="add-table-column-field" [blackTitle]="'+ přidat sloupec'"
-                [alignRight]="true" [items]="krameriusService.allFieldValues" [showDropdownDataInput]="false"
-                (selectionChange)="onTableFieldChange($event)" [changeTitle]="false" [styleClass]="'white-color '">
-            </app-structured-dropdown> 
-            </div> -->
-
         </div>
-
     </div>
 
     <div class="tables-container">
-
 
         <app-loader *ngIf="krameriusService.tableRecordsLoading " class="loader"></app-loader>
 

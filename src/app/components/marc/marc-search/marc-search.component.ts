@@ -27,10 +27,51 @@ export class MarcSearchComponent {
     aggregation3: 0
   };
 
+  invalidRuleIds = new Set<string>();
+  submitted = false;
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
     private dropdownService: DropdownService) {
+  }
+
+  private cleanAndValidateBeforeSearch(): boolean {
+    const q = this.marcSearchService.query;
+
+    // 1) Smazat úplně prázdná pole (uživatel klikl "Přidat podmínku", ale nic nevybral)
+    q.groups = q.groups
+      .map(g => {
+        g.fields = g.fields.filter(f => (f.fieldCode || '').trim().length > 0);
+        // když je ve skupině ≤1 field, operátor skupiny je zbytečný
+        g.operator = g.fields.length > 1 ? g.operator : undefined;
+        return g;
+      })
+      .filter(g => g.fields.length > 0);
+
+    // query operátor jen pokud je víc než 1 skupina
+    q.operator = q.groups.length > 1 ? q.operator : undefined;
+
+    // 2) Validace: DF pole musí mít v každém rule vybrané podpole
+    this.invalidRuleIds.clear();
+    for (const g of q.groups) {
+      for (const f of g.fields) {
+        if (this.determineFieldType(f.fieldCode) === 'df') {
+          for (const r of f.rules) {
+            if (!(r.subfieldCode || '').trim()) {
+              this.invalidRuleIds.add(r.id);
+            }
+          }
+        }
+      }
+    }
+
+    this.submitted = true;
+    return this.invalidRuleIds.size === 0;
+  }
+
+  hasRuleError(ruleId: string): boolean {
+    return this.submitted && this.invalidRuleIds.has(ruleId);
   }
 
   onAddGroup(openDropdown = true) {
@@ -142,8 +183,12 @@ export class MarcSearchComponent {
       if (!rule.comparison) {
         rule.comparison = 'equals';
       }
+
+      // >>> NOVĚ: pokud měl rule chybu, po vyplnění ji smažeme
+      this.invalidRuleIds.delete(rule.id);
     }
   }
+
 
   onClearSubfield(fieldId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
@@ -364,12 +409,26 @@ export class MarcSearchComponent {
   // }
 
   onSearch() {
+    // ❶ validace + vyčištění query
+    const ok = this.cleanAndValidateBeforeSearch();
+    if (!ok) {
+      // posuň obrazovku na první chybné podpole
+      const firstErr = Array.from(this.invalidRuleIds)[0];
+      setTimeout(() => {
+        const el = document.getElementById(`${firstErr}-subfield`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 0);
+      return; // NEHLEDAT, zůstat na obrazovce „search“
+    }
+
+    // ❷ původní logika hledání beze změn
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;
 
     this.marcSearchService.search().subscribe(() => { });
   }
+
 
   onChooseSavedQuery(query: MARCQuery) {
     this.marcSearchService.selectSavedQuery(query.id);
