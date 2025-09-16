@@ -1,4 +1,4 @@
-import { determineFieldType } from "../utils/marc-utils";
+import { StructuredDropdownGroup } from "./structured-dropdown-group.model";
 
 export class KrameriusQuery {
     id: string;
@@ -7,7 +7,10 @@ export class KrameriusQuery {
     label: string;
     groups: KrameriusGroup[];
     operator: 'AND' | 'OR' | undefined;
-    libraries: string[];
+    libraryCode: string;
+    rows: string;
+    librariesCodes: string[];
+    columns: string;
     tableFields: string[];
     modifiedAfterSearch: boolean;
 
@@ -18,7 +21,10 @@ export class KrameriusQuery {
         label: string,
         groups: KrameriusGroup[],
         operator: 'AND' | 'OR' | undefined,
-        libraries: string[],
+        libraryCode: string,
+        rows: string,
+        librariesCodes: string[],
+        columns: string,
         tableFields: string[],
         modifiedAfterSearch: boolean = false
     ) {
@@ -28,31 +34,50 @@ export class KrameriusQuery {
         this.label = label;
         this.groups = groups;
         this.operator = operator;
-        this.libraries = libraries;
+        this.libraryCode = libraryCode;
+        this.rows = rows;
+        this.librariesCodes = librariesCodes;
+        this.columns = columns;
         this.tableFields = tableFields;
         this.modifiedAfterSearch = modifiedAfterSearch;
     }
 
     static fromJson(json: any): KrameriusQuery {
-        const parsedQuery = JSON.parse(json?.query);
-        const groups = parsedQuery?.query?.groups ? parsedQuery?.query?.groups : [];
-        const tableFields = parsedQuery?.query?.tableFields;
-        const libraries = parsedQuery.query.libraries ? parsedQuery.query.libraries : [];
+        const raw = json?.query ?? {};
+        const parsed = ((): any => {
+            if (typeof raw === 'string') {
+                try { return JSON.parse(raw); } catch { return {}; }
+            }
+            return (raw && typeof raw === 'object') ? raw : {};
+        })();
+
+        const groups = Array.isArray(parsed.groups)
+            ? KrameriusGroup.fromJsonArray(parsed.groups)
+            : [];
+
+        const tableFields = Array.isArray(parsed.tableFields) ? parsed.tableFields : [];
+        const librariesCodes = Array.isArray(parsed.librariesCodes) ? parsed.librariesCodes : [];
+
         return new KrameriusQuery(
-            json.id,
-            json.created,
-            json.last_modified,
-            json.label,
+            json.id ?? parsed.id ?? '',
+            json.created ?? parsed.created ?? '',
+            json.lastModified ?? json.last_modified ?? parsed.lastModified ?? '',
+            json.label ?? parsed.label ?? '',
             groups,
-            parsedQuery.query.operator,
-            libraries,
-            tableFields
+            (parsed.operator as ('AND' | 'OR' | undefined)) ?? undefined,
+            parsed.libraryCode ?? '',
+            parsed.rows ?? '',
+            librariesCodes,
+            parsed.columns ?? '',
+            tableFields,
+            Boolean(parsed.modifiedAfterSearch)
         );
     }
 
-    static fromJsonArray(jsonArray: any[]): KrameriusQuery[] {
-        return jsonArray.map((jsonItem: any) => KrameriusQuery.fromJson(jsonItem));
+    static fromJsonArray(arr: any[]): KrameriusQuery[] {
+        return (arr ?? []).map(item => KrameriusQuery.fromJson(item));
     }
+
 }
 
 export class KrameriusGroup {
@@ -67,8 +92,8 @@ export class KrameriusGroup {
     }
 
     static fromJson(json: any): KrameriusGroup {
-        const rules = json.rules ? json.rules.map((rule: any) => KrameriusRule.fromJson(rule)) : [];
-        return new KrameriusGroup(json.id, rules, json.operator);
+        const rules = Array.isArray(json?.rules) ? json.rules.map((r: any) => KrameriusRule.fromJson(r)) : [];
+        return new KrameriusGroup(json?.id ?? '', rules, json?.operator as ('AND' | 'OR' | undefined));
     }
 
     static fromJsonArray(jsonArray: any[]): KrameriusGroup[] {
@@ -76,40 +101,74 @@ export class KrameriusGroup {
     }
 }
 
+export type KrameriusInputType = 'text' | 'dropdown' | 'autocompleter' | 'number' | 'toggle' | 'date' | 'range:number' | 'range:date';
+
+
 export class KrameriusRule {
     id: string;
-    quantifier: string;
     key: string;
-    values: string[];
-    userSelected: boolean;
+    inputType: KrameriusInputType;
+    isRange: boolean;
+    value: any;
     input: string;
+    comparison: 'equals' | 'not-equals';
+    userSelected: boolean;
+    valueOptions?: StructuredDropdownGroup[];
 
     constructor(
         id: string,
-        quantifier: string,
         key: string,
-        values: string[],
+        inputType: KrameriusInputType,
+        isRange: boolean,
+        value: any,
         input: string,
-        userSelected = false
+        comparison: 'equals' | 'not-equals',
+        userSelected: boolean = false
     ) {
         this.id = id;
-        this.quantifier = quantifier;
         this.key = key;
-        this.values = values;
+        this.inputType = inputType;
+        this.isRange = isRange;
+        this.value = value;
         this.input = input;
+        this.comparison = comparison;
         this.userSelected = userSelected;
     }
 
     static fromJson(json: any): KrameriusRule {
         return new KrameriusRule(
-            json.id,
-            json.quantifier,
-            json.key,
-            json.values,
-            json.input,
-            json.userSelected
+            json?.id ?? '',
+            json?.key ?? '',
+            json?.inputType as KrameriusInputType,
+            json?.isRange ?? false,
+            json?.value ?? '',
+            json?.input ?? '',
+            (json?.comparison as ('equals' | 'not-equals')) ?? 'equals',
+            Boolean(json?.userSelected)
         );
     }
+}
+
+
+export interface RuleDefinition {
+    /** Zobrazovaný název (CZ) */
+    title: string;
+    /** Typ vstupu, který se má po výběru klíče zobrazit */
+    inputType: KrameriusInputType;
+    /** Jedinečný kód – ten se ukládá do KrameriusRule.key */
+    code: string;
+    iconLeft: string;
+    /** Zda jde vstup zobrazit jako rozsah dvou hodnot */
+    isRange: boolean;
+    /**
+     * Zdroj hodnot pro následný dropdown / autocompleter
+     *  - 'static'  … výčtové hodnoty jsou v paměti
+     *  - 'dynamic' … volá se API (url závislá na knihovně)
+     *  - 'none'    … klíč nevyžaduje seznam (např. free‑text)
+     */
+    valueSource: 'static' | 'dynamic' | 'none';
+    /** (volitelné) Statické položky pro dropdown – stejné schema jako StructuredDropdownGroup */
+    staticOptions?: StructuredDropdownGroup[];
 }
 
 

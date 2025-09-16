@@ -131,10 +131,6 @@ jobs:
             {
               name: "anakon_frontend_${{ steps.set_vars.outputs.docker_container_suffix }}",
               domain: "${{ steps.set_vars.outputs.ref_name }}.anakon.app.trinera.cloud"
-            },
-            {
-              name: "anakon_frontend_release",
-              domain: "anakon.app.trinera.cloud"
             }
           ]}'
       if:
@@ -226,9 +222,6 @@ jobs:
           TF_VAR_APP_DEV_MODE: ${{ vars.APP_DEV_MODE }}
           TF_VAR_APP_ENV_NAME: ${{ vars.APP_ENV_NAME }}
           TF_VAR_APP_ENV_CODE: ${{ vars.APP_ENV_CODE }}
-          TF_VAR_APP_ELASTIC_URL: ${{ vars.APP_ELASTIC_URL }}
-          TF_VAR_APP_ELASTIC_LOGIN: ${{ vars.APP_ELASTIC_LOGIN }}
-          TF_VAR_APP_ELASTIC_PASSWORD: ${{ vars.APP_ELASTIC_PASSWORD }}
           TF_VAR_APP_ANAKON_API_SERVICE_URL: ${{ vars.APP_ANAKON_API_SERVICE_URL }}
         with:
           TERRAFORM_DOCKER_IMAGE: ${DOCKER_IMAGE}
@@ -237,3 +230,27 @@ jobs:
           TERRAFORM_DOCKER_HOST_URI: ${{ secrets.DOCKER_HOST_URI }}
           TERRAFORM_GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
           TERRAFORM_GHCR_USERNAME: ${{ github.actor }}
+  check_assets:
+    needs:
+      - set_variables
+      - deploy
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: ${{ fromJSON(needs.set_variables.outputs.docker_names) }}
+    steps:
+      - run: echo "Matrix - Container ${{ matrix.name }}, Domain ${{ matrix.domain }}"
+      - name: Check assets/env.json
+        run: |
+          curl -s -o env.json "https://${{ matrix.domain }}/assets/env.json"
+          jq '.environmentName | if  . =="" or . == null then error("empty environmentName") else . end' env.json
+          jq '.environmentCode | if  . =="" or . == null then error("empty environmentCode") else . end' env.json
+          jq 'if .devMode | type != "boolean" then error("devMode is not boolean") else . end' env.json
+      - name: Check assets/build-info.json
+        # REFS:
+        # - TRI-424
+        # git_commit_hash není prázdný
+        # build_date není prázdný
+        run: |
+          curl -s -o build-info.json "https://${{ matrix.domain }}/assets/build-info.json"
+          jq '.git_commit_hash | if  . =="" or . == null then error("empty git_commit_hash") else . end' build-info.json
+          jq '.build_date | if  . =="" or . == null then error("empty build_date") else . end' build-info.json

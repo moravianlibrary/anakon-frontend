@@ -31,7 +31,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   ];
   modalOpen = false;
 
-  hoveredHeaderIndex: number = -1;
+  openHeaderIndex: number = -1;
 
   columnRegexes: { [key: string]: string } = {};
   editingField: string | null = null;
@@ -43,7 +43,14 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   showSaveQueryDialog = false;
   queryName: string = '';
-  isQuerySaved = false;
+
+  snackBarVisible: boolean = false;
+  snackBarMessage = '';
+
+  displayAggData = (aggResult: AggregationTableData) => aggResult.keyValuePairs.toString();
+
+  getAggLabel = (row: AggregationTableData | null | undefined): string =>
+    row ? this.marcSearchService.getAggOptionLabel(row) : '';
 
   constructor(
     public marcSearchService: MarcSearchService,
@@ -76,9 +83,22 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }, 0);
   }
 
-  closeQueryDialog() {
+  closeAnyDialog() {
     this.queryName = '';
     this.showSaveQueryDialog = false;
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
+  }
+
+  selectAll(event: any) {
+    event.target.select();
+  }
+
+  queryNameFilled() {
+    return this.queryName.length !== 0;
   }
 
   onMoveFieldLeft(index: number): void {
@@ -88,6 +108,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       [fields[index - 1], fields[index]] = [fields[index], fields[index - 1]];
 
       this.marcSearchService.searchedQuery.tableFields = [...fields];
+
+      this.openHeaderIndex = -1;
     }
   }
 
@@ -98,9 +120,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       [fields[index], fields[index + 1]] = [fields[index + 1], fields[index]];
 
       this.marcSearchService.searchedQuery.tableFields = [...fields];
+      this.openHeaderIndex = -1;
     }
   }
-
 
   onOpenMarcModal(index: number, event: any) {
     const target = event.target as HTMLElement;
@@ -123,7 +145,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
   getFieldValues(result: any, fieldFullCode: string): string[] {
-    const fieldType = this.marcTranslateService.parseFieldType(fieldFullCode);
+    const fieldType = determineFieldType(extractFieldCode(fieldFullCode));
     const { fieldCode, subfieldCode } = this.marcTranslateService.parseFullCode(fieldFullCode);
     const fieldData = result._source?.[fieldType + '_' + fieldCode];
 
@@ -160,21 +182,16 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return ['N/A'];
   }
 
-  onChangeTableField(value: any) {
-    const fieldCode = value.item.code;
+  onAddTableField(value: any) {
+    const fieldCode = value.groupCode;
+    const subfieldCode = value.itemCode;
     const fieldType = determineFieldType(fieldCode);
 
-    this.changeableDataField(value);
+    const fullCode = fieldType + '_' + fieldCode + (subfieldCode ? '.' + subfieldCode : '');
+    this.addTableField(fullCode);
   }
 
-  changeableDataField(value: any) {
-    const fieldCode = value.item.code;
-    let subfieldCode = value.subfield.code;
-    const dataType = determineFieldType(fieldCode) + '_';
-    if (subfieldCode !== '') {
-      subfieldCode = '.' + subfieldCode;
-    }
-    const fullCode = dataType + fieldCode + subfieldCode;
+  addTableField(fullCode: string) {
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
@@ -194,33 +211,42 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
-    this.marcSearchService.itemsPerPage = count;
-    if (this.marcSearchService.showBackToAggResults) {
-      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
+    if (this.marcSearchService.visibleView === 'agg') {
+      this.marcSearchService.itemsPerPageAgg = count;
+      this.marcSearchService.search(false).subscribe();
     }
     else {
-      this.marcSearchService.search(false).subscribe(() => { });
+      this.marcSearchService.itemsPerPage = count;
+      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe(() => { });
     }
   }
 
 
   onSort(sortField: string) {
-    const fieldType = this.marcTranslateService.parseFieldType(sortField);
+    const fieldType = determineFieldType(extractFieldCode(sortField));
+
     if (fieldType === 'cf' && (this.marcTranslateService.parseFullCode(sortField).subfieldCode)) {
       return;
     }
+
     if (this.marcSearchService.sortFieldFullCode === sortField) {
-      if (this.marcSearchService.sortOrder === 'asc') {
-        this.marcSearchService.sortOrder = 'desc';
-      } else {
-        this.marcSearchService.sortOrder = 'asc';
-      }
+      this.marcSearchService.sortOrder = this.marcSearchService.sortOrder === 'asc' ? 'desc' : 'asc';
     } else {
       this.marcSearchService.sortFieldFullCode = sortField;
       this.marcSearchService.sortOrder = 'asc';
     }
-    this.marcSearchService.search(false).subscribe(() => { });
+
+    this.marcSearchService.page = 1;
+
+    if (this.marcSearchService.previousView === 'agg') {
+      this.marcSearchService
+        .searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex)
+        .subscribe(() => { });
+    } else {
+      this.marcSearchService.search(false).subscribe(() => { });
+    }
   }
+
 
   onSortAgg(aggField: string) {
     if (this.marcSearchService.sortAggField === aggField) {
@@ -243,28 +269,41 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
 
   onClickPrevAggResult() {
-    if (this.marcSearchService.currentAggResultIndex > 0) {
-      let newIndex = this.marcSearchService.currentAggResultIndex - 1;
+    const newIndex = this.marcSearchService.currentAggResultIndex - 1;
+    if (newIndex >= this.marcSearchService.aggOriginStart()) {
       this.onClickAggRow(this.marcSearchService.aggResults[newIndex], newIndex);
     }
   }
 
   onClickNextAggResult() {
-    if (this.marcSearchService.currentAggResultIndex < (this.marcSearchService.aggResults.length - 1)) {
-      let newIndex = this.marcSearchService.currentAggResultIndex + 1;
-      this.onClickAggRow(this.marcSearchService.aggResults[newIndex], newIndex);
+    const svc = this.marcSearchService;
+    const newIndex = svc.currentAggResultIndex + 1;
+    if (newIndex <= svc.aggOriginEnd()) {
+      this.onClickAggRow(svc.aggResults[newIndex], newIndex);
     }
   }
 
-  onClickAggRow(row: AggregationTableData, index: number) {
-    this.marcSearchService.page = 1;
-    this.marcSearchService.searchInAgg(row, index).subscribe(() => {
-    });
+  onChangeAggResult(row: AggregationTableData) {
+    const idx = this.marcSearchService.getGlobalIndexForAggRow(row);
+    if (idx >= this.marcSearchService.aggOriginStart() && idx <= this.marcSearchService.aggOriginEnd()) {
+      this.onClickAggRow(row, idx);
+    }
   }
 
-  onBackToAgg() {
-    this.marcSearchService.backToAgg();
+
+  onClickAggRow(row: AggregationTableData, index: number) {
+    this.marcSearchService.page = 1;
+    console.log(row);
+
+
+    this.marcSearchService.setAggOrigin(
+      this.marcSearchService.pageAgg,
+      this.marcSearchService.itemsPerPageAgg
+    );
+
+    this.marcSearchService.searchInAgg(row, index).subscribe(() => { });
   }
+
 
   onSortAggClick(sortField: string) {
     if (this.marcSearchService.sortAggField === sortField) {
@@ -290,15 +329,45 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   onDownloadTableAsCSV() {
     const rows: string[] = [];
 
+    if (this.marcSearchService.visibleView === 'agg') {
+      const aggKeys = this.marcSearchService.searchedAggKeys;
+      const headers = [...aggKeys, 'count'].map(h => `"${h}"`);
+      rows.push(headers.join(','));
+
+      const slice = this.marcSearchService.getAggPageSlice();
+      slice.forEach(row => {
+        const cols = aggKeys.map(k => {
+          const val = (row.keyValuePairs?.[k] ?? 'NaN');
+          return `"${String(val).replace(/"/g, '""')}"`;
+        });
+        cols.push(`"${String(row.count).replace(/"/g, '""')}"`);
+        rows.push(cols.join(','));
+      });
+
+      const csvContent = rows.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'table-data.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
     const headers = this.marcSearchService.searchedQuery.tableFields.map(field => `"${field}"`);
     rows.push(headers.join(','));
 
     this.marcSearchService.filteredResults.forEach(result => {
       const rowData = this.marcSearchService.searchedQuery.tableFields.map(field => {
-        let value = result[field] || '';
+        let value = result[field] ?? '';
 
         if (field === 'df_856.u' && typeof value === 'string') {
-          const links = value.split('|').map(link => `"${link}"`).join(' | ');
+          const links = value
+            .split('|')
+            .map(link => `"${String(link).replace(/"/g, '""')}"`)
+            .join(' | ');
           return links;
         }
 
@@ -310,7 +379,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
     const csvContent = rows.join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
@@ -319,7 +387,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     link.click();
     document.body.removeChild(link);
   }
-
 
   showSnackbar(message: string, status: 'info' | 'success' | 'error') {
     this.snackbarMessage = message;
@@ -333,13 +400,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  onHoverHeader(index: number): void {
-    this.hoveredHeaderIndex = index;
-  }
+  // onHoverHeader(index: number): void {
+  //   this.hoveredHeaderIndex = index;
+  // }
 
-  onLeaveHeader(): void {
-    this.hoveredHeaderIndex = -1;
-  }
+  // onLeaveHeader(): void {
+  //   this.hoveredHeaderIndex = -1;
+  // }
 
   onSplitValues(index: number, fullCode: string): void {
     this.marcSearchService.splitByFullCode = fullCode;
@@ -377,166 +444,192 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return regex;
   }
 
-
-
   prepareFilteredResults(): void {
     this.marcSearchService.filteredResults = [];
 
-    const splitField = this.marcSearchService.splitByFullCode?.split('.')[0];
-    const splitSubfield = this.marcSearchService.splitByFullCode?.split('.')[1];
+    const normalizeFullCode = (code: string): string => {
+      if (!code) return code;
+      if (code.endsWith('.')) code = code.slice(0, -1);
+      const [main, sub] = code.split('.');
+      const isCF = determineFieldType(extractFieldCode(main)) === 'cf';
+      return isCF && !sub ? `${main}.fullValue` : code;
+    };
 
-    const updatedTableFields = this.marcSearchService.searchedQuery.tableFields.map(field => {
-      const [fieldCode, subfield] = field.split('.');
-      return determineFieldType(extractFieldCode(fieldCode)) === 'cf' && !subfield
-        ? `${field}.fullValue`
-        : field;
-    });
+    const rawSplitField = this.marcSearchService.splitByFullCode?.split('.')[0];
+    const rawSplitSub = this.marcSearchService.splitByFullCode?.split('.')[1];
+
+    const updatedTableFields = this.marcSearchService.searchedQuery.tableFields
+      .map(f => normalizeFullCode(f));
 
     this.marcSearchService.results.forEach((result, originalIndex) => {
-      let regexedValues: MARCProcessedData = {};
+      const regexedValues: Record<string, Array<Record<string, any>>> = {};
 
-
-      updatedTableFields.forEach(tableFieldFullCode => {
-
-        // 1. Zpracování dat
-        const [tableField, tableSubfield] = tableFieldFullCode.split('.');
+      updatedTableFields.forEach((tableFieldFullCode) => {
+        const normFull = normalizeFullCode(tableFieldFullCode);
+        const [tableField, tableSubfield] = normFull.split('.');
         const tableFieldType = determineFieldType(extractFieldCode(tableField));
 
         let fieldValues = result._source?.[tableField];
-
         if (!Array.isArray(fieldValues)) {
           fieldValues = fieldValues ? [fieldValues] : [];
         }
 
         if (tableFieldType === 'cf') {
-          if (!regexedValues[tableField]) {
-            regexedValues[tableField] = [{}];
-          }
+          if (!regexedValues[tableField]) regexedValues[tableField] = [{}];
 
           fieldValues.forEach((item: any) => {
-            const subfieldValue = this.getControlFieldValue(tableFieldFullCode, item);
+            const s = (typeof item === 'string') ? item : String(item ?? '');
 
-            Object.entries(subfieldValue).forEach(([subfield, value]) => {
-              regexedValues[tableField][0][subfield] = value;
-            });
+            if (tableSubfield === 'fullValue') {
+              regexedValues[tableField][0]['fullValue'] = s;
+            } else if (/^\d+$/.test(tableSubfield)) {
+              const idx = parseInt(tableSubfield, 10);
+              const ch = (idx >= 0 && idx < s.length) ? s.charAt(idx) : '';
+              regexedValues[tableField][0][tableSubfield] = ch;
+            } else if (/^\d+-\d+$/.test(tableSubfield)) {
+              const [fs, ts] = tableSubfield.split('-');
+              let from = parseInt(fs, 10);
+              let to = parseInt(ts, 10);
+              if (isNaN(from)) from = 0;
+              if (isNaN(to)) to = from;
+              if (from < 0) from = 0;
+              if (to < 0) to = 0;
+              const start = Math.min(from, s.length);
+              const end = Math.min(to + 1, s.length);
+              const sub = end > start ? s.substring(start, end) : '';
+              regexedValues[tableField][0][tableSubfield] = sub;
+            } else {
+              regexedValues[tableField][0][tableSubfield] = s;
+            }
           });
-
 
         } else {
-          if (!regexedValues[tableField]) {
-            regexedValues[tableField] = [];
-          }
-
-          fieldValues.forEach((item: any, index: number) => {
-            if (!regexedValues[tableField][index]) {
-              regexedValues[tableField][index] = {};
+          // DF – jedna položka pole = jeden objekt (kvůli splitování); hlídáme __idx
+          if (!regexedValues[tableField]) regexedValues[tableField] = [];
+          fieldValues.forEach((item: any, idx: number) => {
+            if (!regexedValues[tableField][idx]) {
+              regexedValues[tableField][idx] = { __idx: idx };
+            } else if (regexedValues[tableField][idx]['__idx'] === undefined) {
+              regexedValues[tableField][idx]['__idx'] = idx;
             }
 
-            if (tableSubfield && item[tableSubfield] !== undefined) {
-              regexedValues[tableField][index][tableSubfield] = item[tableSubfield];
+            if (tableSubfield && item?.[tableSubfield] !== undefined) {
+              regexedValues[tableField][idx][tableSubfield] = String(item[tableSubfield] ?? '');
             }
           });
         }
 
-        // 2. Filtrace podle regexů
-        const regexString = this.columnRegexes[tableFieldFullCode];
-
+        // 2) filtrace regexem na správném klíči
+        const regexString = this.columnRegexes[normFull];
         if (regexString) {
           const regex = this.parseRegex(regexString);
+          const keyForItem =
+            (tableFieldType === 'cf' && tableSubfield === 'fullValue')
+              ? 'fullValue'
+              : tableSubfield;
 
-          regexedValues[tableField].forEach((item: any) => {
-            if (item[tableSubfield] !== undefined) {
-              let valueToFilter = item[tableSubfield];
-              if (!regex.test(valueToFilter)) {
-                item[tableSubfield] = '';
+          if (keyForItem) {
+            regexedValues[tableField].forEach((obj: any) => {
+              if (obj[keyForItem] !== undefined) {
+                if (!regex.test(obj[keyForItem])) obj[keyForItem] = '';
               }
-            }
-          });
+            });
+          }
         }
-
       });
 
-      // 3. Splitování hodnot
-      if (splitField) {
-        const splitValues = regexedValues[splitField] || [];
-        if (splitValues.length > 0) {
-          splitValues.forEach((splitItem: any) => {
+      // 3) Splitování hodnot
+      if (rawSplitField) {
+        const splitFieldType = determineFieldType(extractFieldCode(rawSplitField));
+        const effectiveSplitSub = rawSplitSub || (splitFieldType === 'cf' ? 'fullValue' : undefined);
+        const splitField = rawSplitField;
+
+        const allSplitValues = (regexedValues[splitField] || []) as Array<Record<string, any>>;
+
+        // je na split sloupci aktivní regex?
+        const splitRegexKey = effectiveSplitSub ? `${splitField}.${effectiveSplitSub}` : undefined;
+        const hasSplitRegex = !!(splitRegexKey && this.columnRegexes[normalizeFullCode(splitRegexKey)]);
+
+        // pokud je aktivní regex, vyhoď opakování, která skončila prázdná
+        const filteredSplitValues = hasSplitRegex
+          ? allSplitValues.filter(v => (v?.[effectiveSplitSub!] ?? '') !== '')
+          : allSplitValues;
+
+        const valuesToRender = filteredSplitValues;
+
+        if (valuesToRender.length > 0) {
+          valuesToRender.forEach((splitItem: any) => {
             const splitRow: any = { index: originalIndex };
+            const baseIdx: number = typeof splitItem.__idx === 'number' ? splitItem.__idx : 0;
 
             updatedTableFields.forEach(tableFieldFullCode => {
-              const [tableField, tableSubfield] = tableFieldFullCode.split('.');
-              const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
+              const normFull = normalizeFullCode(tableFieldFullCode);
+              const [tableField, tableSubfield] = normFull.split('.');
+              const keyOut = normFull.replace('.fullValue', '');
+              const values = regexedValues[tableField] || [];
 
               if (tableField === splitField) {
-                splitRow[modifiedTableFieldFullCode] = splitItem[tableSubfield] || '';
+                // stejný field jako split:
+                if (effectiveSplitSub && tableSubfield === effectiveSplitSub) {
+                  // samotný splitovaný sloupec
+                  splitRow[keyOut] = splitItem[effectiveSplitSub] || '';
+                } else {
+                  // JINÉ podpole stejného DF pole → vezmi párové opakování podle baseIdx
+                  const pair = values[baseIdx] || {};
+                  splitRow[keyOut] = pair[tableSubfield] || '';
+                }
               } else {
-                const values = regexedValues[tableField] || [];
-                splitRow[modifiedTableFieldFullCode] = values.map((item: any) => item[tableSubfield] || '').join(' | ');
+                // jiný field → klasicky slouč ' | '
+                splitRow[keyOut] = values
+                  .map((obj: any) => obj?.[tableSubfield] || '')
+                  .join(' | ');
               }
             });
 
             this.marcSearchService.filteredResults.push(splitRow);
           });
+
         } else {
+          // žádné opakování neprošlo → jeden prázdný řádek
           const emptyRow: any = { index: originalIndex };
           updatedTableFields.forEach(tableFieldFullCode => {
-            const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
-            const [tableField, tableSubfield] = tableFieldFullCode.split('.');
-            if (tableField === splitField) {
-              emptyRow[modifiedTableFieldFullCode] = '';
-            } else {
-              let values = regexedValues[tableField] || [];
+            const normFull = normalizeFullCode(tableFieldFullCode);
+            const [tableField, tableSubfield] = normFull.split('.');
+            const keyOut = normFull.replace('.fullValue', '');
+            const values = regexedValues[tableField] || [];
 
-              emptyRow[modifiedTableFieldFullCode] = values.map((item: any) => item[tableSubfield] || '').join(' | ');
+            if (tableField === splitField) {
+              emptyRow[keyOut] = '';
+            } else {
+              emptyRow[keyOut] = values
+                .map((obj: any) => obj?.[tableSubfield] || '')
+                .join(' | ');
             }
           });
-
           this.marcSearchService.filteredResults.push(emptyRow);
         }
+
       } else {
-        // Bez splitování
+        // Bez splitu – jeden řádek na záznam
         const newRow: any = { index: originalIndex };
         updatedTableFields.forEach(tableFieldFullCode => {
-          const [fieldMain, fieldSub] = tableFieldFullCode.split('.');
+          const normFull = normalizeFullCode(tableFieldFullCode);
+          const [fieldMain, fieldSub] = normFull.split('.');
           const values = regexedValues[fieldMain] || [];
-
-          const modifiedTableFieldFullCode = tableFieldFullCode.replace('.fullValue', '');
-          newRow[modifiedTableFieldFullCode] = values.map((item: any) => item[fieldSub] || '').join(' | ');
-
+          const keyOut = normFull.replace('.fullValue', '');
+          newRow[keyOut] = values.map((obj: any) => obj?.[fieldSub] || '').join(' | ');
         });
 
-        if (Object.values(newRow).some(value => value !== '')) {
+        if (Object.values(newRow).some(v => v !== '')) {
           this.marcSearchService.filteredResults.push(newRow);
         }
       }
     });
-    // console.log('Filtered results: ', this.marcSearchService.filteredResults);
-
   }
-
-  private getControlFieldValue(fullFieldCode: string, value: string): { [subfieldCode: string]: string } {
-    const [field, subfield] = fullFieldCode.split('.');
-
-    if (!subfield || subfield === 'fullValue') {
-      return { 'fullValue': value };
-    }
-
-    let [indexFrom, indexTo] = subfield.split('-').map(Number);
-    if (!isNaN(indexFrom)) {
-      return !isNaN(indexTo)
-        ? { [subfield]: value.substring(indexFrom, indexTo + 1) }
-        : { [subfield]: value.substring(indexFrom) };
-    }
-
-    return { 'fullValue': value };
-  }
-
-
 
   formatLink(link: string): string {
     return link.replace(/\//g, '/\u200B');
   }
-
 
   onToggleEditField(field: string): void {
     this.editingField = field;
@@ -556,8 +649,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   }
 
-  onBackToSearch() {
-    this.marcSearchService.visibleView = 'search';
+  onClickBack() {
+    if (this.marcSearchService.visibleView === 'agg') {
+      this.marcSearchService.setVisibleView('search');
+    } else {
+      this.marcSearchService.setVisibleView(this.marcSearchService.previousView);
+    }
   }
 
   getDisplayedRowCount(): number {
@@ -581,63 +678,57 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
   saveQuery() {
-    let queryName = this.queryName.trim();
+    const queryName = this.queryName.trim();
     if (queryName === '') {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
-    let deepCopyQuery = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
 
-    deepCopyQuery.aggregations = deepCopyQuery.aggregations.filter(aggregation => aggregation.fullCode && aggregation.fullCode.trim() !== '' && aggregation.subfieldUserSelected === true);
-    const queryCopy = {
-      name: this.queryName,
-      query: {
-        ...deepCopyQuery
-      }
-    };
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
 
-    this.api.saveQuery(queryName, JSON.stringify(queryCopy)).subscribe({
-      next: (response: any) => {
-        if (response && response.id) {
-          this.isQuerySaved = true;
-          this.marcSearchService.getSavedQueries().subscribe();
-          setTimeout(() => {
-            this.isQuerySaved = false;
-            this.showSaveQueryDialog = false;
-          }, 2000);
-        } else {
-          console.error("Nesprávná odpověď od serveru", response);
-          alert("Nastala chyba při ukládání dotazu.");
-        }
+    this.api.saveQuery(queryName, 'marc', copy).subscribe({
+      next: (res) => {
+        this.showSaveQueryDialog = false;
+
+        this.marcSearchService.addSavedQueryFromServer(res);
+
+        this.snackBarVisible = true;
+        this.snackBarMessage = 'Uloženo jako: ' + queryName;
+        setTimeout(() => {
+          this.snackBarVisible = false;
+          this.snackBarMessage = '';
+        }, 2000);
       },
-      error: (err) => {
-        if (err.status === 400) {
-          console.error("Nesprávná vstupní data:", err);
-          alert("Nastala chyba: Nesprávná vstupní data.");
-        } else if (err.status === 403) {
-          console.error("Neplatné nebo chybějící pověření:", err);
-          alert("Nemáš oprávnění k této operaci.");
-        } else if (err.status === 500) {
-          console.error("Interní chyba serveru:", err);
-          alert("Došlo k chybě na serveru. Zkus to prosím znovu později.");
-        } else {
-          console.error("Neočekávaná chyba:", err);
-          alert("Nastala neočekávaná chyba.");
-        }
+
+      error: err => {
+        console.error('Chyba při ukládání dotazu', err);
+        alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
       }
     });
   }
 
+  toggleTools(idx: number, ev: MouseEvent): void {
+    ev.stopPropagation();                    // nezavřeme hned v HostListeneru
+    this.openHeaderIndex = this.openHeaderIndex === idx ? -1 : idx;
+  }
 
+  @HostListener('document:click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const el = event.target as HTMLElement;
 
+    if (el.classList.contains('dialog-background')) {
+      this.closeAnyDialog();
+    }
 
-
-  @HostListener('click', ['$event']) handleClick(event: MouseEvent) {
-    const clickedElement = event.target as HTMLElement;
-    if (clickedElement.classList.contains('dialog-background')) {
-      this.closeQueryDialog();
+    if (
+      this.openHeaderIndex !== -1 &&
+      !el.closest('.tools')
+    ) {
+      this.openHeaderIndex = -1;
+      this.editingField = null;
     }
   }
+
 
   @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
     this.dropdownService.isAnyDropdownOpen()

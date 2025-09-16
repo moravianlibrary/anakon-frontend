@@ -15,6 +15,7 @@ import { catchError, concatMap, toArray, map } from 'rxjs/operators';
 import { DropdownService } from '../../../services/dropdown.service';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
+import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 
 @Component({
   selector: 'app-kr-autocompleter',
@@ -38,6 +39,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
   items: string[] = [];
   loading: boolean = false;
+  isAutocompleteHovered = false;
 
   isOpen: boolean = false;
 
@@ -47,7 +49,8 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     private dropdownService: DropdownService,
     private krameriusService: KrameriusSearchService,
     private elementRef: ElementRef,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private krTranslate: KrameriusTranslateService
   ) { }
 
   ngOnInit(): void {
@@ -60,71 +63,146 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     }
   }
 
-  onInputModelChange(value: string): void {
+  onChangeInputModel(value: string): void {
     this.inputTerm = value;
     this.inputTermChange.emit(value);
     this.fetchAutocomplete();
   }
 
-  onInputClick(): void {
+  onClickInput(): void {
     if (this.inputTerm.length >= this.threshold) {
       this.dropdownService.openDropdown(this.id);
       this.fetchAutocomplete();
     }
   }
 
-  onSearchTermClicked(term: string): void {
+  onCleanInput(): void {
+    this.inputTerm = '';
+    this.inputTermChange.emit('');
+    this.fetchAutocomplete();
+  }
+
+  onClickSearchTerm(term: string): void {
     this.autocompleterTermEntered.emit(term);
     this.inputTerm = term;
     this.inputTermChange.emit(term);
     this.dropdownService.closeDropdown(this.id);
   }
 
+
+  highlightMatch(text: string): { before: string, match: string, after: string } {
+    const query = this.inputTerm?.toLowerCase() || '';
+    const index = text.toLowerCase().indexOf(query);
+    if (index === -1) return { before: text, match: '', after: '' };
+
+    return {
+      before: text.slice(0, index),
+      match: text.slice(index, index + query.length),
+      after: text.slice(index + query.length),
+    };
+  }
+
   fetchAutocomplete(): void {
-    if (this.inputTerm.length < this.threshold) {
+    const inputTerm = this.inputTerm;
+    if (inputTerm.length < this.threshold) {
       this.items = [];
       return;
     }
 
+    const baseDef = this.krTranslate.getDefinition(this.field);
+    if (!baseDef) return;
+
+    // Preferuj *.facet jen u "pojmenovaných" polí (kdy def.code není prázdné).
+    // Pokud je code prázdné (např. title: 'authors.search', code: ''), ber rovnou *.search.
+    const isUnnamed = !baseDef.code || baseDef.code.trim() === '';
+
+    const pickFacetDef = (def: any) => {
+      const raw = (def.code || def.title || '').trim();
+      if (!raw) return def;
+
+      // první kód (pro jistotu)
+      const first = raw.split(/\s*,\s*/)[0];
+
+      // už je to facet → vrať
+      const m = first.match(/^(.+?)\.(search|facet)$/);
+      if (m) {
+        const base = m[1];
+        const suffix = m[2];
+        if (suffix === 'facet') return def;
+
+        // jinak zkusit facet
+        const facetKey = `${base}.facet`;
+        const facetDef = this.krTranslate.getDefinition(facetKey);
+        return facetDef || def;
+      }
+
+      // fallback heuristika: nahraď poslední segment na '.facet'
+      if (first.includes('.')) {
+        const guess = first.replace(/\.[^.]+$/, '.facet');
+        const facetDef = this.krTranslate.getDefinition(guess);
+        return facetDef || def;
+      }
+
+      return def;
+    };
+
+    // pokud je „nepojmenované“ (code je prázdné), nedělej facet fallback
+    const effectiveDef = isUnnamed
+      ? { ...baseDef, code: (baseDef.title || '').trim() }
+      : pickFacetDef(baseDef);
+
     this.loading = true;
 
-    const prioritizedCodes = ['cdk', 'mzk'];
-    const prioritizedLibraries = this.libraryScope
-      .filter(lib => prioritizedCodes.includes(lib.code))
-      .sort((a, b) => prioritizedCodes.indexOf(a.code) - prioritizedCodes.indexOf(b.code));
-    const otherLibraries = this.libraryScope.filter(lib => !prioritizedCodes.includes(lib.code));
-    const allLibraries = [...prioritizedLibraries, ...otherLibraries];
+    const sortedLibraries = [...this.libraryScope];
+    const priorityLibrary =
+      sortedLibraries.find(lib => lib.code === 'cdk') ||
+      sortedLibraries.find(lib => lib.code === 'mzk') ||
+      sortedLibraries[0];
 
-    let regex: RegExp | null = null;
-    if (this.inputTerm.trim() !== '' && this.inputTerm.trim() !== '*') {
-      const parts = this.inputTerm.toLowerCase().split('*').map(p => p.trim()).filter(Boolean);
-      const escapedParts = parts.map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      const regexPattern = escapedParts.join('.*');
-      regex = new RegExp(regexPattern, 'i');
-    }
+    const librariesToTry = [
+      priorityLibrary,
+      ...sortedLibraries.filter(lib => lib !== priorityLibrary),
+    ];
 
-    from(allLibraries).pipe(
-      concatMap(library =>
-        this.krameriusService.getAutocompleteResults(this.inputTerm, library, this.field).pipe(
-          catchError(() => of([])),
-          map(results => (!regex ? results : results.filter(term => regex!.test(term))))
-        )
-      ),
-      toArray(),
-      map(resultsArray => {
-        const flat = resultsArray.flat();
-        const seen = new Set<string>();
-        return flat.filter(term => {
-          if (seen.has(term)) return false;
-          seen.add(term);
-          return true;
+    const tryNextLibrary = (remainingLibs: KrameriusLibrary[]): void => {
+      if (remainingLibs.length === 0) {
+        this.items = [];
+        this.loading = false;
+        return;
+      }
+
+      const library = remainingLibs[0];
+
+      this.krameriusService
+        .getAutocompleteResults(inputTerm, library, effectiveDef)
+        .pipe(catchError(() => of([])))
+        .subscribe(results => {
+
+          // uživatel mezitím změnil vstup → tyto výsledky zahodíme
+          if (this.inputTerm !== inputTerm) {
+            this.loading = false;
+            return;
+          }
+
+          if (results.length > 0) {
+            const seen = new Set<string>();
+            this.items = results.filter(term => {
+              if (seen.has(term)) return false;
+              seen.add(term);
+              return true;
+            });
+            this.loading = false;
+          } else {
+            tryNextLibrary(remainingLibs.slice(1));
+          }
         });
-      })
-    ).subscribe(results => {
-      this.items = results;
-      this.loading = false;
-    });
+    };
+
+    tryNextLibrary(librariesToTry);
   }
+
+
+
 
   getFormattedResult(result: string): SafeHtml {
     if (!this.inputTerm || this.inputTerm.trim() === '') {

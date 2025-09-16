@@ -1,0 +1,65 @@
+@import './../../../../../variables';
+
+.input-dropdown {
+    position: relative;
+    width: 100%;
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        gap: $gap-8;
+        padding: $gap-12 $gap-16;
+        background: $bg-main-light;
+        border-radius: $border-radius;
+        cursor: pointer;
+
+        input {
+            border: none;
+            background: transparent;
+            width: 100%;
+            outline: none;
+            color: $text-base;
+            cursor: pointer;
+            padding: 0;
+            height: unset;
+        }
+
+        mat-icon {
+            height: $gap-16;
+            width: $gap-16;
+            color: $icon-tertiary-default;
+        }
+    }
+
+    .dropdown-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        max-height: 250px;
+        overflow-y: auto;
+        background: $bg-main-base;
+        border: 1px solid $border-primary-default;
+        border-radius: $border-radius;
+        z-index: 1000;
+
+        li {
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+
+            &:hover {
+                background: $bg-table-base-hover;
+            }
+
+            &.selected {
+                background: $bg-main-light;
+
+                mat-icon {
+                    color: $icon-primary-default;
+                }
+            }
+        }
+    }
+}

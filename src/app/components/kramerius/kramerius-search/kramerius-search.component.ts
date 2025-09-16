@@ -1,8 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
-import { KrameriusGroup, KrameriusRule } from '../../../models/kramerius-query.model';
+import { KrameriusGroup, KrameriusQuery, KrameriusRule } from '../../../models/kramerius-query.model';
 import { DropdownService } from '../../../services/dropdown.service';
 import { ApiKrameriusService } from '../../../services/api-kramerius.service';
+import { catchError, forkJoin, map, of, tap } from 'rxjs';
+import { KrameriusLibrary } from '../../../models/kramerius-library.model';
+import { StructuredDropdownGroup } from '../../../models/structured-dropdown-group.model';
+import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -11,18 +15,36 @@ import { ApiKrameriusService } from '../../../services/api-kramerius.service';
 })
 export class KrameriusSearchComponent implements OnInit {
 
-  filteredFields: string[] = [];
+  displayLibraryIndex = (library: KrameriusLibrary | undefined): string => {
+    return library?.name || '';
+  };
+
+  displayRows = (row: string) => {
+    return row;
+  };
+
+  trackByCode = (_: number, lib: KrameriusLibrary) => lib.code;
+
+  displaySavedQuery = (query: KrameriusQuery) => query.label;
+
+  showHelpDialog: boolean = false;
 
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
-    public apiKramerius: ApiKrameriusService
+    public apiKramerius: ApiKrameriusService,
+    public krTranslate: KrameriusTranslateService
   ) { }
 
   ngOnInit(): void {
-    this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
-      this.filteredFields = Object.keys(this.apiKramerius.allFieldTypes);
-    });
+  }
+
+  onChooseSavedQuery(query: KrameriusQuery) {
+    this.krameriusService.selectSavedQuery(query.id);
+  }
+
+  onDateRangeChanged(event: { from: number | null; to: number | null; }) {
+    // this.krameriusService.dateRangeChanged(event, 'year');
   }
 
   findRuleById(ruleId: string): KrameriusRule | undefined {
@@ -69,14 +91,18 @@ export class KrameriusSearchComponent implements OnInit {
   onAddRule(groupId: string, openDropdown = true) {
     const ruleId = this.krameriusService.generateRuleUniqueId();
     this.krameriusService.query.modifiedAfterSearch = true;
+
     const newRule: KrameriusRule = new KrameriusRule(
       ruleId,
       '',
+      'text',
+      false,
       '',
-      [],
-      '',
+      'text',
+      'equals',
       false
     );
+
     const group = this.krameriusService.query.groups.find(group => group.id === groupId);
 
     if (group !== undefined) {
@@ -85,12 +111,14 @@ export class KrameriusSearchComponent implements OnInit {
         group.operator = 'AND';
       }
     }
+
     if (openDropdown) {
       setTimeout(() => {
         this.dropdownService.openDropdown(ruleId);
       }, 0);
     }
   }
+
 
   onChangeRule(value: any, ruleId: string) {
     this.krameriusService.query.modifiedAfterSearch = true;
@@ -135,6 +163,49 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
+  onEnterDropdownTerm(inputTerm: string, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.input = inputTerm;
+    }
+  }
+
+  onChangeComparison(ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+    const value = rule?.comparison === 'equals' ? 'not-equals' : 'equals';
+    if (rule) {
+      rule.comparison = value;
+    }
+  }
+
+  onToggleRuleRange(toggle: boolean, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    const t = rule.inputType;
+    const base: 'date' | 'number' | null =
+      (t === 'date' || t === 'range:date') ? 'date' :
+        (t === 'number' || t === 'range:number') ? 'number' :
+          null;
+
+    if (base === null) {
+      return;
+    }
+
+    rule.inputType = toggle
+      ? (base === 'date' ? 'range:date' : 'range:number')
+      : (base === 'date' ? 'date' : 'number');
+
+    if (toggle) rule.value = { from: rule.value, to: null };
+    else rule.value = rule.value?.from || null;
+  }
+
+
   onCancelQuery() {
     this.krameriusService.query = {
       id: 'new-query',
@@ -143,10 +214,14 @@ export class KrameriusSearchComponent implements OnInit {
       label: '',
       groups: [],
       operator: undefined,
-      libraries: [],
+      libraryCode: '',
+      rows: this.krameriusService.krameriusIndexesName,
+      librariesCodes: [],
+      columns: '',
       tableFields: [],
       modifiedAfterSearch: false
     };
+
     this.krameriusService.searchedQuery = {
       id: 'new-query',
       created: '',
@@ -154,16 +229,68 @@ export class KrameriusSearchComponent implements OnInit {
       label: '',
       groups: [],
       operator: undefined,
-      libraries: [],
+      libraryCode: '',
+      rows: this.krameriusService.krameriusIndexesName,
+      librariesCodes: [],
+      columns: '',
       tableFields: [],
       modifiedAfterSearch: false
     };
-    this.onAddGroup(false);
   }
 
-
   onSearch() {
+    this.krameriusService.resetTableColumns();
     this.krameriusService.searchQuery();
+  }
+
+  onRuleKeySelected(value: any, ruleId: string): void {
+    const rule = this.findRuleById(ruleId);
+    const def = this.krTranslate.getDefinition(value.itemTitle);
+
+    if (!rule || !def) { return; }
+
+    rule.key = value.itemTitle;
+    rule.inputType = def.inputType;
+    rule.isRange = def.isRange;
+    rule.value = null;
+    rule.comparison = 'equals';
+    rule.userSelected = true;
+
+    if (def.inputType === 'toggle') {
+      rule.value = true;
+    }
+
+    /* ▸ Dropdown – předehraj dostupné hodnoty */
+    if (def.valueSource === 'static') {
+
+      this.krTranslate.loadValueOptions(def.code)
+        .subscribe(opts => rule.valueOptions = opts || []);
+    }
+  }
+
+  onOpenHelpDialog() {
+    this.showHelpDialog = true;
+  }
+
+  closeAnyDialog() {
+    this.showHelpDialog = false;
+  }
+
+  getAutocompleteLibraries(): KrameriusLibrary[] {
+    if (this.krameriusService.query.libraryCode) {
+      const lib = this.krameriusService.allLoadedLibraries
+        .find(l => l.code === this.krameriusService.query.libraryCode);
+      return lib ? [lib] : [];
+    }
+    return this.krameriusService.selectedLibrariesData;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (this.showHelpDialog && event.key === 'Escape') {
+      this.closeAnyDialog();
+    }
+
   }
 
 }

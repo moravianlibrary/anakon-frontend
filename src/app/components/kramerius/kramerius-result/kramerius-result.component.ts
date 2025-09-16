@@ -30,6 +30,7 @@ export class KrameriusResultComponent {
   @Output() modalClosed = new EventEmitter<void>();
 
   viewsList: string[] = [
+    'údaje',
     'mods',
     'solr',
     'ocr',
@@ -52,6 +53,9 @@ export class KrameriusResultComponent {
   onCloseModal(): void {
     this.viewedResultsPidsAndStates = [];
     this.isVisible = false;
+    this.krameriusSearchService.currentSolrRecord = null;
+    this.krameriusSearchService.currentRecordPid = '';
+
   }
 
   onOpenFamilyModal(pid: string) {
@@ -108,7 +112,7 @@ export class KrameriusResultComponent {
       pid = pidInput
     }
 
-    const baseUrl = this.krameriusSearchService.chosenLibrary.url;
+    const baseUrl = this.krameriusSearchService.recordsLibrary.url;
 
     this.loading = true;
     this.metadataError = null;
@@ -190,7 +194,7 @@ export class KrameriusResultComponent {
     const result = this.viewedResultsPidsAndStates.pop();
 
     this.krameriusSearchService.getRecordByPid(result?.pid || '').subscribe((response) => {
-      const baseUrl = `https://dk.kramerius.org/${this.krameriusSearchService.chosenLibrary.code}/`;
+      const baseUrl = `https://dk.kramerius.org/${this.krameriusSearchService.recordsLibrary.code}/`;
       const url = `${baseUrl}uuid/${response['pid']}`;
       this.krameriusSearchService.currentSolrRecord = response.docs[0];
       this.krameriusSearchService.currentRecordPid = result?.pid || '';

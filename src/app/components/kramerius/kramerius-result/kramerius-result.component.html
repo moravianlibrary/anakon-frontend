@@ -1,120 +1,235 @@
 <div class="kramerius-modal" [class.visible]="isVisible">
 
     <div class="kramerius-modal-top">
-        <button class="close-btn" (click)="onCloseModal()">
-            <span class="material-symbols-outlined">
-                close
-            </span>
-        </button>
-        <span class="material-symbols-outlined icon"
-            [class.visible]="viewedResultsPidsAndStates && viewedResultsPidsAndStates.length > 1"
-            (click)="onBackToPrevResult()">
-            arrow_back_ios
-        </span>
-        <h1 class="id-title">
-            {{ krameriusSearchService.getCurrentResult()?.pid }}
-            <span class="material-symbols-outlined copy"
-                (click)="onCopyResultId(krameriusSearchService.getCurrentResult().pid)">
-                content_copy
-            </span>
-        </h1>
-    </div>
+        <div class="kramerius-modal-tools">
+            <div class="left">
+                <button class="close-btn" (click)="onCloseModal()">
+                    <mat-icon svgIcon="x"></mat-icon>
+                </button>
+                <button class="btn-secondary btn-s"
+                    *ngIf="krameriusSearchService.getCurrentResult() && krameriusSearchService.getCurrentResult()['pid'] !== krameriusSearchService.getCurrentResult()['root.pid']"
+                    (click)="onOpenParentModal()">
+                    <mat-icon svgIcon="arrow-up"></mat-icon>
+                    <span>
+                        {{ "kramerius.go_to_parent" | translate }}
+                    </span>
+                </button>
+            </div>
 
-    <div class="kramerius-modal-top-data">
-        <span>
-            {{ krameriusSearchService.getCurrentResult()?.['root.title'] }}
-        </span>
-        <span>
-            {{ krameriusSearchService.getCurrentResult()?.['title.search'] }}
-        </span>
-        <span>
-            {{ krameriusSearchService.getCurrentResult()?.['date.str'] }}
-        </span>
-        <span>
-            {{ krameriusSearchService.getCurrentResult()?.model }}
-        </span>
-    </div>
+            <div class="view-navigation">
+                <button class="btn-secondary btn-s-icon-only" (click)="navigateRecord('previous')"
+                    [class.disabled]="krameriusSearchService.currentRecordIndex < 1">
+                    <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                </button>
 
-    <div class="modal-navigation">
-        <div></div>
+                <span class="xs regular page">{{ ((krameriusSearchService.currentRecordIndex + 1) | formatNumber) + " "
+                    }}/{{
+                    " " + (krameriusSearchService.resultsCount | formatNumber) }}</span>
 
-        <div class="view-navigation">
-            <button (click)="navigateRecord('previous')" [class.active]="krameriusSearchService.currentRecordIndex > 0">
-                <span class="material-symbols-outlined">
-                    arrow_back_ios
+                <button class="btn-secondary btn-s-icon-only" (click)="navigateRecord('next')"
+                    [class.disabled]="krameriusSearchService.currentRecordIndex < krameriusSearchService.resultsCount">
+                    <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                </button>
+
+            </div>
+
+            <div class="id-title">
+                <button class="btn-secondary back-button btn-s-icon-only"
+                    [class.visible]="viewedResultsPidsAndStates && viewedResultsPidsAndStates.length > 1"
+                    (click)="onBackToPrevResult()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
+                </button>
+                <span class="xs regular text">
+                    {{ krameriusSearchService.getCurrentResult()?.pid }}
                 </span>
-            </button>
-            <span>{{ ((krameriusSearchService.currentRecordIndex + 1) | formatNumber) + " " }}/{{
-                " " + (krameriusSearchService.resultsCount | formatNumber) }}</span>
-            <button (click)="navigateRecord('next')"
-                [class.active]="krameriusSearchService.currentRecordIndex < krameriusSearchService.resultsCount">
-                <span class="material-symbols-outlined">
-                    arrow_forward_ios
-                </span>
-            </button>
-        </div>
 
-        <button class="btn parent-btn" *ngIf="krameriusSearchService.getCurrentResult() && 
-    krameriusSearchService.getCurrentResult()['pid'] !== krameriusSearchService.getCurrentResult()['root.pid']"
-            (click)="onOpenParentModal()">
-            <span class="material-symbols-outlined">
-                arrow_upward
-            </span>
-            <span>
-                {{ "kramerius.go_to_parent" | translate }}
-            </span>
-        </button>
-    </div>
+                <button class="btn-secondary btn-s-icon-only"
+                    (click)="onCopyResultId(krameriusSearchService.getCurrentResult().pid)">
+                    <mat-icon svgIcon="copy"></mat-icon>
+                </button>
 
-    <div class="view-switcher">
-        <div class="switch-btns">
-            <button class="switch-btn" *ngFor="let view of viewsList" (click)="onSwitchView(view)"
-                (auxclick)="onOpenInNewTab(view)" [class.active]="currentView === view">
-                {{ view | uppercase }}
-            </button>
+            </div>
         </div>
-        <div class="url" (click)="onOpenInNewTab(currentView)">
-            URL
+        <div class="view-switcher">
+            <div class="switch-btns">
+                <button class="btn-tab btn-tab-primary" *ngFor="let view of viewsList" (click)="onSwitchView(view)"
+                    (auxclick)="onOpenInNewTab(view)" [class.current]="currentView === view">
+                    <span>
+                        {{ view | uppercase }}
+                    </span>
+                </button>
+            </div>
+            <div *ngIf="currentView !== 'údaje'" class="url s-small medium" (click)="onOpenInNewTab(currentView)">
+                URL
+            </div>
         </div>
-
 
     </div>
 
     <div class="view-content">
-        <app-loader *ngIf="loading" class="loader"></app-loader>
-        <div class="metadata-error" *ngIf="metadataError">{{ metadataError }}</div>
+        <div class="view-content-wrapper">
+            <app-loader *ngIf="loading" class="loader"></app-loader>
+            <div class="metadata-error" *ngIf="metadataError">{{ metadataError }}</div>
 
-        <ng-container *ngIf="!loading && !metadataError">
-            <div *ngIf="currentView === 'ocr'"> {{ metadata }}</div>
-            <div *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="metadata"></div>
-            <div *ngIf="currentView === 'solr' || currentView === 'info'" [innerHTML]="metadata"></div>
+            <ng-container *ngIf="!loading && !metadataError">
+                <ng-container *ngIf="currentView === 'údaje'">
+                    <div *ngFor="let result of metadata" class="info-view">
+                        <div class="info-wrapper">
+                            <span class="label xs regular">
+                                Název
+                            </span>
+                            <span class="l medium value">
+                                <span>{{ result['root.title'] }}</span>
+                            </span>
+                        </div>
 
-            <img class="img-view" *ngIf="currentView === 'image'" src="{{metadata}}" alt="">
-            <div *ngIf="currentView === 'potomci'">
-                <table class="children-table">
-                    <thead>
-                        <tr>
-                            <th>PID</th>
-                            <th>Root Title</th>
-                            <th>Title Search</th>
-                            <th>Date</th>
-                            <th>Model</th>
-                            <th>URL</th>
-                        </tr>
-                    </thead>
-                    <tbody class="table-rows">
-                        <tr *ngFor="let child of metadata" class="table-row" (click)="onOpenFamilyModal(child.pid)">
-                            <td>{{ child.pid }}</td>
-                            <td>{{ child['rootTitle'] }}</td>
-                            <td>{{ child['titleSearch'] }}</td>
-                            <td>{{ child['dateStr'] }}</td>
-                            <td>{{ child.model }}</td>
-                            <td><a [href]="child.url" target="_blank">{{ "common.link" | translate}}</a></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </ng-container>
+                        <div class="info-wrapper">
+                            <span class="label xs regular">
+                                Autor
+                            </span>
+                            <span class="m-big regular value">
+                                <span *ngFor="let author of result['authors.search']">{{
+                                    author }}</span>
+                            </span>
+                        </div>
+
+                        <div class="info-wrapper">
+                            <span class="label xs regular">
+                                Model
+                            </span>
+                            <span class="m-big regular value">
+                                <span>{{ result['model'] }}</span>
+                            </span>
+                        </div>
+
+                        <div class="info-wrapper">
+                            <span class="label xs regular">
+                                title.search
+                            </span>
+                            <span class="l medium value">
+                                <span>{{ result['title.search'] }}</span>
+                            </span>
+                        </div>
+
+                        <div class="info-wrapper">
+                            <span class="label xs regular">
+                                Datum vydání
+                            </span>
+                            <span class="m-big regular value">
+                                <span>{{ result['date.str'] }}</span>
+                            </span>
+                        </div>
+
+                        <div class="info-wrapper">
+                            <span class="label xs regular">
+                                Odkaz
+                            </span>
+
+                            <a class="m-big regular link-value"
+                                [href]="'https://dk.kramerius.org/' + krameriusSearchService.recordsLibrary.code + '/' + 'uuid/' + result['pid']"
+                                target="_blank">{{ 'https://dk.kramerius.org/' +
+                                krameriusSearchService.recordsLibrary.code + '/' + 'uuid/' + result['pid']}}
+                            </a>
+
+                        </div>
+                    </div>
+                </ng-container>
+
+                <div *ngIf="currentView === 'ocr'"> {{ metadata }}</div>
+                <div *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="metadata"></div>
+                <div *ngIf="currentView === 'solr' || currentView === 'info'" [innerHTML]="metadata"></div>
+
+                <img class="img-view" *ngIf="currentView === 'image'" src="{{metadata}}" alt="">
+                <div *ngIf="currentView === 'potomci'">
+                    <div class="metadata-error" *ngIf="metadata.length === 0">
+                        Objekt nemá žádné potomky
+                    </div>
+                    <table *ngIf="metadata.length !== 0" class="children-table">
+                        <thead class="main-head">
+                            <tr>
+                                <th class="first">
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">
+                                            PID
+                                        </span>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">
+                                            Název
+                                        </span>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">
+                                            Title Search
+                                        </span>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">
+                                            Datum
+                                        </span>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">
+                                            Model
+                                        </span>
+                                    </div>
+                                </th>
+                                <th class="last">
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">
+                                            URL
+                                        </span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-rows">
+
+                            <tr *ngFor="let child of metadata" class="table-row" (click)="onOpenFamilyModal(child.pid)">
+                                <td>
+                                    <span class="s-small regular cell">
+                                        {{ child.pid }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="s-small regular cell">
+                                        {{ child['rootTitle'] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="s-small regular cell">
+                                        {{ child['titleSearch'] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="s-small regular cell">
+                                        {{ child['dateStr'] }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="s-small regular cell">
+                                        {{ child.model }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a class="link s-small regular" [href]="child.url" target="_blank">{{ "common.link"
+                                        | translate}}</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </ng-container>
+
+        </div>
     </div>
 
 

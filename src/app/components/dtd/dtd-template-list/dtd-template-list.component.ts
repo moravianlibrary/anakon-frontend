@@ -1,0 +1,41 @@
+import { Component } from '@angular/core';
+import { map } from 'rxjs';
+import { DtdService, DtdDefinition } from '../../../services/dtd.service';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-dtd-template-list',
+  templateUrl: './dtd-template-list.component.html',
+  styleUrl: './dtd-template-list.component.scss'
+})
+export class DtdTemplateListComponent {
+  searchInput = '';
+
+  definitions$ = this.dtd.getDefinitions().pipe(
+    map(res => (res?.definitions ?? []).sort((a, b) =>
+      a.type.localeCompare(b.type, 'cs', { sensitivity: 'base' })
+    ))
+  );
+
+  constructor(private dtd: DtdService, private router: Router,) { }
+
+
+  onBackToTable(): void {
+    this.router.navigate(['/dtd/list']);
+  }
+
+  filtered(defs: DtdDefinition[], term: string): DtdDefinition[] {
+    const t = (term ?? '').toLowerCase().trim();
+    if (!t) return defs;
+    return defs.filter(d =>
+      d.type.toLowerCase().includes(t) ||
+      (d.description ?? '').toLowerCase().includes(t) ||
+      (d.inputs ?? []).some(i => i.name.toLowerCase().includes(t))
+    );
+  }
+
+  paramsList(d: DtdDefinition): string {
+    const names = (d.inputs ?? []).map(i => i.name).filter(Boolean);
+    return names.length ? names.join(', ') : 'bez parametrů';
+  }
+}

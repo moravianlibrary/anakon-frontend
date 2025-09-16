@@ -1,0 +1,150 @@
+@import './../../../variables';
+
+.side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: $gap-24;
+    width: 100%;
+    padding: $gap-24 0;
+    height: 100%;
+    background-color: $bg-main-base;
+    border-radius: 0 $border-radius $border-radius 0;
+
+    &__header {
+        .logo {
+            height: $gap-32;
+            padding: $gap-4 $gap-16;
+
+            a {
+                height: 100%;
+                width: auto;
+
+                img {
+                    height: 100%;
+                    width: auto;
+                }
+            }
+        }
+    }
+
+
+
+    &__menu,
+    &__admin {
+        display: flex;
+        flex-direction: column;
+        padding: 0 $gap-8;
+
+        .divider {
+            display: flex;
+            height: 1px;
+            width: 100%;
+            padding: 0 $gap-8;
+
+            span {
+
+                width: 100%;
+                border-bottom: 1px solid $border-bright;
+            }
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: $gap-8;
+            padding: $gap-20 0;
+
+            .menu-title {
+                color: $text-tertiary;
+                padding-left: $gap-8;
+            }
+
+            .menu-items {
+                li {
+                    a {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        width: 100%;
+                        padding: $gap-12;
+                        color: $text-secondary;
+                        border-radius: $border-radius;
+                        background-color: transparent;
+                        cursor: pointer;
+                        transition:
+                            background-color 0.2s ease-in-out 0s,
+                            color 0.1s ease-out 0.1s;
+
+                        span {
+                            text-decoration: none;
+                        }
+
+                        .nav {
+                            display: flex;
+                            align-items: center;
+                            gap: $gap-12;
+                        }
+
+                        .icon {
+                            width: $gap-20;
+                            height: $gap-20;
+                            color: $text-secondary;
+                            transition:
+                                color 0.1s ease-out 0.1s;
+                        }
+
+                        &:hover {
+                            color: $text-base;
+                            background-color: $bg-main-light;
+
+                            span {
+                                text-decoration: none;
+                            }
+                        }
+
+                        &.active {
+                            background-color: $icon-primary-default;
+                            color: $text-on-color;
+
+                            span {
+                                text-decoration: none;
+                            }
+
+                            &:hover {
+
+                                span {
+                                    text-decoration: none;
+                                }
+
+                            }
+
+                            .icon {
+                                color: $icon-on-color;
+                            }
+                        }
+                    }
+
+
+                }
+            }
+        }
+
+
+
+    }
+
+
+
+    &__user {
+        display: flex;
+        flex-direction: column;
+        gap: $gap-8;
+        padding: 0 $gap-8;
+        margin-top: auto;
+
+        .side-nav__admin {
+            padding: 0;
+        }
+    }
+
+}

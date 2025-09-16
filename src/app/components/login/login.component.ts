@@ -1,3 +1,5 @@
+
+
 import { Component, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -19,6 +21,10 @@ export class LoginComponent {
   onLogin() {
     this.message = '';
     this.state = 'loading';
+    console.log(this.email);
+    console.log(this.password);
+
+
     this.auth.login(this.email, this.password, (success: boolean, message) => {
       if (success) {
         this.router.navigate(['/']);
@@ -31,9 +37,9 @@ export class LoginComponent {
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
-    event.preventDefault();
-    event.stopPropagation();
     if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
       this.onLogin();
     }
   }

@@ -1,0 +1,301 @@
+@import './../../../../variables';
+
+.content-window {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(100vw - $left-menu-width);
+    height: 100vh;
+
+    .search-window {
+        display: flex;
+        flex-direction: column;
+        background-color: $bg-main-base;
+        border-radius: $border-radius;
+        width: 100%;
+        height: calc(100% - 2* $gap-32);
+        margin: $gap-32 $gap-16;
+
+        &__header {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            padding: $gap-16;
+            border-bottom: 1px solid $border-bright;
+
+            .title {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-8;
+
+                .icon {
+                    width: $gap-24;
+                    height: $gap-24;
+                    color: $icon-secondary;
+                }
+
+                .title-text {
+                    color: $text-secondary;
+                }
+            }
+
+            .selection-container {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-8;
+
+            }
+        }
+
+        &__query {
+            display: grid;
+            grid-template-columns: 3fr 5fr;
+            flex: 1 1 auto;
+
+            .properties {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                gap: $gap-40;
+                border-right: 1px solid $border-bright;
+
+                .library {
+                    display: flex;
+                    flex-direction: column;
+
+                    .header {
+                        display: flex;
+                        align-items: center;
+                        padding: $gap-16 $gap-16 $gap-16 $gap-24 ;
+
+
+                        .title {
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: center;
+                            text-align: center;
+                            align-items: center;
+
+                            .title {
+                                color: $text-secondary;
+                            }
+                        }
+                    }
+
+
+                    .actions {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: flex-start;
+                        padding: 0 $gap-24 $gap-16 $gap-24;
+                        gap: $gap-12;
+                        border-bottom: 1px solid $border-light;
+
+
+                        input {
+                            // flex: 1 1 auto;
+                            width: 100%;
+                            border: 1px solid $border-secondary-default;
+                            background-color: $bg-main-light;
+                        }
+
+                        .link-black {
+                            gap: $gap-4;
+
+                            .icon {
+                                display: flex;
+                                align-items: center;
+                                width: $gap-20;
+                                height: $gap-20;
+                                font-size: $gap-20;
+                                color: $icon-primary-hover;
+                            }
+                        }
+                    }
+
+                    .content {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: start;
+                        width: 100%;
+                        padding: $gap-4 $gap-16 $gap-16 $gap-16;
+                        height: max-content;
+                        max-height: calc(100vh - 57px - 52px - 89px - 73px - 2*32px);
+                        overflow: auto;
+
+                        .line {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: $gap-8;
+                            padding: $gap-8 $gap-8;
+
+                            cursor: pointer;
+                            width: 100%;
+
+                            &:hover {
+                                background-color: $bg-table-base-hover;
+                            }
+
+                            .library-name {
+                                display: flex;
+                                flex-direction: row;
+                                align-items: center;
+                                gap: $gap-8;
+
+
+                                .name {
+                                    color: $text-secondary;
+                                }
+
+                                img {
+                                    width: 17px;
+                                    height: 100%;
+                                    vertical-align: middle;
+                                }
+
+                                .icon {
+                                    display: flex;
+                                    align-items: center;
+                                    width: $gap-20;
+                                    height: $gap-20;
+                                    font-size: $gap-20;
+                                    color: $icon-primary-hover;
+                                }
+                            }
+
+
+
+                            .code {
+                                color: $text-tertiary;
+                                margin-left: $gap-32;
+                                float: right;
+                            }
+
+
+                        }
+                    }
+
+                }
+
+
+            }
+
+            .diagnosis {
+                display: flex;
+                flex-direction: column;
+                gap: $gap-16;
+                padding: $gap-20;
+
+                .diag-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+
+                    .title {
+                        display: flex;
+                        align-items: center;
+                        gap: $gap-8;
+
+                        .icon {
+                            width: $gap-20;
+                            height: $gap-20;
+                            color: $icon-secondary;
+                        }
+
+                        .title-text {
+                            color: $text-secondary;
+                        }
+                    }
+                }
+
+                .diag-groups {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-12;
+
+                    .diag-group {
+                        border: 1px solid $border-light;
+                        border-radius: $border-radius;
+                        background: $bg-main-base;
+
+                        .group-header {
+                            display: flex;
+                            align-items: center;
+                            gap: $gap-8;
+                            padding: $gap-12 $gap-16;
+                            border-bottom: 1px solid $border-light;
+                            cursor: pointer;
+
+                            .checkbox {
+                                color: $icon-primary-hover;
+                                font-size: $gap-20;
+                                width: $gap-20;
+                                height: $gap-20;
+                            }
+
+                            .group-title {
+                                flex: 1 1 auto;
+                                color: $text-secondary;
+                            }
+
+                            .counter {
+                                color: $text-tertiary;
+                            }
+
+                            &:hover {
+                                background: $bg-table-base-hover;
+                            }
+                        }
+
+                        .group-items {
+                            display: flex;
+                            flex-direction: column;
+
+                            .item {
+                                display: grid;
+                                grid-template-columns: auto 1fr auto;
+                                align-items: center;
+                                gap: $gap-8;
+                                padding: $gap-8 $gap-16;
+                                cursor: pointer;
+
+                                .checkbox {
+                                    color: $icon-primary-hover;
+                                    font-size: $gap-20;
+                                    width: $gap-20;
+                                    height: $gap-20;
+                                }
+
+                                .label {
+                                    color: $text-secondary;
+                                }
+
+                                .code {
+                                    color: $text-tertiary;
+                                }
+
+                                &:hover {
+                                    background: $bg-table-base-hover;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+
+        }
+
+        &__actions {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: $gap-8;
+            padding: $gap-16;
+            border-top: 1px solid $border-bright;
+        }
+    }
+}

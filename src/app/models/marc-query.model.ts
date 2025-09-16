@@ -1,5 +1,3 @@
-import { determineFieldType } from "../utils/marc-utils";
-
 export class MARCQuery {
     id: string;
     created: string;
@@ -9,7 +7,9 @@ export class MARCQuery {
     operator: 'AND' | 'OR' | undefined;
     base: string;
     library: string;
-    aggregations: MarcRule[];
+    aggregation1: MarcAggregation;
+    aggregation2: MarcAggregation;
+    aggregation3: MarcAggregation;
     tableFields: string[];
     modifiedAfterSearch: boolean;
 
@@ -22,7 +22,9 @@ export class MARCQuery {
         operator: 'AND' | 'OR' | undefined,
         base: string,
         library: string,
-        aggregations: MarcRule[],
+        aggregation1: MarcAggregation,
+        aggregation2: MarcAggregation,
+        aggregation3: MarcAggregation,
         tableFields: string[],
         modifiedAfterSearch: boolean = false
     ) {
@@ -34,32 +36,43 @@ export class MARCQuery {
         this.operator = operator;
         this.base = base;
         this.library = library;
-        this.aggregations = aggregations;
+        this.aggregation1 = aggregation1;
+        this.aggregation2 = aggregation2;
+        this.aggregation3 = aggregation3;
         this.tableFields = tableFields;
         this.modifiedAfterSearch = modifiedAfterSearch;
     }
 
     static fromJson(json: any): MARCQuery {
-        const parsedQuery = JSON.parse(json?.query);
-        const groups = parsedQuery?.query?.groups ? parsedQuery?.query?.groups : [];
-        const aggregations = parsedQuery?.query?.aggregations
-            ? parsedQuery.query.aggregations.map((aggregation: any) => MarcRule.fromJson(aggregation))
-            : [];
-        const tableFields = parsedQuery?.query?.tableFields;
-        const library = parsedQuery.query.library ? parsedQuery.query.library : "MZK";
+        const parsed =
+            typeof json?.query === 'string'
+                ? JSON.parse(json.query)
+                : (json?.query ?? {});
+
+        const q = parsed.query ?? parsed;
+
+        const groups = Array.isArray(q.groups) ? MARCGroup.fromJsonArray(q.groups) : [];
+
+        const agg1 = MarcAggregation.fromJson(q.aggregation1 ?? { id: 'agg-1', fieldCode: '', subfieldCode: '', userSelected: false });
+        const agg2 = MarcAggregation.fromJson(q.aggregation2 ?? { id: 'agg-2', fieldCode: '', subfieldCode: '', userSelected: false });
+        const agg3 = MarcAggregation.fromJson(q.aggregation3 ?? { id: 'agg-3', fieldCode: '', subfieldCode: '', userSelected: false });
+
         return new MARCQuery(
-            json.id,
-            json.created,
-            json.last_modified,
-            json.label,
+            json.id ?? q.id ?? 'new-query',
+            json.created ?? q.created ?? '',
+            (json.last_modified ?? json.lastModified ?? q.lastModified ?? '') as string,
+            json.label ?? q.label ?? '',
             groups,
-            parsedQuery.query.operator,
-            parsedQuery.query.base,
-            library,
-            aggregations,
-            tableFields
+            (q.operator as ('AND' | 'OR' | undefined)) ?? undefined,
+            q.base ?? 'Všechny báze',
+            q.library ?? 'mzk',
+            agg1, agg2, agg3,
+            Array.isArray(q.tableFields) ? q.tableFields : [],
+            Boolean(q.modifiedAfterSearch)
         );
     }
+
+
 
     static fromJsonArray(jsonArray: any[]): MARCQuery[] {
         return jsonArray.map((jsonItem: any) => MARCQuery.fromJson(jsonItem));
@@ -89,23 +102,18 @@ export class MARCGroup {
 
 export class MARCField {
     id: string;
-    quantifier: string;
-    type: 'cf' | 'df' | undefined;
     fieldCode: string;
     fieldUserSelected: boolean;
     rules: MarcRule[];
 
     constructor(
         id: string,
-        quantifier: string,
         fieldCode: string,
         fieldUserSelected = false,
         rules: MarcRule[] = []
     ) {
         this.id = id;
-        this.quantifier = quantifier;
         this.fieldCode = fieldCode;
-        this.type = determineFieldType(fieldCode);
         this.fieldUserSelected = fieldUserSelected;
         this.rules = MarcRule.fromJsonArray(rules);
     }
@@ -113,7 +121,6 @@ export class MARCField {
     static fromJson(json: any): MARCField {
         return new MARCField(
             json.id,
-            json.quantifier,
             json.fieldCode,
             json.fieldUserSelected,
             json.rules
@@ -123,47 +130,71 @@ export class MARCField {
 
 export class MarcRule {
     id: string;
-    fullCode: string;
     subfieldCode: string;
     subfieldUserSelected: boolean;
-    comparison: string;
+    comparison: 'equals' | 'not-equals';
     input: string;
     expanded: boolean = false;
 
     constructor(
         id: string,
-        fullCode: string,
         subfieldCode: string,
-        comparison: string,
+        comparison: 'equals' | 'not-equals',
         input: string,
-        subfielUserSelected = false,
-        expanded = false) {
+        subfieldUserSelected = false,
+        expanded = false
+    ) {
         this.id = id;
-        this.fullCode = fullCode;
         this.subfieldCode = subfieldCode;
         this.comparison = comparison;
         this.input = input;
-        this.subfieldUserSelected = subfielUserSelected;
+        this.subfieldUserSelected = subfieldUserSelected;
         this.expanded = expanded;
     }
 
     static fromJson(json: any): MarcRule {
         return new MarcRule(
             json.id,
-            json.fullCode,
             json.subfieldCode,
             json.comparison,
             json.input,
             json.subfieldUserSelected,
-            json.expanded ?? false);
+            json.expanded ?? false
+        );
     }
 
     static fromJsonArray(jsonArray: any[]): MarcRule[] {
         return jsonArray.map((jsonItem: any) => MarcRule.fromJson(jsonItem));
     }
 }
+export class MarcAggregation {
+    id: string;
+    fieldCode: string;
+    subfieldCode: string;
+    userSelected: boolean;
 
+    constructor(
+        id: string,
+        fieldCode: string,
+        subfieldCode: string,
+        userSelected: boolean
+    ) {
+        this.id = id;
+        this.fieldCode = fieldCode;
+        this.subfieldCode = subfieldCode;
+        this.userSelected = userSelected;
+    }
 
+    static fromJson(json: any): MarcAggregation {
+        return new MarcAggregation(
+            json.id,
+            json.fieldCode,
+            json.subfieldCode,
+            json.userSelected
+        );
+    }
 
-
-
+    static fromJsonArray(jsonArray: any[]): MarcAggregation[] {
+        return jsonArray.map((jsonItem: any) => MarcAggregation.fromJson(jsonItem));
+    }
+}

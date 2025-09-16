@@ -1,4 +1,5 @@
 terraform {
+  required_version = "~> 1.11"
   required_providers {
     # https://registry.terraform.io/providers/kreuzwerker/docker/latest/docs
     docker = {
@@ -21,18 +22,6 @@ variable "APP_ENV_NAME" {
 }
 
 variable "APP_ANAKON_API_SERVICE_URL" {
-  type = string
-}
-
-variable "APP_ELASTIC_URL" {
-  type = string
-}
-
-variable "APP_ELASTIC_LOGIN" {
-  type = string
-}
-
-variable "APP_ELASTIC_PASSWORD" {
   type = string
 }
 
@@ -60,6 +49,11 @@ variable "ghcr_token" {
   type = string
 }
 
+locals {
+  current_timestamp = timestamp()
+  priority          = tonumber(formatdate("YYYYMMDDhhmm", local.current_timestamp))
+}
+
 provider "docker" {
   host     = var.docker_host_uri
   ssh_opts = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null"]
@@ -82,15 +76,12 @@ resource "docker_container" "anakon_frontend" {
   name              = var.docker_container_name
   must_run          = true
   publish_all_ports = true
-  # restart           = "always" # default "no"
+  restart           = "always" # default "no"
   env = [
     "APP_DEV_MODE=${var.APP_DEV_MODE}",
     "APP_ENV_NAME=${var.APP_ENV_NAME}",
     "APP_ENV_CODE=${var.APP_ENV_CODE}",
-    "APP_ANAKON_API_SERVICE_URL=${var.APP_ANAKON_API_SERVICE_URL}",
-    "APP_ELASTIC_URL=${var.APP_ELASTIC_URL}",
-    "APP_ELASTIC_LOGIN=${var.APP_ELASTIC_LOGIN}",
-    "APP_ELASTIC_PASSWORD=${var.APP_ELASTIC_PASSWORD}"
+    "APP_ANAKON_API_SERVICE_URL=${var.APP_ANAKON_API_SERVICE_URL}"
   ]
 
   labels {
@@ -104,5 +95,9 @@ resource "docker_container" "anakon_frontend" {
   labels {
     label = "traefik.http.routers.${var.docker_container_name}.tls.certresolver"
     value = "myresolver"
+  }
+  labels {
+    label = "traefik.http.routers.${var.docker_container_name}.priority"
+    value = local.priority
   }
 }

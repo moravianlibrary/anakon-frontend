@@ -1,0 +1,102 @@
+<!-- dtd-detail.component.html -->
+
+<div class="container">
+    <div class="content-wrapper">
+        <div class="row">
+            <div class="left">
+                <button class="btn-secondary btn-m-icon-only" (click)="onBackToTable()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
+                    <span>Zpět na seznam</span>
+                </button>
+            </div>
+        </div>
+
+        <section class="template-container">
+            <div class="template">
+
+                <!-- HLAVIČKA -->
+                <div class="header">
+                    <h2 class="l regular">{{ dtd?.type }}</h2>
+                </div>
+
+                <!-- TĚLO -->
+                <div class="content">
+
+                    <!-- Parametry (label → hodnota) -->
+                    <div class="group">
+                        <div class="label s-small medium">Zadané parametry</div>
+                        <div class="list">
+                            <div class="list-item" *ngFor="let p of inputPairs">
+                                <div class="list-label s-small medium">{{ p.label }}</div>
+                                <div class="value s-big regular">{{ p.value }}</div>
+                            </div>
+                            <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
+                        </div>
+                    </div>
+
+                    <!-- Log (scroll) -->
+                    <ng-container *ngIf="log">
+                        <div class="group">
+                            <div class="label s-small medium">Log</div>
+                            <pre class="log s-small regular">{{ log }}</pre>
+                        </div>
+                    </ng-container>
+
+                    <!-- Časy -->
+                    <div class="two-cols">
+                        <div class="group">
+                            <span class="label s-small medium">Spuštěno</span>
+                            <div class="value s-big regular">
+                                <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ dtd?.started | date:'H:mm:ss' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <span class="label s-small medium">Dokončeno</span>
+                            <div class="value s-big regular">
+                                <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ dtd?.finished | date:'H:mm:ss' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Outputs -->
+                    <div class="group" *ngIf="outputs && outputs.length">
+                        <div class="label s-small medium">Výstupy</div>
+
+                        <div class="outputs-list">
+                            <div class="output-row" *ngFor="let o of outputs">
+                                <div class="meta">
+                                    <div class="type s-small medium">{{ getFriendlyType(o.mime || o.file) }}</div>
+                                    <div class="name s-big regular">{{ o.file }}</div>
+                                    <!-- <div class="status s-small regular" [class.ok]="o.exists" [class.fail]="!o.exists">
+                                        <ng-container class="status" *ngIf="o.checking">Kontroluji…</ng-container>
+                                        <ng-container class="status" *ngIf="!o.checking">
+                                            {{ o.exists ? 'K dispozici' : 'Soubor není k dispozici' }}
+                                        </ng-container>
+                                    </div> -->
+                                </div>
+
+                                <div class="actions">
+                                    <button class="btn-secondary btn-s" type="button" (click)="downloadOutput(o)"
+                                        [disabled]="!o.exists">
+                                        <span>Stáhnout</span>
+                                        <mat-icon svgIcon="download"></mat-icon>
+                                    </button>
+
+                                    <button class="btn-primary btn-s" type="button" (click)="openOutput(o)"
+                                        [disabled]="!o.exists">
+                                        <span>Zobrazit</span>
+                                        <mat-icon svgIcon="eye"></mat-icon>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </section>
+    </div>
+</div>

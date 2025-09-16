@@ -1,0 +1,469 @@
+<div class="container">
+
+    <h4>Dropdowns</h4>
+    <div class="dropdown">
+        <app-dropdown [id]="'style-dropdown-1'" [title]="'Dropdown'"
+            [items]="['Item 1', 'Item 2', 'Item 3', 'Item 1', 'Item 2', 'Item 3', 'Item 1', 'Item 2', 'Item 3']"
+            [showDefaultIcon]="true" [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m']"
+            [listStyleClasses]="['dropdown-list-secondary']"></app-dropdown>
+    </div>
+
+    <div class="dropdown">
+        <app-dropdown [id]="'style-dropdown-2'" [title]="'Dropdown'"
+            [items]="['Item 1', 'Item 2', 'Item 3', 'Item 1', 'Item 2', 'Item 3', 'Item 1', 'Item 2', 'Item 3']"
+            [showDefaultIcon]="true" [btnStyleClasses]="['btn-dropdown-primary', 'btn-m']"
+            [listStyleClasses]="['dropdown-list-primary']"></app-dropdown>
+    </div>
+
+    <div style="display: grid; gap: 30px; max-width: 400px;  background-color: #fff; padding: 20px;">
+
+        <span>Test 1 - jednoduchý dropdown, jen názvy, bez kódů</span>
+        <app-structured-dropdown [id]="'test-1'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="false" [displayCode]="true"
+            [btnStyleClasses]="['btn', 'btn-primary']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-1', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 2 - s ikonami vlevo</span>
+        <app-structured-dropdown [id]="'test-2'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="true" [showIconsLeft]="true" [showCodesRight]="false" [displayCode]="true"
+            [btnStyleClasses]="['btn', 'btn-secondary']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-2', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 3 - s kódy, zobrazí TITLE</span>
+        <app-structured-dropdown [id]="'test-3'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn', 'btn-success']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-3', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 3a - s kódy, zobrazí CODE</span>
+        <app-structured-dropdown [id]="'test-3a'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-3', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 3b - s kódy, zobrazí se BOTH</span>
+        <app-structured-dropdown [id]="'test-3b'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-3', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 4 - skupina bez názvu (jen groupItems)</span>
+        <app-structured-dropdown [id]="'test-4'" [placeholder]="'Vyber položku...'" [items]="testItemsWithoutGroupTitle"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-4', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 4a - skupina bez názvu (jen groupItems), zobrazí se code</span>
+        <app-structured-dropdown [id]="'test-4a'" [placeholder]="'Vyber položku...'"
+            [items]="testItemsWithoutGroupTitle" [groupTitlesClickable]="false" [showIconsLeft]="false"
+            [showCodesRight]="true" [displayCode]="true" [btnStyleClasses]="['btn']"
+            [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-4', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 5 - ikony vlevo, kódy vpravo, groupTitles nejsou klikatelné</span>
+        <app-structured-dropdown [id]="'test-5'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="false" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-5', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 6 - kódy vpravo, groupTitles nejsou klikatelné, zobrazí se BOTHTitle</span>
+        <app-structured-dropdown [id]="'test-6'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-5', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 7 - ikony vlevo, kódy vpravo, groupTitles nejsou klikatelné, zobrazí se BOTHCode</span>
+        <app-structured-dropdown [id]="'test-7'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            (selectionChange)="onDropdownSelect('test-5', $event)">
+        </app-structured-dropdown>
+
+        <span>Test 8 - disabled</span>
+        <app-structured-dropdown [id]="'test-8'" [placeholder]="'Vyber položku...'" [items]="testItems"
+            [groupTitlesClickable]="false" [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
+            [btnStyleClasses]="['btn']" [listStyleClasses]="['dropdown-list']" [showDefaultIcon]="true"
+            [disabled]="isDropdownDisabled" (selectionChange)="onDropdownSelect('test-5', $event)">
+        </app-structured-dropdown>
+
+    </div>
+
+
+
+    <h4>Checkbox</h4>
+    <div class="buttons">
+        <div class="btn-container">
+            <label class="checkbox-s checkbox-primary" [class.checked]="checkboxChecked"
+                [class.disabled]="isCheckboxDisabled">
+                <input type="checkbox" [(ngModel)]="checkboxChecked" [disabled]="isCheckboxDisabled"
+                    [attr.aria-checked]="checkboxChecked" [attr.aria-disabled]="isCheckboxDisabled">
+                <mat-icon *ngIf="checkboxChecked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkboxChecked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+            <label class="checkbox-m checkbox-primary" [class.checked]="checkboxChecked"
+                [class.disabled]="isCheckboxDisabled">
+                <input type="checkbox" [(ngModel)]="checkboxChecked" [disabled]="isCheckboxDisabled"
+                    [attr.aria-checked]="checkboxChecked" [attr.aria-disabled]="isCheckboxDisabled">
+                <mat-icon *ngIf="checkboxChecked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkboxChecked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+            <label class="checkbox-l checkbox-primary" [class.checked]="checkboxChecked"
+                [class.disabled]="isCheckboxDisabled">
+                <input type="checkbox" [(ngModel)]="checkboxChecked" [disabled]="isCheckboxDisabled"
+                    [attr.aria-checked]="checkboxChecked" [attr.aria-disabled]="isCheckboxDisabled">
+                <mat-icon *ngIf="checkboxChecked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkboxChecked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+            <label class="checkbox-l checkbox-primary" [class.checked]="checkbox2Checked"
+                [class.disabled]="isCheckbox2Disabled">
+                <input type="checkbox" [(ngModel)]="checkbox2Checked" [disabled]="isCheckbox2Disabled"
+                    [attr.aria-checked]="checkbox2Checked" [attr.aria-disabled]="isCheckbox2Disabled">
+                <mat-icon *ngIf="checkbox2Checked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkbox2Checked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+        </div>
+        <div class="btn-container">
+            <label class="checkbox-s checkbox-tertiary" [class.checked]="checkboxChecked"
+                [class.disabled]="isCheckboxDisabled">
+                <input type="checkbox" [(ngModel)]="checkboxChecked" [disabled]="isCheckboxDisabled"
+                    [attr.aria-checked]="checkboxChecked" [attr.aria-disabled]="isCheckboxDisabled">
+                <mat-icon *ngIf="checkboxChecked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkboxChecked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+            <label class="checkbox-m checkbox-tertiary" [class.checked]="checkboxChecked"
+                [class.disabled]="isCheckboxDisabled">
+                <input type="checkbox" [(ngModel)]="checkboxChecked" [disabled]="isCheckboxDisabled"
+                    [attr.aria-checked]="checkboxChecked" [attr.aria-disabled]="isCheckboxDisabled">
+                <mat-icon *ngIf="checkboxChecked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkboxChecked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+            <label class="checkbox-l checkbox-tertiary" [class.checked]="checkboxChecked"
+                [class.disabled]="isCheckboxDisabled">
+                <input type="checkbox" [(ngModel)]="checkboxChecked" [disabled]="isCheckboxDisabled"
+                    [attr.aria-checked]="checkboxChecked" [attr.aria-disabled]="isCheckboxDisabled">
+                <mat-icon *ngIf="checkboxChecked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkboxChecked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+            <label class="checkbox-l checkbox-tertiary" [class.checked]="checkbox2Checked"
+                [class.disabled]="isCheckbox2Disabled">
+                <input type="checkbox" [(ngModel)]="checkbox2Checked" [disabled]="isCheckbox2Disabled"
+                    [attr.aria-checked]="checkbox2Checked" [attr.aria-disabled]="isCheckbox2Disabled">
+                <mat-icon *ngIf="checkbox2Checked" svgIcon="checkbox"></mat-icon>
+                <mat-icon *ngIf="!checkbox2Checked" svgIcon="checkbox-empty"></mat-icon>
+                <span>Checkbox</span>
+            </label>
+
+        </div>
+    </div>
+
+    <h4>Buttons</h4>
+    <div class="buttons">
+        <div class="btn-container">
+            <button class="btn-primary btn-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-primary btn-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-primary btn-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-primary btn-l" disabled>
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+        <div class="btn-container">
+            <button class="btn-secondary btn-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-secondary btn-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-secondary btn-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-secondary btn-l" disabled>
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+        <div class="btn-container">
+            <button class="btn-tertiary btn-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tertiary btn-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tertiary btn-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tertiary btn-l" disabled>
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn-accent btn-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-accent btn-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-accent btn-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-accent btn-l" disabled>
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+        <div class="btn-container">
+            <button class="btn-no-bg-black btn-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-no-bg-black btn-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-no-bg-black btn-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-no-bg-black btn-l" disabled>
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn-no-bg-grey btn-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-no-bg-grey btn-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-no-bg-grey btn-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-no-bg-grey btn-l" disabled>
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+
+
+        <div class="btn-container">
+            <button class="btn-primary btn-s-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-primary btn-m-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-primary btn-l-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-primary btn-xl-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-primary btn-xl-icon-only" disabled>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+        <div class="btn-container">
+            <button class="btn-secondary btn-s-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-secondary btn-m-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-secondary btn-l-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-secondary btn-xl-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-secondary btn-xl-icon-only" disabled>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+        <div class="btn-container">
+            <button class="btn-tertiary btn-s-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tertiary btn-m-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tertiary btn-l-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tertiary btn-xl-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tertiary btn-xl-icon-only" disabled>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn-accent btn-s-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-accent btn-m-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-accent btn-l-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-accent btn-xl-icon-only">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-accent btn-xl-icon-only" disabled>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn-no-bg-accent btn-slim-s-icon-only">
+                <mat-icon svgIcon="equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent btn-slim-m-icon-only">
+                <mat-icon svgIcon="equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent btn-slim-l-icon-only">
+                <mat-icon svgIcon="equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent btn-slim-xl-icon-only">
+                <mat-icon svgIcon="equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent btn-slim-xl-icon-only" disabled>
+                <mat-icon svgIcon="equals"></mat-icon>
+            </button>
+        </div>
+        <div class="btn-container">
+            <button class="btn-no-bg-accent red btn-slim-s-icon-only">
+                <mat-icon svgIcon="not-equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent red btn-slim-m-icon-only">
+                <mat-icon svgIcon="not-equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent red btn-slim-l-icon-only">
+                <mat-icon svgIcon="not-equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent red btn-slim-xl-icon-only">
+                <mat-icon svgIcon="not-equals"></mat-icon>
+            </button>
+            <button class="btn-no-bg-accent red btn-slim-xl-icon-only" disabled>
+                <mat-icon svgIcon="not-equals"></mat-icon>
+            </button>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn-no-bg-accent btn-slim-l-icon-only" [class.red]="btnAccentIsRed"
+                (click)="onBtnAccentClick()">
+                <mat-icon [svgIcon]="btnAccentIsRed? 'not-equals' : 'equals'"></mat-icon>
+            </button>
+        </div>
+
+        <div class="btn-container">
+            <a class="link-color link-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+            <a class="link-color link-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+            <a class="link-color link-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+            <a class="link-color link-l disabled">
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+        </div>
+
+        <div class="btn-container">
+            <a class="link-black link-s">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+            <a class="link-black link-m">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+            <a class="link-black link-l">
+                <span>Button</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+            <a class="link-black link-l disabled">
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </a>
+        </div>
+
+        <div class="btn-container btn-tabs">
+            <button class="btn-tab btn-tab-primary" [class.current]="currentTab === 0" (click)="onTabClick(0)">
+                <span>Text</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tab btn-tab-primary" [class.current]="currentTab === 1" (click)="onTabClick(1)">
+                <span>Text</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tab-icon-only btn-tab-primary" [class.current]="currentTab === 2"
+                (click)="onTabClick(2)">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tab-icon-only btn-tab-primary" [class.current]="currentTab === 3"
+                (click)="onTabClick(3)">
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+            <button class="btn-tab btn-tab-primary" disabled>
+                <span>Disabled</span>
+                <mat-icon svgIcon="stop"></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>

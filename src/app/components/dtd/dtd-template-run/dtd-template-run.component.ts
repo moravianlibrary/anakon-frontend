@@ -1,0 +1,204 @@
+import { Component, OnInit } from '@angular/core';
+import { DtdService, DtdDefinition, DtdInputDef, DtdOutputDef } from '../../../services/dtd.service';
+import { ActivatedRoute, Router } from '@angular/router';
+
+type Dir = 'asc' | 'desc';
+
+@Component({
+  selector: 'app-dtd-template-run',
+  templateUrl: './dtd-template-run.component.html',
+  styleUrl: './dtd-template-run.component.scss'
+})
+export class DtdTemplateRunComponent implements OnInit {
+  code = this.route.snapshot.paramMap.get('code') || '';
+  loading = true;
+  error?: string;
+
+  definition?: DtdDefinition;
+  inputs: DtdInputDef[] = [];
+  values: Record<string, any> = {};
+  errors: string[] = [];
+
+  outputs: DtdOutputDef[] = [];
+
+  constructor(
+    private dtd: DtdService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) { }
+
+  ngOnInit(): void {
+    this.dtd.getDefinitions().subscribe({
+      next: res => {
+        const defs = res.definitions || [];
+        // najdi definici case-insensitive
+        const def = defs.find(d => d.type?.toLowerCase() === this.code.toLowerCase());
+        if (!def) {
+          this.error = `Šablona "${this.code}" nebyla nalezena.`;
+          this.loading = false;
+          return;
+        }
+        this.definition = def;
+        this.inputs = def.inputs || [];
+        this.outputs = def.outputs || [];
+
+        this.initValues(this.inputs);
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Nepodařilo se načíst definice DTD.';
+        this.loading = false;
+      }
+    });
+  }
+
+
+  private initValues(inputs: DtdInputDef[]) {
+    this.values = {};
+    for (const inp of inputs) {
+      const defVal = inp.default;
+      switch (inp.type) {
+        case 'integer':
+          this.values[inp.name] = this.toInt(defVal, null);
+          break;
+        case 'boolean':
+          this.values[inp.name] = typeof defVal === 'boolean' ? defVal : false;
+          break;
+        case 'date':
+          // očekáváme YYYY-MM-DD
+          this.values[inp.name] = typeof defVal === 'string' ? defVal : '';
+          break;
+        case 'enum':
+          // necháme prázdné, nebo default je string; enum zobrazíme přes <datalist>
+          this.values[inp.name] = typeof defVal === 'string'
+            ? defVal
+            : (inp.options?.[0] ?? '');
+          break;
+        case 'list[string]':
+          // v UI jako čárkami oddělený řetězec
+          if (Array.isArray(defVal)) {
+            this.values[inp.name] = defVal.join(', ');
+          } else {
+            this.values[inp.name] = '';
+          }
+          break;
+        default:
+          this.values[inp.name] = defVal ?? '';
+      }
+    }
+  }
+
+  getDatalistId(name: string) {
+    return `enum-${name}-options`;
+  }
+
+  backToTemplateList() {
+    this.router.navigate(['/dtd/new']);
+  }
+
+  run(): void {
+    if (!this.definition) return;
+
+    const parsed: Record<string, any> = {};
+    this.errors = [];
+
+    for (const inp of this.inputs) {
+      const raw = this.values[inp.name];
+
+      // validace "mandatory"
+      if (inp.mandatory) {
+        if (!this.hasValue(inp.type, raw)) {
+          this.errors.push(`Pole "${inp.name}" je povinné.`);
+          continue;
+        }
+      }
+
+      // typový převod
+      switch (inp.type) {
+        case 'integer': {
+          const n = this.toInt(raw, null);
+          if (n === null && inp.mandatory) {
+            this.errors.push(`Pole "${inp.name}" musí být celé číslo.`);
+          } else {
+            parsed[inp.name] = n;
+          }
+          break;
+        }
+        case 'boolean':
+          parsed[inp.name] = !!raw;
+          break;
+        case 'date':
+          // necháváme jako YYYY-MM-DD (string); backend si s tím poradí
+          parsed[inp.name] = (raw ?? '').toString();
+          break;
+        case 'enum': {
+          const v = (raw ?? '').toString();
+          if (v && inp.options && inp.options.length && !inp.options.includes(v)) {
+            this.errors.push(`Pole "${inp.name}": hodnota "${v}" není mezi povolenými možnostmi.`);
+          } else {
+            parsed[inp.name] = v;
+          }
+          break;
+        }
+        case 'list[string]': {
+          const arr = (raw ?? '')
+            .toString()
+            .split(',')
+            .map((s: any) => s.trim())
+            .filter((s: any) => s.length > 0);
+          if (inp.mandatory && arr.length === 0) {
+            this.errors.push(`Pole "${inp.name}" vyžaduje alespoň jednu položku.`);
+          } else {
+            parsed[inp.name] = arr;
+          }
+          break;
+        }
+        default:
+          parsed[inp.name] = raw;
+      }
+    }
+
+    if (this.errors.length) return;
+
+    const body = {
+      type: this.definition.type,
+      input_data: parsed
+    };
+
+    this.dtd.createDtd(body).subscribe({
+      next: () => this.router.navigate(['/dtd']),
+      error: () => this.errors = ['Vytvoření DTD se nezdařilo. Zkuste to prosím znovu.']
+    });
+  }
+
+  toggleBool(name: string) {
+    this.values[name] = !this.values[name];
+  }
+
+  onBoolKeydown(name: string, ev: KeyboardEvent) {
+    if (ev.key === ' ' || ev.key === 'Enter') {
+      ev.preventDefault();
+      this.toggleBool(name);
+    }
+  }
+
+  /* ---------- helpers ---------- */
+
+  private toInt(v: any, fallback: number | null): number | null {
+    if (v === null || v === undefined || v === '') return fallback;
+    const n = Number(v);
+    return Number.isInteger(n) ? n : fallback;
+  }
+
+  private hasValue(type: string, raw: any): boolean {
+    switch (type) {
+      case 'integer': return raw !== null && raw !== undefined && raw !== '' && Number.isInteger(Number(raw));
+      case 'boolean': return typeof raw === 'boolean' || raw === 'true' || raw === 'false';
+      case 'date': return !!(raw ?? '').toString().trim();
+      case 'enum': return !!(raw ?? '').toString().trim();
+      case 'list[string]':
+        return ((raw ?? '').toString().split(',').map((s: any) => s.trim()).filter(Boolean)).length > 0;
+      default: return !!(raw ?? '').toString().trim();
+    }
+  }
+}

@@ -1,0 +1,86 @@
+@import './../../../../../variables';
+
+
+.switcher {
+    position: relative;
+    background-color: $bg-main-light;
+    border-radius: $border-radius;
+    padding: $gap-12 $gap-16;
+    cursor: pointer;
+    user-select: none;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    outline: none;
+    box-shadow: inset 0 0 0 1px transparent;
+
+    &:active {
+        box-shadow: inset 0 0 0 1px $border-secondary-pressed;
+
+        .selected-option .icons .icon {
+            color: $icon-secondary-pressed;
+        }
+
+        span {
+            color: $text-btn-secondary-pressed;
+        }
+    }
+
+    &.open {
+        box-shadow: inset 0 0 0 1px $border-secondary-pressed;
+
+        .selected-option .icons .icon {
+            color: $icon-secondary-pressed;
+        }
+
+        span {
+            color: $text-btn-secondary-pressed;
+        }
+    }
+
+    &:disabled {
+        background-color: transparent;
+        box-shadow: inset 0 0 0 1px $border-secondary-disable;
+
+        .selected-option .icons .icon {
+            color: $icon-secondary-disable;
+        }
+
+        span {
+            color: $text-btn-secondary-disable;
+        }
+    }
+
+    .selected-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        color: $text-base;
+
+        .icons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            .icon {
+                width: $gap-16;
+                height: $gap-16;
+                color: $icon-tertiary-default;
+            }
+        }
+    }
+
+    .dropdown-list-secondary {
+        .item {
+            padding: $gap-12 $gap-16;
+            background-color: $bg-table-grey;
+
+            &:hover {
+                background-color: $bg-table-grey-hover;
+            }
+        }
+    }
+
+}

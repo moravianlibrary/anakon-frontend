@@ -43,7 +43,7 @@ export class UsersComponent implements OnInit {
   identityProviders: string[] = [];
   filteredIdentityProviders: string[] = [];
   libraries: string[] = [];
-  adminRights: string[] = ["ADMIN_READ", "ADMIN_WRITE", "READ_ALL", "WRITE_ALL"];
+  adminRights: string[] = ["MARC", "KRAMERIUS", "USERS", "DTD"];
 
   newUserEmail: string = "";
   newUserName: string = "";
@@ -137,22 +137,22 @@ export class UsersComponent implements OnInit {
   }
 
   editUser() {
-    if (!this.editUserRequiredFilled()) {
-      return;
-    }
+    // if (!this.editUserRequiredFilled()) {
+    //   return;
+    // }
     let updatePromises = [];
     let changed = false;
 
-    if (this.selectedUser.name !== this.newUserName) {
-      changed = true;
-      updatePromises.push(
-        this.userApi.changeUserName(this.selectedUser.id, this.newUserName)
-          .toPromise()
-          .then(user => {
-            this.selectedUser.name = this.newUserName;
-          })
-      );
-    }
+    // if (this.selectedUser.name !== this.newUserName) {
+    //   changed = true;
+    //   updatePromises.push(
+    //     this.userApi.changeUserName(this.selectedUser.id, this.newUserName)
+    //       .toPromise()
+    //       .then(user => {
+    //         this.selectedUser.name = this.newUserName;
+    //       })
+    //   );
+    // }
 
     if (!this.arraysEqual(this.selectedUser.accessRights, this.newUserAccessRights)) {
       changed = true;
@@ -422,6 +422,6 @@ export class UsersComponent implements OnInit {
   }
 
   getVisibleRights(accessRights: string[]): string[] {
-    return accessRights.length > 3 ? accessRights.slice(0, 3) : accessRights;
+    return accessRights.length > 5 ? accessRights.slice(0, 5) : accessRights;
   }
 }

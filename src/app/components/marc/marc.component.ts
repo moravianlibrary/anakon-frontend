@@ -17,8 +17,11 @@ export class MarcComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.marcSearchService.getSavedQueries().subscribe();
+    this.marcSearchService.refreshSavedMarcQueries().subscribe();
+
     this.marcSearchService.loadLibrariesWithBases();
+
+    this.marcSearchService.setVisibleView('search');
 
     this.savedQuerySubscription = this.marcSearchService.savedQuerySelected.subscribe(
       (query) => this.marcSearchService.processSelectedQuery(query)
@@ -26,6 +29,7 @@ export class MarcComponent implements OnInit, OnDestroy {
 
     this.marcSearchService.showCodes = LocalStorage.getBoolProperty('showCodes');
   }
+
 
 
   ngOnDestroy(): void {

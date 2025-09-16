@@ -1,16 +1,28 @@
 <div class="autocompleter" [class.focus]="isOpen">
 
-    <input id="autocompleter-input-{{id}}" autocomplete="off" type="text" (click)="onInputClick()" [ngModel]="inputTerm"
-        (ngModelChange)="onInputModelChange($event)" name="inputTerm" tabindex="-1">
+    <div class="dropdown-trigger" [class.open]="isOpen" (click)="onClickInput()">
+        <input #inputField class="m-big regular" [class.open]="isOpen" id="kr-autocompleter-input-{{ id }}"
+            autocomplete="off" type="text" [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)"
+            name="inputTerm" tabindex="-1" />
 
-    <ul class="dropdown-menu" *ngIf="isOpen">
-        <ng-container *ngIf="!loading">
-            <li *ngFor="let result of items" (click)="onSearchTermClicked(result)"
-                [innerHTML]="getFormattedResult(result)">
-            </li>
-        </ng-container>
-        <div *ngIf="loading" class="loader-row">
-            <app-loader class="loader"></app-loader>
-        </div>
-    </ul>
+        <mat-icon class="icon" *ngIf="inputTerm !== ''" svgIcon="x" (click)="onCleanInput()"></mat-icon>
+    </div>
+
+    <div class="dropdown-menu" *ngIf="isOpen">
+        <ul (mouseover)="isAutocompleteHovered = true" (mouseleave)="isAutocompleteHovered = false">
+            <ng-container *ngIf="!loading">
+                <li class="item" *ngFor="let result of items; let i = index" (click)="onClickSearchTerm(result)">
+                    <ng-container *ngIf="highlightMatch(result) as parts">
+                        {{ parts.before }}<b>{{ parts.match }}</b>{{ parts.after }}
+                    </ng-container>
+                </li>
+                <li class="placeholder" *ngIf="items.length === 0">
+                    Žádné výsledky
+                </li>
+            </ng-container>
+            <div *ngIf="loading" class="loader-row">
+                <app-loader class="loader"></app-loader>
+            </div>
+        </ul>
+    </div>
 </div>

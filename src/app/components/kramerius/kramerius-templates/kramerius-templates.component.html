@@ -1,0 +1,176 @@
+<div class="container">
+    <div *ngIf="showArchiveConfirmationDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">Odstranit uložený dotaz</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value m-small regular extra-padding">
+                        <span>
+                            Opravdu chcete odstranit
+                            <span class="medium">
+                                {{selectedTemplate?.label + '?'}}
+                            </span>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        Zavřít
+                    </span>
+                </button>
+                <button class="btn-primary btn-m" (click)="deleteTemplate()">
+                    <span>
+                        Odstranit
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="showLoadingDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="loader-wrapper">
+                    <app-loader class="loader"></app-loader>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="info-container">
+
+        <div class="left">
+            <div class="search">
+                <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                <input class="m-big regular" id="template-name-input" type="text" autocomplete="off"
+                    (input)="onTemplateSearchInputChange()" [(ngModel)]="templateSearchInputTerm" placeholder="Hledat">
+            </div>
+        </div>
+
+        <div class="right">
+            <span *ngIf="templates.length === sortedTemplates.length" class="info-count s-small regular">
+                {{ templates.length + " celkem" }}
+            </span>
+            <span *ngIf="templates.length !== sortedTemplates.length" class="info-count s-small regular">
+                {{ "Zobrazeno " + sortedTemplates.length + " z " + templates.length }}
+            </span>
+        </div>
+
+    </div>
+
+    <div class="table-container">
+        <div class="table-wrapper">
+            <table class="table">
+                <thead class="main-head">
+                    <tr>
+                        <th (click)="changeSorting('name')" class="sortable first">
+                            <div class="main-header">
+                                <span class="header-text  s-small medium">Název</span>
+
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'name'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+
+                        <th (click)="changeSorting('created')" class="sortable">
+                            <div class="main-header">
+                                <span class="header-text s-small medium">Vytvořeno</span>
+
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'created'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+
+                        <th (click)="changeSorting('lastModified')" class="sortable">
+                            <div class="main-header">
+                                <span class="header-text s-small medium">Naposledy změněno</span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'lastModified'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+                        <!-- <th class="small">
+                            <span></span>
+                        </th> -->
+                        <th class="last small">
+                            <span></span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngIf="sortedTemplates.length === 0" class="table-row">
+                        <td class="data">
+                            <span class="s-small regular cell">
+                                Nemáte žádné uložené dotazy.
+                            </span>
+
+                        </td>
+                        <td>
+                        </td>
+                        <td>
+                        </td>
+                        <td>
+                        </td>
+                        <td>
+                        </td>
+                    </tr>
+                    <tr *ngFor="let template of sortedTemplates" class="table-row">
+
+                        <td class="data clickable">
+                            <span class="s-small regular cell"
+                                [innerHTML]="template.label | highlight:templateSearchInputTerm"></span>
+
+                        </td>
+                        <td>
+                            <div class="s-small regular cell">
+                                <span class="date">{{ template.created | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ template.created | date:'HH:mm:ss'
+                                    }}</span>
+                            </div>
+
+                        </td>
+                        <td>
+                            <div class="s-small regular cell">
+                                <span class="date">{{ template.lastModified | date:'d.M.yyyy' }}</span>
+                                <span class="text-light">{{ template.lastModified | date:'HH:mm:ss'
+                                    }}</span>
+                            </div>
+                        </td>
+                        <td class="cell small" (click)="onOpenTemplateClicked(template)">
+                            <mat-icon svgIcon="export-3"></mat-icon>
+                        </td>
+                        <!-- <td class="cell small" (click)="editTemplateNameClicked(template)">
+                            <mat-icon svgIcon="edit-2"></mat-icon>
+                        </td> -->
+                        <td class="cell small" (click)="onDeleteTemplateClicked(template)">
+                            <mat-icon class="warn" svgIcon="trash"></mat-icon>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>

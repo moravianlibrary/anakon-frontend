@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { MARCQuery } from '../../../models/marc-query.model';
 import { ApiService } from '../../../services/api.service';
 import { Subscription, catchError, of, switchMap, tap } from 'rxjs';
@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
   templateUrl: './marc-templates.component.html',
   styleUrl: './marc-templates.component.scss'
 })
-export class MarcTemplatesComponent implements OnInit {
+export class MarcTemplatesComponent implements OnInit, OnDestroy {
 
 
   templates: MARCQuery[] = [];
@@ -29,8 +29,7 @@ export class MarcTemplatesComponent implements OnInit {
   showLoadingDialog: boolean = false;
   showChangeNameInput: boolean = false;
 
-  // filterArchived: string = "Aktivní";
-  // filterArchivedOptions = ["Archivovaní", "Aktivní", "Všichni"];
+  private sub!: Subscription;
 
   constructor(
     private api: ApiService,
@@ -38,13 +37,23 @@ export class MarcTemplatesComponent implements OnInit {
     private router: Router) { }
 
   ngOnInit(): void {
-    this.loadTemplates();
+    this.marcSearchService.getSavedMarcQueries().subscribe();
+
+    this.sub = this.marcSearchService.savedQueries$
+      .subscribe(list => {
+        console.log('templates ', list);
+
+        this.templates = [...list];
+        this.sortedTemplates = [...list];
+        this.sort();
+      });
+
     this.sortingColumn = localStorage.getItem('tempSortingCol');
     this.sortingDirection = localStorage.getItem('tempSortingDir');
   }
 
   loadTemplates() {
-    this.api.getSavedQueries().subscribe((templates) => {
+    this.marcSearchService.getSavedMarcQueries().subscribe((templates) => {
       this.templates = MARCQuery.fromJsonArray(templates);
       this.sortedTemplates = this.templates;
       this.sort();
@@ -143,7 +152,7 @@ export class MarcTemplatesComponent implements OnInit {
           ...requestTemplate
         }
       };
-      this.api.updateUserQuery(this.editingTemplateName, JSON.stringify(queryCopy), requestTemplate.id).subscribe({
+      this.api.updateQuery(this.editingTemplateName, JSON.stringify(queryCopy), 'marc', requestTemplate).subscribe({
         next: (response) => {
           this.updateTemplateLabel(requestTemplate.id, this.editingTemplateName);
         },
@@ -180,7 +189,7 @@ export class MarcTemplatesComponent implements OnInit {
       const requestTemplate = this.marcSearchService.deepCopyQuery(this.selectedTemplate);
       this.selectedTemplate = undefined;
 
-      this.api.deleteUserQuery(requestTemplate.id).pipe(
+      this.api.deleteQuery(requestTemplate.id).pipe(
         tap(() => {
           this.showLoadingDialog = false;
 
@@ -196,13 +205,12 @@ export class MarcTemplatesComponent implements OnInit {
     }
   }
 
-  onOpenTemplateClicked(template: MARCQuery) {
-    this.router.navigate(['/', 'marc']).then(() => {
-      this.marcSearchService.getSavedQueries().subscribe(() => {
-        this.marcSearchService.selectSavedQuery(template.id);
-      });
+  onOpenTemplateClicked(tpl: MARCQuery) {
+    this.router.navigate(['/marc/search']).then(() => {
+      this.marcSearchService.setQueryFromTemplate(tpl);
     });
   }
+
 
   private handleDeleteError(error: any): void {
     switch (error.status) {
@@ -276,34 +284,16 @@ export class MarcTemplatesComponent implements OnInit {
     this.sort();
   }
 
-  // selectArchivedOption(option: string) {
-  //   this.filterArchived = option;
-  //   this.filterByArchived();
-  // }
-
-  // filterByArchived() {
-  //   if (this.filterArchived === 'Archivovaní') {
-  //     this.sortedTemplates = this.templates.filter((template) =>
-  //       template.archived
-  //     );
-  //   }
-  //   else if (this.filterArchived === 'Aktivní') {
-  //     this.sortedTemplates = this.templates.filter((template) =>
-  //       !template.archived
-  //     );
-  //   }
-  //   else if (this.filterArchived === 'Všichni') {
-  //     this.sortedTemplates = this.templates;
-  //   }
-  //   this.sort();
-  // }
-
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
     if (!clickedElement.classList.contains('data') && !clickedElement.closest('.data')) {
       this.showChangeNameInput = false;
     }
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
   }
 
 }

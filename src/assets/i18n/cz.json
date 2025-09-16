@@ -35,6 +35,7 @@
         "zero_columns": "nulové sloupce",
         "choose-libraries": "vybrat knihovny",
         "manage_columns": "upravit sloupce",
+        "manage_rows": "upravit řádky",
         "table_aggregations": "Tabulka četností",
         "add_column": "Přidat sloupec",
         "records_count": "Počet záznamů"

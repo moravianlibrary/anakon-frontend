@@ -1,3 +1,4 @@
+
 import { Injectable, OnInit } from '@angular/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 import { Router } from '@angular/router';
@@ -80,6 +81,8 @@ export class AuthService {
           localStorage.setItem('username', username);
           localStorage.setItem('password', password);
           this.user = user;
+          console.log(user);
+
           callback(true, "");
         }
       },
@@ -96,19 +99,20 @@ export class AuthService {
       );
   }
 
-  canAdminRead() {
-    return this.user?.accessRights.includes("ADMIN_READ");
+  canUsers() {
+    return this.user?.accessRights.includes("USERS");
   }
 
-  canAdminWrite() {
-    return this.user?.accessRights.includes("ADMIN_WRITE");
+  canMarc() {
+    return this.user?.accessRights.includes("MARC");
   }
 
-  canReadAll() {
-    return this.user?.accessRights.includes("READ_ALL");
+  canKramerius() {
+    return this.user?.accessRights.includes("KRAMERIUS");
   }
-  canWriteAll() {
-    return this.user?.accessRights.includes("WRITE_ALL");
+
+  canDtd() {
+    return this.user?.accessRights.includes("DTD");
   }
 
 }

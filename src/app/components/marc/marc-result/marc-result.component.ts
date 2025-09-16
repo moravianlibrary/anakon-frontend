@@ -11,7 +11,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 })
 export class MarcResultComponent implements OnChanges {
 
-  currentView: 'json' | 'marc' | 'html' = 'html';
+  currentView: 'json' | 'marc' | 'info' = 'info';
   isVisible: boolean = false;
 
   snackBarVisible: boolean = false;
@@ -46,7 +46,7 @@ export class MarcResultComponent implements OnChanges {
     this.modalClosed.emit();
   }
 
-  switchView(view: 'json' | 'marc' | 'html') {
+  switchView(view: 'json' | 'marc' | 'info') {
     this.currentView = view;
   }
 
@@ -55,17 +55,17 @@ export class MarcResultComponent implements OnChanges {
       if (this.index > this.marcSearchService.searchFrom()) {
         this.changePageClicked.emit(this.index - 1);
       } else {
-        this.marcSearchService.onPageChanged(this.marcSearchService.page - 1).subscribe(() => {
-          this.changePageClicked.emit(this.index - 1);
-        })
+        // this.marcSearchService.onPageChanged(this.marcSearchService.page - 1).subscribe(() => {
+        //   this.changePageClicked.emit(this.index - 1);
+        // })
       }
     } else if (direction === 'next' && this.index < this.resultsCount - 1) {
       if (this.index < this.marcSearchService.searchFrom() + this.marcSearchService.itemsPerPage - 1) {
         this.changePageClicked.emit(this.index + 1);
       } else {
-        this.marcSearchService.onPageChanged(this.marcSearchService.page + 1).subscribe(() => {
-          this.changePageClicked.emit(this.index + 1);
-        })
+        // this.marcSearchService.onPageChanged(this.marcSearchService.page + 1).subscribe(() => {
+        //   this.changePageClicked.emit(this.index + 1);
+        // })
       }
 
     }

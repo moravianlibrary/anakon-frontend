@@ -1,0 +1,17 @@
+<div class="switcher" [class.open]="dropdownOpen" (click)="toggleDropdown($event)" tabindex="0">
+    <div class="selected-option medium m-big">
+        <span>
+            {{ currentLabel }}
+        </span>
+        <span class="icons">
+            <mat-icon class="icon" aria-hidden="false" svgIcon="arrow-up-1"></mat-icon>
+            <mat-icon class="icon" aria-hidden="false" svgIcon="arrow-down-1"></mat-icon>
+        </span>
+    </div>
+
+    <ul class="dropdown-list-secondary" *ngIf="dropdownOpen">
+        <li class="item" (click)="navigateTo('/marc')">MARC Scanner</li>
+        <li class="item" (click)="navigateTo('/kramerius')">Kramerius</li>
+        <li class="item" *ngIf="auth.canDtd()" (click)="navigateTo('/dtd')">Dlouhotrvající dotazy</li>
+    </ul>
+</div>

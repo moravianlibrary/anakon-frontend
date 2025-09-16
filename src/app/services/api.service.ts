@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { AuthService } from './auth.service';
-import { extractFieldCode } from '../utils/marc-utils';
+import { determineFieldType, extractFieldCode, extractSubfieldCode } from '../utils/marc-utils';
 import { EnvironmentService } from './environment.service';
+import { KrameriusQuery } from '../models/kramerius-query.model';
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +13,7 @@ import { EnvironmentService } from './environment.service';
 export class ApiService {
 
   anakonApiServiceBaseUrl = this.envService.get('anakonApiServiceBaseUrl');
-  elasticBaseUrl = this.envService.get('elasticBaseUrl');
-
+  
   constructor(private envService: EnvironmentService, private http: HttpClient, private auth: AuthService) { }
 
   private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggFields: MARCField[] = []): any {
@@ -23,7 +23,7 @@ export class ApiService {
 
     const mainMust: any = [libraryCondition]; // Přidání podmínky na library
 
-    if (MARCQuery.base !== '_all' && MARCQuery.base !== '') {
+    if (MARCQuery.base !== 'Všechny báze' && MARCQuery.base !== '') {
       const baseCondition = {
         match: { base: MARCQuery.base }
       };
@@ -37,12 +37,12 @@ export class ApiService {
         let nestedConditions: any[] = [];
 
         field.rules.forEach(rule => {
-          nestedConditions.push(this.createDfCondition(rule));
+          nestedConditions.push(this.createDfCondition(rule, field.fieldCode));
         })
 
         condition = {
           nested: {
-            path: field.type + '_' + field.fieldCode,
+            path: determineFieldType(field.fieldCode) + '_' + field.fieldCode,
             query: {
               bool: {
                 must: nestedConditions
@@ -66,42 +66,132 @@ export class ApiService {
         let condition: any;
         let nestedConditions: any[] = [];
 
-        if (field.type === 'cf') {
-          const rule = field.rules[0];
-          const indexFrom = (Number(rule.subfieldCode.split('-')[0]));
+        if (determineFieldType(field.fieldCode) === 'cf') {
           const elasticField = `cf_${field.fieldCode}.keyword`;
-          condition = {
-            regexp: {
-              [elasticField]: { value: `.{${indexFrom}}${rule.input}.*`, flags: 'NONE' }
+
+          const perRuleConds: any[] = [];
+
+          field.rules.forEach(rule => {
+            const fromTo = (rule.subfieldCode || '').split('-').map(s => parseInt(s, 10));
+            const fromIndex = Number.isFinite(fromTo[0]) ? fromTo[0] : NaN;
+            const toIndex = Number.isFinite(fromTo[1]) ? fromTo[1] : NaN;
+
+            const makeRegexp = (raw: string) => {
+              const term = (raw ?? '').trim().replace(/\*/g, '.*'); // podpora * → .*
+              // jednoduché poskládání masky; pro pevné pozice se posuneme o fromIndex
+              if (!isNaN(fromIndex)) {
+                return `.{${fromIndex}}${term}.*`;
+              }
+              return `${term}.*`;
+            };
+
+            if (rule.expanded) {
+              const variants = (rule.input || '')
+                .split('\n')
+                .map(v => v.trim())
+                .filter(v => v !== '');
+
+              if (variants.length === 0) {
+                return;
+              }
+
+              const shouldConds = variants.map(val => ({
+                regexp: { [elasticField]: { value: makeRegexp(val), flags: 'NONE' } }
+              }));
+
+              perRuleConds.push({
+                bool: { should: shouldConds, minimum_should_match: 1 }
+              });
+            } else {
+              const val = (rule.input ?? '').trim();
+              // prázdná hodnota = existence/neexistence stejně jako u df řešíš v createDfCondition,
+              // tady držme jednoduché chování: prázdno → žádná podmínka (nechce nic omezit)
+              if (!val) return;
+
+              perRuleConds.push({
+                regexp: { [elasticField]: { value: makeRegexp(val), flags: 'NONE' } }
+              });
             }
-          };
+          });
+
+          // pokud po filtraci nic nezbylo, neomezuj dotaz tímto polem
+          if (perRuleConds.length === 0) {
+            condition = { match_all: {} } as any; // neutral – dole se to přidá do skupiny, ale nic „nekazí“
+          } else {
+            condition = {
+              bool: {
+                must: perRuleConds  // pravidla v rámci CF pole = AND
+              }
+            };
+          }
         }
 
+
+        // else {
+        //   field.rules.forEach(rule => {
+        //     if (rule.expanded) {
+        //       const inputs = rule.input.split('\n').filter(i => i.trim() !== '');
+        //       inputs.forEach(val => {
+        //         const newRule = { ...rule, input: val };
+        //         nestedConditions.push(this.createDfCondition(newRule, field.fieldCode));
+        //       });
+        //     }
+        //     else {
+        //       nestedConditions.push(this.createDfCondition(rule, field.fieldCode));
+        //     }
+        //   })
+
+        //   condition = {
+        //     nested: {
+        //       path: determineFieldType(field.fieldCode) + '_' + field.fieldCode,
+        //       query: {
+        //         bool: {
+        //           must: nestedConditions
+        //         }
+        //       }
+        //     }
+        //   };
+        // }
         else {
+          const perRuleConds: any[] = [];
+
           field.rules.forEach(rule => {
-            // if (rule.expanded) {
-            //   const inputs = rule.input.split('\n').filter(i => i.trim() !== '');
-            //   inputs.forEach(val => {
-            //     const newRule = { ...rule, input: val };
-            //     nestedConditions.push(this.createDfCondition(newRule));
-            //   });
-            // }
-            // else {
-            nestedConditions.push(this.createDfCondition(rule));
-            // }
-          })
+            // expanded = OR uvnitř jednoho pravidla
+            if (rule.expanded) {
+              const variants = (rule.input || '')
+                .split('\n')
+                .map(v => v.trim())
+                .filter(v => v !== '');
+
+              if (variants.length === 0) {
+                // nic nezadáno ⇒ neomezuj (nepřidávej podmínku)
+                return;
+              }
+
+              const shouldConds = variants.map(val =>
+                this.createDfCondition({ ...rule, input: val }, field.fieldCode)
+              );
+
+              perRuleConds.push({
+                bool: { should: shouldConds, minimum_should_match: 1 }
+              });
+            } else {
+              perRuleConds.push(this.createDfCondition(rule, field.fieldCode));
+            }
+          });
 
           condition = {
             nested: {
-              path: field.type + '_' + field.fieldCode,
+              path: determineFieldType(field.fieldCode) + '_' + field.fieldCode,
               query: {
                 bool: {
-                  must: nestedConditions
+                  must: perRuleConds  // jednotlivá pravidla uvnitř pole se ANDují jako dřív
                 }
               }
             }
           };
         }
+
 
         // Přidání podmínky do skupiny
         if (group.operator === 'AND' || group.operator === 'OR') {
@@ -139,17 +229,19 @@ export class ApiService {
     const aggregations: any = {};
 
     if (searchAgg) {
+      const selectedAggs = [MARCQuery.aggregation1, MARCQuery.aggregation2, MARCQuery.aggregation3]
+        .filter(agg => agg && agg.userSelected && agg.fieldCode && agg.subfieldCode);
+
       let lastAgg = aggregations;
       let lastNestedPath = '';
 
-      MARCQuery.aggregations.forEach((aggregation: MarcRule, index: number) => {
-        const fieldCode = extractFieldCode(aggregation.fullCode);
-        const elasticField = `${aggregation.fullCode}.keyword`;
-        const nestedPath = `df_${fieldCode}`;
-
+      selectedAggs.forEach((aggregation, index) => {
+        const fieldType = determineFieldType(aggregation.fieldCode);
+        const nestedPath = `${fieldType}_${aggregation.fieldCode}`;
+        const fullCode = `${nestedPath}.${aggregation.subfieldCode}`;
         const baseAgg = {
           terms: {
-            field: elasticField,
+            field: `${fullCode}.keyword`,
             size: limit
           }
         };
@@ -158,13 +250,12 @@ export class ApiService {
           lastAgg[nestedPath + '_nested'] = {
             nested: { path: nestedPath },
             aggs: {
-              [aggregation.fullCode]: baseAgg
+              [fullCode]: baseAgg
             }
           };
-          lastAgg = lastAgg[nestedPath + '_nested'].aggs[aggregation.fullCode];
+          lastAgg = lastAgg[nestedPath + '_nested'].aggs[fullCode];
           lastNestedPath = nestedPath;
         } else {
-          // pokud měníme nested pole, přidáme reverse_nested
           if (nestedPath !== lastNestedPath) {
             lastAgg.aggs = lastAgg.aggs || {};
             lastAgg.aggs['to_root'] = {
@@ -173,22 +264,21 @@ export class ApiService {
                 [nestedPath + '_nested']: {
                   nested: { path: nestedPath },
                   aggs: {
-                    [aggregation.fullCode]: baseAgg
+                    [fullCode]: baseAgg
                   }
                 }
               }
             };
-            lastAgg = lastAgg.aggs['to_root'].aggs[nestedPath + '_nested'].aggs[aggregation.fullCode];
+            lastAgg = lastAgg.aggs['to_root'].aggs[nestedPath + '_nested'].aggs[fullCode];
             lastNestedPath = nestedPath;
           } else {
             lastAgg.aggs = lastAgg.aggs || {};
-            lastAgg.aggs[aggregation.fullCode] = baseAgg;
-            lastAgg = lastAgg.aggs[aggregation.fullCode];
+            lastAgg.aggs[fullCode] = baseAgg;
+            lastAgg = lastAgg.aggs[fullCode];
           }
         }
 
-        // Pokud jsme na poslední agregaci – přidáme reverse_nested pro získání počtu záznamů
-        const isLast = index === MARCQuery.aggregations.length - 1;
+        const isLast = index === selectedAggs.length - 1;
         if (isLast) {
           lastAgg.aggs = {
             to_root: {
@@ -200,28 +290,37 @@ export class ApiService {
     }
 
 
+
     const size = searchAgg ? 0 : limit;
 
-    const sort = sortField && sortOrder && !MARCQuery.aggregations.length ? [
-      {
-        [`${sortField}.keyword`]: {
-          order: sortOrder,
-          ...(sortField.startsWith('df_')
-            ? {
-              nested: {
-                path: `df_${sortField.split('.')[0].split('_')[1]}`,
-                filter: {
-                  exists: {
-                    field: sortField
+    let sort: any = undefined;
+
+    if (sortField && sortOrder && !searchAgg) {
+      const fieldCode = extractFieldCode(sortField);
+      const subfieldCode = extractSubfieldCode(sortField);
+      const fieldType = determineFieldType(fieldCode);
+      const elasticField = fieldType + '_' + fieldCode + (subfieldCode ? ('.' + subfieldCode) : '') + '.keyword';
+
+      sort = [
+        {
+          [elasticField]: {
+            order: sortOrder,
+            ...(fieldType === 'df'
+              ? {
+                nested: {
+                  path: `${fieldType}_${fieldCode}`,
+                  filter: {
+                    exists: { field: `${fieldType}_${fieldCode}.${subfieldCode}` }
                   }
                 }
               }
-            }
-            : {})
+              : {})
+          }
         }
-      }
-    ]
-      : undefined;
+      ];
+
+    }
+
 
     return {
       size: size,
@@ -280,187 +379,111 @@ export class ApiService {
     //   }
     // }
 
-    let modifiedQuery = this.modifyQueryForSearch(query);
-    console.log(query);
+    // let modifiedQuery = this.modifyQueryForSearch(query);
 
-    console.log(modifiedQuery);
-
-    const body = this.buildMARCElasticSearchQuery(modifiedQuery, sortField, sortOrder, searchAgg, size, from, aggRules);
+    const body = this.buildMARCElasticSearchQuery(query, sortField, sortOrder, searchAgg, size, from, aggRules);
     return this.http.post(this.anakonApiServiceBaseUrl + '/search', body, { headers: headers });
   }
 
   modifyQueryForSearch(query: MARCQuery): MARCQuery {
-    let ruleCounter = 0;
-    let fieldCounter = 0;
+    // let ruleCounter = 0;
+    // let fieldCounter = 0;
 
-    const modifiedGroups = query.groups.map(group => {
-      const newFields: MARCField[] = [];
+    // const modifiedGroups = query.groups.map(group => {
+    //   const newFields: MARCField[] = [];
 
-      for (const field of group.fields) {
-        let expandedHandled = false;
+    //   for (const field of group.fields) {
+    //     let expandedHandled = false;
 
-        for (const rule of field.rules) {
-          if (rule.expanded && typeof rule.input === 'string') {
-            const values = rule.input
-              .split('\n')
-              .map(v => v.trim())
-              .filter(v => v !== '');
+    //     for (const rule of field.rules) {
+    //       if (rule.expanded) {
+    //         const values = rule.input
+    //           .split('\n')
+    //           .map(v => v.trim())
+    //           .filter(v => v !== '');
 
-            for (const value of values) {
-              const newRule = new MarcRule(
-                `mod-rule-${ruleCounter++}`,
-                rule.fullCode,
-                rule.subfieldCode,
-                rule.comparison,
-                value,
-                rule.subfieldUserSelected,
-                false
-              );
+    //         for (const value of values) {
+    //           const newRule = new MarcRule(
+    //             `mod-rule-${ruleCounter++}`,
+    //             rule.subfieldCode,
+    //             rule.comparison,
+    //             value,
+    //             rule.subfieldUserSelected,
+    //             false
+    //           );
 
-              const newField = new MARCField(
-                `mod-field-${fieldCounter++}`,
-                field.quantifier,
-                field.fieldCode,
-                field.fieldUserSelected,
-                [newRule]
-              );
+    //           const newField = new MARCField(
+    //             `mod-field-${fieldCounter++}`,
+    //             field.fieldCode,
+    //             field.fieldUserSelected,
+    //             [newRule]
+    //           );
 
-              newField.type = field.type;
+    //           newFields.push(newField);
+    //         }
 
-              newFields.push(newField);
-            }
+    //         expandedHandled = true;
+    //       }
+    //     }
 
-            expandedHandled = true;
-          }
-        }
+    //     if (!expandedHandled) {
+    //       newFields.push(field);
+    //     }
+    //   }
 
-        if (!expandedHandled) {
-          newFields.push(field);
-        }
-      }
+    //   return new MARCGroup(group.id, newFields, group.operator);
+    // });
 
-      return {
-        ...group,
-        fields: newFields
-      };
-    });
+    // return {
+    //   ...query,
+    //   groups: modifiedGroups,
+    //   modifiedAfterSearch: true
+    // };
 
     return {
       ...query,
-      groups: modifiedGroups,
       modifiedAfterSearch: true
     };
+
   }
 
 
 
 
-  saveQuery(label: string, query: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    const body = {
-      label: label,
-      query: query
-    }
-    return this.http.post(this.anakonApiServiceBaseUrl + `/user-queries`, body, { headers: headers });
-  }
+  private createDfCondition(rule: MarcRule, fieldCode: string): any {
+    const fieldPath = `df_${fieldCode}.${rule.subfieldCode}.keyword`;
+    let ruleInput = rule.input?.trim() ?? '';
 
-  updateUserQuery(label: string, template: string, templateId: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    const body = {
-      label: label,
-      query: template
-    };
-
-    return this.http.patch(this.anakonApiServiceBaseUrl + `/user-queries/${templateId}`, body, { headers: headers });
-  }
-
-  deleteUserQuery(templateId: string): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    return this.http.delete(this.anakonApiServiceBaseUrl + `/user-queries/` + templateId, { headers: headers });
-  }
-
-  getSavedQueries(): Observable<any> {
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': 'Basic ' + this.getAuth()
-    });
-    return this.http.get(this.anakonApiServiceBaseUrl + `/user-queries`, { headers: headers });
-  }
-
-  private createDfCondition(rule: MarcRule): any {
-    let elasticField = `${rule.fullCode}.keyword`;
-    let ruleInput = rule.input;
     if (rule.subfieldCode === 'ind_1' || rule.subfieldCode === 'ind_2') {
       ruleInput = '_' + ruleInput;
     }
 
-    let condition: any;
+    const isWildcard = ruleInput.includes('*');
+    const isEmpty = ruleInput === '';
 
-    switch (rule.comparison) {
-      case 'je rovno':
-        condition = { wildcard: { [elasticField]: ruleInput } };
-        break;
-      // case 'obsahuje':
-      //   condition = { wildcard: { [elasticField]: `*${ruleInput}*` } };
-      //   break;
-      // case 'začíná na':
-      //   condition = { prefix: { [elasticField]: ruleInput } };
-      //   break;
-      // case 'končí na':
-      //   condition = { wildcard: { [elasticField]: `*${ruleInput}` } };
-      //   break;
-      case 'existuje':
-        condition = { exists: { field: elasticField } };
-        break;
-      case 'regEx':
-        condition = {
-          regexp: {
-            [elasticField]: { value: ruleInput, flags: 'ALL' }
-          }
-        };
-        break;
-      case 'není rovno':
-        condition = { bool: { must_not: { wildcard: { [elasticField]: ruleInput } } } };
-        break;
-      // case 'neobsahuje':
-      //   condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}*` } } } };
-      //   break;
-      // case 'nezačíná na':
-      //   condition = { bool: { must_not: { prefix: { [elasticField]: ruleInput } } } };
-      //   break;
-      // case 'nekončí na':
-      //   condition = { bool: { must_not: { wildcard: { [elasticField]: `*${ruleInput}` } } } };
-      //   break;
-      case 'neexistuje':
-        condition = { bool: { must_not: { exists: { field: elasticField } } } };
-        break;
-      case 'negRegEx':
-        condition = {
-          bool: {
-            must_not: {
-              regexp: {
-                [elasticField]: { value: ruleInput, flags: 'ALL' }
-              }
-            }
-          }
-        };
-        break;
-      default:
-        throw new Error(`Unsupported comparison: ${rule.comparison}`);
+    if (rule.comparison === 'equals') {
+      if (isEmpty) {
+        return { exists: { field: fieldPath } };
+      } else if (isWildcard) {
+        return { wildcard: { [fieldPath]: ruleInput } };
+      } else {
+        return { wildcard: { [fieldPath]: `*${ruleInput}*` } };
+      }
     }
 
-    return condition;
+    if (rule.comparison === 'not-equals') {
+      if (isEmpty) {
+        return { bool: { must_not: { exists: { field: fieldPath } } } };
+      } else if (isWildcard) {
+        return { bool: { must_not: { wildcard: { [fieldPath]: ruleInput } } } };
+      } else {
+        return { bool: { must_not: { wildcard: { [fieldPath]: `*${ruleInput}*` } } } };
+      }
+    }
 
+    throw new Error(`Unsupported comparison type: ${rule.comparison}`);
   }
+
 
 
 
@@ -510,6 +533,282 @@ export class ApiService {
     );
   }
 
+  // getAutocompleteResults(
+  //   searchTerm: string,
+  //   library: string,
+  //   base: string,
+  //   fullCode: string
+  // ): Observable<string[]> {
+  //   const headers = new HttpHeaders({
+  //     'Content-Type': 'application/json',
+  //     'Authorization': 'Basic ' + this.getAuth()
+  //   });
+
+
+  //   const fieldType = determineFieldType(fullCode);
+
+  //   const fieldParts = fullCode.split('.');
+  //   const field = fieldParts[0];
+  //   const subfieldCode = fieldParts[1];
+  //   const fieldPath = `${fieldType}_${field}.keyword`;
+
+  //   const baseConditions: any[] = [{ match: { library } }];
+  //   if (base !== 'VŠE' && base !== '') {
+  //     baseConditions.push({ match: { base } });
+  //   }
+
+  //   const query: any = {
+  //     bool: {
+  //       must: baseConditions
+  //     }
+  //   };
+
+  //   const searchRegex = searchTerm.replace(/\*/g, '.*');
+
+  //   if (fieldType === 'cf') {
+  //     const fromIndex: number = NaN;
+  //     const toIndex: number = NaN;
+  //     if (subfieldCode) {
+  //       const [fromIndex, toIndex] = subfieldCode.split('-').map(s => parseInt(s, 10));
+  //     }
+
+  //     let pattern = '';
+  //     if (!isNaN(fromIndex) && isNaN(toIndex)) {
+  //       pattern = `.{${fromIndex}}${searchRegex}.*`;
+  //     } else if (!isNaN(fromIndex) && !isNaN(toIndex)) {
+  //       const maxLength = toIndex - fromIndex + 1;
+  //       const safeTerm = searchRegex.substring(0, maxLength);
+  //       pattern = `.{${fromIndex}}${safeTerm}.*`;
+  //     } else {
+  //       pattern = `${searchRegex}.*`;
+  //     }
+
+  //     query.bool.must.push({
+  //       regexp: {
+  //         [fieldPath]: {
+  //           value: pattern,
+  //           flags: 'NONE'
+  //         }
+  //       }
+  //     });
+  //   }
+
+  //   const body: any = {
+  //     size: 0,
+  //     query,
+  //     aggs: {}
+  //   };
+
+  //   const termsAgg = {
+  //     terms: {
+  //       field: fieldType === 'df' ? 'df_' + fullCode + '.keyword' : fieldPath,
+  //       size: 20,
+  //       order: { _count: 'desc' },
+  //       ...(fieldType === 'df' ? { include: `${searchRegex}.*` } : {})
+  //     }
+  //   };
+
+  //   if (fieldType === 'df') {
+  //     const nestedPath = `df_${field}`;
+  //     body.aggs[nestedPath + '_nested'] = {
+  //       nested: { path: nestedPath },
+  //       aggs: {
+  //         ['df_' + fullCode]: termsAgg
+  //       }
+  //     };
+  //   } else {
+  //     body.aggs[field] = termsAgg;
+  //   }
+
+  //   return this.http.post<any>(`${this.anakonApiServiceBaseUrl}/search`, body, { headers }).pipe(
+  //     map(response => {
+  //       let buckets;
+
+  //       if (fieldType === 'df') {
+  //         const nestedPath = `df_${field}`;
+  //         buckets = response.aggregations?.[nestedPath + '_nested']?.['df_' + fullCode]?.buckets;
+  //         return (buckets ?? []).map((b: any) => b.key);
+  //       } else {
+  //         buckets = response.aggregations?.[field]?.buckets;
+
+  //         return (buckets ?? []).map((b: any) => {
+  //           const val = b.key as string;
+
+  //           if (!subfieldCode) return val;
+
+  //           const [from, to] = subfieldCode.split('-').map(Number);
+
+  //           if (!isNaN(from) && isNaN(to)) {
+  //             return val.slice(from);
+  //           }
+
+  //           if (!isNaN(from) && !isNaN(to)) {
+  //             return val.slice(from, to + 1);
+  //           }
+
+  //           return val;
+  //         });
+  //       }
+  //     }),
+  //     catchError(error => {
+  //       console.error('Chyba při autocomplete dotazu:', error);
+  //       return of([]);
+  //     })
+  //   );
+  // }
+
+  // getAutocompleteResults(
+  //   searchTerm: string,
+  //   library: string,
+  //   base: string,
+  //   fullCode: string
+  // ): Observable<string[]> {
+  //   const headers = new HttpHeaders({
+  //     'Content-Type': 'application/json',
+  //     'Authorization': 'Basic ' + this.getAuth()
+  //   });
+
+  //   const fieldType = determineFieldType(fullCode); // 'df' | 'cf'
+  //   const [field, subfieldCode] = fullCode.split('.');
+  //   const keywordField = `${fieldType}_${field}.keyword`;
+
+  //   const baseMust: any[] = [{ match: { library } }];
+  //   if (base !== 'VŠE' && base !== '') baseMust.push({ match: { base } });
+
+  //   const query: any = { bool: { must: baseMust } };
+
+  //   const searchRegex = (searchTerm || '').replace(/\*/g, '.*');
+
+  //   // ---- helper pro parsing indexů ----
+  //   const parseRange = (code?: string): { from: number, to: number } => {
+  //     if (!code) return { from: NaN, to: NaN };
+  //     const trimmed = code.trim();
+
+  //     if (trimmed.includes('-')) {
+  //       const [fs, ts] = trimmed.split('-');
+  //       const from = Number.parseInt(fs, 10);
+  //       const toNum = (ts ?? '').trim() === '' ? from : Number.parseInt(ts!, 10);
+  //       return { from, to: Number.isFinite(toNum) ? toNum : from };
+  //     } else {
+  //       const idx = Number.parseInt(trimmed, 10);
+  //       return { from: idx, to: idx };
+  //     }
+  //   };
+
+
+  //   if (fieldType === 'cf') {
+  //     const { from, to } = parseRange(subfieldCode);
+
+  //     if (!Number.isNaN(from)) {
+  //       const win = Math.max(1, (Number.isNaN(to) ? 1 : (to - from + 1)));
+  //       const safe = (searchRegex || '').substring(0, win);
+  //       const pattern = `.{${from}}${safe}.*`;
+
+  //       query.bool.must.push({
+  //         regexp: { [keywordField]: { value: pattern, flags: 'NONE' } }
+  //       });
+  //     }
+
+
+  //     const aggs: any = {};
+  //     if (!Number.isNaN(from)) {
+  //       const win = Math.max(1, (Number.isNaN(to) ? 1 : (to - from + 1)));
+  //       const includeRegex = searchRegex ? `${searchRegex.substring(0, win)}.*` : undefined;
+
+  //       aggs[field] = {
+  //         terms: {
+  //           script: {
+  //             lang: 'painless',
+  //             source: `
+  //         if (doc[params.f].size() == 0) return null;
+  //         def vRaw = doc[params.f].value;
+  //         String v = vRaw instanceof String ? (String)vRaw : vRaw.toString();
+
+  //         int from = (int) params.from;
+  //         int to   = (int) params.to;   // u jednoho indexu je to stejné jako from
+
+  //         if (from < 0) from = 0;
+  //         int len = v.length();
+  //         if (from >= len) return null;
+
+  //         int end;
+  //         if (to >= 0) {
+  //           int maxEnd = to + 1;        // inkluzivní -> exkluzivní
+  //           end = (maxEnd < len) ? maxEnd : len;
+  //         } else {
+  //           end = len;
+  //         }
+
+  //         if (end <= from) return null;
+  //         return v.substring(from, end);
+  //       `,
+  //             params: { f: keywordField, from, to }
+  //           },
+  //           size: 20,
+  //           order: { _count: 'desc' },
+  //           ...(includeRegex ? { include: includeRegex } : {})
+  //         }
+  //       };
+  //     } else {
+  //       aggs[field] = {
+  //         terms: {
+  //           field: keywordField,
+  //           size: 20,
+  //           order: { _count: 'desc' },
+  //           ...(searchRegex ? { include: `${searchRegex}.*` } : {})
+  //         }
+  //       };
+  //     }
+
+
+  //     const body = { size: 0, query, aggs };
+
+  //     return this.http.post<any>(`${this.anakonApiServiceBaseUrl}/search`, body, { headers }).pipe(
+  //       map(res => {
+  //         const buckets = res.aggregations?.[field]?.buckets ?? [];
+  //         return buckets.map((b: any) => String(b.key));
+  //       }),
+  //       catchError(err => {
+  //         console.error('Chyba při autocomplete dotazu (cf):', err);
+  //         return of([]);
+  //       })
+  //     );
+  //   }
+
+  //   // ---- DATA FIELD (df) – beze změny: nested terms s include regexem ----
+  //   const body: any = {
+  //     size: 0,
+  //     query,
+  //     aggs: {}
+  //   };
+
+  //   const nestedPath = `df_${field}`;
+  //   const dfTerms = {
+  //     terms: {
+  //       field: `df_${fullCode}.keyword`,
+  //       size: 20,
+  //       order: { _count: 'desc' },
+  //       ...(searchRegex ? { include: `${searchRegex}.*` } : {})
+  //     }
+  //   };
+
+  //   body.aggs[nestedPath + '_nested'] = {
+  //     nested: { path: nestedPath },
+  //     aggs: { ['df_' + fullCode]: dfTerms }
+  //   };
+
+  //   return this.http.post<any>(`${this.anakonApiServiceBaseUrl}/search`, body, { headers }).pipe(
+  //     map(res => {
+  //       const buckets = res.aggregations?.[nestedPath + '_nested']?.['df_' + fullCode]?.buckets ?? [];
+  //       return buckets.map((b: any) => String(b.key));
+  //     }),
+  //     catchError(err => {
+  //       console.error('Chyba při autocomplete dotazu (df):', err);
+  //       return of([]);
+  //     })
+  //   );
+  // }
+
   getAutocompleteResults(
     searchTerm: string,
     library: string,
@@ -521,122 +820,399 @@ export class ApiService {
       'Authorization': 'Basic ' + this.getAuth()
     });
 
-    const isControlField = fullCode.startsWith('cf_');
-    const isDataField = fullCode.startsWith('df_');
+    const fieldType = determineFieldType(fullCode);
+    const [field, subfieldCode] = fullCode.split('.');
+    const keywordField = `${fieldType}_${field}.keyword`;
 
-    const fieldParts = fullCode.split('.');
-    const field = fieldParts[0];
-    const subfieldCode = fieldParts[1];
-    const fieldPath = `${field}.keyword`;
+    // 1) FILTER kontext + term na .keyword ⇒ lépe se cachuje
+    const filters: any[] = [{ term: { 'library.keyword': library } }];
+    if (base && base !== 'Všechny báze') filters.push({ term: { 'base.keyword': base } });
 
-    const baseConditions: any[] = [{ match: { library } }];
-    if (base !== '_all' && base !== '') {
-      baseConditions.push({ match: { base } });
-    }
+    const query: any = { bool: { filter: filters } };
 
-    const query: any = {
-      bool: {
-        must: baseConditions
+    const searchRegex = (searchTerm || '').replace(/\*/g, '.*');
+
+    const parseRange = (code?: string): { from: number, to: number } => {
+      if (!code) return { from: NaN, to: NaN };
+      const trimmed = code.trim();
+      if (trimmed.includes('-')) {
+        const [fs, ts] = trimmed.split('-');
+        const from = Number.parseInt(fs, 10);
+        const toNum = (ts ?? '').trim() === '' ? from : Number.parseInt(ts!, 10);
+        return { from, to: Number.isFinite(toNum) ? toNum : from };
+      } else {
+        const idx = Number.parseInt(trimmed, 10);
+        return { from: idx, to: idx }; // jeden index
       }
     };
 
-    const searchRegex = searchTerm.replace(/\*/g, '.*');
+    // --- CONTROL FIELD (cf) ---
+    if (fieldType === 'cf') {
+      const { from, to } = parseRange(subfieldCode);
 
-    if (isControlField) {
-      const fromIndex: number = NaN;
-      const toIndex: number = NaN;
-      if (subfieldCode) {
-        const [fromIndex, toIndex] = subfieldCode.split('-').map(s => parseInt(s, 10));
+      // DŮLEŽITÉ: Regexp filtr přidej jen pokud uživatel zadal aspoň 2 znaky
+      // (pro 0–1 znak je levnější nechat to jen na agregaci s include).
+      if (!Number.isNaN(from) && searchTerm && searchTerm.trim().length >= 2) {
+        const win = Math.max(1, (Number.isNaN(to) ? 1 : (to - from + 1)));
+        const safe = searchRegex.substring(0, win);
+        const pattern = `.{${from}}${safe}.*`;
+        query.bool.filter.push({ regexp: { [keywordField]: { value: pattern, flags: 'NONE' } } });
       }
 
-      let pattern = '';
-      if (!isNaN(fromIndex) && isNaN(toIndex)) {
-        pattern = `.{${fromIndex}}${searchRegex}.*`;
-      } else if (!isNaN(fromIndex) && !isNaN(toIndex)) {
-        const maxLength = toIndex - fromIndex + 1;
-        const safeTerm = searchRegex.substring(0, maxLength);
-        pattern = `.{${fromIndex}}${safeTerm}.*`;
+      // sampler + terms nad SUBSTRINGEM (Painless) + include jako prefix filtr
+      const win = !Number.isNaN(from) ? Math.max(1, (Number.isNaN(to) ? 1 : (to - from + 1))) : undefined;
+      const includeRegex = (searchRegex && win) ? `${searchRegex.substring(0, win)}.*` : (searchRegex ? `${searchRegex}.*` : undefined);
+
+      const sampleAgg: any = {
+        sampler: { shard_size: 5000 }, // zmenši/zkus 2000–10000 dle dat
+        aggs: {}
+      };
+
+      if (!Number.isNaN(from)) {
+        sampleAgg.aggs[field] = {
+          terms: {
+            script: {
+              lang: 'painless',
+              source: `
+                if (doc[params.f].size() == 0) return null;
+                def vRaw = doc[params.f].value;
+                String v = vRaw instanceof String ? (String)vRaw : vRaw.toString();
+                int from = (int) params.from;
+                int to   = (int) params.to;
+                if (from < 0) from = 0;
+                int len = v.length();
+                if (from >= len) return null;
+                int end;
+                if (to >= 0) {
+                  int maxEnd = to + 1;
+                  end = (maxEnd < len) ? maxEnd : len;
+                } else {
+                  end = len;
+                }
+                if (end <= from) return null;
+                return v.substring(from, end);
+              `,
+              params: { f: keywordField, from, to }
+            },
+            size: 20,
+            shard_size: 200,                // menší kandidátů na shard
+            order: { _count: 'desc' },
+            ...(includeRegex ? { include: includeRegex } : {})
+          }
+        };
       } else {
-        pattern = `${searchRegex}.*`;
+        sampleAgg.aggs[field] = {
+          terms: {
+            field: keywordField,
+            size: 20,
+            shard_size: 200,
+            order: { _count: 'desc' },
+            ...(searchRegex ? { include: `${searchRegex}.*` } : {})
+          }
+        };
       }
 
-      query.bool.must.push({
-        regexp: {
-          [fieldPath]: {
-            value: pattern,
-            flags: 'NONE'
+      const body = { size: 0, query, aggs: { sample: sampleAgg } };
+
+      return this.http.post<any>(
+        `${this.anakonApiServiceBaseUrl}/search`,
+        body,
+        { headers }
+      ).pipe(
+        map(res => {
+          const buckets = res.aggregations?.sample?.[field]?.buckets ?? [];
+          return buckets.map((b: any) => String(b.key));
+        }),
+        catchError(err => {
+          console.error('Chyba při autocomplete dotazu (cf):', err);
+          return of([]);
+        })
+      );
+    }
+
+    // --- DATA FIELD (df) ---
+    const nestedPath = `df_${field}`;
+    const kw = `df_${fullCode}.keyword`;
+
+    // Pokud je něco napsáno, přidej nested wildcard do QUERY (case-insensitive)
+    const term = (searchTerm || '').trim();
+    if (term) {
+      query.bool.filter.push({
+        nested: {
+          path: nestedPath,
+          query: {
+            wildcard: {
+              [kw]: { value: `${term}*`, case_insensitive: true }
+            }
           }
         }
       });
     }
 
-    const body: any = {
-      size: 0,
-      query,
-      aggs: {}
-    };
-
-    const termsAgg = {
+    const dfTerms = {
       terms: {
-        field: isDataField ? fullCode + '.keyword' : fieldPath,
+        field: kw,
         size: 20,
-        order: { _count: 'desc' },
-        ...(isDataField ? { include: `${searchRegex}.*` } : {})
+        shard_size: 500,
+        order: { _count: 'desc' }
       }
     };
 
-    if (isDataField) {
-      const nestedPath = `df_${field.split('_')[1]}`;
-      body.aggs[nestedPath + '_nested'] = {
-        nested: { path: nestedPath },
-        aggs: {
-          [fullCode]: termsAgg
-        }
-      };
-    } else {
-      body.aggs[field] = termsAgg;
-    }
-
-    return this.http.post<any>(`${this.anakonApiServiceBaseUrl}/search`, body, { headers }).pipe(
-      map(response => {
-        let buckets;
-
-        if (isDataField) {
-          const nestedPath = `df_${field.split('_')[1]}`;
-          buckets = response.aggregations?.[nestedPath + '_nested']?.[fullCode]?.buckets;
-          return (buckets ?? []).map((b: any) => b.key);
-        } else {
-          buckets = response.aggregations?.[field]?.buckets;
-
-          return (buckets ?? []).map((b: any) => {
-            const val = b.key as string;
-
-            if (!subfieldCode) return val;
-
-            const [from, to] = subfieldCode.split('-').map(Number);
-
-            if (!isNaN(from) && isNaN(to)) {
-              return val.slice(from);
+    const body = {
+      size: 0,
+      query,
+      aggs: {
+        sample: {
+          sampler: { shard_size: 5000 },
+          aggs: {
+            [nestedPath + '_nested']: {
+              nested: { path: nestedPath },
+              aggs: { ['df_' + fullCode]: dfTerms }
             }
-
-            if (!isNaN(from) && !isNaN(to)) {
-              return val.slice(from, to + 1);
-            }
-
-            return val;
-          });
+          }
         }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.anakonApiServiceBaseUrl}/search`,
+      body,
+      { headers }
+    ).pipe(
+      map(res => {
+        const buckets = res.aggregations?.sample?.[nestedPath + '_nested']?.['df_' + fullCode]?.buckets ?? [];
+        return buckets.map((b: any) => String(b.key));
       }),
-      catchError(error => {
-        console.error('Chyba při autocomplete dotazu:', error);
+      catchError(err => {
+        console.error('Chyba při autocomplete dotazu (df):', err);
         return of([]);
       })
     );
+
+  }
+
+
+
+  private headers() {
+    return new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+  }
+  private post<T>(url: string, body: any) {
+    return this.http.post<T>(`${this.anakonApiServiceBaseUrl}${url}`, body,
+      { headers: this.headers() });
+  }
+  private patch<T>(url: string, body: any) {
+    return this.http.patch<T>(`${this.anakonApiServiceBaseUrl}${url}`, body,
+      { headers: this.headers() });
+  }
+  private del(url: string) {
+    return this.http.delete(`${this.anakonApiServiceBaseUrl}${url}`,
+      { headers: this.headers() });
+  }
+  private get<T>(url: string) {
+    return this.http.get<T>(`${this.anakonApiServiceBaseUrl}${url}`,
+      { headers: this.headers() });
+  }
+
+  getSavedQueries(): Observable<any[]> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    return this.http.get<any[]>(this.anakonApiServiceBaseUrl + `/user-queries`, { headers }).pipe(
+      map(queries =>
+        queries.map(q => {
+          const rawLabel = q.label || '';
+          const idx = rawLabel.indexOf('::');
+          const type = idx !== -1 ? rawLabel.substring(0, idx) : '';
+          const cleanLabel = idx !== -1 ? rawLabel.substring(idx + 2) : rawLabel;
+
+          return {
+            id: q.id,
+            created: q.created,
+            lastModified: q.lastModified,
+            type,
+            label: cleanLabel,
+            query: typeof q.query === 'string' ? JSON.parse(q.query) : q.query
+          };
+        })
+      )
+    );
+  }
+
+
+  saveQuery(label: string, type: 'marc' | 'kramerius', query: MARCQuery | KrameriusQuery) {
+    const labelWithType = type + '::' + label;
+    return this.post('/user-queries', {
+      label: labelWithType,
+      query: JSON.stringify(query)
+    });
+  }
+
+  updateQuery(id: string, label: string, type: 'marc' | 'kramerius', query: MARCQuery | KrameriusQuery) {
+    const labelWithType = type + '::' + label;
+    return this.patch(`/user-queries/${id}`, {
+      label: labelWithType,
+      query: JSON.stringify(query)
+    });
+  }
+
+  deleteQuery(id: string) {
+    return this.del(`/user-queries/${id}`);
+  }
+
+  searchAllAuthorsStartWithQuery(prefix: string, size = 50) {
+    if (!prefix) {
+      throw new Error('prefix is required');
+    }
+
+    const value = `${prefix}*`; // začíná na prefix (bez ^)
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size,
+      query: {
+        bool: {
+          // musí existovat aspoň jeden autor
+          filter: [
+            {
+              nested: {
+                path: 'df_100',
+                query: { exists: { field: 'df_100.a.keyword' } }
+              }
+            }
+          ],
+          // vyřaď záznamy, kde existuje NĚJAKÝ autor,
+          // jehož jméno NEzačíná na prefix (tj. neodpovídá wildcardu)
+          must_not: [
+            {
+              nested: {
+                path: 'df_100',
+                query: {
+                  bool: {
+                    must: [
+                      { exists: { field: 'df_100.a.keyword' } }
+                    ],
+                    must_not: [
+                      {
+                        wildcard: {
+                          'df_100.a.keyword': {
+                            value,                 // např. "J*"
+                            case_insensitive: true // klíčové pro "J/j"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.anakonApiServiceBaseUrl}/search`,
+      body,
+      { headers }
+    ).subscribe(res => console.log(res));
+  }
+
+
+  searchAuthorsExactlyTwoStartWithJ(prefix: string = 'A', size = 50) {
+    if (!prefix) {
+      throw new Error('prefix is required');
+    }
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size,
+      track_total_hits: true,
+      query: {
+        script: {
+          script: {
+            lang: 'painless',
+            params: { pfx: prefix },
+            source: `
+              def names = doc['df_100.a.keyword'];
+              if (names == null || names.size() != 2) return false;
+  
+              String p = params.pfx.toUpperCase();
+              for (int i = 0; i < names.size(); i++) {
+                def v = names.get(i);
+                if (v == null) return false;
+                String s = v.value;
+                if (s == null) return false;
+                if (!s.toUpperCase().startsWith(p)) return false;
+              }
+              return true;
+            `
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.anakonApiServiceBaseUrl}/search`,
+      body,
+      { headers }
+    ).subscribe(res => console.log(res));
+  }
+
+  searchDocsWithExactlyTwoDf100(size = 50) {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': 'Basic ' + this.getAuth()
+    });
+
+    const body = {
+      size,
+      track_total_hits: true,
+      // Vypočítáme si za běhu počet položek df_100 a uložíme do runtime pole df100_count
+      runtime_mappings: {
+        df100_count: {
+          type: 'long',
+          script: {
+            lang: 'painless',
+            source: `def s = params._source;
+                     if (s == null) { emit(0); return; }
+                     def arr = s['df_100'];
+                     emit(arr == null ? 0 : arr.size());`
+          }
+        }
+      },
+      // A pak jen vyfiltrujeme přesně dva
+      query: {
+        term: { df100_count: 2 }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.anakonApiServiceBaseUrl}/search`,
+      body,
+      { headers }
+    ).subscribe(res => console.log(res));
   }
 
 
 
 
 
-
 }
+
+
+
+
+

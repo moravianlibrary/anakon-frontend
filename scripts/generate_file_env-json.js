@@ -20,11 +20,8 @@ const config = {
   environmentName: process.env.APP_ENV_NAME || 'local npm run build & serve',
   environmentCode: process.env.APP_ENV_CODE || 'l-nrbs',
   
-  anakonApiServiceBaseUrl: process.env.APP_ANAKON_API_SERVICE_URL || '',
+  anakonApiServiceBaseUrl: process.env.APP_ANAKON_API_SERVICE_URL || ''
 
-  elasticBaseUrl: process.env.APP_ELASTIC_URL || '',
-  elasticLogin: process.env.APP_ELASTIC_LOGIN || '',
-  elasticPassword: process.env.APP_ELASTIC_PASSWORD || ''
 };
 
 fs.writeFileSync(outputPath, JSON.stringify(config, null, 2));
