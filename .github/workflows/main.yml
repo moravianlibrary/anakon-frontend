@@ -116,7 +116,7 @@ jobs:
           '{"include": [
             {
               "name": "anakon_frontend_${{ steps.set_vars.outputs.ref_name }}",
-              "domain": "anakon.app.trinera.cloud"
+              "domain": "anakon.cz"
             }
           ]}'
       if:
