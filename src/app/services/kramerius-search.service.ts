@@ -1429,8 +1429,9 @@ export class KrameriusSearchService {
   escapeSolrQuery(value: string): string {
     const v = (value ?? '').toString();
     if (v === '') return '""';
-    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-    return /\s/.test(v) ? `"${escaped}"` : escaped;
+    return v;
+    // const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
+    // return /\s/.test(v) ? `"${escaped}"` : escaped;
   }
 
   addTableColumn(fieldCode: string) {

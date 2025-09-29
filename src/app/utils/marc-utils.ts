@@ -1,4 +1,7 @@
 export function determineFieldType(code: string): 'df' | 'cf' {
+    if (code.toUpperCase() === 'LDR' || code.toUpperCase() === 'LEADER') {
+        return 'cf';
+    }
     const numericCode = parseInt(code, 10);
     return numericCode < 10 ? 'cf' : 'df';
 }

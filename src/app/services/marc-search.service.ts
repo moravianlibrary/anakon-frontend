@@ -210,7 +210,10 @@ export class MarcSearchService {
       group.fields.forEach(field => {
         field.rules.forEach(rule => {
           const fieldType = (determineFieldType(field.fieldCode));
-          const fullCode = fieldType + '_' + field.fieldCode + (rule.subfieldCode ? ('.' + rule.subfieldCode) : '');
+          let fullCode = fieldType + '_' + field.fieldCode + (rule.subfieldCode ? ('.' + rule.subfieldCode) : '');
+          if (field.fieldCode === 'LDR' || field.fieldCode === 'LEADER') {
+            fullCode = field.fieldCode;
+          }
           if (
             !(fieldType === 'df' && (!rule.subfieldCode)) &&
             !requestQuery.tableFields.includes(fullCode) &&

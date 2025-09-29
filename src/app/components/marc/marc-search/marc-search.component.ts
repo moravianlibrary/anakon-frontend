@@ -409,19 +409,19 @@ export class MarcSearchComponent {
   // }
 
   onSearch() {
-    // ❶ validace + vyčištění query
     const ok = this.cleanAndValidateBeforeSearch();
     if (!ok) {
-      // posuň obrazovku na první chybné podpole
       const firstErr = Array.from(this.invalidRuleIds)[0];
       setTimeout(() => {
         const el = document.getElementById(`${firstErr}-subfield`);
         el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 0);
-      return; // NEHLEDAT, zůstat na obrazovce „search“
+      return;
     }
 
-    // ❷ původní logika hledání beze změn
+    console.log(this.marcSearchService.query);
+
+
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;

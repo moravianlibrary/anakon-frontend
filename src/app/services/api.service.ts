@@ -13,7 +13,7 @@ import { KrameriusQuery } from '../models/kramerius-query.model';
 export class ApiService {
 
   anakonApiServiceBaseUrl = this.envService.get('anakonApiServiceBaseUrl');
-  
+
   constructor(private envService: EnvironmentService, private http: HttpClient, private auth: AuthService) { }
 
   private buildMARCElasticSearchQuery(MARCQuery: MARCQuery, sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean, limit: number, from: number, aggFields: MARCField[] = []): any {
@@ -66,8 +66,17 @@ export class ApiService {
         let condition: any;
         let nestedConditions: any[] = [];
 
+        console.log(determineFieldType(field.fieldCode));
+        console.log(field.fieldCode);
+
+
+
         if (determineFieldType(field.fieldCode) === 'cf') {
-          const elasticField = `cf_${field.fieldCode}.keyword`;
+          let elasticField = `cf_${field.fieldCode}.keyword`;
+
+          if (field.fieldCode.toUpperCase() === 'LDR' || field.fieldCode.toUpperCase() === 'LEADER') {
+            elasticField = 'leader.keyword';
+          }
 
           const perRuleConds: any[] = [];
 

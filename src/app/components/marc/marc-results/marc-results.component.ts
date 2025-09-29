@@ -141,7 +141,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     if (field.endsWith('.ind_1') || field.endsWith('.ind_2')) {
       return result[field] ? result[field].replace(/_/g, '') : '';
     }
-    return result[field] || '';
+    // console.log(field);
+    // console.log(result[field.toLowerCase()]);
+    // console.log(result);
+    if (field.toLowerCase() === 'ldr') {
+      field = 'leader';
+    }
+
+
+    return result[field.toLowerCase()] || '';
   }
 
   getFieldValues(result: any, fieldFullCode: string): string[] {
@@ -450,7 +458,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const normalizeFullCode = (code: string): string => {
       if (!code) return code;
       if (code.endsWith('.')) code = code.slice(0, -1);
-      const [main, sub] = code.split('.');
+      let [main, sub] = code.toLowerCase().split('.');
+      if (main.toLowerCase() === 'ldr') {
+        main = 'leader';
+      }
       const isCF = determineFieldType(extractFieldCode(main)) === 'cf';
       return isCF && !sub ? `${main}.fullValue` : code;
     };
@@ -461,12 +472,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const updatedTableFields = this.marcSearchService.searchedQuery.tableFields
       .map(f => normalizeFullCode(f));
 
+
     this.marcSearchService.results.forEach((result, originalIndex) => {
       const regexedValues: Record<string, Array<Record<string, any>>> = {};
 
       updatedTableFields.forEach((tableFieldFullCode) => {
-        const normFull = normalizeFullCode(tableFieldFullCode);
-        const [tableField, tableSubfield] = normFull.split('.');
+        // const normFull = normalizeFullCode(tableFieldFullCode);
+        const [tableField, tableSubfield] = tableFieldFullCode.split('.');
         const tableFieldType = determineFieldType(extractFieldCode(tableField));
 
         let fieldValues = result._source?.[tableField];
@@ -520,7 +532,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
 
         // 2) filtrace regexem na správném klíči
-        const regexString = this.columnRegexes[normFull];
+        const regexString = this.columnRegexes[tableFieldFullCode];
         if (regexString) {
           const regex = this.parseRegex(regexString);
           const keyForItem =

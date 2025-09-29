@@ -452,9 +452,13 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
           if (this.isMarcDropdown && custom.length >= 3) {
             let code = '';
             let rest = '';
-            code = custom.slice(0, 3);
-            rest = custom.slice(3);
-
+            if (custom.toUpperCase() === 'LDR' || custom.toUpperCase() === 'LEADER') {
+              code = custom.toUpperCase();
+            }
+            else {
+              code = custom.slice(0, 3).toUpperCase();
+              rest = custom.slice(3);
+            }
 
             this.lastSelectedGroupCode = code;
             this.lastSelectedItemCode = rest;
