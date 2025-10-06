@@ -1,13 +1,13 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
-import { AggregationTableData } from '../../../models/marc-aggregation-result.model';
-import { ApiService } from '../../../services/api.service';
+import { AggregationTableData } from '../../../models/marc-aggregation-table-data.model';
 import { determineFieldType, extractFieldCode } from '../../../utils/marc-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { MARCProcessedData } from '../../../models/marc-search.model';
 import { DropdownService } from '../../../services/dropdown.service';
+import { SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
+import { MARCQuery } from '../../../models/marc-query.model';
 
 @Component({
   selector: 'app-marc-results',
@@ -17,6 +17,16 @@ import { DropdownService } from '../../../services/dropdown.service';
 export class MarcResultsComponent implements AfterViewChecked, OnInit {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
   @ViewChild('dialogInput') inputElement!: ElementRef;
+
+  @ViewChild('saveQueryInput')
+  set saveQueryInput(el: ElementRef<HTMLInputElement> | undefined) {
+    if (el) {
+      setTimeout(() => {
+        el.nativeElement.focus();
+        el.nativeElement.select();
+      }, 0);
+    }
+  }
 
   columnCutStates: { [key: string]: boolean } = {};
 
@@ -56,7 +66,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
     private cdRef: ChangeDetectorRef,
-    private api: ApiService,
+    private savedQueriesFacade: SavedQueriesFacade,
     private sanitizer: DomSanitizer,
     public dropdownService: DropdownService
 
@@ -407,15 +417,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }
   }
 
-
-  // onHoverHeader(index: number): void {
-  //   this.hoveredHeaderIndex = index;
-  // }
-
-  // onLeaveHeader(): void {
-  //   this.hoveredHeaderIndex = -1;
-  // }
-
   onSplitValues(index: number, fullCode: string): void {
     this.marcSearchService.splitByFullCode = fullCode;
     this.prepareFilteredResults();
@@ -690,28 +691,21 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
   saveQuery() {
-    const queryName = this.queryName.trim();
-    if (queryName === '') {
+    const label = this.queryName.trim();
+    if (label === '') {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
 
     const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
 
-    this.api.saveQuery(queryName, 'marc', copy).subscribe({
-      next: (res) => {
+    this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
+      next: () => {
         this.showSaveQueryDialog = false;
-
-        this.marcSearchService.addSavedQueryFromServer(res);
-
         this.snackBarVisible = true;
-        this.snackBarMessage = 'Uloženo jako: ' + queryName;
-        setTimeout(() => {
-          this.snackBarVisible = false;
-          this.snackBarMessage = '';
-        }, 2000);
+        this.snackBarMessage = 'Uloženo jako: ' + label;
+        setTimeout(() => this.closeSnackBar(), 2000);
       },
-
       error: err => {
         console.error('Chyba při ukládání dotazu', err);
         alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
@@ -720,7 +714,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
   toggleTools(idx: number, ev: MouseEvent): void {
-    ev.stopPropagation();                    // nezavřeme hned v HostListeneru
+    ev.stopPropagation();
     this.openHeaderIndex = this.openHeaderIndex === idx ? -1 : idx;
   }
 

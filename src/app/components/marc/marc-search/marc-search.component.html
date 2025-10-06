@@ -100,12 +100,10 @@
                     <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
                         [btnStyleClasses]="['btn-dropdown-secondary','btn-m']" [alignRight]="true"
                         [itemsAreEmptyMessage]="'Žádné uložené dotazy'" [listStyleClasses]="['dropdown-list-secondary']"
-                        [items]="(marcSearchService.savedQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
-                        [loading]="!(marcSearchService.savedQueries$ | async)"
+                        [items]="(savedMarcQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
+                        [loading]="!(savedQueriesFacade.loaded$ | async)"
                         (selectionChange)="onChooseSavedQuery($event)">
                     </app-dropdown>
-
-
                 </div>
             </div>
         </div>
@@ -124,13 +122,15 @@
                         </app-dropdown>
 
                         <app-dropdown *ngIf="marcSearchService.bases.length > 1" [id]="'marc-bases'"
-                            [title]="marcSearchService.query.base"
-                            [selectedItem]="(marcSearchService.query.base || '').toUpperCase()"
-                            [displayWith]="displayBase" [showSelectedItem]="true" [showDefaultIcon]="true"
-                            [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
-                            [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
-                            [items]="marcSearchService.bases" (selectionChange)="onChangeBase($event)">
+                            [title]="getSelectedBase() ? displayBase(getSelectedBase()!) : ''"
+                            [selectedItem]="getSelectedBase()" [displayWith]="displayBase" [showSelectedItem]="true"
+                            [showDefaultIcon]="true"
+                            [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']" [alignRight]="true"
+                            [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.bases"
+                            (selectionChange)="onChangeBase($event)">
                         </app-dropdown>
+
+
                     </div>
 
                 </div>

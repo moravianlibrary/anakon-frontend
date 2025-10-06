@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, HostListener } from '@angular/core';
-import { MARCData } from '../../../models/marc-data.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import hljs from 'highlight.js/lib/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { MARCResultField } from '../../../models/marc-data.model';
 
 @Component({
   selector: 'app-marc-result',
@@ -22,7 +22,7 @@ export class MarcResultComponent implements OnChanges {
   @Input() result: any;
   @Input() index: number;
   @Input() resultsCount: number;
-  marcResult: MARCData[] = [];
+  marcResult: MARCResultField[] = [];
 
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<any>();
@@ -31,7 +31,7 @@ export class MarcResultComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['result'] && this.result) {
-      this.marcResult = MARCData.fromJsonArray(this.result._source);
+      this.marcResult = MARCResultField.fromJsonArray(this.result._source);
       this.formatJson();
     }
   }

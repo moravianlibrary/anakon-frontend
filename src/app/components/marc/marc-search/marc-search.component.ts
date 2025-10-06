@@ -1,23 +1,29 @@
-import { Component, HostListener } from '@angular/core';
-import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation } from '../../../models/marc-query.model';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation, BaseOption } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { DropdownService } from '../../../services/dropdown.service';
 import { determineFieldType } from '../../../utils/marc-utils';
+import { SavedQueriesFacade, PersistedQuery } from '../../../services/saved-queries-facade.service';
+
 
 @Component({
   selector: 'app-marc-search',
   templateUrl: './marc-search.component.html',
   styleUrl: './marc-search.component.scss'
 })
-export class MarcSearchComponent {
+export class MarcSearchComponent implements OnInit {
 
   maxAggCount = 3;
+
+  savedMarcQueries$ = this.savedQueriesFacade.savedQueries$('marc');
+  savedLoaded$ = this.savedQueriesFacade.loaded$;
 
   displaySavedQuery = (query: MARCQuery) => query.label;
 
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
-  displayBase = (libraryBase: string) => libraryBase.toUpperCase();
+  displayBase = (opt: BaseOption) => (opt?.label || '').toUpperCase();
+
 
   showHelpDialog: boolean = false;
 
@@ -33,7 +39,14 @@ export class MarcSearchComponent {
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
-    private dropdownService: DropdownService) {
+    private dropdownService: DropdownService,
+    public savedQueriesFacade: SavedQueriesFacade
+  ) { }
+
+  ngOnInit(): void {
+    if (!this.savedLoaded$.value) {
+      this.savedQueriesFacade.load().subscribe();
+    }
   }
 
   private cleanAndValidateBeforeSearch(): boolean {
@@ -398,15 +411,16 @@ export class MarcSearchComponent {
     this.marcSearchService.changeLibrary(value);
   }
 
-
-  onChangeBase(value: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.changeBase(value);
+  onChangeBase(opt: BaseOption) {
+    if (!opt) return;
+    this.marcSearchService.changeBase(opt.code);
   }
 
-  // onChooseSavedQuery(selectedQuery: any) {
-  //   this.marcSearchService.selectSavedQuery(selectedQuery.id);
-  // }
+  getSelectedBase(): BaseOption | undefined {
+    const code = this.marcSearchService.query.base;
+    return this.marcSearchService.bases.find(b => b.code === code);
+  }
+
 
   onSearch() {
     const ok = this.cleanAndValidateBeforeSearch();
@@ -430,8 +444,8 @@ export class MarcSearchComponent {
   }
 
 
-  onChooseSavedQuery(query: MARCQuery) {
-    this.marcSearchService.selectSavedQuery(query.id);
+  onChooseSavedQuery(tpl: PersistedQuery<MARCQuery>) {
+    this.marcSearchService.setQueryFromTemplate(tpl.query);
   }
 
   onCancelSearch() {

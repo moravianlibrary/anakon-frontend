@@ -76,13 +76,11 @@
                 </button>
                 <div class="saved-queries">
                     <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
-                        [listStyleClasses]="['dropdown-list-secondary']"
-                        [items]="(krameriusService.savedQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
-                        [loading]="!(krameriusService.savedQueries$ | async)"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']" [alignRight]="true"
+                        [listStyleClasses]="['dropdown-list-secondary']" [items]="(savedKramQueries$ | async) ?? []"
+                        [displayWith]="displaySavedQuery" [loading]="!(savedQueriesFacade.loaded$ | async)"
                         (selectionChange)="onChooseSavedQuery($event)">
                     </app-dropdown>
-
 
                 </div>
             </div>
@@ -314,9 +312,7 @@
                         </span>
                     </div>
                 </div>
-                <button class="add-group-btn"
-                    [class.invisible]="krameriusService.query.groups.at(-1)?.rules?.length === 0"
-                    (click)="onAddGroup()">
+                <button class="add-group-btn" [class.invisible]="lastGroupHasNoRules" (click)="onAddGroup()">
                     <div class="link-black link-s add-group-btn-text">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
 

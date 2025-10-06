@@ -18,7 +18,6 @@ import { AuthService } from "./services/auth.service";
 import { PaginatorComponent } from './components/shared/paginator/paginator.component';
 import { LoaderComponent } from './components/shared/loader/loader.component';
 import { StructuredDropdownComponent } from './components/shared/dropdowns/structured-dropdown/structured-dropdown.component';
-import { MarcTemplatesComponent } from './components/marc/marc-templates/marc-templates.component';
 import { SnackBarComponent } from './components/shared/snack-bar/snack-bar.component';
 import { KrameriusComponent } from './components/kramerius/kramerius.component';
 import { DateDropdownComponent } from './components/shared/dropdowns/date-dropdown/date-dropdown.component';
@@ -40,7 +39,6 @@ import { StyleComponent } from './components/style/style.component';
 import { MenuLeftComponent } from './components/menu-left/menu-left.component';
 import { InputDropdownComponent } from './components/shared/dropdowns/input-dropdown/input-dropdown.component';
 import { SwitcherDropdownComponent } from './components/shared/dropdowns/switcher-dropdown/switcher-dropdown.component';
-import { KrameriusTemplatesComponent } from './components/kramerius/kramerius-templates/kramerius-templates.component';
 import { MarcHelpComponent } from './components/marc/marc-help/marc-help.component';
 import { KrameriusHelpComponent } from './components/kramerius/kramerius-help/kramerius-help.component';
 import { KrameriusAggsDoubleComponent } from './components/kramerius/kramerius-aggs-double/kramerius-aggs-double.component';
@@ -54,6 +52,7 @@ import { DtdOutputComponent } from './components/dtd/dtd-output/dtd-output.compo
 import { KrameriusDiagnosticsComponent } from "./components/kramerius/kramerius-diagnostics/kramerius-diagnostics.component";
 import { KrameriusDiagnosticsResultsComponent } from './components/kramerius/kramerius-diagnostics-results/kramerius-diagnostics-results.component';
 import { KrameriusDiagnosticsAggregationsComponent } from './components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component';
+import { SavedQueriesComponent } from './components/shared/saved-queries/saved-queries.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -937,8 +936,6 @@ export function initializeIcons(
     };
 }
 
-
-
 @NgModule({
     declarations: [
         AppComponent,
@@ -953,7 +950,6 @@ export function initializeIcons(
         PaginatorComponent,
         LoaderComponent,
         StructuredDropdownComponent,
-        MarcTemplatesComponent,
         SnackBarComponent,
         KrameriusComponent,
         DateDropdownComponent,
@@ -969,7 +965,6 @@ export function initializeIcons(
         MenuLeftComponent,
         InputDropdownComponent,
         SwitcherDropdownComponent,
-        KrameriusTemplatesComponent,
         MarcHelpComponent,
         KrameriusHelpComponent,
         KrameriusAggsDoubleComponent,
@@ -982,7 +977,8 @@ export function initializeIcons(
         KrameriusDiagnosticsComponent,
         DtdOutputComponent,
         KrameriusDiagnosticsResultsComponent,
-        KrameriusDiagnosticsAggregationsComponent
+        KrameriusDiagnosticsAggregationsComponent,
+        SavedQueriesComponent
     ],
     imports: [
         BrowserModule,

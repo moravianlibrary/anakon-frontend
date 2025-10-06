@@ -1,41 +1,40 @@
-export class MARCData {
+export class MARCResultField {
     dataType: 'cf' | 'df' | 'leader';
     code: string;
     ind1?: string;
     ind2?: string;
-    subfields: MarcSubfield[];
+    subfields: MARCResultSubfield[];
     cfValue: string;
 
-    static dfFromJson(key: string, json: any): MARCData {
-        const item = new MARCData();
-        item.code = key;
-        item.ind1 = json.ind_1?.replace(/^_/, '') || undefined;
-        item.ind2 = json.ind_2?.replace(/^_/, '') || undefined;
-        item.subfields = MARCData.parseSubfields(json);
+    static dfFromJson(fieldCode: string, subfieldJson: any): MARCResultField {
+        const item = new MARCResultField();
+        item.code = fieldCode;
+        item.ind1 = subfieldJson.ind_1?.replace(/^_/, '') || undefined;
+        item.ind2 = subfieldJson.ind_2?.replace(/^_/, '') || undefined;
+        item.subfields = MARCResultField.parseSubfields(subfieldJson);
         item.dataType = 'df';
-
         return item;
     }
 
-    static cfFromJson(key: string, json: any): MARCData {
-        const item = new MARCData();
+    static cfFromJson(key: string, json: any): MARCResultField {
+        const item = new MARCResultField();
         item.code = key;
         item.cfValue = json;
         item.dataType = 'cf';
         return item;
     }
 
-    static leaderFromJson(key: string, json: any): MARCData {
-        const item = new MARCData();
+    static leaderFromJson(key: string, json: any): MARCResultField {
+        const item = new MARCResultField();
         item.code = key;
         item.cfValue = json;
         item.dataType = 'leader';
         return item;
     }
 
-    private static parseSubfields(json: any): MarcSubfield[] {
-        const subfields: MarcSubfield[] = [];
-        for (const [code, value] of Object.entries(json)) {
+    private static parseSubfields(subfieldJson: any): MARCResultSubfield[] {
+        const subfields: MARCResultSubfield[] = [];
+        for (const [code, value] of Object.entries(subfieldJson)) {
             if (!code.startsWith('ind')) {
                 subfields.push({ code, value: value as string });
             }
@@ -43,39 +42,46 @@ export class MARCData {
         return subfields.sort((a, b) => a.code.localeCompare(b.code));
     }
 
-    static fromJsonArray(json: any): MARCData[] {
-        const marcDataArray: MARCData[] = [];
+    static fromJsonArray(json: any): MARCResultField[] {
+        const MARCResultFields: MARCResultField[] = [];
 
-        for (const [field, subfields] of Object.entries(json)) {
-            if (field.startsWith('df_') && Array.isArray(subfields)) {
-                for (const subfieldObj of subfields as any[]) {
-                    const { key, value } = subfieldObj as { key: string, value: any };
-
-                    const trimKey = field.split('_')[1];
-                    const marcData = MARCData.dfFromJson(trimKey, subfieldObj);
-                    marcDataArray.push(marcData);
+        for (const [field, value] of Object.entries(json)) {
+            if (field.startsWith('df_') && Array.isArray(value)) {
+                for (const subfield of value as any[]) {
+                    const fieldCode = field.split('_')[1];
+                    const resultField = MARCResultField.dfFromJson(fieldCode, subfield);
+                    MARCResultFields.push(resultField);
                 }
 
             }
             else {
                 if (field.startsWith('leader')) {
                     const trimKey = field.split('_')[1];
-                    const marcData = MARCData.leaderFromJson(trimKey, subfields);
-                    marcDataArray.push(marcData);
+                    const marcData = MARCResultField.leaderFromJson(trimKey, value);
+                    MARCResultFields.push(marcData);
                 }
                 if (field.startsWith('cf_')) {
                     const trimKey = field.split('_')[1];
-                    const marcData = MARCData.cfFromJson(trimKey, subfields);
-                    marcDataArray.push(marcData);
+                    const marcData = MARCResultField.cfFromJson(trimKey, value);
+                    MARCResultFields.push(marcData);
                 }
             }
         }
 
-        return marcDataArray.sort((a, b) => a.code?.localeCompare(b.code));
+        return MARCResultFields.sort((a, b) => a.code?.localeCompare(b.code));
     }
 }
 
-export class MarcSubfield {
+export class MARCResultSubfield {
     code: string;
     value: string;
+}
+
+export class MarcResult {
+    fields: MARCResultField[];
+}
+
+export class FilteredResult {
+    index: string;
+    [key: string]: string;
 }

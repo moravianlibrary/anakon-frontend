@@ -16,8 +16,8 @@
                 <div class="label s-small medium required-label">
                     <span>Zadejte název uloženého dotazu</span>
                 </div>
-                <input type="text" id="save-new-query-name" class="text-input m-big regular" [(ngModel)]="queryName"
-                    (focus)="selectAll($event)">
+                <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
+                    [(ngModel)]="queryName" (focus)="selectAll($event)">
             </div>
 
         </div>

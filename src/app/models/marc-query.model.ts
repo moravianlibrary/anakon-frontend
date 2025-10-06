@@ -42,13 +42,15 @@ export class MARCQuery {
         this.tableFields = tableFields;
         this.modifiedAfterSearch = modifiedAfterSearch;
     }
+    static normalizeBase(raw: any): string {
+        const s = (raw ?? '').toString().trim().toLowerCase();
+        if (!s) return 'ALL';
+        if (['všechny báze', 'vše', 'vse', 'all', '*'].includes(s)) return 'ALL';
+        return (raw ?? '').toString();
+    }
 
     static fromJson(json: any): MARCQuery {
-        const parsed =
-            typeof json?.query === 'string'
-                ? JSON.parse(json.query)
-                : (json?.query ?? {});
-
+        const parsed = typeof json?.query === 'string' ? JSON.parse(json.query) : (json?.query ?? {});
         const q = parsed.query ?? parsed;
 
         const groups = Array.isArray(q.groups) ? MARCGroup.fromJsonArray(q.groups) : [];
@@ -64,15 +66,13 @@ export class MARCQuery {
             json.label ?? q.label ?? '',
             groups,
             (q.operator as ('AND' | 'OR' | undefined)) ?? undefined,
-            q.base ?? 'Všechny báze',
+            MARCQuery.normalizeBase(q.base),
             q.library ?? 'mzk',
             agg1, agg2, agg3,
             Array.isArray(q.tableFields) ? q.tableFields : [],
             Boolean(q.modifiedAfterSearch)
         );
     }
-
-
 
     static fromJsonArray(jsonArray: any[]): MARCQuery[] {
         return jsonArray.map((jsonItem: any) => MARCQuery.fromJson(jsonItem));
@@ -198,3 +198,5 @@ export class MarcAggregation {
         return jsonArray.map((jsonItem: any) => MarcAggregation.fromJson(jsonItem));
     }
 }
+
+export interface BaseOption { code: string; label: string; }

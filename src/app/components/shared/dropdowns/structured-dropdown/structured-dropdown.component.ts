@@ -1,5 +1,4 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
-import { MARCSearchField, MARCSearchSubfield } from '../../../../models/marc-search.model';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../../../../models/structured-dropdown-group.model';

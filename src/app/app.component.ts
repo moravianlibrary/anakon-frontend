@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { ApiService } from './services/api.service';
 
 
 @Component({
@@ -12,7 +11,7 @@ import { ApiService } from './services/api.service';
 export class AppComponent {
   title = 'anakon-frontend';
 
-  constructor(private translate: TranslateService, private api: ApiService) {
+  constructor(private translate: TranslateService) {
     let lang = 'cz';
     this.translate.setDefaultLang('cz');
     this.translate.use(lang);

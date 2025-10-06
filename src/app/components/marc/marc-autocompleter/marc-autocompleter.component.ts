@@ -13,7 +13,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
 import { MarcSearchService } from '../../../services/marc-search.service';
-import { ApiService } from '../../../services/api.service';
+import { MarcApiService } from '../../../services/marc-api.service';
 
 @Component({
   selector: 'app-marc-autocompleter',
@@ -49,7 +49,7 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
   constructor(
     private dropdownService: DropdownService,
     private marcSearchService: MarcSearchService,
-    private api: ApiService,
+    private api: MarcApiService,
     private elementRef: ElementRef,
     private sanitizer: DomSanitizer
   ) { }

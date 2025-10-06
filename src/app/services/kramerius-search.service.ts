@@ -5,11 +5,11 @@ import { catchError, map, switchMap, take, tap } from 'rxjs/operators';
 import { ActiveFilter } from '../models/kramerius-active-filter.model';
 import { KrameriusLibrary } from '../models/kramerius-library.model';
 import { KrameriusGroup, KrameriusQuery, KrameriusRule, RuleDefinition } from '../models/kramerius-query.model';
-import { ApiKrameriusService } from './api-kramerius.service';
+import { ApiKrameriusService } from './kramerius-api.service';
 import { LocalStorage } from '../utils/local-storage.service';
 import { KrameriusTranslateService } from './kramerius-translate.service';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
-import { ApiService } from './api.service';
+import { SaveQueryService } from './save-query.service';
 
 @Injectable({
   providedIn: 'root',
@@ -32,13 +32,6 @@ export class KrameriusSearchService {
 
   private allLibrariesDataLoadedSubject = new Subject<void>();
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
-
-  private savedQueriesSubject = new BehaviorSubject<KrameriusQuery[]>([]);
-  savedQueries$ = this.savedQueriesSubject.asObservable();
-  savedQuerySelected = new EventEmitter<any>();
-
-  private queriesLoadedSubject = new BehaviorSubject<boolean>(false);
-  public queriesLoaded$ = this.queriesLoadedSubject.asObservable();
 
   rowsFacetName: string = '';
   rowsFacetValues: string[] = [];
@@ -142,7 +135,7 @@ export class KrameriusSearchService {
     private http: HttpClient,
     public apiKramerius: ApiKrameriusService,
     private krTranslate: KrameriusTranslateService,
-    public api: ApiService) { }
+    public saveQueryService: SaveQueryService) { }
 
 
   loadAllLibraries(): Observable<any[]> {
@@ -179,20 +172,6 @@ export class KrameriusSearchService {
 
   }
 
-  refreshSavedKrameriusQueries(): Observable<KrameriusQuery[]> {
-    return this.api.getSavedQueries().pipe(
-      map((all: any[]) => all.filter(q => String(q.type ?? '').trim().toLowerCase() === 'kramerius')),
-      map(KrameriusQuery.fromJsonArray),
-      tap(list => {
-        this.savedQueriesSubject.next(list);
-        this.queriesLoadedSubject.next(true);
-      })
-    );
-  }
-
-  getSavedKrameriusQueries(): Observable<KrameriusQuery[]> {
-    return this.refreshSavedKrameriusQueries();
-  }
 
   private applyLibrariesCodes(codes: string[] | null | undefined) {
     const list = Array.isArray(codes) ? codes.filter(Boolean) : [];
@@ -274,7 +253,6 @@ export class KrameriusSearchService {
   }
 
 
-  /** Doplní UI metadata k pravidlům: inputType, userSelected, isRange a valueOptions. */
   private hydrateRuleUIMetadata(q: KrameriusQuery): void {
     const toNum = (v: any): number | null => {
       if (v === null || v === undefined || v === '') return null;
@@ -399,73 +377,6 @@ export class KrameriusSearchService {
         }
       }
     }
-  }
-
-
-
-  /** Přidej/aktualizuj položku v seznamu uložených dotazů podle objektu vráceného z API. */
-  addSavedQueryFromServer(raw: any): void {
-    if (!raw) return;
-    const { type, label } = this.stripTypePrefix(raw.label);
-    if ((type || '').toLowerCase() !== 'kramerius') return; // ignoruj jiné typy
-
-    // připrav objekt pro náš model (fromJson snese string i objekt v `query`)
-    const normalized = {
-      id: raw.id,
-      created: raw.created,
-      lastModified: raw.last_modified ?? raw.lastModified,
-      label,
-      query: raw.query
-    };
-
-    const item = KrameriusQuery.fromJson(normalized);
-    const list = this.savedQueriesSubject.getValue();
-    const idx = list.findIndex(q => q.id === item.id);
-
-    const next = [...list];
-    if (idx >= 0) next[idx] = item;      // update
-    else next.unshift(item);             // insert navrch (řazení si stejně řešíš ve UI)
-
-    this.savedQueriesSubject.next(next);
-  }
-
-  /** Lokální přejmenování (fallback, když PATCH nic nevrátí). */
-  updateSavedQueryLabel(id: string, newLabel: string, lastModified?: string): void {
-    const list = this.savedQueriesSubject.getValue();
-    const idx = list.findIndex(q => q.id === id);
-    if (idx === -1) return;
-
-    const updated = this.deepCopyQuery(list[idx]);
-    updated.label = newLabel;
-    if (lastModified) updated.lastModified = lastModified;
-
-    const next = [...list];
-    next[idx] = updated;
-    this.savedQueriesSubject.next(next);
-  }
-
-  /** Lokální odstranění po DELETE. */
-  removeSavedQueryById(id: string): void {
-    const next = this.savedQueriesSubject.getValue().filter(q => q.id !== id);
-    this.savedQueriesSubject.next(next);
-  }
-
-
-
-  selectSavedQuery(queryId: any) {
-    const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
-
-    if (selectedQuery) {
-      const deepCopiedQuery = this.deepCopyQuery(selectedQuery);
-      this.processSelectedQuery(deepCopiedQuery);
-    } else {
-      alert('Dotaz nebyl nalezen.');
-    }
-  }
-
-  setQueryFromTemplate(template: KrameriusQuery) {
-    const copy = this.deepCopyQuery(template);
-    this.processSelectedQuery(copy);
   }
 
   onShowSaveQueryDialog() {
@@ -814,7 +725,6 @@ export class KrameriusSearchService {
 
 
   searchQuery(): void {
-
     /* 1. Ulož kopii pro případné „Zpět“ a pro „uložené dotazy“ */
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
 
@@ -888,14 +798,14 @@ export class KrameriusSearchService {
               ).sort((a, b) => a.localeCompare(b, 'cs'));
             } else if (rowsFacet && !colsFacet) {
               // 1D přes řádky → sloupec = Celkem
-              this.doubleAggsData = res;                  // ← už v tvaru {row:{__TOTAL__:cnt}}
+              this.doubleAggsData = res;
               this.rowsFacetName = rowsFacet;
               this.rowsFacetValues = Object.keys(res).sort((a, b) => a.localeCompare(b, 'cs'));
               this.colsFacetName = '';
               this.colsFacetValues = [this.TOTAL_KEY];
             } else if (!rowsFacet && colsFacet) {
               // 1D přes sloupce → řádek = Celkem
-              this.doubleAggsData = res;                  // ← {__TOTAL__:{col:cnt}}
+              this.doubleAggsData = res;
               this.rowsFacetName = '';
               this.rowsFacetValues = [this.TOTAL_KEY];
               this.colsFacetName = colsFacet;
@@ -1070,9 +980,6 @@ export class KrameriusSearchService {
   }
 
   onChangeRowsFilter(value: any, search = false) {
-    console.log(value);
-
-
     if (this.doubleAggRowFilter) {
       this.doubleAggRowFilter.filterValue = value;
     }

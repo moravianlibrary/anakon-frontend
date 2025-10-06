@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { MARCSearchField, MARCSearchSubfield } from '../models/marc-search.model';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
 
@@ -82,8 +81,6 @@ export class MARCTranslateService {
     }
   };
 
-  constructor() { }
-
   parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
     const parts = fullCode.split('.');
     return {
@@ -146,12 +143,6 @@ export class MARCTranslateService {
 
   deleteFieldTypePrefix(fullCode: string): string {
     return fullCode.replace(/^(df_|cf_)/, '');
-  }
-
-
-  formatToMARCNotation(fullCode: string): string {
-    const { fieldCode, subfieldCode } = this.parseFullCode(fullCode);
-    return subfieldCode ? `${fieldCode}$${subfieldCode}` : fieldCode;
   }
 
   generateStructuredGroups(codes: { field: string; subfields: string[] }[]): StructuredDropdownGroup[] {
