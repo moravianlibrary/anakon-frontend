@@ -46,7 +46,6 @@
                             V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
                             znaků.
                         </p>
-
                     </div>
                 </div>
             </div>
@@ -102,7 +101,6 @@
                         </app-structured-dropdown>
 
                     </div>
-
                 </div>
 
                 <div class="aggs">
@@ -119,7 +117,6 @@
                             (selectionChangeTitle)="krameriusService.onChangeRows($event)"
                             (clearSelection)="krameriusService.onClearRows()">
                         </app-structured-dropdown>
-
 
                         <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
                             class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">

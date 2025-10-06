@@ -152,8 +152,6 @@ export class MarcSearchComponent implements OnInit {
       field.fieldUserSelected = true;
       field.fieldCode = value.groupCode;
       field.rules = [];
-      console.log(value);
-
 
       const newRule = new MarcRule(
         this.marcSearchService.generateRuleUniqueId(),
@@ -162,10 +160,22 @@ export class MarcSearchComponent implements OnInit {
         '',
         !!value.itemCode
       );
-
       field.rules.push(newRule);
+
+      const type = this.determineFieldType(field.fieldCode);
+
+      if (type === 'cf') {
+        this.focusConditionInput(newRule);
+      } else {
+        if (newRule.subfieldCode) {
+          this.focusConditionInput(newRule);
+        } else {
+          this.focusSubfieldDropdown(newRule);
+        }
+      }
     }
   }
+
 
   onClearField(fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
@@ -197,9 +207,31 @@ export class MarcSearchComponent implements OnInit {
         rule.comparison = 'equals';
       }
 
-      // >>> NOVĚ: pokud měl rule chybu, po vyplnění ji smažeme
+      this.focusConditionInput(rule);
+
       this.invalidRuleIds.delete(rule.id);
     }
+  }
+
+  private focusSubfieldDropdown(rule: MarcRule): void {
+    setTimeout(() => {
+      const subId = `${rule.id}-subfield`;
+      this.dropdownService.openDropdown(subId);
+      const inputId = `dropdown-input-${subId}`;
+      const el = document.getElementById(inputId) as HTMLInputElement | null;
+      el?.focus();
+      el?.select?.();
+    }, 0);
+  }
+
+  private focusConditionInput(rule: MarcRule): void {
+    setTimeout(() => {
+      if (rule.subfieldCode?.startsWith('ind')) {
+        this.dropdownService.openDropdown(`indicator-${rule.id}`);
+      } else {
+        this.dropdownService.openDropdown(`autocompleter-${rule.id}`);
+      }
+    }, 0);
   }
 
 
@@ -233,18 +265,23 @@ export class MarcSearchComponent implements OnInit {
   }
 
   onAddRuleToField(groupId: string, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+
     const field = this.findFieldById(fieldId);
-    if (field) {
-      const newRule = new MarcRule(
-        this.marcSearchService.generateRuleUniqueId(),
-        '',
-        'equals',
-        '',
-        false
-      );
-      field.rules.push(newRule);
-    }
+    if (!field) return;
+
+    const newRule = new MarcRule(
+      this.marcSearchService.generateRuleUniqueId(),
+      '',
+      'equals',
+      '',
+      false
+    );
+    field.rules.push(newRule);
+
+    this.focusSubfieldDropdown(newRule);
   }
+
 
 
   onChangeRuleInput(event: any, ruleId: string) {

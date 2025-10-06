@@ -24,7 +24,6 @@ import { DateDropdownComponent } from './components/shared/dropdowns/date-dropdo
 import { FormatNumberPipe } from "./pipes/format-number.pipe";
 import { KrameriusResultsComponent } from './components/kramerius/kramerius-results/kramerius-results.component';
 import { KrameriusResultComponent } from './components/kramerius/kramerius-result/kramerius-result.component';
-import { NumberInputDropdownComponent } from './components/shared/dropdowns/number-input-dropdown/number-input-dropdown.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AutocompleterComponent } from './components/kramerius/autocompleter/kr-autocompleter.component';
 import { CacheInterceptor } from "./interceptors/cache.interceptor";
@@ -38,7 +37,6 @@ import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { StyleComponent } from './components/style/style.component';
 import { MenuLeftComponent } from './components/menu-left/menu-left.component';
 import { InputDropdownComponent } from './components/shared/dropdowns/input-dropdown/input-dropdown.component';
-import { SwitcherDropdownComponent } from './components/shared/dropdowns/switcher-dropdown/switcher-dropdown.component';
 import { MarcHelpComponent } from './components/marc/marc-help/marc-help.component';
 import { KrameriusHelpComponent } from './components/kramerius/kramerius-help/kramerius-help.component';
 import { KrameriusAggsDoubleComponent } from './components/kramerius/kramerius-aggs-double/kramerius-aggs-double.component';
@@ -956,7 +954,6 @@ export function initializeIcons(
         FormatNumberPipe,
         KrameriusResultsComponent,
         KrameriusResultComponent,
-        NumberInputDropdownComponent,
         AutocompleterComponent,
         MarcAutocompleterComponent,
         KrameriusSearchComponent,
@@ -964,7 +961,6 @@ export function initializeIcons(
         StyleComponent,
         MenuLeftComponent,
         InputDropdownComponent,
-        SwitcherDropdownComponent,
         MarcHelpComponent,
         KrameriusHelpComponent,
         KrameriusAggsDoubleComponent,

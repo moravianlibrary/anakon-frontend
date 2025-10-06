@@ -3,28 +3,35 @@
 .user-card {
     display: flex;
     align-items: center;
-    padding: $gap-8 $gap-16;
-    gap: $gap-12;
     box-shadow: inset 0 0 0 1px $border-light;
     border-radius: $border-radius;
     position: relative;
     width: 100%;
 
-    .avatar {
+    .avatar-wrapper {
         display: flex;
         align-items: center;
         justify-content: center;
-        flex: 0 0 $gap-20;
-        width: $gap-20;
-        height: $gap-20;
-        border-radius: 18px;
-        background-color: $bg-main-tetriary-dark-default;
-        color: $text-on-color;
+        padding: $gap-8 $gap-12 $gap-8 $gap-12;
+
+        .avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 $gap-20;
+            width: $gap-20;
+            height: $gap-20;
+            border-radius: 18px;
+            background-color: $bg-main-tetriary-dark-default;
+            color: $text-on-color;
+        }
     }
+
 
     .user-info {
         display: flex;
         flex-direction: column;
+        padding: $gap-8 $gap-4 $gap-8 0;
         flex: 1 1 auto;
         min-width: 0;
         gap: $gap-2;
@@ -45,7 +52,13 @@
     }
 
     .dropdown-toggle-btn {
-        padding: 0;
+        padding: $gap-8 $gap-12 $gap-8 $gap-12;
+        margin-right: 1px;
+        height: 44px;
+
+        &:hover {
+            background-color: $bg-table-base-hover;
+        }
 
         mat-icon {
             flex: 0 0 $gap-16;

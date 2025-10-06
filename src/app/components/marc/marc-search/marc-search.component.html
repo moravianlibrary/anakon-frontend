@@ -129,10 +129,7 @@
                             [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.bases"
                             (selectionChange)="onChangeBase($event)">
                         </app-dropdown>
-
-
                     </div>
-
                 </div>
 
                 <div class="aggs">
@@ -233,8 +230,8 @@
                                                         [id]="'indicator-' + rule.id" [showDefaultIcon]="true"
                                                         [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-m', 'btn-width-fill']"
                                                         [listStyleClasses]="['dropdown-list-tertiary']"
-                                                        [title]="rule.input" [selectedItem]="rule.input"
-                                                        [showSelectedItem]="true"
+                                                        [(inputTerm)]="rule.input" [inputTerm]="rule.input"
+                                                        [selectedItem]="rule.input" [showSelectedItem]="true"
                                                         [items]="marcSearchService.indicatorValues"
                                                         (selectionChange)="onChangeRuleInput($event, rule.id)">
                                                     </app-input-dropdown>
