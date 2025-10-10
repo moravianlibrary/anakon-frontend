@@ -171,7 +171,10 @@ export class MarcSearchComponent implements OnInit {
         value.itemCode || guessedIndex || '',
         'equals',
         '',
-        !!(value.itemCode || guessedIndex)
+        !!(value.itemCode || guessedIndex),
+        false,
+        false,
+        false
       );
       field.rules.push(newRule);
 
@@ -284,6 +287,9 @@ export class MarcSearchComponent implements OnInit {
       '',
       'equals',
       '',
+      false,
+      false,
+      false,
       false
     );
     field.rules.push(newRule);

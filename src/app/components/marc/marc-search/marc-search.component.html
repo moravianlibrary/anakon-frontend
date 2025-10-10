@@ -222,6 +222,9 @@
                                                         [id]="'autocompleter-' + rule.id"
                                                         [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
                                                         [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                        [matchCase]="rule.matchCase"
+                                                        (matchCaseChange)="rule.matchCase = $event"
+                                                        [useRegex]="rule.regex" (useRegexChange)="rule.regex = $event"
                                                         (expandedChange)="changeRuleExpanded($event, rule.id)"
                                                         (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
                                                     </app-marc-autocompleter>

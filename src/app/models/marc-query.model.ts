@@ -135,6 +135,8 @@ export class MarcRule {
     comparison: 'equals' | 'not-equals';
     input: string;
     expanded: boolean = false;
+    regex: boolean = false;
+    matchCase: boolean = false;
 
     constructor(
         id: string,
@@ -142,7 +144,9 @@ export class MarcRule {
         comparison: 'equals' | 'not-equals',
         input: string,
         subfieldUserSelected = false,
-        expanded = false
+        expanded = false,
+        regex = false,
+        matchCase = false
     ) {
         this.id = id;
         this.subfieldCode = subfieldCode;
@@ -150,6 +154,8 @@ export class MarcRule {
         this.input = input;
         this.subfieldUserSelected = subfieldUserSelected;
         this.expanded = expanded;
+        this.regex = regex;
+        this.matchCase = matchCase;
     }
 
     static fromJson(json: any): MarcRule {
@@ -159,7 +165,9 @@ export class MarcRule {
             json.comparison,
             json.input,
             json.subfieldUserSelected,
-            json.expanded ?? false
+            json.expanded ?? false,
+            json.regex ?? false,
+            json.matchCase ?? false
         );
     }
 

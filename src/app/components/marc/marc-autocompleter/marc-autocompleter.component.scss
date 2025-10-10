@@ -13,17 +13,48 @@
     height: 20px;
 }
 
-.toggle-mode-btn {
-    position: absolute;
-    right: 1px;
-    bottom: 1px;
+.actions {
     display: flex;
-    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: $gap-2;
 
-    .expand-icon {
-        width: $gap-16;
-        height: $gap-16;
+    .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: $gap-20;
+        height: $gap-20;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: $icon-base;
+
+        &:last-child {
+            margin-right: $gap-8;
+        }
+
+        mat-icon {
+            width: $gap-16;
+            height: $gap-16;
+        }
+
+        &.toggle {
+            opacity: 0;
+            display: none;
+            transition: opacity .15s ease-in-out;
+        }
+
+        &.active {
+            opacity: 1;
+            display: flex;
+            outline: 1px solid $border-bright;
+            border-radius: 4px;
+        }
     }
+
+
 }
 
 .autocompleter {
@@ -31,6 +62,11 @@
     display: flex;
     height: 100%;
     width: 100%;
+
+    &:focus-within .icon-btn.toggle {
+        opacity: 1;
+        display: flex;
+    }
 
     &.open,
     &.focus {
@@ -75,7 +111,6 @@
         display: flex;
         flex-direction: row;
         align-items: center;
-        padding: $gap-8 18px $gap-8 $gap-12;
         gap: $gap-8;
         background-color: $bg-main-light;
         border-radius: $border-radius;
@@ -113,8 +148,12 @@
             width: 100%;
             cursor: text;
             color: $text-base;
-            padding: 0;
+            padding: $gap-8 $gap-12;
             height: unset;
+        }
+
+        .actions {
+            flex: 0 0 auto;
         }
 
         .icon {
