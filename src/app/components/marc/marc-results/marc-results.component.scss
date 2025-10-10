@@ -303,29 +303,6 @@
                                     text-overflow: ellipsis;
                                     white-space: nowrap;
                                     overflow: hidden;
-
-
-                                    &.tooltip:hover::after {
-                                        content: attr(data-full-text);
-                                        position: absolute;
-                                        top: calc(100% + 4px);
-                                        left: 50%;
-                                        transform: translateX(-50%);
-                                        z-index: 1000;
-                                        background-color: $bg-main-base;
-                                        color: $text-secondary;
-                                        padding: $gap-8 $gap-12;
-                                        border: 1px solid $border-bright;
-                                        border-radius: $border-radius;
-                                        white-space: pre-wrap;
-                                        word-wrap: break-word;
-                                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                                        width: 100%;
-                                        max-width: 100%;
-                                        visibility: visible;
-                                        opacity: 1;
-                                        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
-                                    }
                                 }
 
                             }

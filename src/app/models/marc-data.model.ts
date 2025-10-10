@@ -34,11 +34,25 @@ export class MARCResultField {
 
     private static parseSubfields(subfieldJson: any): MARCResultSubfield[] {
         const subfields: MARCResultSubfield[] = [];
+
+        const preferred: Record<string, string> = {};
         for (const [code, value] of Object.entries(subfieldJson)) {
-            if (!code.startsWith('ind')) {
-                subfields.push({ code, value: value as string });
+            if (code.startsWith('ind')) continue;
+
+            const isFull = code.endsWith('_full');
+            const baseCode = (isFull ? code.slice(0, -5) : code)
+                .toLowerCase();
+            const stringValue = String(value ?? '');
+
+            if (preferred[baseCode] === undefined || isFull) {
+                preferred[baseCode] = stringValue;
             }
         }
+
+        for (const [code, value] of Object.entries(preferred)) {
+            subfields.push({ code, value });
+        }
+
         return subfields.sort((a, b) => a.code.localeCompare(b.code));
     }
 

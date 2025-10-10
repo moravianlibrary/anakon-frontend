@@ -1,10 +1,18 @@
 export function determineFieldType(code: string): 'df' | 'cf' {
-    if (code.toUpperCase() === 'LDR' || code.toUpperCase() === 'LEADER') {
-        return 'cf';
+    const raw = (code ?? '').toString().trim();
+    if (!raw) return 'df';
+
+    const upper = raw.toUpperCase();
+    if (upper === 'LDR' || upper === 'LEADER') return 'cf';
+
+    if (/^\d+$/.test(raw)) {
+        const n = Number(raw);
+        return n < 10 ? 'cf' : 'df';
     }
-    const numericCode = parseInt(code, 10);
-    return numericCode < 10 ? 'cf' : 'df';
+
+    return 'df';
 }
+
 export function extractFieldCode(fullCode: string): string {
     let fieldCode = fullCode;
     if (fullCode.startsWith('df_') || fullCode.startsWith('cf_')) {

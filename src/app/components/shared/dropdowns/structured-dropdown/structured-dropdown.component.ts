@@ -59,10 +59,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   filteredItems: StructuredDropdownGroup[] = [];
 
-
-  private lastSelectedGroupCode: string = '';
-  private lastSelectedItemCode: string = '';
-
   activeFlatIndex: number = -1;
 
   flatItems: Array<{
@@ -166,11 +162,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   onClearSelection(event: MouseEvent) {
     event.stopPropagation();
-
     this.inputText = '';
-    this.lastSelectedGroupCode = '';
-    this.lastSelectedItemCode = '';
-
     this.clearSelection.emit();
   }
 
@@ -187,6 +179,29 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.resetActiveIndexes();
     this.inputField?.nativeElement.blur();
   }
+
+  private parseMarcInput(raw: string): { code: string; rest: string } {
+    const txt = (raw || '').trim();
+    if (!txt) return { code: '', rest: '' };
+
+    const compact = txt.replace(/[.\s]+/g, '');
+
+    const m = compact.match(/^(ldr|leader)(\d+(?:-\d+)?)?$/i);
+    if (m) {
+      return { code: m[1].toUpperCase(), rest: (m[2] ?? '') };
+    }
+
+    const code = compact.slice(0, 3).toUpperCase();
+    let rest = compact.slice(3);
+
+    const num = parseInt(code, 10);
+    const isCF = (code === 'LDR' || code === 'LEADER') || (!isNaN(num) && num < 10);
+    if (!isCF) rest = rest.toLowerCase();
+
+    return { code, rest };
+  }
+
+
 
   filterItems() {
     if (!this.inputText) {
@@ -282,10 +297,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   onSelectGroup(group: StructuredDropdownGroup, event: Event) {
     event.stopPropagation();
     if (!this.groupTitlesClickable) return;
-
-    this.lastSelectedGroupCode = group.groupCode || '';
-    this.lastSelectedItemCode = '';
-
     this.emitSelection(group.groupCode || '', '', group.groupTitle || '', '');
     this.setSelected(group, undefined);
     this.closeDropdown();
@@ -297,9 +308,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     event: Event
   ) {
     event.stopPropagation();
-
-    this.lastSelectedGroupCode = group.groupCode || '';
-    this.lastSelectedItemCode = item.groupItemCode || '';
     this.emitSelection(group.groupCode || '', item.groupItemCode || '', group.groupTitle || '', item.groupItemTitle || '');
     this.setSelected(group, item);
     this.closeDropdown();
@@ -418,8 +426,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   private clearInternalSelection() {
     this.inputText = '';
-    this.lastSelectedGroupCode = '';
-    this.lastSelectedItemCode = '';
   }
 
 
@@ -436,7 +442,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
-
     if (this.isOpen) {
       if (event.key === 'ArrowDown') {
         this.moveDown();
@@ -448,26 +453,11 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         if (this.activeFlatIndex === -1 && this.inputText.trim() !== '') {
           const custom = this.inputText.trim();
 
-          if (this.isMarcDropdown && custom.length >= 3) {
-            let code = '';
-            let rest = '';
-            if (custom.toUpperCase() === 'LDR' || custom.toUpperCase() === 'LEADER') {
-              code = custom.toUpperCase();
-            }
-            else {
-              code = custom.slice(0, 3).toUpperCase();
-              rest = custom.slice(3);
-            }
-
-            this.lastSelectedGroupCode = code;
-            this.lastSelectedItemCode = rest;
+          if (this.isMarcDropdown) {
+            const { code, rest } = this.parseMarcInput(custom);
 
             this.emitSelection(code, rest, '', '');
-          }
-          else {
-
-            this.lastSelectedGroupCode = custom;
-            this.lastSelectedItemCode = '';
+          } else {
             this.emitSelection(custom, '', '', custom);
           }
 
@@ -479,4 +469,5 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       }
     }
   }
+
 }

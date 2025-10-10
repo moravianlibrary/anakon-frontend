@@ -206,9 +206,12 @@ export class MarcSearchService {
         field.rules.forEach(rule => {
           const fieldType = (determineFieldType(field.fieldCode));
           let fullCode = fieldType + '_' + field.fieldCode + (rule.subfieldCode ? ('.' + rule.subfieldCode) : '');
+
           if (field.fieldCode === 'LDR' || field.fieldCode === 'LEADER') {
-            fullCode = field.fieldCode;
+            const suf = rule.subfieldCode ? '.' + rule.subfieldCode : '';
+            fullCode = field.fieldCode + suf;
           }
+
           if (
             !(fieldType === 'df' && (!rule.subfieldCode)) &&
             !requestQuery.tableFields.includes(fullCode) &&
@@ -219,12 +222,6 @@ export class MarcSearchService {
         });
       });
     });
-
-    // this.searchedQuery.tableFields.forEach(tableField => {
-    //   if (!requestQuery.tableFields.includes(tableField)) {
-    //     requestQuery.tableFields.push(tableField);
-    //   }
-    // });
 
     requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
 

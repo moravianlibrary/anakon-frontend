@@ -147,20 +147,18 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.modalOpen = false;
   }
 
+
   getFormattedFieldValue(field: string, result: any): string {
     if (field.endsWith('.ind_1') || field.endsWith('.ind_2')) {
-      return result[field] ? result[field].replace(/_/g, '') : '';
-    }
-    // console.log(field);
-    // console.log(result[field.toLowerCase()]);
-    // console.log(result);
-    if (field.toLowerCase() === 'ldr') {
-      field = 'leader';
+      const key = this.toLeaderAliasKey(field);
+      const v = result[key] ?? result[field];
+      return typeof v === 'string' ? v.replace(/_/g, '') : '';
     }
 
-
-    return result[field.toLowerCase()] || '';
+    const key = this.toLeaderAliasKey(field);
+    return result[key] ?? '';
   }
+
 
   getFieldValues(result: any, fieldFullCode: string): string[] {
     const fieldType = determineFieldType(extractFieldCode(fieldFullCode));
@@ -202,12 +200,53 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onAddTableField(value: any) {
     const fieldCode = value.groupCode;
-    const subfieldCode = value.itemCode;
     const fieldType = determineFieldType(fieldCode);
 
-    const fullCode = fieldType + '_' + fieldCode + (subfieldCode ? '.' + subfieldCode : '');
+    const rawSub = value.itemCode;
+    const subfieldCode = fieldType === 'df' && rawSub ? rawSub.toLowerCase() : rawSub;
+
+    const fullCode = `${fieldType}_${fieldCode}${subfieldCode ? '.' + subfieldCode : ''}`;
     this.addTableField(fullCode);
   }
+
+  // onAddTableField(value: any) {
+
+  //   let fieldCode = (value?.groupCode ?? '').toString();
+  //   let subfieldCode = (value?.itemCode ?? '').toString();
+
+  //   const raw = (
+  //     value?.raw ??
+  //     value?.searchText ??
+  //     value?.label ??
+  //     `${fieldCode}${subfieldCode}`
+  //   ).toString();
+
+  //   const direct = raw.replace(/\s+/g, '').match(/^(ldr|leader)(\d+(?:-\d+)?)?$/i);
+  //   if (direct) {
+  //     fieldCode = direct[1].toUpperCase();
+  //     subfieldCode = direct[2] ?? '';
+  //   }
+
+  //   if (/^lea$/i.test(fieldCode) && /^der\d+(?:-\d+)?$/i.test(subfieldCode)) {
+  //     const m = (fieldCode + subfieldCode).match(/(ldr|leader)\s*(\d+(?:-\d+)?)?/i);
+  //     if (m) {
+  //       fieldCode = m[1].toUpperCase();
+  //       subfieldCode = m[2] ?? '';
+  //     } else {
+  //       fieldCode = 'LEADER';
+  //       subfieldCode = subfieldCode.replace(/^der/i, '') || '';
+  //     }
+  //   }
+
+  //   const fieldType = determineFieldType(fieldCode);
+
+  //   const fullCode =
+  //     /^(LDR|LEADER)$/i.test(fieldCode)
+  //       ? `${fieldCode.toUpperCase()}${subfieldCode ? '.' + subfieldCode : ''}`
+  //       : `${fieldType}_${fieldCode}${subfieldCode ? '.' + subfieldCode : ''}`;
+
+  //   this.addTableField(fullCode);
+  // }
 
   addTableField(fullCode: string) {
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
@@ -431,6 +470,23 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.marcSearchService.showFullUrl = show;
   }
 
+  private toLeaderAliasKey(field: string): string {
+    const lower = field.toLowerCase();
+    const dotIdx = field.indexOf('.');
+    const suffix = dotIdx >= 0 ? field.substring(dotIdx) : '';
+    const mainLower = dotIdx >= 0 ? lower.substring(0, dotIdx) : lower;
+
+    if (
+      mainLower === 'ldr' ||
+      mainLower === 'leader' ||
+      mainLower === 'cf_ldr' ||
+      mainLower === 'cf_leader'
+    ) {
+      return `leader${suffix}`;
+    }
+    return field;
+  }
+
   private parseRegex(input: string): RegExp | { test: (value: string) => boolean } {
     if (!input) {
       return /.*/;
@@ -459,12 +515,17 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const normalizeFullCode = (code: string): string => {
       if (!code) return code;
       if (code.endsWith('.')) code = code.slice(0, -1);
-      let [main, sub] = code.toLowerCase().split('.');
-      if (main.toLowerCase() === 'ldr') {
-        main = 'leader';
+
+      const [rawMain, rawSub] = code.split('.');
+      const fc = extractFieldCode(rawMain);
+
+      const isLeader = !!fc && (fc.toUpperCase() === 'LDR' || fc.toUpperCase() === 'LEADER');
+      if (isLeader) {
+        return rawSub ? `leader.${rawSub}` : `leader.fullValue`;
       }
-      const isCF = determineFieldType(extractFieldCode(main)) === 'cf';
-      return isCF && !sub ? `${main}.fullValue` : code;
+
+      const isCF = determineFieldType(fc) === 'cf';
+      return isCF && !rawSub ? `${rawMain}.fullValue` : code;
     };
 
     const rawSplitField = this.marcSearchService.splitByFullCode?.split('.')[0];
@@ -526,8 +587,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
               regexedValues[tableField][idx]['__idx'] = idx;
             }
 
-            if (tableSubfield && item?.[tableSubfield] !== undefined) {
-              regexedValues[tableField][idx][tableSubfield] = String(item[tableSubfield] ?? '');
+            if (tableSubfield) {
+              const fullKey = `${tableSubfield}_full`;
+              const val = (item?.[fullKey] ?? item?.[tableSubfield]);
+              if (val !== undefined) {
+                regexedValues[tableField][idx][tableSubfield] = String(val ?? '');
+              }
             }
           });
         }

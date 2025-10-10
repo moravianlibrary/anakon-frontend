@@ -153,25 +153,34 @@ export class MarcSearchComponent implements OnInit {
       field.fieldCode = value.groupCode;
       field.rules = [];
 
+      const raw = (
+        value?.raw ??
+        value?.searchText ??
+        value?.label ??
+        value?.groupCode ??
+        ''
+      ).toString();
+
+      let guessedIndex = '';
+      const m = raw.match(/^(?:\s*)?(ldr|leader)\s+(\d+(?:-\d+)?)(?:\s*)?$/i)
+        || raw.replace(/\s+/g, '').match(/^(ldr|leader)(\d+(?:-\d+)?)$/i);
+      if (!value?.itemCode && m) guessedIndex = m[2];
+
       const newRule = new MarcRule(
         this.marcSearchService.generateRuleUniqueId(),
-        value.itemCode || '',
+        value.itemCode || guessedIndex || '',
         'equals',
         '',
-        !!value.itemCode
+        !!(value.itemCode || guessedIndex)
       );
       field.rules.push(newRule);
 
       const type = this.determineFieldType(field.fieldCode);
-
       if (type === 'cf') {
         this.focusConditionInput(newRule);
       } else {
-        if (newRule.subfieldCode) {
-          this.focusConditionInput(newRule);
-        } else {
-          this.focusSubfieldDropdown(newRule);
-        }
+        if (newRule.subfieldCode) this.focusConditionInput(newRule);
+        else this.focusSubfieldDropdown(newRule);
       }
     }
   }

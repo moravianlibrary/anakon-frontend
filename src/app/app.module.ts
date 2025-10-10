@@ -51,6 +51,9 @@ import { KrameriusDiagnosticsComponent } from "./components/kramerius/kramerius-
 import { KrameriusDiagnosticsResultsComponent } from './components/kramerius/kramerius-diagnostics-results/kramerius-diagnostics-results.component';
 import { KrameriusDiagnosticsAggregationsComponent } from './components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component';
 import { SavedQueriesComponent } from './components/shared/saved-queries/saved-queries.component';
+import { SmartTooltipPanelComponent } from './components/shared/smart-tooltip/smart-tooltip-panel/smart-tooltip-panel.component';
+import { OverlayModule } from "@angular/cdk/overlay";
+import { SmartTooltipDirective } from "./components/shared/smart-tooltip/smart-tooltip.directive";
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -974,7 +977,9 @@ export function initializeIcons(
         DtdOutputComponent,
         KrameriusDiagnosticsResultsComponent,
         KrameriusDiagnosticsAggregationsComponent,
-        SavedQueriesComponent
+        SavedQueriesComponent,
+        SmartTooltipPanelComponent,
+        SmartTooltipDirective
     ],
     imports: [
         BrowserModule,
@@ -991,6 +996,10 @@ export function initializeIcons(
                 deps: [HttpClient]
             }
         }),
+        OverlayModule
+    ],
+    exports: [
+        SmartTooltipDirective
     ],
     providers: [
 
