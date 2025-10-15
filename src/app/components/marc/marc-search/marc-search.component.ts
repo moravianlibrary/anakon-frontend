@@ -66,18 +66,18 @@ export class MarcSearchComponent implements OnInit {
     q.operator = q.groups.length > 1 ? q.operator : undefined;
 
     // 2) Validace: DF pole musí mít v každém rule vybrané podpole
-    this.invalidRuleIds.clear();
-    for (const g of q.groups) {
-      for (const f of g.fields) {
-        if (this.determineFieldType(f.fieldCode) === 'df') {
-          for (const r of f.rules) {
-            if (!(r.subfieldCode || '').trim()) {
-              this.invalidRuleIds.add(r.id);
-            }
-          }
-        }
-      }
-    }
+    // this.invalidRuleIds.clear();
+    // for (const g of q.groups) {
+    //   for (const f of g.fields) {
+    //     if (this.determineFieldType(f.fieldCode) === 'df') {
+    //       for (const r of f.rules) {
+    //         if (!(r.subfieldCode || '').trim()) {
+    //           this.invalidRuleIds.add(r.id);
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
 
     this.submitted = true;
     return this.invalidRuleIds.size === 0;
@@ -143,7 +143,6 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
-
   onChangeField(value: any, fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const field = this.findFieldById(fieldId);
@@ -153,29 +152,14 @@ export class MarcSearchComponent implements OnInit {
       field.fieldCode = value.groupCode;
       field.rules = [];
 
-      const raw = (
-        value?.raw ??
-        value?.searchText ??
-        value?.label ??
-        value?.groupCode ??
-        ''
-      ).toString();
-
-      let guessedIndex = '';
-      const m = raw.match(/^(?:\s*)?(ldr|leader)\s+(\d+(?:-\d+)?)(?:\s*)?$/i)
-        || raw.replace(/\s+/g, '').match(/^(ldr|leader)(\d+(?:-\d+)?)$/i);
-      if (!value?.itemCode && m) guessedIndex = m[2];
-
       const newRule = new MarcRule(
         this.marcSearchService.generateRuleUniqueId(),
-        value.itemCode || guessedIndex || '',
+        value.itemCode || '',
         'equals',
         '',
-        !!(value.itemCode || guessedIndex),
-        false,
-        false,
-        false
+        !!value.itemCode
       );
+
       field.rules.push(newRule);
 
       const type = this.determineFieldType(field.fieldCode);
@@ -187,7 +171,6 @@ export class MarcSearchComponent implements OnInit {
       }
     }
   }
-
 
   onClearField(fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
@@ -314,6 +297,30 @@ export class MarcSearchComponent implements OnInit {
 
     if (rule) {
       rule.expanded = expanded;
+    }
+  }
+
+  onChangeMatchCase(matchCase: boolean, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.matchCase = matchCase;
+      if (matchCase) {
+        rule.regex = false;
+      }
+    }
+  }
+
+  onChangeRegex(regex: boolean, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.regex = regex;
+      if (regex) {
+        rule.matchCase = false;
+      }
     }
   }
 

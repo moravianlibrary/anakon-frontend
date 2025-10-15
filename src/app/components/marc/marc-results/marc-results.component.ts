@@ -205,50 +205,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const rawSub = value.itemCode;
     const subfieldCode = fieldType === 'df' && rawSub ? rawSub.toLowerCase() : rawSub;
 
-    const fullCode = `${fieldType}_${fieldCode}${subfieldCode ? '.' + subfieldCode : ''}`;
-    this.addTableField(fullCode);
-  }
+    const fullCode = `${fieldCode === 'LEADER' ? '' : fieldType + '_'}${fieldCode}${subfieldCode ? '.' + subfieldCode : ''}`;
 
-  // onAddTableField(value: any) {
-
-  //   let fieldCode = (value?.groupCode ?? '').toString();
-  //   let subfieldCode = (value?.itemCode ?? '').toString();
-
-  //   const raw = (
-  //     value?.raw ??
-  //     value?.searchText ??
-  //     value?.label ??
-  //     `${fieldCode}${subfieldCode}`
-  //   ).toString();
-
-  //   const direct = raw.replace(/\s+/g, '').match(/^(ldr|leader)(\d+(?:-\d+)?)?$/i);
-  //   if (direct) {
-  //     fieldCode = direct[1].toUpperCase();
-  //     subfieldCode = direct[2] ?? '';
-  //   }
-
-  //   if (/^lea$/i.test(fieldCode) && /^der\d+(?:-\d+)?$/i.test(subfieldCode)) {
-  //     const m = (fieldCode + subfieldCode).match(/(ldr|leader)\s*(\d+(?:-\d+)?)?/i);
-  //     if (m) {
-  //       fieldCode = m[1].toUpperCase();
-  //       subfieldCode = m[2] ?? '';
-  //     } else {
-  //       fieldCode = 'LEADER';
-  //       subfieldCode = subfieldCode.replace(/^der/i, '') || '';
-  //     }
-  //   }
-
-  //   const fieldType = determineFieldType(fieldCode);
-
-  //   const fullCode =
-  //     /^(LDR|LEADER)$/i.test(fieldCode)
-  //       ? `${fieldCode.toUpperCase()}${subfieldCode ? '.' + subfieldCode : ''}`
-  //       : `${fieldType}_${fieldCode}${subfieldCode ? '.' + subfieldCode : ''}`;
-
-  //   this.addTableField(fullCode);
-  // }
-
-  addTableField(fullCode: string) {
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
@@ -277,7 +235,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe(() => { });
     }
   }
-
 
   onSort(sortField: string) {
     const fieldType = determineFieldType(extractFieldCode(sortField));
@@ -695,7 +652,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
           const [fieldMain, fieldSub] = normFull.split('.');
           const values = regexedValues[fieldMain] || [];
           const keyOut = normFull.replace('.fullValue', '');
-          newRow[keyOut] = values.map((obj: any) => obj?.[fieldSub] || '').join(' | ');
+          newRow[keyOut] = values.map((obj: any) => obj?.[fieldSub] || '').join('<span class="value-divider"> | </span>');
         });
 
         if (Object.values(newRow).some(v => v !== '')) {

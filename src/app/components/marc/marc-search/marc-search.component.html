@@ -53,8 +53,44 @@
                             OR.
                         </p>
                         <p class="paragraph s-small regular">
-                            V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
-                            znaků.
+                            V textovém poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
+                            znaků, nebo symboly "", které najdou přesnou shodu.
+                        </p>
+
+                    </div>
+
+                    <div class="subtitle ">
+                        <span class="m-big medium">Regulární výraz .*</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-small regular">
+                            V podmínce u textového pole můžete zakliknout přepínač regulárního výrazu (.*), potom bude
+                            obsah
+                            inputu interpretován jako regulární výraz. Tady pár tipů k tvorbě regulárního výrazu:
+                        </p>
+                        <p class="paragraph s-small regular">
+                            {{'Základní operátory: . (libovolný znak), ? (0–1×), * (0+×), + (1+×), {n}, {n,}, {n,m}.'}}
+                        </p>
+                        <p class="paragraph s-small regular">
+                            {{'Znakové třídy: [abc], [a-z], negace [^...]. '}}
+                        </p>
+                        <p class="paragraph s-small regular">
+                            {{' Kotvy ^ a $ nejsou podporované.'}}
+                        </p>
+                        <p class="paragraph s-small regular">
+                            Obsahuje a: .*a.*
+                        </p>
+                        <p class="paragraph s-small regular">
+                            Začíná na AB: AB.*
+                        </p>
+                        <p class="paragraph s-small regular">
+                            Končí na .pdf: .*\.pdf
+                        </p>
+                        <p class="paragraph s-small regular">
+                            Obsahuje znak hvězdičky *: .*\*.*
+                        </p>
+                        <p class="paragraph s-small regular">
+                            Končí na jedno z jpg|png|gif: .*\.(jpg|png|gif)
                         </p>
 
                     </div>
@@ -223,8 +259,9 @@
                                                         [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
                                                         [(inputTerm)]="rule.input" [expanded]="rule.expanded"
                                                         [matchCase]="rule.matchCase"
-                                                        (matchCaseChange)="rule.matchCase = $event"
-                                                        [useRegex]="rule.regex" (useRegexChange)="rule.regex = $event"
+                                                        (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                        [useRegex]="rule.regex"
+                                                        (useRegexChange)="onChangeRegex($event, rule.id)"
                                                         (expandedChange)="changeRuleExpanded($event, rule.id)"
                                                         (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
                                                     </app-marc-autocompleter>

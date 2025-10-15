@@ -146,6 +146,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       return;
     }
     if (!this.isOpen) {
+
       this.previousSelectedText = this.inputText;
       this.inputText = '';
 
@@ -185,22 +186,20 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     if (!txt) return { code: '', rest: '' };
 
     const compact = txt.replace(/[.\s]+/g, '');
-
     const m = compact.match(/^(ldr|leader)(\d+(?:-\d+)?)?$/i);
     if (m) {
-      return { code: m[1].toUpperCase(), rest: (m[2] ?? '') };
+      return { code: 'LEADER', rest: (m[2] ?? '') };
     }
 
     const code = compact.slice(0, 3).toUpperCase();
     let rest = compact.slice(3);
 
     const num = parseInt(code, 10);
-    const isCF = (code === 'LDR' || code === 'LEADER') || (!isNaN(num) && num < 10);
+    const isCF = (code === 'LEADER') || (!isNaN(num) && num < 10);
     if (!isCF) rest = rest.toLowerCase();
 
     return { code, rest };
   }
-
 
 
   filterItems() {

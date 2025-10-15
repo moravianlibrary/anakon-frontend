@@ -197,7 +197,6 @@ export class MarcSearchService {
       ? this.deepCopyQuery(this.query)
       : this.deepCopyQuery(this.searchedQuery);
 
-    // Nový způsob kontroly platných agregací
     const validAggregations = [requestQuery.aggregation1, requestQuery.aggregation2, requestQuery.aggregation3]
       .filter(agg => agg.fieldCode?.trim() && agg.subfieldCode?.trim() && agg.userSelected);
 
@@ -212,8 +211,8 @@ export class MarcSearchService {
             fullCode = field.fieldCode + suf;
           }
 
-          if (
-            !(fieldType === 'df' && (!rule.subfieldCode)) &&
+          if (fieldType === 'df' &&
+            !!rule.subfieldCode &&
             !requestQuery.tableFields.includes(fullCode) &&
             field.fieldUserSelected
           ) {
@@ -237,65 +236,6 @@ export class MarcSearchService {
       }
     }
 
-
-    // if (this.visibleView === 'agg') {
-    //   const searchedAggKeys = this.searchedAggKeys;
-
-    //   return this.api.search(requestQuery, '_count', this.sortAggOrder, true, this.itemsPerPage, this.searchFrom()).pipe(
-    //     tap(response => {
-    //       this.isLoading = false;
-
-    //       if (response.aggregations) {
-    //         const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
-    //         this.aggResults = processedRows;
-    //         this.sortAggField = 'count';
-    //         this.sortAggOrder = 'desc';
-    //         this.sortAggTable();
-    //         this.showResultsSubject.next(true);
-    //       } else {
-    //         this.setResults(response.hits.hits);
-    //         this.resultsCount = response.hits.total.value;
-    //         this.visibleView === 'results'
-    //       }
-    //     }),
-    //     catchError(error => this.handleError(error))
-    //   );
-    // } 
-
-    // if (this.visibleView === 'agg') {
-    //   const limitAgg = this.pageAgg * this.itemsPerPageAgg;
-
-    //   return this.api.search(
-    //     requestQuery,
-    //     '_count',
-    //     this.sortAggOrder,
-    //     true,
-    //     limitAgg,
-    //     this.searchFrom()
-    //   ).pipe(
-    //     tap(response => {
-    //       this.isLoading = false;
-
-    //       if (response.aggregations) {
-    //         const processedRows = this.processAggregation(response.aggregations, this.searchedAggKeys);
-    //         this.aggResults = processedRows;
-    //         this.sortAggField = 'count';
-    //         this.sortAggOrder = 'desc';
-    //         this.sortAggTable();
-
-    //         this.aggResultsCount = this.aggResults.length;
-
-    //         this.showResultsSubject.next(true);
-    //       } else {
-    //         this.setResults(response.hits.hits);
-    //         this.resultsCount = response.hits.total.value;
-    //         this.visibleView = 'results';
-    //       }
-    //     }),
-    //     catchError(error => this.handleError(error))
-    //   );
-    // }
-
     if (this.visibleView === 'agg') {
       const searchedAggKeys = this.searchedAggKeys;
 
@@ -309,7 +249,6 @@ export class MarcSearchService {
             const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
 
             this.aggResults = processedRows;
-
             this.aggReachedEnd = processedRows.length < limitAgg;
 
             this.sortAggField = 'count';
@@ -326,7 +265,6 @@ export class MarcSearchService {
       );
     }
 
-
     else {
       return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
         tap(response => {
@@ -338,7 +276,6 @@ export class MarcSearchService {
       );
     }
   }
-
 
   setAggOrigin(page: number, size: number) {
     this.originAggPage = page;
@@ -1036,7 +973,9 @@ export class MarcSearchService {
             rule.comparison,
             rule.input,
             rule.subfieldUserSelected,
-            rule.expanded
+            rule.expanded,
+            rule.regex,
+            rule.matchCase
           ))
         )),
         group.operator

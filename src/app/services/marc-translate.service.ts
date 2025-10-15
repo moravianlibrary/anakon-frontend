@@ -157,13 +157,6 @@ export class MARCTranslateService {
           iconLeft: ''
         };
       });
-      if (groupItems.length === 0) {
-        groupItems.push({
-          groupItemTitle: groupTitle,
-          groupItemCode: undefined,
-          iconLeft: ''
-        });
-      }
 
       return {
         groupTitle: groupTitle,

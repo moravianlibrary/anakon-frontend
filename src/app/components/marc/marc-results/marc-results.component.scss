@@ -180,6 +180,10 @@
     }
 }
 
+::ng-deep.value-divider {
+    color: $icon-grey;
+}
+
 .down-section {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -300,9 +304,11 @@
 
                                 .cell {
                                     display: block;
-                                    text-overflow: ellipsis;
-                                    white-space: nowrap;
+                                    white-space: pre;
                                     overflow: hidden;
+                                    text-overflow: ellipsis;
+
+
                                 }
 
                             }

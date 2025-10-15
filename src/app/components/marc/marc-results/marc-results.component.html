@@ -276,8 +276,9 @@
                                 (click)="onOpenMarcModal(result.index, $event)">
                                 <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                                     <span #textElement1 *ngIf="field !== 'df_856.u'" class="s-small regular cell"
-                                        [appSmartTooltip]="checkTextOverflow(textElement1) ? getFormattedFieldValue(field, result) : null">
-                                        {{ getFormattedFieldValue(field, result) }}
+                                        [appSmartTooltip]="checkTextOverflow(textElement1) ? getFormattedFieldValue(field, result) : null"
+                                        [innerHTML]="getFormattedFieldValue(field, result)">
+                                        <!-- {{ getFormattedFieldValue(field, result) }} -->
                                     </span>
 
 

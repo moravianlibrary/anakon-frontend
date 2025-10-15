@@ -1,50 +1,51 @@
 <div class="autocompleter" [class.focus]="isOpen">
-    <div *ngIf="expanded" class="textarea-wrapper">
-        <div class="textarea-row">
-            <textarea #textAreaRef class="textarea m-big regular" [ngModel]="inputTerm"
-                (ngModelChange)="onTextAreaChange($event)" rows="5" cols="30">
+    <div *ngIf="expanded" class="textarea-wrapper" (click)="onClickTextArea($event)">
+        <textarea #textAreaRef class="textarea m-big regular" [ngModel]="inputTerm"
+            (ngModelChange)="onTextAreaChange($event)" rows="5" cols="30">
           </textarea>
-
-            <div class="actions">
-                <button type="button" class="icon-btn" title="Zpět na jednořádkový vstup" (click)="toggleExpanded()">
-                    <mat-icon svgIcon="collapse"></mat-icon>
-                </button>
-                <button type="button" class="icon-btn" title="Smazat" (click)="onCleanInput()">
-                    <mat-icon svgIcon="x"></mat-icon>
-                </button>
-
-            </div>
+        <div class="actions">
+            <button type="button" class="btn-tertiary btn-s-icon-only toggle" title="Zpět na jednořádkový vstup"
+                (click)="toggleExpanded()">
+                <mat-icon svgIcon="collapse"></mat-icon>
+            </button>
+            <button type="button" class="btn-tertiary btn-s-icon-only" title="Smazat" (click)="onCleanInput()">
+                <mat-icon svgIcon="x"></mat-icon>
+            </button>
         </div>
     </div>
 
     <ng-container *ngIf="!expanded">
-        <div class="dropdown-trigger" [class.open]="isOpen" (click)="onClickInput()">
+        <div class="dropdown-trigger" [class.open]="isOpen">
             <input #inputField class="m-big regular" [class.open]="isOpen" id="autocompleter-input-{{ id }}"
-                autocomplete="off" type="text" [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)"
-                name="inputTerm" tabindex="-1" />
+                autocomplete="off" type="text" [ngModel]="inputTerm" (click)="onClickInput($event)"
+                (ngModelChange)="onChangeInputModel($event)" name="inputTerm" tabindex="-1" />
             <div class="actions">
 
-                <button type="button" class="icon-btn toggle" [class.active]="matchCase" (click)="onToggleMatchCase()"
-                    title="Rozlišovat velikost písmen">
-                    aA
+                <button type="button" class="btn-tertiary btn-s-icon-only toggle" [class.active]="matchCase"
+                    (click)="$event.stopPropagation(); onToggleMatchCase()"
+                    (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Rozlišovat velikost písmen">
+                    <span>
+                        aA
+                    </span>
                 </button>
 
-                <button type="button" class="icon-btn toggle" [class.active]="useRegex" (click)="onToggleUseRegex()"
-                    title="Regulární výraz">
-                    .*
+                <button type="button" class="btn-tertiary btn-s-icon-only toggle" [class.active]="useRegex"
+                    (click)="$event.stopPropagation(); onToggleUseRegex()"
+                    (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
+                    <span>
+                        .*
+                    </span>
                 </button>
 
-
-                <button type="button" class="icon-btn toggle" title="Přepnout na víceřádkový vstup"
+                <button type="button" class="btn-tertiary btn-s-icon-only toggle" title="Přepnout na víceřádkový vstup"
                     [class.active]="expanded" (click)="toggleExpanded()">
                     <mat-icon svgIcon="expand"></mat-icon>
                 </button>
 
-                <button type="button" class="icon-btn" title="Smazat" (click)="onCleanInput()">
+                <button type="button" class="btn-tertiary btn-s-icon-only" title="Smazat" (click)="onCleanInput()">
                     <mat-icon svgIcon="x"></mat-icon>
                 </button>
             </div>
-
         </div>
 
         <div class="dropdown-menu" *ngIf="isOpen">

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
-import { determineFieldType, extractFieldCode, extractSubfieldCode } from '../utils/marc-utils';
+import { determineFieldType, extractFieldCode, extractSubfieldCode, parseRange } from '../utils/marc-utils';
 import { CoreApiService } from './core-api.service';
 
 @Injectable({
@@ -22,7 +22,7 @@ export class MarcApiService {
     from: number,
     aggFields: MARCField[] = []
   ): any {
-    const mainMust: any[] = [{ term: { 'library.keyword': query.library } }];
+    const mainMust: any[] = [{ term: { 'library.keyword': query.library.toLowerCase() } }];
 
     const normalizedBase = MARCQuery.normalizeBase(query.base);
     if (normalizedBase && normalizedBase !== 'ALL') {
@@ -62,69 +62,303 @@ export class MarcApiService {
           const perRuleConds: any[] = [];
 
           field.rules.forEach(rule => {
+            const rawInput = (rule.input ?? '').trim();
+
+            // prázdný = existence / neexistence pole (bez ohledu na indexy)
+            if (!rawInput) {
+              const existsCond = { exists: { field: elasticField } };
+              if (rule.comparison === 'equals') {
+                perRuleConds.push(existsCond);
+              } else {
+                perRuleConds.push({ bool: { must_not: [existsCond] } });
+              }
+              return;
+            }
+
+            // regex mód 
+            if ((rule as any).regex === true) {
+              const reQ = { regexp: { [elasticField]: { value: rawInput, flags: 'NONE' } } };
+              if (rule.expanded) {
+                const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean);
+                if (variants.length) {
+                  perRuleConds.push({
+                    bool: {
+                      should: variants.map(v => ({ regexp: { [elasticField]: { value: v, flags: 'NONE' } } })),
+                      minimum_should_match: 1
+                    }
+                  });
+                }
+              } else {
+                perRuleConds.push(reQ);
+              }
+              return;
+            }
+
+            // přesná shoda v uvozovkách "…"
+            const m = rawInput.match(/^"(.*)"$/);
+            if (m) {
+              const exact = m[1];
+              const termQ = { term: { [elasticField]: exact } };
+              if (rule.expanded) {
+                const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean).map(v => v.replace(/^"|"$/g, ''));
+                if (variants.length) {
+                  perRuleConds.push({
+                    bool: {
+                      should: variants.map(v => ({ term: { [elasticField]: v } })),
+                      minimum_should_match: 1
+                    }
+                  });
+                }
+              } else {
+                perRuleConds.push(termQ);
+              }
+              return;
+            }
+
+            // běžné chování (bez regex/uvozovek):
             const fromTo = (rule.subfieldCode || '').split('-').map(s => parseInt(s, 10));
             const fromIndex = Number.isFinite(fromTo[0]) ? fromTo[0] : NaN;
-            const toIndex = Number.isFinite(fromTo[1]) ? fromTo[1] : NaN;
 
-            const makeRegexp = (raw: string) => {
-              const term = (raw ?? '').trim().replace(/\*/g, '.*');
-              if (!isNaN(fromIndex)) return `.{${fromIndex}}${term}.*`;
-              return `${term}.*`;
+            // CF: pokud NEJSOU zadané indexy (fromIndex je NaN), NENÍ zapnutý regex mód
+            // a není to přesná shoda v uvozovkách, použij wildcard s case_insensitive.
+            if (isNaN(fromIndex) && !(rule as any).regex && !/^".*"$/.test(rawInput)) {
+              const toWildcard = (s: string) => s.includes('*') ? s : `*${s}*`;
+
+              if (rule.expanded) {
+                const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean);
+                if (variants.length) {
+                  perRuleConds.push({
+                    bool: {
+                      should: variants.map(v => ({
+                        wildcard: {
+                          [elasticField]: { value: toWildcard(v), case_insensitive: !rule.matchCase }
+                        }
+                      })),
+                      minimum_should_match: 1
+                    }
+                  });
+                }
+              } else {
+                perRuleConds.push({
+                  wildcard: {
+                    [elasticField]: { value: toWildcard(rawInput), case_insensitive: !rule.matchCase }
+                  }
+                });
+              }
+              return;
+            }
+
+
+            // převeď hvězdičky na regex
+            const userPattern = rawInput.replace(/\*/g, '.*');
+
+            const surroundContains = (p: string) => {
+              let s = p;
+              if (!s.startsWith('.*')) s = '.*' + s;
+              if (!s.endsWith('.*')) s = s + '.*';
+              return s;
+            };
+
+            const toRegexPattern = (val: string) => {
+              if (!isNaN(fromIndex)) {
+                // respektuj pozici startu – bez leading .* (už posouváme .{from})
+                return `.{${fromIndex}}${val}.*`;
+              }
+              // obsahuje
+              return surroundContains(val);
             };
 
             if (rule.expanded) {
-              const variants = (rule.input || '')
-                .split('\n')
-                .map(v => v.trim())
-                .filter(v => v !== '');
-              if (variants.length === 0) return;
-
-              const shouldConds = variants.map(val => ({
-                regexp: { [elasticField]: { value: makeRegexp(val), flags: 'NONE' } }
-              }));
-              perRuleConds.push({ bool: { should: shouldConds, minimum_should_match: 1 } });
+              const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean);
+              if (!variants.length) return;
+              perRuleConds.push({
+                bool: {
+                  should: variants.map(v => ({
+                    regexp: { [elasticField]: { value: toRegexPattern(v.replace(/\*/g, '.*')), flags: 'NONE' } }
+                  })),
+                  minimum_should_match: 1
+                }
+              });
             } else {
-              const val = (rule.input ?? '').trim();
-              if (!val) return;
-              perRuleConds.push({ regexp: { [elasticField]: { value: makeRegexp(val), flags: 'NONE' } } });
+              const pattern = toRegexPattern(userPattern);
+              perRuleConds.push({ regexp: { [elasticField]: { value: pattern, flags: 'NONE' } } });
             }
           });
 
-          condition = perRuleConds.length === 0
-            ? { match_all: {} }
-            : { bool: { must: perRuleConds } };
+
+          condition = perRuleConds.length > 0
+            ? { bool: { must: perRuleConds } }
+            : undefined as any;
+
+          if (condition) {
+            if (group.operator === 'AND' || group.operator === 'OR') {
+              groupConditions.push(condition);
+            } else if (query.operator !== undefined) {
+              queryMustShould.push(condition);
+            } else {
+              mainMust.push(condition);
+            }
+          }
+
+
         } else {
           const perRuleConds: any[] = [];
+          const extraTopLevelConds: any[] = [];
+
           field.rules.forEach(rule => {
             if (rule.expanded) {
               const variants = (rule.input || '')
                 .split('\n')
                 .map(v => v.trim())
                 .filter(v => v !== '');
-              if (variants.length === 0) return;
+              if (variants.length === 0) {
+                const nestedPath = `df_${field.fieldCode}`;
+                const sub = (rule.subfieldCode || '').trim();
+
+                if (!sub) {
+                  // 856=  -> existuje libovolný 856
+                  // 856≠ -> neexistuje žádný 856
+                  const existsAny = { nested: { path: nestedPath, query: { match_all: {} } } };
+                  if (rule.comparison === 'equals') {
+                    // přímo jako samostatná podmínka skupiny
+                    const existsAny = { nested: { path: nestedPath, query: { match_all: {} } } };
+
+                    if (rule.comparison === 'equals') {
+                      if (group.operator === 'AND' || group.operator === 'OR') {
+                        groupConditions.push(existsAny);
+                      } else if (query.operator !== undefined) {
+                        queryMustShould.push(existsAny);
+                      } else {
+                        mainMust.push(existsAny);
+                      }
+                    } else { // not-equals
+                      const notExistsAny = { bool: { must_not: [existsAny] } };
+                      if (group.operator === 'AND' || group.operator === 'OR') {
+                        groupConditions.push(notExistsAny);
+                      } else if (query.operator !== undefined) {
+                        queryMustShould.push(notExistsAny);
+                      } else {
+                        mainMust.push(notExistsAny);
+                      }
+                    }
+                    return;
+
+                  } else {
+                    // top-level must_not (mimo nested obálku)
+                    extraTopLevelConds.push({ bool: { must_not: [existsAny] } });
+                  }
+                } else {
+                  // 100.a=  -> existuje df_100.a
+                  // 100.a≠  -> neexistuje pole 100 NEBO (existuje 100 a neexistuje v něm a)
+                  const fieldPath = `df_${field.fieldCode}.${sub}.keyword`;
+                  if (rule.comparison === 'equals') {
+                    perRuleConds.push({ exists: { field: fieldPath } });
+                  } else {
+                    extraTopLevelConds.push({
+                      bool: {
+                        must_not: [{
+                          nested: { path: nestedPath, query: { exists: { field: fieldPath } } }
+                        }]
+                      }
+                    });
+                  }
+                }
+                return;
+              }
 
               const shouldConds = variants.map(val =>
                 this.createDfCondition({ ...rule, input: val }, field.fieldCode)
               );
               perRuleConds.push({ bool: { should: shouldConds, minimum_should_match: 1 } });
             } else {
+              const raw = (rule.input ?? '').trim();
+
+              if (!raw) {
+                const nestedPath = `df_${field.fieldCode}`;
+                const sub = (rule.subfieldCode || '').trim();
+
+                if (!sub) {
+                  // 856=  -> existuje libovolný 856
+                  // 856≠ -> neexistuje žádný 856
+                  const existsAny = { nested: { path: nestedPath, query: { match_all: {} } } };
+                  if (rule.comparison === 'equals') {
+                    // přímo jako samostatná podmínka skupiny
+
+                    const existsAny = { nested: { path: nestedPath, query: { match_all: {} } } };
+
+                    if (rule.comparison === 'equals') {
+                      if (group.operator === 'AND' || group.operator === 'OR') {
+                        groupConditions.push(existsAny);
+                      } else if (query.operator !== undefined) {
+                        queryMustShould.push(existsAny);
+                      } else {
+                        mainMust.push(existsAny);
+                      }
+                    } else { // not-equals
+                      const notExistsAny = { bool: { must_not: [existsAny] } };
+                      if (group.operator === 'AND' || group.operator === 'OR') {
+                        groupConditions.push(notExistsAny);
+                      } else if (query.operator !== undefined) {
+                        queryMustShould.push(notExistsAny);
+                      } else {
+                        mainMust.push(notExistsAny);
+                      }
+                    }
+                    return;
+
+                  } else {
+                    // top-level must_not (mimo nested obálku)
+                    extraTopLevelConds.push({ bool: { must_not: [existsAny] } });
+                  }
+                } else {
+                  // 100.a=  -> existuje df_100.a
+                  // 100.a≠  -> neexistuje pole 100 NEBO (existuje 100 a neexistuje v něm a)
+                  const fieldPath = `df_${field.fieldCode}.${sub}.keyword`;
+                  if (rule.comparison === 'equals') {
+                    perRuleConds.push({ exists: { field: fieldPath } });
+                  } else {
+                    extraTopLevelConds.push({
+                      bool: {
+                        must_not: [{
+                          nested: { path: nestedPath, query: { exists: { field: fieldPath } } }
+                        }]
+                      }
+                    });
+                  }
+                }
+                return;
+              }
+
+              // Neprázdný input – původní chování
               perRuleConds.push(this.createDfCondition(rule, field.fieldCode));
             }
           });
 
-          condition = {
-            nested: {
-              path: determineFieldType(field.fieldCode) + '_' + field.fieldCode,
-              query: { bool: { must: perRuleConds } }
+          // Vytvoř nested podmínku jen pokud máme něco uvnitř
+          if (perRuleConds.length > 0) {
+            const nestedCond = {
+              nested: {
+                path: determineFieldType(field.fieldCode) + '_' + field.fieldCode,
+                query: { bool: { must: perRuleConds } }
+              }
+            };
+            if (group.operator === 'AND' || group.operator === 'OR') {
+              groupConditions.push(nestedCond);
+            } else if (group.operator === undefined) {
+              if (query.operator !== undefined) queryMustShould.push(nestedCond);
+              else mainMust.push(nestedCond);
             }
-          };
-        }
+          }
 
-        if (group.operator === 'AND' || group.operator === 'OR') {
-          groupConditions.push(condition);
-        } else if (group.operator === undefined) {
-          if (query.operator !== undefined) queryMustShould.push(condition);
-          else mainMust.push(condition);
+          // „Top-level“ not-exists (pro prázdný input + not-equals)
+          for (const topCond of extraTopLevelConds) {
+            if (group.operator === 'AND' || group.operator === 'OR') {
+              groupConditions.push(topCond);
+            } else if (group.operator === undefined) {
+              if (query.operator !== undefined) queryMustShould.push(topCond);
+              else mainMust.push(topCond);
+            }
+          }
         }
       });
 
@@ -194,16 +428,18 @@ export class MarcApiService {
 
     let sort: any = undefined;
     if (sortField && sortOrder && !searchAgg) {
-      const fieldCode = extractFieldCode(sortField);
-      const subfieldCode = extractSubfieldCode(sortField);
-      const fieldType = determineFieldType(fieldCode);
-      const elasticField = fieldType + '_' + fieldCode + (subfieldCode ? ('.' + subfieldCode) : '') + '.keyword';
+      const extractedField = extractFieldCode(sortField);
+      const field = extractedField.toLowerCase() === 'leader' ? 'leader' : extractedField.toUpperCase();
+      const subfield = extractSubfieldCode(sortField);
+      const fieldType = determineFieldType(field);
+
+      const elasticField = (field === 'leader' ? '' : fieldType + '_') + field + (subfield ? ('.' + subfield) : '') + '.keyword';
 
       sort = [{
         [elasticField]: {
           order: sortOrder,
           ...(fieldType === 'df'
-            ? { nested: { path: `${fieldType}_${fieldCode}`, filter: { exists: { field: `${fieldType}_${fieldCode}.${subfieldCode}` } } } }
+            ? { nested: { path: `${fieldType}_${field}`, filter: { exists: { field: `${fieldType}_${field}.${subfield}` } } } }
             : {})
         }
       }];
@@ -229,37 +465,47 @@ export class MarcApiService {
 
   private createDfCondition(rule: MarcRule, fieldCode: string): any {
     const fieldPath = `df_${fieldCode}.${rule.subfieldCode}.keyword`;
-    let ruleInput = rule.input?.trim() ?? '';
+    let raw = (rule.input ?? '').trim();
 
+    // indikátory mají v ES "_" prefix
     if (rule.subfieldCode === 'ind_1' || rule.subfieldCode === 'ind_2') {
-      ruleInput = '_' + ruleInput;
+      raw = raw ? ('_' + raw) : raw;
     }
 
-    const isWildcard = ruleInput.includes('*');
-    const isEmpty = ruleInput === '';
-
-    if (rule.comparison === 'equals') {
-      if (isEmpty) {
-        return { exists: { field: fieldPath } };
-      } else if (isWildcard) {
-        return { wildcard: { [fieldPath]: ruleInput } };
-      } else {
-        return { wildcard: { [fieldPath]: `*${ruleInput}*` } };
-      }
+    // 1) prázdný vstup = existence / neexistence
+    if (raw === '') {
+      const existsQ = { exists: { field: fieldPath } };
+      if (rule.comparison === 'equals') return existsQ;
+      return { bool: { must_not: [existsQ] } };
     }
 
-    if (rule.comparison === 'not-equals') {
-      if (isEmpty) {
-        return { bool: { must_not: { exists: { field: fieldPath } } } };
-      } else if (isWildcard) {
-        return { bool: { must_not: { wildcard: { [fieldPath]: ruleInput } } } };
-      } else {
-        return { bool: { must_not: { wildcard: { [fieldPath]: `*${ruleInput}*` } } } };
-      }
+    // 2) regex 
+    if ((rule as any).regex === true) {
+      const reQ = { regexp: { [fieldPath]: { value: raw, flags: 'NONE' } } };
+      if (rule.comparison === 'equals') return reQ;
+      return { bool: { must_not: [reQ] } };
     }
 
-    throw new Error(`Unsupported comparison type: ${rule.comparison}`);
+    // 3) přesná shoda v uvozovkách ""
+    const m = raw.match(/^"(.*)"$/);
+    if (m) {
+      const exact = m[1];
+      const termQ = { term: { [fieldPath]: exact } };
+      if (rule.comparison === 'equals') return termQ;
+      return { bool: { must_not: [termQ] } };
+    }
+
+    let q: any;
+    if (raw.includes('*')) {
+      q = { wildcard: { [fieldPath]: { value: raw, case_insensitive: !rule.matchCase } } };
+    } else {
+      q = { wildcard: { [fieldPath]: { value: `*${raw}*`, case_insensitive: !rule.matchCase } } };
+    }
+
+    if (rule.comparison === 'equals') return q;
+    return { bool: { must_not: [q] } };
   }
+
 
 
   getLibrariesWithBasesViaAggregation(): Observable<{ [library: string]: string[] }> {
@@ -308,9 +554,12 @@ export class MarcApiService {
   ): Observable<string[]> {
     const headers = this.coreApi.authHeader;
 
-    const fieldType = determineFieldType(fullCode);
-    const [field, subfieldCode] = fullCode.split('.');
-    const keywordField = `${fieldType}_${field}.keyword`;
+    const extractedField = extractFieldCode(fullCode);
+    const field = extractedField.toLowerCase() === 'leader' ? 'leader' : extractedField.toUpperCase();
+    const subfield = extractSubfieldCode(fullCode);
+    const fieldType = determineFieldType(field);
+
+    const keywordField = `${field === 'leader' ? '' : fieldType + '_'}${field}.keyword`;
 
     // 1) FILTER kontext
     const filters: any[] = [{ term: { 'library.keyword': library } }];
@@ -325,23 +574,9 @@ export class MarcApiService {
 
     const searchRegex = (searchTerm || '').replace(/\*/g, '.*');
 
-    const parseRange = (code?: string): { from: number, to: number } => {
-      if (!code) return { from: NaN, to: NaN };
-      const trimmed = code.trim();
-      if (trimmed.includes('-')) {
-        const [fs, ts] = trimmed.split('-');
-        const from = Number.parseInt(fs, 10);
-        const toNum = (ts ?? '').trim() === '' ? from : Number.parseInt(ts!, 10);
-        return { from, to: Number.isFinite(toNum) ? toNum : from };
-      } else {
-        const idx = Number.parseInt(trimmed, 10);
-        return { from: idx, to: idx }; // jeden index
-      }
-    };
 
-    // --- CONTROL FIELD (cf) ---
     if (fieldType === 'cf') {
-      const { from, to } = parseRange(subfieldCode);
+      const { from, to } = parseRange(subfield);
 
       // DŮLEŽITÉ: Regexp filtr přidej jen pokud uživatel zadal aspoň 2 znaky
       // (pro 0–1 znak je levnější nechat to jen na agregaci s include).
@@ -388,7 +623,7 @@ export class MarcApiService {
               params: { f: keywordField, from, to }
             },
             size: 20,
-            shard_size: 200,                // menší kandidátů na shard
+            shard_size: 200,
             order: { _count: 'desc' },
             ...(includeRegex ? { include: includeRegex } : {})
           }
@@ -423,11 +658,9 @@ export class MarcApiService {
       );
     }
 
-    // --- DATA FIELD (df) ---
     const nestedPath = `df_${field}`;
     const kw = `df_${fullCode}.keyword`;
 
-    // Pokud je něco napsáno, přidej nested wildcard do QUERY (case-insensitive)
     const term = (searchTerm || '').trim();
     if (term) {
       query.bool.filter.push({

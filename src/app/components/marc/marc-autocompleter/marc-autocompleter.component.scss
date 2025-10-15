@@ -17,44 +17,79 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: $gap-2;
+    margin-right: $gap-4;
+    gap: 1px;
 
-    .icon-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: $gap-20;
-        height: $gap-20;
-        padding: 0;
-        border: none;
-        background: transparent;
-        cursor: pointer;
-        color: $icon-base;
-
-        &:last-child {
-            margin-right: $gap-8;
-        }
-
-        mat-icon {
-            width: $gap-16;
-            height: $gap-16;
-        }
+    .btn-s-icon-only {
+        padding: 10px 6px;
+        width: 28px;
 
         &.toggle {
-            opacity: 0;
             display: none;
             transition: opacity .15s ease-in-out;
         }
 
         &.active {
-            opacity: 1;
             display: flex;
-            outline: 1px solid $border-bright;
-            border-radius: 4px;
         }
     }
 
+    .btn-tertiary {
+        background-color: transparent;
 
+        &:hover {
+            background-color: $bg-main-tertiary-hover;
+
+            mat-icon {
+                color: $icon-tertiary-hover;
+            }
+
+            span {
+                color: $text-btn-tertiary-hover;
+            }
+        }
+
+        &:active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &.active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &:disabled {
+            background-color: $bg-main-tertiary-disable;
+
+            mat-icon {
+                color: $icon-tertiary-disable;
+            }
+
+            span {
+                color: $text-btn-tertiary-disable;
+            }
+        }
+    }
+
+}
+
+.autocompleter:focus-within .toggle {
+    display: flex;
 }
 
 .autocompleter {
@@ -80,11 +115,18 @@
         height: 100%;
         width: 100%;
 
+        .actions {
+            position: absolute;
+            top: 2px;
+            right: 0;
+            margin-right: $gap-12;
+        }
+
         .textarea {
             width: 100%;
             min-width: 0;
             flex: 1 1 auto;
-            resize: both;
+            resize: none;
             box-sizing: border-box;
             padding: $gap-8 $gap-12;
             gap: $gap-8;
@@ -94,12 +136,13 @@
             box-shadow: inset 0 0 0 1px transparent;
             width: 100%;
             border: none;
+            scrollbar-gutter: stable;
 
             &::-webkit-resizer {
                 display: none;
             }
 
-            &:focus-visible {
+            &:focus {
                 outline: none;
                 box-shadow: inset 0 0 0 1px $border-primary-default;
             }
