@@ -5290,28 +5290,29 @@ export class KrameriusTranslateService {
 
   /** Vrátí definici dle kódu – využiješ při vykreslení inputu, ukládání atd. */
   getDefinitionByCode(code: string): RuleDefinition | undefined {
+    if (!code || code.trim() === '') return undefined;
     return this.RULE_DEFINITIONS.find(def => def.code === code);
   }
 
   /** Vrátí (příp. načte) hodnoty pro daný klíč – pro budoucí dropdowny */
-  loadValueOptions(code: string): Observable<StructuredDropdownGroup[] | null> {
+  loadValueOptions(codeOrTitle: string): Observable<StructuredDropdownGroup[] | null> {
+    const def =
+      this.getDefinitionByCode(codeOrTitle) ??
+      this.getDefinition(codeOrTitle);
 
-    const def = this.getDefinitionByCode(code);
     if (!def) { return of(null); }
 
     switch (def.valueSource) {
       case 'static':
-        if (code === 'languages.facet') {
+        if (def.code === 'languages.facet') {
           return this.loadStaticLanguages()
             .pipe(map(items => [{ groupItems: items }]));
         }
         return of(def.staticOptions ?? []);
-
-      case 'dynamic':
-      // … zůstává beze změny …
       default:
         return of(null);
     }
   }
+
 
 }

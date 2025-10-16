@@ -1,11 +1,9 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusGroup, KrameriusQuery, KrameriusRule } from '../../../models/kramerius-query.model';
 import { DropdownService } from '../../../services/dropdown.service';
 import { ApiKrameriusService } from '../../../services/kramerius-api.service';
-import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
-import { StructuredDropdownGroup } from '../../../models/structured-dropdown-group.model';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 import { PersistedQuery, SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
 
@@ -288,8 +286,8 @@ export class KrameriusSearchComponent implements OnInit {
 
     /* ▸ Dropdown – předehraj dostupné hodnoty */
     if (def.valueSource === 'static') {
-
-      this.krTranslate.loadValueOptions(def.code)
+      this.krTranslate
+        .loadValueOptions(def.code || def.title)
         .subscribe(opts => rule.valueOptions = opts || []);
     }
   }
