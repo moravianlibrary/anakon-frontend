@@ -14,14 +14,23 @@
             [(ngModel)]="inputText" [placeholder]="placeholder" (input)="filterItems()" [class.open]="isOpen"
             class="m-big regular" />
 
-        <mat-icon class="icon" *ngIf="showDeleteIcon && title" svgIcon="x" (click)="onClearSelection($event)">
-        </mat-icon>
+        <button *ngIf="showDeleteIcon && title" type="button" class="btn-tertiary btn-s-icon-only"
+            (click)="onClearSelection($event)">
+            <mat-icon class="icon" svgIcon="x">
+            </mat-icon>
+        </button>
 
-        <mat-icon class="icon" *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" svgIcon="arrow-down-1">
-        </mat-icon>
+        <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" type="button"
+            class=" btn-s-icon-only">
+            <mat-icon class="icon" svgIcon="arrow-down-1">
+            </mat-icon>
+        </button>
 
-        <mat-icon class="icon" *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" svgIcon="arrow-up-1">
-        </mat-icon>
+        <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" type="button" class=" btn-s-icon-only"
+            (click)="onClearSelection($event)">
+            <mat-icon class="icon" svgIcon="arrow-up-1">
+            </mat-icon>
+        </button>
 
     </div>
 
@@ -30,7 +39,12 @@
 
         <input #inputField type="text" [placeholder]="placeholder" autocomplete="off" class="m-big" [disabled]="true" />
 
-        <mat-icon class="icon" *ngIf="showDefaultIcon" svgIcon="arrow-down-1"></mat-icon>
+        <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only " disabled
+            (click)="onClearSelection($event)">
+            <mat-icon class="icon" svgIcon="arrow-down-1">
+            </mat-icon>
+        </button>
+
     </div>
 
 
