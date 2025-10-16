@@ -615,9 +615,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
                 }
               } else {
                 // jiný field → klasicky slouč ' | '
-                splitRow[keyOut] = values
-                  .map((obj: any) => obj?.[tableSubfield] || '')
-                  .join(' | ');
+                {
+                  const parts = values
+                    .map((obj: any) => obj?.[tableSubfield] || '')
+                    .filter((s: string) => s !== '');
+                  splitRow[keyOut] = parts.length ? parts.join(' | ') : '';
+                }
+
               }
             });
 
@@ -652,7 +656,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
           const [fieldMain, fieldSub] = normFull.split('.');
           const values = regexedValues[fieldMain] || [];
           const keyOut = normFull.replace('.fullValue', '');
-          newRow[keyOut] = values.map((obj: any) => obj?.[fieldSub] || '').join('<span class="value-divider"> | </span>');
+          {
+            const parts = values
+              .map((obj: any) => obj?.[fieldSub] || '')
+              .filter((s: string) => s !== '');
+            newRow[keyOut] = parts.length ? parts.join(' | ') : '';
+          }
         });
 
         if (Object.values(newRow).some(v => v !== '')) {
@@ -660,6 +669,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
+  }
+
+  getLinksValue(value: string): string[] {
+    return (value || '')
+      .split('|')
+      .map(s => s.trim())
+      .filter(Boolean);
   }
 
   formatLink(link: string): string {

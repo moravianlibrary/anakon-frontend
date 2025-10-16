@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
 import { MarcSearchService } from '../../../services/marc-search.service';
@@ -57,7 +57,7 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
       .subscribe((state) => {
         this.isOpen = state;
         if (state) {
-          // this.focusInput();
+          this.focusInput();
           this.fetchAutocomplete();
         }
       });
@@ -88,12 +88,9 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
 
   onClickInput(e?: MouseEvent): void {
     const t = e?.target as HTMLElement | undefined;
-    console.log(e);
-
     if (t && t.closest('.actions') && this.isOpen) return;
 
-
-    // this.focusInput();
+    this.focusInput();
 
     this.dropdownService.openDropdown(this.id);
     if ((this.inputTerm?.length ?? 0) >= this.threshold) {
@@ -107,9 +104,11 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
 
   private focusInput(): void {
     setTimeout(() => {
-      const el = this.expanded ? this.textAreaRef?.nativeElement : this.inputField?.nativeElement;
-      el?.focus();
-      (el as HTMLInputElement | HTMLTextAreaElement)?.select?.();
+      const el = this.expanded
+        ? this.textAreaRef?.nativeElement
+        : this.inputField?.nativeElement;
+      if (!el) return;
+      el.focus();
     }, 0);
   }
 
@@ -152,7 +151,7 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     }
     this.expanded = !this.expanded;
     this.expandedChange.emit(this.expanded);
-    // this.focusInput();
+    this.focusInput();
   }
 
   onToggleMatchCase(): void {

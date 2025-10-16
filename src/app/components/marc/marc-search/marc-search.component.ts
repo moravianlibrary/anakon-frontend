@@ -297,6 +297,9 @@ export class MarcSearchComponent implements OnInit {
 
     if (rule) {
       rule.expanded = expanded;
+      if (expanded) {
+        rule.regex = false;
+      }
     }
   }
 

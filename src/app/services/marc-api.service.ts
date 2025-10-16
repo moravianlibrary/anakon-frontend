@@ -62,6 +62,24 @@ export class MarcApiService {
           const perRuleConds: any[] = [];
 
           field.rules.forEach(rule => {
+
+            const pushWithComparison = (q: any) => {
+              if (rule.comparison === 'equals') {
+                perRuleConds.push(q);
+              } else {
+                perRuleConds.push({ bool: { must_not: [q] } });
+              }
+            };
+
+            const pushExpandedWithComparison = (qs: any[]) => {
+              const node = { bool: { should: qs, minimum_should_match: 1 } };
+              if (rule.comparison === 'equals') {
+                perRuleConds.push(node);
+              } else {
+                perRuleConds.push({ bool: { must_not: [node] } });
+              }
+            };
+
             const rawInput = (rule.input ?? '').trim();
 
             // prázdný = existence / neexistence pole (bez ohledu na indexy)
@@ -75,42 +93,34 @@ export class MarcApiService {
               return;
             }
 
-            // regex mód 
+            // regex mód
             if ((rule as any).regex === true) {
-              const reQ = { regexp: { [elasticField]: { value: rawInput, flags: 'NONE' } } };
               if (rule.expanded) {
                 const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean);
                 if (variants.length) {
-                  perRuleConds.push({
-                    bool: {
-                      should: variants.map(v => ({ regexp: { [elasticField]: { value: v, flags: 'NONE' } } })),
-                      minimum_should_match: 1
-                    }
-                  });
+                  const qs = variants.map(v => ({ regexp: { [elasticField]: { value: v, flags: 'NONE' } } }));
+                  pushExpandedWithComparison(qs);
                 }
               } else {
-                perRuleConds.push(reQ);
+                const reQ = { regexp: { [elasticField]: { value: rawInput, flags: 'NONE' } } };
+                pushWithComparison(reQ);
               }
               return;
             }
 
-            // přesná shoda v uvozovkách "…"
+
+            // přesná shoda "…"
             const m = rawInput.match(/^"(.*)"$/);
             if (m) {
-              const exact = m[1];
-              const termQ = { term: { [elasticField]: exact } };
               if (rule.expanded) {
                 const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean).map(v => v.replace(/^"|"$/g, ''));
                 if (variants.length) {
-                  perRuleConds.push({
-                    bool: {
-                      should: variants.map(v => ({ term: { [elasticField]: v } })),
-                      minimum_should_match: 1
-                    }
-                  });
+                  const qs = variants.map(v => ({ term: { [elasticField]: v } }));
+                  pushExpandedWithComparison(qs);
                 }
               } else {
-                perRuleConds.push(termQ);
+                const termQ = { term: { [elasticField]: m[1] } };
+                pushWithComparison(termQ);
               }
               return;
             }
@@ -122,34 +132,25 @@ export class MarcApiService {
             // CF: pokud NEJSOU zadané indexy (fromIndex je NaN), NENÍ zapnutý regex mód
             // a není to přesná shoda v uvozovkách, použij wildcard s case_insensitive.
             if (isNaN(fromIndex) && !(rule as any).regex && !/^".*"$/.test(rawInput)) {
-              const toWildcard = (s: string) => s.includes('*') ? s : `*${s}*`;
-
+              const toWildcard = (s: string) => (s.includes('*') ? s : `*${s}*`);
               if (rule.expanded) {
                 const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean);
                 if (variants.length) {
-                  perRuleConds.push({
-                    bool: {
-                      should: variants.map(v => ({
-                        wildcard: {
-                          [elasticField]: { value: toWildcard(v), case_insensitive: !rule.matchCase }
-                        }
-                      })),
-                      minimum_should_match: 1
-                    }
-                  });
+                  const qs = variants.map(v => ({
+                    wildcard: { [elasticField]: { value: toWildcard(v), case_insensitive: !rule.matchCase } }
+                  }));
+                  pushExpandedWithComparison(qs);
                 }
               } else {
-                perRuleConds.push({
-                  wildcard: {
-                    [elasticField]: { value: toWildcard(rawInput), case_insensitive: !rule.matchCase }
-                  }
-                });
+                const q = { wildcard: { [elasticField]: { value: toWildcard(rawInput), case_insensitive: !rule.matchCase } } };
+                pushWithComparison(q);
               }
               return;
             }
 
 
-            // převeď hvězdičky na regex
+
+            // převeď na regex (respektuj fromIndex)
             const userPattern = rawInput.replace(/\*/g, '.*');
 
             const surroundContains = (p: string) => {
@@ -159,30 +160,24 @@ export class MarcApiService {
               return s;
             };
 
-            const toRegexPattern = (val: string) => {
-              if (!isNaN(fromIndex)) {
-                // respektuj pozici startu – bez leading .* (už posouváme .{from})
-                return `.{${fromIndex}}${val}.*`;
-              }
-              // obsahuje
-              return surroundContains(val);
-            };
+            const toRegexPattern = (val: string) => !isNaN(fromIndex)
+              ? `.{${fromIndex}}${val}.*`
+              : surroundContains(val);
 
             if (rule.expanded) {
               const variants = rawInput.split('\n').map(v => v.trim()).filter(Boolean);
               if (!variants.length) return;
-              perRuleConds.push({
-                bool: {
-                  should: variants.map(v => ({
-                    regexp: { [elasticField]: { value: toRegexPattern(v.replace(/\*/g, '.*')), flags: 'NONE' } }
-                  })),
-                  minimum_should_match: 1
-                }
-              });
+
+              const qs = variants.map(v => ({
+                regexp: { [elasticField]: { value: toRegexPattern(v.replace(/\*/g, '.*')), flags: 'NONE' } }
+              }));
+              pushExpandedWithComparison(qs);
             } else {
               const pattern = toRegexPattern(userPattern);
-              perRuleConds.push({ regexp: { [elasticField]: { value: pattern, flags: 'NONE' } } });
+              const q = { regexp: { [elasticField]: { value: pattern, flags: 'NONE', case_insensitive: !rule.matchCase } } };
+              pushWithComparison(q);
             }
+
           });
 
 
@@ -481,7 +476,7 @@ export class MarcApiService {
 
     // 2) regex 
     if ((rule as any).regex === true) {
-      const reQ = { regexp: { [fieldPath]: { value: raw, flags: 'NONE' } } };
+      const reQ = { regexp: { [fieldPath]: { value: raw, flags: 'NONE', case_insensitive: !rule.matchCase } } };
       if (rule.comparison === 'equals') return reQ;
       return { bool: { must_not: [reQ] } };
     }

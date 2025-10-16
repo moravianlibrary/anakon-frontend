@@ -4,6 +4,13 @@
             (ngModelChange)="onTextAreaChange($event)" rows="5" cols="30">
           </textarea>
         <div class="actions">
+            <button type="button" class="btn-tertiary btn-s-icon-only toggle" [class.active]="matchCase"
+                (click)="$event.stopPropagation(); onToggleMatchCase()"
+                (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Rozlišovat velikost písmen">
+                <span>
+                    aA
+                </span>
+            </button>
             <button type="button" class="btn-tertiary btn-s-icon-only toggle" title="Zpět na jednořádkový vstup"
                 (click)="toggleExpanded()">
                 <mat-icon svgIcon="collapse"></mat-icon>
