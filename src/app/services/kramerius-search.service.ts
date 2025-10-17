@@ -1,14 +1,14 @@
-import { EventEmitter, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject, combineLatest, forkJoin, of, throwError } from 'rxjs';
-import { catchError, map, switchMap, take, tap } from 'rxjs/operators';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { catchError, map, switchMap, take } from 'rxjs/operators';
 import { ActiveFilter } from '../models/kramerius-active-filter.model';
 import { KrameriusLibrary } from '../models/kramerius-library.model';
 import { KrameriusGroup, KrameriusQuery, KrameriusRule, RuleDefinition } from '../models/kramerius-query.model';
 import { ApiKrameriusService } from './kramerius-api.service';
 import { LocalStorage } from '../utils/local-storage.service';
 import { KrameriusTranslateService } from './kramerius-translate.service';
-import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
+import { StructuredDropdownGroup } from '../models/structured-dropdown-group.model';
 import { SaveQueryService } from './save-query.service';
 
 @Injectable({
@@ -1099,7 +1099,6 @@ export class KrameriusSearchService {
               doc
             };
           });
-
 
           this.solrResults = response.docs;
           this.resultsCount = response.numFound;

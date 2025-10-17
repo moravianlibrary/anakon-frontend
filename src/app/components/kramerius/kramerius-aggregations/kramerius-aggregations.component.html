@@ -68,7 +68,8 @@
     <div class="tables-container">
 
 
-        <div class="table-wrapper" [class.scrolled]="tableScrolled">
+        <div class="table-wrapper" [class.scrolled]="tableScrolled" [class.past-firstcol]="pastFirstCol"
+            [class.libs-in-columns]="krameriusService.libsInColumns">
 
             <div class="scroll-container #sc" #sc (scroll)="onHScroll(sc)">
 
@@ -120,7 +121,8 @@
                             <tr *ngFor="let library of krameriusService.selectedLibrariesData" class="table-row">
                                 <td class="row-head sticky-col">
                                     <div class=" s-small regular cell">
-                                        <img [src]="library.logo" alt="{{ library.name }} logo" />
+                                        <img [src]="library.logo" alt="{{ library.name }} logo"
+                                            (load)="recalcFirstColWidth()" />
                                         <span class="lib-name">{{ library.name }}</span>
                                     </div>
                                 </td>
@@ -168,7 +170,7 @@
                                 <ng-container *ngFor="let lib of krameriusService.selectedLibrariesData">
                                     <th (click)="onSortByColumn(lib.code, krameriusService.rowsFacetName)">
                                         <div class="main-header number-column">
-                                            <img [src]="lib.logo" [title]="lib.code" />
+                                            <img [src]="lib.logo" [title]="lib.code" (load)="recalcFirstColWidth()" />
                                             <span class="header-text s-small medium">
                                                 {{ lib.code }}
                                             </span>

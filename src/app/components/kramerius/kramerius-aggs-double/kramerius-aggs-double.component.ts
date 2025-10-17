@@ -63,7 +63,7 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
 
   escapeSolrQuery(value: unknown): string {
     const v = (value ?? '').toString();
-    if (v === '') return '""'; // prázdný řetězec
+    if (v === '') return '""';
     const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
     return /\s/.test(v) ? `"${escaped}"` : escaped;
   }
@@ -74,7 +74,6 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
 
     this.krameriusService.recordsLibrary = this.krameriusService.doubleAggsLibrary;
 
-    // Aplikuj řádkový filtr jen pokud máme skutečné pole řádků a neklikli jsme na "Celkem"
     if (this.krameriusService.rowsFacetName && rowKey !== totalKey) {
       this.krameriusService.doubleAggRowFilter = {
         filterName: this.krameriusService.rowsFacetName,
@@ -84,7 +83,6 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
       this.krameriusService.doubleAggRowFilter = null;
     }
 
-    // Aplikuj sloupcový filtr jen pokud máme skutečné pole sloupců a neklikli jsme na "Celkem"
     if (this.krameriusService.colsFacetName && colKey !== totalKey) {
       this.krameriusService.doubleAggColFilter = {
         filterName: this.krameriusService.colsFacetName,
@@ -169,23 +167,20 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
 
   onDownloadTableAsCSV(): void {
     const colsAll = this.krameriusService.colsFacetValues ?? [];
-    const visibleCols = colsAll.filter(c => !this.isColumnHidden(c)); // podporuje skryté sloupce
+    const visibleCols = colsAll.filter(c => !this.isColumnHidden(c));
     const rows = this.krameriusService.rowsFacetValues ?? [];
     const data = this.krameriusService.doubleAggsData ?? {};
 
     const lines: string[] = [];
 
-    // hlavička
     const headerFirst = this.krameriusService.rowsFacetName || '';
     lines.push([headerFirst, ...visibleCols].map(v => this.csvCell(v)).join(','));
 
-    // data
     for (const r of rows) {
       const vals = visibleCols.map(c => Number(data?.[r]?.[c] ?? 0));
       lines.push([r, ...vals].map(v => this.csvCell(v)).join(','));
     }
 
-    // název souboru: knihovna + timestamp
     const ts = new Date().toISOString().replace(/[:.]/g, '-');
     const libCode =
       this.krameriusService.doubleAggsLibrary?.code ||
@@ -193,7 +188,6 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
       'library';
     const filename = `kramerius_double-aggs_${libCode}_${ts}.csv`;
 
-    // uložení (s BOM kvůli Excelu)
     const csv = '\uFEFF' + lines.join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
