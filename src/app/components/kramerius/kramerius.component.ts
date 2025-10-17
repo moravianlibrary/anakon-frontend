@@ -82,9 +82,7 @@ export class KrameriusComponent implements OnInit {
     this.krameriusService.libraryDialogOpenSubject.subscribe(() => this.openLibrariesDialog());
 
     this.krameriusService.loadAllLibraries().subscribe(libraries => {
-      this.krameriusService.allLoadedLibraries = libraries.map(l => ({
-        ...l, pageCount: null, aggregations: {}, loadingAggs: true
-      }));
+      this.krameriusService.allLoadedLibraries = KrameriusLibrary.fromJsonArray(libraries);
       this.krameriusService.allLibrariesLoadedSubject.next();
     });
   }

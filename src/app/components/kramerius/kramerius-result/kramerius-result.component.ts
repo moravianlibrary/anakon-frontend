@@ -194,8 +194,6 @@ export class KrameriusResultComponent {
     const result = this.viewedResultsPidsAndStates.pop();
 
     this.krameriusSearchService.getRecordByPid(result?.pid || '').subscribe((response) => {
-      const baseUrl = `https://dk.kramerius.org/${this.krameriusSearchService.recordsLibrary.code}/`;
-      const url = `${baseUrl}uuid/${response['pid']}`;
       this.krameriusSearchService.currentSolrRecord = response.docs[0];
       this.krameriusSearchService.currentRecordPid = result?.pid || '';
       this.currentView = result?.view || ''

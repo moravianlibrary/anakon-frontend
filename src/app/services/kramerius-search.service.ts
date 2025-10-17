@@ -930,8 +930,6 @@ export class KrameriusSearchService {
     if (this.visibleView === 'records') {
       this.recordsLibrary = this.allLoadedLibraries
         .find(l => l.code === value.itemCode)!;
-      console.log(this.recordsLibrary);
-
       if (this.previousView === 'search') {
         this.searchedQuery.libraryCode = this.recordsLibrary.code;
       }
@@ -970,8 +968,6 @@ export class KrameriusSearchService {
   }
 
   onChangeColsFilter(value: any, search = false) {
-    console.log(value);
-
     if (this.doubleAggColFilter) {
       this.doubleAggColFilter.filterValue = value;
     }
@@ -1040,6 +1036,23 @@ export class KrameriusSearchService {
     return field;
   }
 
+  private buildPublicItemUrl(lib: KrameriusLibrary, pid: string): string {
+    const fallback = `https://dk.kramerius.org/${lib.code}/uuid/${pid}`;
+
+    const rawBase = lib.clientUrl || lib.url || '';
+    if (!rawBase) return fallback;
+
+    const base = rawBase.replace(/\/+$/, '');
+
+    return `${base}/uuid/${pid}`;
+  }
+
+  public getPublicItemUrl(pid: string, lib?: KrameriusLibrary): string {
+    const L = lib || this.recordsLibrary;
+    if (!L) return '';
+    return this.buildPublicItemUrl(L, pid);
+  }
+
 
   startSearchTableRecords() {
     this.tableRecordsLoading = true;
@@ -1073,10 +1086,8 @@ export class KrameriusSearchService {
         this.page - 1)
       .subscribe({
         next: (response: any) => {
-
           this.solrDataForTable = response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.recordsLibrary.code}/`;
-            const url = `${baseUrl}uuid/${doc['pid']}`;
+            const url = this.getPublicItemUrl(doc['pid'], this.recordsLibrary);
 
             return {
               pid: doc.pid,
@@ -1088,6 +1099,7 @@ export class KrameriusSearchService {
               doc
             };
           });
+
 
           this.solrResults = response.docs;
           this.resultsCount = response.numFound;
@@ -1142,8 +1154,7 @@ export class KrameriusSearchService {
         if (type === 'potomci') {
           this.solrFamilyResults = response.response.docs;
           responseModified = response.response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.recordsLibrary.code}/`;
-            const url = `${baseUrl}uuid/${doc['pid']}`;
+            const url = this.getPublicItemUrl(doc['pid']);
 
             return {
               pid: doc.pid,
@@ -1152,14 +1163,13 @@ export class KrameriusSearchService {
               dateStr: doc['date.str'],
               model: doc.model,
               url
-            }
+            };
           });
+
         }
         else {
           responseModified = response;
           if (type === 'solr' || type === 'údaje') {
-            console.log(response);
-
             responseModified = response.response.docs;
           }
         }
@@ -1184,10 +1194,8 @@ export class KrameriusSearchService {
       info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
       potomci: `${baseUrl}/search/api/client/v7.0/search?q=own_parent.pid:"${pid}"&rows=500`
     };
-
     return urlMap[type];
   }
-
 
   getRecordByPid(pid: string): Observable<any> {
     if (!this.recordsLibrary || !this.recordsLibrary.url) {
@@ -1347,8 +1355,6 @@ export class KrameriusSearchService {
 
     if (!this.recordsTableColumns.includes(code)) {
       this.recordsTableColumns = [...this.recordsTableColumns, code];
-      console.log(this.recordsTableColumns);
-
       this.persistColumns();
       this.query.tableFields = [...this.recordsTableColumns];
       this.page = 1;

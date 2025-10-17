@@ -126,9 +126,8 @@
                             </span>
 
                             <a class="m-big regular link-value"
-                                [href]="'https://dk.kramerius.org/' + krameriusSearchService.recordsLibrary.code + '/' + 'uuid/' + result['pid']"
-                                target="_blank">{{ 'https://dk.kramerius.org/' +
-                                krameriusSearchService.recordsLibrary.code + '/' + 'uuid/' + result['pid']}}
+                                [href]="krameriusSearchService.getPublicItemUrl(result['pid'])" target="_blank">
+                                {{ krameriusSearchService.getPublicItemUrl(result['pid']) }}
                             </a>
 
                         </div>

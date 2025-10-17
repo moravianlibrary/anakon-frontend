@@ -66,9 +66,11 @@ export class KrameriusDiagnosticsComponent implements OnInit {
     });
 
     this.krameriusService.loadAllLibraries().subscribe(libraries => {
-      this.krameriusService.allLoadedLibraries = libraries.map(l => ({
-        ...l, pageCount: null, aggregations: {}, loadingAggs: true,
-      }));
+      this.krameriusService.allLoadedLibraries = KrameriusLibrary.fromJsonArray(libraries);
+
+      // this.krameriusService.allLoadedLibraries = libraries.map(l => ({
+      //   ...l, pageCount: null, aggregations: {}, loadingAggs: true,
+      // }));
       this.krameriusService.allLibrariesLoadedSubject.next();
     });
   }

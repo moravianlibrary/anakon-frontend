@@ -2,7 +2,11 @@
 
     <div *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger" (click)="onToggleDropdown($event)"
         [class.open]="isOpen">
-        <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
+
+        <button *ngIf="showInputIcon" type="button" class=" btn-s-icon-only" (click)="onClearSelection($event)">
+            <mat-icon class="icon" [svgIcon]="inputIcon">
+            </mat-icon>
+        </button>
 
         <div class="trigger-value" *ngIf="!isOpen">
             <span class="title-span" *ngIf="title">{{ title }}</span>
