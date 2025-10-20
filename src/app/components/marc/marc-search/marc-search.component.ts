@@ -192,13 +192,10 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const field = this.findFieldById(fieldId);
     const rule = this.findRuleById(ruleId);
-    console.log(value);
-
 
     if (rule && field) {
       rule.subfieldCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
       rule.subfieldUserSelected = true;
-      rule.input = '';
       rule.expanded = false;
       if (!rule.comparison) {
         rule.comparison = 'equals';
