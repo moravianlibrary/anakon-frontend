@@ -27,7 +27,7 @@
             flex-direction: column;
             min-width: 500px;
             width: max-content;
-            max-width: 80vh;
+            max-width: min(80vh, 720px);
             height: max-content;
 
 
@@ -72,7 +72,7 @@
                 height: max-content;
                 max-height: calc(80vh - 52px - 80px - 73px);
                 overflow: auto;
-                gap: $gap-16;
+                gap: $gap-24;
 
                 .loader-wrapper {
                     padding-bottom: $gap-32;
@@ -84,11 +84,41 @@
                     width: 100%;
                     gap: $gap-8;
 
-                    .subtitle {
+                    .title {
                         display: flex;
                         flex-direction: row;
                         justify-content: space-between;
                         color: $text-secondary;
+                    }
+
+                    .subtitle {
+                        display: flex;
+                        flex-direction: row;
+                        align-items: center;
+                        color: $text-secondary;
+                        gap: $gap-16;
+                        margin-top: $gap-8;
+
+
+                        .icon-bg {
+                            background-color: $color-day-gray-200;
+                            border-radius: $border-radius;
+                            padding: $gap-2;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+
+                        .icon {
+                            color: $text-secondary;
+                            width: $gap-16;
+                            height: $gap-16;
+                            min-width: $gap-16;
+                            text-align: center;
+                            user-select: none;
+                            font-weight: $font-weight-medium;
+
+                        }
                     }
 
                     .value {
@@ -99,6 +129,19 @@
                         .paragraph {
                             color: $text-tertiary;
                         }
+
+                        .image-text {
+                            display: flex;
+                            flex-direction: column;
+                            width: 100%;
+                            gap: $gap-4;
+                            margin: $gap-4 0;
+
+                            // img {
+                            //     max-width: 80%;
+                            // }
+                        }
+
                     }
 
                 }

@@ -12,87 +12,210 @@
 
             <div class="dialog-content">
                 <div class="dialog-group">
-                    <div class="subtitle ">
-                        <span class="m-big medium">Knihovna</span>
+                    <div class="title ">
+                        <span class="l medium">Knihovna</span>
                     </div>
                     <div class="value">
-                        <p class="paragraph s-small regular">
+                        <p class="paragraph s-big regular">
                             Vyberte knihovnu pro vyhledávání. Pokud má daná knihovna bázi, můžete zvolit i bázi nebo
                             vyhledávat ve všech bázích knihovny.
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
-                    <div class="subtitle ">
-                        <span class="m-big medium">Četnosti</span>
+                    <div class="title ">
+                        <span class="l medium">Četnosti</span>
                     </div>
                     <div class="value">
-                        <p class="paragraph s-small regular">
+                        <p class="paragraph s-big regular">
                             Můžete zvolit až 3 sloupce, podle kterých se zobrazí tabulka četností. Tabulka četností
                             zobrazuje počet záznamů obsahující kombinaci pro dané hodnoty polí.
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
+                    <div class="title ">
+                        <span class="l medium">Filtry</span>
+                    </div>
                     <div class="subtitle ">
-                        <span class="m-big medium">Filtry</span>
+                        <span class="m-big medium">Podmínky</span>
                     </div>
                     <div class="value">
-                        <p class="paragraph s-small regular">
+                        <p class="paragraph s-big regular">
                             Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete
-                            seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět
-                            pomocí logického AND nebo OR.
+                            <span class="bold">seskupit do skupin</span> pomocí logického <span class="bold">AND</span>
+                            nebo <span class="bold">OR</span>. Tyto skupiny můžete dále <span
+                                class="bold">slučovat</span> opět
+                            pomocí logického <span class="bold">AND</span>
+                            nebo <span class="bold">OR</span>.
                         </p>
-                        <p class="paragraph s-small regular">
-                            Můžete také přidávat vnořené podmínky k vybranému poli a vybrat podpole, které odkazuje na
-                            stejný objekt v záznamu.
+                        <p class="paragraph s-big regular">
+                            Můžete také přidávat <span class="bold">vnořené podmínky</span> k vybranému poli a vybrat
+                            podpole, které odkazuje na
+                            <span class="bold">stejný objekt v záznamu</span>.
                         </p>
-                        <p class="paragraph s-small regular">
-                            Můžete zadávat více hodnot pro jedno pole rozbalením inputu pomocí dvou čar vpravo dole,
-                            hodnoty oddělujte pomocí Enteru. Hodnoty oddělené Enterem mají mezi sebou logický operátor
-                            OR.
-                        </p>
-                        <p class="paragraph s-small regular">
-                            V textovém poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
-                            znaků, nebo symboly "", které najdou přesnou shodu.
-                        </p>
-
                     </div>
-
                     <div class="subtitle ">
-                        <span class="m-big medium">Regulární výraz .*</span>
+                        <span class="m-big medium">Existence/neexistence polí a podpolí</span>
                     </div>
                     <div class="value">
-                        <p class="paragraph s-small regular">
-                            V podmínce u textového pole můžete zakliknout přepínač regulárního výrazu (.*), potom bude
+                        <p class="paragraph s-big regular">
+                            Existence se zadá jako podmínka, která má <span class="bold">prázdný</span> zadaný text a
+                            vybraný
+                            operátor je <span class="bold">"rovná se"</span>. U neexistence je to potom operátor <span
+                                class="bold">"nerovná se"</span>.
+                        </p>
+
+                        <div class="image-text">
+                            <img src="/assets/img/100e.jpg" alt="">
+                            <p class="paragraph s-big regular">
+                                Podmínka 100= se interpretuje jako: <span class="bold">existuje pole 100</span>.
+                            </p>
+                        </div>
+
+
+                        <div class="image-text">
+                            <img src="/assets/img/100ae.jpg" alt="">
+                            <p class="paragraph s-big regular">
+                                Podmínka 100.a= se interpretuje jako: <span class="bold">existuje pole 100 a zároveň v
+                                    něm
+                                    existuje podpole</span>.
+                                a.
+                            </p>
+                        </div>
+
+                        <div class="image-text">
+                            <img src="/assets/img/100n.jpg" alt="">
+                            <p class="paragraph s-big regular">
+                                Podmínka 100≠ se interpretuje jako: <span class="bold">neexistuje pole 100</span>.
+                            </p>
+                        </div>
+
+                        <div class="image-text">
+                            <img src="/assets/img/100an.jpg" alt="">
+                            <p class="paragraph s-big regular">
+                                Podmínka 100.a≠ se interpretuje jako: <span class="bold">neexistuje pole 100 nebo
+                                    (existuje
+                                    pole 100 a
+                                    zároveň v něm existuje podpole a)</span>.
+                            </p>
+                        </div>
+
+
+                    </div>
+                    <div class="subtitle ">
+                        <span class="m-big medium">Přepínač case sensitive</span>
+                        <span class="icon-bg">
+                            <span class="icon xs">
+                                aA
+                            </span>
+                        </span>
+
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular">
+                            <span class="bold">Výchozí nastavení</span> hledání je, že na velikosti písmen v zadaném
+                            textu nezáleží - <span class="bold">case insensitive</span>, ale funguje to jen pro základní
+                            znaky abecedy (a=A), pro písmenka s
+                            diakritikou to nefunguje (č≠Č). <span class="bold">Zakliknutím přepínače</span> nastavíte
+                            hledání na <span class="bold">case sensitive</span>, tedy že na velikosti písmen záleží (a≠A
+                            a č≠Č).
+                        </p>
+                    </div>
+                    <div class="subtitle ">
+                        <span class="m-big medium">Přepínač regulárního výrazu</span>
+                        <div class="icon-bg">
+                            <span class="icon xs">
+                                .*
+                            </span>
+                        </div>
+
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular">
+                            V podmínce u textového pole můžete zakliknout přepínač regulárního výrazu, potom bude
                             obsah
                             inputu interpretován jako regulární výraz. Tady pár tipů k tvorbě regulárního výrazu:
                         </p>
-                        <p class="paragraph s-small regular">
-                            {{'Základní operátory: . (libovolný znak), ? (0–1×), * (0+×), + (1+×), {n}, {n,}, {n,m}.'}}
+                        <p class="paragraph s-big regular">
+                            {{
+                            'Základní operátory: . (libovolný znak), ? (0–1×), * (0+×), + (1+×), {n}, {n,}, {n,m}.'
+                            }}
                         </p>
-                        <p class="paragraph s-small regular">
+                        <p class="paragraph s-big regular">
                             {{'Znakové třídy: [abc], [a-z], negace [^...]. '}}
                         </p>
-                        <p class="paragraph s-small regular">
+                        <p class="paragraph s-big regular">
                             {{' Kotvy ^ a $ nejsou podporované.'}}
                         </p>
-                        <p class="paragraph s-small regular">
-                            Obsahuje a: .*a.*
+                        <p class="paragraph s-big regular">
+                            Obsahuje a: <span class="bold">.*a.*</span>
                         </p>
-                        <p class="paragraph s-small regular">
-                            Začíná na AB: AB.*
+                        <p class="paragraph s-big regular">
+                            Začíná na AB: <span class="bold">AB.*</span>
                         </p>
-                        <p class="paragraph s-small regular">
-                            Končí na .pdf: .*\.pdf
+                        <p class="paragraph s-big regular">
+                            Končí na .pdf: <span class="bold">.*\.pdf</span>
                         </p>
-                        <p class="paragraph s-small regular">
-                            Obsahuje znak hvězdičky *: .*\*.*
+                        <p class="paragraph s-big regular">
+                            Obsahuje znak hvězdičky *: <span class="bold">.*\*.*</span>
                         </p>
-                        <p class="paragraph s-small regular">
-                            Končí na jedno z jpg|png|gif: .*\.(jpg|png|gif)
+                        <p class="paragraph s-big regular">
+                            Končí na jedno z jpg|png|gif: <span class="bold">.*\.(jpg|png|gif)</span>
                         </p>
 
+                    </div>
+                    <div class="subtitle ">
+                        <span class="m-big medium">Přepínač zadávání více hodnot</span>
+                        <span class="icon-bg">
+                            <mat-icon class="icon" svgIcon="expand">
+                            </mat-icon>
+                        </span>
+
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular">
+                            Můžete zadávat více hodnot pro jedno pole rozbalením inputu pomocí přepínátka,
+                            <span class="bold">hodnoty oddělujte pomocí Enteru</span>. Hodnoty oddělené Enterem mají
+                            mezi sebou logický
+                            operátor
+                            <span class="bold">OR</span>.
+                        </p>
+                    </div>
+
+
+
+                    <div class="subtitle ">
+                        <span class="m-big medium">Speciální symboly</span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular">
+                            V textovém poli můžete využít <span class="bold">speciální symbol *</span>, který nahrazuje
+                            <span class="bold">libovolný počet</span> (i nula)
+                            <span class="bold">znaků</span>. Výchozí nastavení je, že pokud uživatel do podmínky nezadá
+                            žádnou
+                            hvězdičku, tak se
+                            hvězdička přidá na konec a na začátek a vyhledává se zda pole zadaný text obsahuje. Pokud
+                            uživatel do textu zadá hvězdičku, žádné další hvězdičky se do
+                            hledáného textu nepřidávají a tedy znaky se nahrazují jen na
+                            místech vybraných uživatelem.
+                        </p>
+
+                        <p class="paragraph s-big regular">
+                            V textovém poli můžete využít <span class="bold">speciální symboly ""</span>, pro nalezení
+                            <span class="bold">přesné shody</span>. Aby podmínka
+                            vyhledávala přesnou shodu na poli, musí být celý zadaný text obalený jednou uvozovkou na
+                            začátku
+                            a jednou uvozovkou na konci.
+                        </p>
+                        <p class="paragraph s-big regular">
+                            Příklady zadání textu podmínky: <span class="bold">Karel</span> (obsahuje Karel), <span
+                                class="bold">"Karel"</span> (rovná se Karel), <span class="bold">Karel*</span>
+                            (začíná na Karel), <span class="bold">*Karel</span> (končí na Karel)
+                        </p>
+                        <p class="paragraph s-big regular">
+                            Pro hledání speciálních znaků hvězdičky nebo uvozovek v poli lze využít zadání podmínky
+                            pomocí regulárního výrazu. </p>
                     </div>
                 </div>
 
