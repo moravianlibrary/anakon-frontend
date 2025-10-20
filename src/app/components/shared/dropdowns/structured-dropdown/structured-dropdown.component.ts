@@ -38,6 +38,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() resetKey: any;
 
   @Input() isMarcDropdown: boolean = false;
+  @Input() isMarcSubfieldDropdown: boolean = false;
 
   @Output() selectionChange = new EventEmitter<{
     groupCode: string;
@@ -184,6 +185,10 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   private parseMarcInput(raw: string): { code: string; rest: string } {
     const txt = (raw || '').trim();
     if (!txt) return { code: '', rest: '' };
+
+    if (this.isMarcSubfieldDropdown) {
+      return { code: '', rest: txt.toLowerCase() }
+    }
 
     const compact = txt.replace(/[.\s]+/g, '');
     const m = compact.match(/^(ldr|leader)(\d+(?:-\d+)?)?$/i);

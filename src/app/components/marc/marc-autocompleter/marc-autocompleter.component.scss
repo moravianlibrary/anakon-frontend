@@ -32,6 +32,11 @@
         &.active {
             display: flex;
         }
+
+        &.visible {
+            display: flex;
+
+        }
     }
 
     .btn-tertiary {

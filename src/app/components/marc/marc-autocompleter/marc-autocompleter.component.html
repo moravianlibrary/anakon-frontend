@@ -15,7 +15,8 @@
                 (click)="toggleExpanded()">
                 <mat-icon svgIcon="collapse"></mat-icon>
             </button>
-            <button type="button" class="btn-tertiary btn-s-icon-only" title="Smazat" (click)="onCleanInput()">
+            <button [class.visible]="inputTerm.length > 0" type="button" class="btn-tertiary btn-s-icon-only toggle"
+                title="Smazat" (click)="onCleanInput()">
                 <mat-icon svgIcon="x"></mat-icon>
             </button>
         </div>
@@ -49,7 +50,8 @@
                     <mat-icon svgIcon="expand"></mat-icon>
                 </button>
 
-                <button type="button" class="btn-tertiary btn-s-icon-only" title="Smazat" (click)="onCleanInput()">
+                <button [class.visible]="inputTerm.length > 0" type="button" class="btn-tertiary btn-s-icon-only toggle"
+                    title="Smazat" (click)="onCleanInput()">
                     <mat-icon svgIcon="x"></mat-icon>
                 </button>
             </div>

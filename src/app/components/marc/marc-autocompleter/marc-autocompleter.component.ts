@@ -84,6 +84,12 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     this.inputTerm = '';
     this.inputTermChange.emit('');
     this.fetchAutocomplete();
+    this.focusInput();
+
+    this.dropdownService.openDropdown(this.id);
+    if ((this.inputTerm?.length ?? 0) >= this.threshold) {
+      this.fetchAutocomplete();
+    }
   }
 
   onClickInput(e?: MouseEvent): void {

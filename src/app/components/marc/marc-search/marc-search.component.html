@@ -355,7 +355,7 @@
                                                         [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                         [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
                                                         [showDefaultIcon]="true" [isMarcDropdown]="true"
-                                                        [showDeleteIcon]="true"
+                                                        [isMarcSubfieldDropdown]="true" [showDeleteIcon]="true"
                                                         (clearSelection)="onClearSubfield(field.id, rule.id)"
                                                         (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
                                                     </app-structured-dropdown>

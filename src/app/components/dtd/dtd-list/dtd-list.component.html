@@ -23,7 +23,7 @@
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                     <span>Zavřít</span>
                 </button>
-                <button class="btn-primary btn-m" (click)="confirmDelete()" [disabled]="deleting">
+                <button class="btn-accent btn-m" (click)="confirmDelete()" [disabled]="deleting">
                     <span *ngIf="!deleting">Odstranit</span>
                     <span *ngIf="deleting">Odstraňuji…</span>
                 </button>
@@ -95,7 +95,7 @@
                 </thead>
                 <tbody>
                     <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row">
-                        <td>
+                        <td class="data clickable" (click)="open(d.id)">
                             <div class="s-small regular cell">
                                 {{ d.type }}
                             </div>
@@ -116,17 +116,15 @@
                             </div>
                         </td>
                         <td class="small clickable" (click)="open(d.id)">
-                            <div class=" icon-wrapper">
-                                <mat-icon class="icon" svgIcon="export-3">
-                                </mat-icon>
-                            </div>
+
+                            <mat-icon class="icon" svgIcon="export-3">
+                            </mat-icon>
 
                         </td>
-                        <td class="small clickable delete">
-                            <div class="icon-wrapper" (click)="openDeleteDialog($event, d)"
-                                *ngIf="d.status==='COMPLETED' || d.status==='FAILED' || d.status==='KILLED'">
-                                <mat-icon class="icon" svgIcon="trash"></mat-icon>
-                            </div>
+                        <td *ngIf="d.status==='COMPLETED' || d.status==='FAILED' || d.status==='KILLED'"
+                            class="small clickable warn" (click)="openDeleteDialog($event, d)">
+
+                            <mat-icon class="icon" svgIcon="trash"></mat-icon>
                         </td>
                     </tr>
                 </tbody>

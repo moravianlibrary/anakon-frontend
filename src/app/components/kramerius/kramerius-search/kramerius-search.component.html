@@ -191,42 +191,47 @@
                                             <div class="input-wrapper" [ngSwitch]="rule.inputType">
 
                                                 <!-- text ---------------------------------------------------------->
-                                                <input *ngSwitchCase="'text'" class="input" type="text"
+                                                <input *ngSwitchCase="'text'" class="input m-big regular" type="text"
                                                     [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
 
                                                 <!-- number -------------------------------------------------------->
-                                                <input *ngSwitchCase="'number'" class="input" type="number"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+                                                <input *ngSwitchCase="'number'" class="input m-big regular"
+                                                    type="number" [ngModel]="rule.value"
+                                                    (ngModelChange)="rule.value = $event" />
 
                                                 <!-- toggle -------------------------------------------------------->
                                                 <button *ngSwitchCase="'toggle'"
                                                     class="btn-tertiary btn-m btn-width-fill regular"
                                                     (click)="rule.value = !rule.value">
-                                                    <span>
+                                                    <span class="m-small">
                                                         {{ rule.value.toString().toUpperCase() }}
                                                     </span>
                                                 </button>
 
                                                 <!-- date (jedno) --------------------------------------------------->
-                                                <input *ngSwitchCase="'date'" class="input" type="date"
+                                                <input *ngSwitchCase="'date'" class="input m-big regular" type="date"
                                                     [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
 
                                                 <!-- range:number --------------------------------------------------->
                                                 <div *ngSwitchCase="'range:number'" class="range">
-                                                    <input class="input" type="number" [ngModel]="rule.value?.from"
+                                                    <input class="input m-big regular" type="number"
+                                                        [ngModel]="rule.value?.from"
                                                         (ngModelChange)="rule.value.from = $event" />
                                                     <span>-</span>
-                                                    <input class="input" type="number" [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" type="number"
+                                                        [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
                                                 <!-- range:date ----------------------------------------------------->
 
                                                 <div *ngSwitchCase="'range:date'" class="range">
-                                                    <input class="input" type="date" [ngModel]="rule.value?.from"
+                                                    <input class="input m-big regular" type="date"
+                                                        [ngModel]="rule.value?.from"
                                                         (ngModelChange)="rule.value.from = $event" />
                                                     <span>-</span>
-                                                    <input class="input" type="date" [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" type="date"
+                                                        [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 

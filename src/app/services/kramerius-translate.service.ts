@@ -240,6 +240,14 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'Číslo strany',
+      inputType: 'number',
+      code: 'page.number',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: true
+    },
+    {
       title: 'page.number',
       inputType: 'number',
       code: '',
@@ -393,6 +401,49 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'Donátor',
+      inputType: 'dropdown',
+      code: 'donator',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "eodopen",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "ilnorway",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "norway",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "npo_mji",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "null",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "undefined",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
       title: 'donator',
       inputType: 'dropdown',
       code: '',
@@ -429,6 +480,59 @@ export class KrameriusTranslateService {
           },
           {
             "groupItemTitle": "undefined",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
+      title: 'Formát souboru',
+      inputType: 'dropdown',
+      code: 'ds.img_full.mime',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "application/epub+zip",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "application/pdf",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/jp2",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/jpeg",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/png",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/svg+xml",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/vnd.djvu",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "jpeg",
             "groupItemCode": "",
             "iconLeft": ""
           }
@@ -561,9 +665,25 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'Čárový kód',
+      inputType: 'text',
+      code: 'id_barcode',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
       title: 'id_barcode',
       inputType: 'text',
       code: '',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
+      title: 'čČNB',
+      inputType: 'text',
+      code: 'id_ccnb',
       iconLeft: '',
       valueSource: 'none',
       isRange: false
@@ -577,9 +697,25 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'ISBN',
+      inputType: 'text',
+      code: 'id_isbn',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
       title: 'id_isbn',
       inputType: 'text',
       code: '',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
+      title: 'ISMN',
+      inputType: 'text',
+      code: 'id_ismn',
       iconLeft: '',
       valueSource: 'none',
       isRange: false
@@ -593,9 +729,25 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'ISSN',
+      inputType: 'text',
+      code: 'id_issn',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
       title: 'id_issn',
       inputType: 'text',
       code: '',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
+      title: 'OCLC',
+      inputType: 'text',
+      code: 'id_oclc',
       iconLeft: '',
       valueSource: 'none',
       isRange: false
@@ -617,6 +769,14 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'Systémové číslo',
+      inputType: 'text',
+      code: 'id_sysno',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
       title: 'id_sysno',
       inputType: 'text',
       code: '',
@@ -625,9 +785,25 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'URN:NBN',
+      inputType: 'text',
+      code: 'id_urnnbn',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
       title: 'id_urnnbn',
       inputType: 'text',
       code: '',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false
+    },
+    {
+      title: 'UUID',
+      inputType: 'text',
+      code: 'id_uuid',
       iconLeft: '',
       valueSource: 'none',
       isRange: false
@@ -671,6 +847,63 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: true
+    },
+    {
+      title: 'Vydání výtisku',
+      inputType: 'dropdown',
+      code: 'issue.type.code',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "afternoon",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "corrected",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "evening",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "morning",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "normal",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sequence_1",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sequence_2",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sequence_3",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "supplement",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
     },
     {
       title: 'issue.type.code',
@@ -2015,6 +2248,34 @@ export class KrameriusTranslateService {
       isRange: false
     },
     {
+      title: 'Pozice strany',
+      inputType: 'dropdown',
+      code: 'page.placement',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "Vlevo",
+            "groupItemCode": "left",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Vpravo",
+            "groupItemCode": "right",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Jednotlivě",
+            "groupItemCode": "single",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
       title: 'page.placement',
       inputType: 'dropdown',
       code: '',
@@ -3139,6 +3400,15 @@ export class KrameriusTranslateService {
       }]
     },
     {
+      title: 'Název části',
+      inputType: 'autocompleter',
+      code: 'part.name',
+      iconLeft: '',
+      valueSource: 'dynamic',
+      isRange: false,
+
+    },
+    {
       title: 'part.name',
       inputType: 'autocompleter',
       code: '',
@@ -3154,6 +3424,15 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: true
+    },
+    {
+      title: 'Číslo části',
+      inputType: 'autocompleter',
+      code: 'part.number.str',
+      iconLeft: '',
+      valueSource: 'dynamic',
+      isRange: false,
+
     },
     {
       title: 'part.number.str',

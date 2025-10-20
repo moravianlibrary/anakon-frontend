@@ -1,17 +1,7 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  ViewChild,
-  ElementRef,
-  OnInit,
-  OnDestroy,
-  HostListener
-} from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { Subscription, of, from } from 'rxjs';
-import { catchError, concatMap, toArray, map } from 'rxjs/operators';
+import { Subscription, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { DropdownService } from '../../../services/dropdown.service';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
@@ -36,7 +26,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   @Output() inputTermChange = new EventEmitter<string>();
   @Output() autocompleterTermEntered = new EventEmitter<string>();
 
-
   items: string[] = [];
   loading: boolean = false;
   isAutocompleteHovered = false;
@@ -55,6 +44,8 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
+      console.log(state);
+
       this.isOpen = state;
     });
 
@@ -69,17 +60,36 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     this.fetchAutocomplete();
   }
 
-  onClickInput(): void {
+  onClickInput(e?: MouseEvent): void {
+    const t = e?.target as HTMLElement | undefined;
+    if (t && t.closest('.actions') && this.isOpen) return;
+
+    this.focusInput();
+
     if (this.inputTerm.length >= this.threshold) {
       this.dropdownService.openDropdown(this.id);
       this.fetchAutocomplete();
     }
   }
 
+  private focusInput(): void {
+    setTimeout(() => {
+      const el = this.inputField?.nativeElement;
+      if (!el) return;
+      el.focus();
+    }, 0);
+  }
+
   onCleanInput(): void {
     this.inputTerm = '';
     this.inputTermChange.emit('');
-    this.fetchAutocomplete();
+
+    this.focusInput();
+
+    if (this.inputTerm.length >= this.threshold) {
+      this.dropdownService.openDropdown(this.id);
+      this.fetchAutocomplete();
+    }
   }
 
   onClickSearchTerm(term: string): void {
