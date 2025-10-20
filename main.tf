@@ -71,6 +71,7 @@ resource "docker_image" "anakon_frontend" {
 
 # Create Docker Container
 resource "docker_container" "anakon_frontend" {
+  memory            = 256
   count             = 1
   image             = docker_image.anakon_frontend.image_id
   name              = var.docker_container_name
