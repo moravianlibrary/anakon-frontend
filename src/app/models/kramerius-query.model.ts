@@ -160,6 +160,8 @@ export interface RuleDefinition {
     iconLeft: string;
     /** Zda jde vstup zobrazit jako rozsah dvou hodnot */
     isRange: boolean;
+    /** Zda jdou hodnoty pole aggregovat */
+    isAgg: boolean;
     /**
      * Zdroj hodnot pro následný dropdown / autocompleter
      *  - 'static'  … výčtové hodnoty jsou v paměti

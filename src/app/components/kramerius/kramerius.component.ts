@@ -59,10 +59,10 @@ export class KrameriusComponent implements OnInit {
     this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
     this.krameriusService.ruleKeyAggItems = [
       { groupItems: [{ groupItemTitle: this.krameriusService.krameriusIndexesName, groupItemCode: '', iconLeft: '' }] },
-      ...this.krTranslate.getRuleKeyDropdownItemsByTypes(['dropdown', 'text', 'autocompleter'])
+      ...this.krTranslate.getRuleKeyDropdownItemsAgg()
     ];
     this.krameriusService.ruleKeyAggItemsWithoutKramerius =
-      this.krTranslate.getRuleKeyDropdownItemsByTypes(['dropdown', 'text', 'autocompleter']);
+      this.krTranslate.getRuleKeyDropdownItemsAgg();
 
     const keep = (t: string = '') =>
       !/\(\s*OD\s*-\s*DO\s*\)/i.test(t) && t.trim().toLowerCase() !== 'datum' && t.trim().toLowerCase() !== 'obsahuje souřadnice';

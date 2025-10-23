@@ -18,6 +18,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -33,6 +34,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -47,7 +49,8 @@ export class KrameriusTranslateService {
       code: 'authors.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'authors.facet',
@@ -55,7 +58,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'authors.search',
@@ -63,7 +67,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'authors',
@@ -71,7 +76,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'collection.desc',
@@ -79,7 +85,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'collection_is_standalone',
@@ -87,7 +94,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'contains_licenses',
@@ -96,6 +104,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -213,7 +222,8 @@ export class KrameriusTranslateService {
       code: 'coords.bbox.center, coords.bbox.corner_ne, coords.bbox.corner_sw',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'coords.bbox.center',
@@ -221,7 +231,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'coords.bbox.corner_ne',
@@ -229,7 +240,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'coords.bbox.corner_sw',
@@ -237,7 +249,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Číslo strany',
@@ -245,7 +258,8 @@ export class KrameriusTranslateService {
       code: 'page.number',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'page.number',
@@ -253,7 +267,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Počet stran',
@@ -261,7 +276,8 @@ export class KrameriusTranslateService {
       code: 'count_page',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'count_page',
@@ -269,7 +285,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'count_track',
@@ -277,7 +294,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'created',
@@ -285,7 +303,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
 
     {
@@ -294,7 +313,8 @@ export class KrameriusTranslateService {
       code: 'date_range_end.day, date_range_start.day',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Měsíc (OD - DO)',
@@ -302,7 +322,8 @@ export class KrameriusTranslateService {
       code: 'date_range_end.month, date_range_start.month',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Rok (OD - DO)',
@@ -310,7 +331,8 @@ export class KrameriusTranslateService {
       code: 'date_range_end.year, date_range_start.year',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date_range_end.day',
@@ -318,7 +340,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_end.month',
@@ -326,7 +349,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_end.year',
@@ -334,7 +358,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_start.day',
@@ -342,7 +367,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_start.month',
@@ -350,7 +376,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_start.year',
@@ -358,7 +385,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'Datum',
@@ -366,7 +394,8 @@ export class KrameriusTranslateService {
       code: 'date.max, date.min',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date.max',
@@ -374,7 +403,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date.min',
@@ -382,7 +412,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date.str',
@@ -390,7 +421,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'ddt',
@@ -398,7 +430,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Donátor',
@@ -407,6 +440,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -450,6 +484,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -493,6 +528,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -546,6 +582,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -598,7 +635,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'full_indexation_in_progress',
@@ -606,7 +644,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'Žánr',
@@ -614,7 +653,8 @@ export class KrameriusTranslateService {
       code: 'genres.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'genres.facet',
@@ -622,7 +662,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'genres.search',
@@ -630,7 +671,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Geografický název',
@@ -638,7 +680,8 @@ export class KrameriusTranslateService {
       code: 'geographic_names.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'geographic_names.facet',
@@ -646,7 +689,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'geographic_names.search',
@@ -654,7 +698,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'has_tiles',
@@ -662,7 +707,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'Čárový kód',
@@ -670,7 +716,8 @@ export class KrameriusTranslateService {
       code: 'id_barcode',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_barcode',
@@ -678,7 +725,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'čČNB',
@@ -686,7 +734,8 @@ export class KrameriusTranslateService {
       code: 'id_ccnb',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_ccnb',
@@ -694,7 +743,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'ISBN',
@@ -702,7 +752,8 @@ export class KrameriusTranslateService {
       code: 'id_isbn',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_isbn',
@@ -710,7 +761,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'ISMN',
@@ -718,7 +770,8 @@ export class KrameriusTranslateService {
       code: 'id_ismn',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_ismn',
@@ -726,7 +779,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'ISSN',
@@ -734,7 +788,8 @@ export class KrameriusTranslateService {
       code: 'id_issn',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_issn',
@@ -742,7 +797,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'OCLC',
@@ -750,7 +806,8 @@ export class KrameriusTranslateService {
       code: 'id_oclc',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_oclc',
@@ -758,7 +815,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_other',
@@ -766,7 +824,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Systémové číslo',
@@ -774,7 +833,8 @@ export class KrameriusTranslateService {
       code: 'id_sysno',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_sysno',
@@ -782,7 +842,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'URN:NBN',
@@ -790,7 +851,8 @@ export class KrameriusTranslateService {
       code: 'id_urnnbn',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_urnnbn',
@@ -798,7 +860,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'UUID',
@@ -806,7 +869,8 @@ export class KrameriusTranslateService {
       code: 'id_uuid',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'id_uuid',
@@ -814,7 +878,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'in_collections',
@@ -822,7 +887,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'in_collections.direct',
@@ -830,7 +896,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'indexed',
@@ -838,7 +905,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'indexer_version',
@@ -846,7 +914,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Vydání výtisku',
@@ -855,6 +924,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -912,6 +982,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -968,7 +1039,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Klíčové slovo',
@@ -976,7 +1048,8 @@ export class KrameriusTranslateService {
       code: 'keywords.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'keywords.facet',
@@ -984,7 +1057,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'keywords.search',
@@ -992,7 +1066,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Jazyk',
@@ -1000,7 +1075,8 @@ export class KrameriusTranslateService {
       code: 'languages.facet',
       iconLeft: '',
       valueSource: 'static',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'languages.facet',
@@ -1008,7 +1084,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'static',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'level',
@@ -1016,7 +1093,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'licenses',
@@ -1025,6 +1103,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1242,6 +1321,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1454,6 +1534,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1636,6 +1717,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1818,6 +1900,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
     },
     {
       title: 'Model',
@@ -1826,6 +1909,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1958,6 +2042,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -2089,7 +2174,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'own_model_path',
@@ -2097,7 +2183,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'own_parent.model',
@@ -2106,6 +2193,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -2212,7 +2300,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'own_parent.title',
@@ -2221,6 +2310,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -2229,7 +2319,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'page.index',
@@ -2237,7 +2328,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'page.number',
@@ -2245,7 +2337,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Pozice strany',
@@ -2254,6 +2347,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -2282,6 +2376,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -2310,6 +2405,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -2853,6 +2949,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -3406,6 +3503,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -3415,6 +3513,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -3423,7 +3522,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Číslo části',
@@ -3432,6 +3532,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -3441,6 +3542,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -3450,6 +3552,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -5247,7 +5350,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'pid_paths',
@@ -5255,7 +5359,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Místo vydání',
@@ -5264,6 +5369,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -5273,6 +5379,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -5282,6 +5389,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -5291,6 +5399,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -5300,6 +5409,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -5309,6 +5419,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
@@ -5317,7 +5428,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Root model',
@@ -5326,6 +5438,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -5362,6 +5475,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -5397,7 +5511,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Titul',
@@ -5405,7 +5520,8 @@ export class KrameriusTranslateService {
       code: 'root.title',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'root.title',
@@ -5413,7 +5529,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'root.title.sort',
@@ -5421,7 +5538,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Signatura',
@@ -5429,7 +5547,8 @@ export class KrameriusTranslateService {
       code: 'shelf_locators',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'shelf_locators',
@@ -5437,7 +5556,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Název',
@@ -5445,7 +5565,8 @@ export class KrameriusTranslateService {
       code: 'title.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'title.search',
@@ -5453,7 +5574,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'title.sort',
@@ -5461,7 +5583,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'titles.search',
@@ -5469,7 +5592,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'track.length',
@@ -5477,7 +5601,8 @@ export class KrameriusTranslateService {
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
   ];
 
@@ -5544,14 +5669,13 @@ export class KrameriusTranslateService {
     }];
   }
 
-  /**  Nová funkce – vrátí jen definice daných typů */
-  getRuleKeyDropdownItemsByTypes(allowed: KrameriusInputType[]): StructuredDropdownGroup[] {
+  /**  Vrátí definice pro aggregační dropdown */
+  getRuleKeyDropdownItemsAgg(): StructuredDropdownGroup[] {
     const filtered = this.RULE_DEFINITIONS.filter(def =>
-      allowed.includes(def.inputType)
+      def.isAgg
     );
 
     const sortedDefs = this.sortRuleDefinitions(filtered);
-
     return [{
       groupItems: sortedDefs.map(def => ({
         groupItemTitle: def.title,
