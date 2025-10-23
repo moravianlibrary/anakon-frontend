@@ -65,20 +65,6 @@ export class MarcSearchComponent implements OnInit {
     // query operátor jen pokud je víc než 1 skupina
     q.operator = q.groups.length > 1 ? q.operator : undefined;
 
-    // 2) Validace: DF pole musí mít v každém rule vybrané podpole
-    // this.invalidRuleIds.clear();
-    // for (const g of q.groups) {
-    //   for (const f of g.fields) {
-    //     if (this.determineFieldType(f.fieldCode) === 'df') {
-    //       for (const r of f.rules) {
-    //         if (!(r.subfieldCode || '').trim()) {
-    //           this.invalidRuleIds.add(r.id);
-    //         }
-    //       }
-    //     }
-    //   }
-    // }
-
     this.submitted = true;
     return this.invalidRuleIds.size === 0;
   }

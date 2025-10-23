@@ -148,34 +148,6 @@ export class MarcSearchService {
     'cf_001'
   ];
 
-  comparisonValuesPositive: string[] = [
-    'je rovno',
-    // 'obsahuje',
-    // 'začíná na',
-    // 'končí na',
-    'existuje',
-    'regEx'
-  ];
-
-  comparisonValuesNegative: string[] = [
-    'není rovno',
-    // 'neobsahuje',
-    // 'nezačíná na',
-    // 'nekončí na',
-    'neexistuje',
-    'negRegEx'
-  ];
-
-  indicatorComparisonValuesPositive: string[] = [
-    'je rovno',
-    'existuje'
-  ];
-
-  indicatorComparisonValuesNegative: string[] = [
-    'není rovno',
-    'neexistuje'
-  ];
-
   constructor(
     private api: MarcApiService,
     private marcTranslateService: MARCTranslateService
@@ -342,6 +314,7 @@ export class MarcSearchService {
     const start = (this.pageAgg - 1) * this.itemsPerPageAgg + 1;
     return Math.min(start, this.aggResults.length);
   }
+
   aggDisplayTo(): number {
     if (!this.aggResults.length) return 0;
     const end = this.pageAgg * this.itemsPerPageAgg;
@@ -359,8 +332,6 @@ export class MarcSearchService {
     }
     return this.search(true);
   }
-
-
 
   searchInAgg(row: AggregationTableData, index: number): Observable<any> {
     this.searchInAggValues = [];
@@ -456,7 +427,6 @@ export class MarcSearchService {
       );
     }
   }
-
 
   setVisibleView(next: 'search' | 'agg' | 'results'): void {
     if (next === 'results' && this.visibleView !== 'results') {
@@ -763,18 +733,6 @@ export class MarcSearchService {
     return this.results[this.currentIndex - this.searchFrom()];
   }
 
-  navigate(direction: 'previous' | 'next') {
-    if (direction === 'previous' && this.currentIndex > 0) {
-      this.currentIndex--;
-    } else if (direction === 'next' && this.currentIndex < this.results.length - 1) {
-      this.currentIndex++;
-    }
-  }
-
-  backToAgg() {
-    this.visibleView = 'agg';
-  }
-
   private loadedAggPages(): number {
     return Math.ceil(this.aggResults.length / this.itemsPerPageAgg) || 1;
   }
@@ -788,19 +746,6 @@ export class MarcSearchService {
   setQueryFromTemplate(template: MARCQuery) {
     const copy = this.deepCopyQuery(template);
     this.processSelectedQuery(copy);
-  }
-
-  calculateRowCount(buckets: any[]): number {
-    let rowCount = 0;
-
-    buckets.forEach(bucket => {
-      if (bucket.buckets && bucket.buckets.length > 0) {
-        rowCount += this.calculateRowCount(bucket.buckets);
-      } else {
-        rowCount += 1;
-      }
-    });
-    return rowCount;
   }
 
   private handleError(error: any): Observable<never> {
@@ -929,31 +874,6 @@ export class MarcSearchService {
       });
     }
   }
-
-
-
-  // searchInAggAfterPageChanged(aggKey: string, index: number): Observable<any> {
-  //   this.showResults = false;
-  //   this.showAggResults = false;
-  //   this.isLoading = true;
-
-
-  //   const requestQuery = this.deepCopyQuery(this.searchedQuery);
-  //   requestQuery.aggregation = undefined;
-
-  //   return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, this.searchedNewRule, this.itemsPerPage, this.searchFrom()).pipe(
-  //     tap(response => {
-  //       this.isLoading = false
-  //       this.currentAggResultIndex = index;
-  //       this.results = response.hits.hits;
-  //       this.resultsCount = response.hits.total.value;
-  //       this.showResults = true;
-  //       this.showAggResults = false;
-  //       this.showBackToAggResults = true;
-  //       return;
-  //     })
-  //   );
-  // }
 
   deepCopyQuery(query: MARCQuery): MARCQuery {
     return new MARCQuery(
