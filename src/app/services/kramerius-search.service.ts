@@ -717,6 +717,10 @@ export class KrameriusSearchService {
       this.query.columns = '';
     }
 
+    if (this.query.rows !== this.krameriusIndexesName && this.query.libraryCode === '') {
+      this.query.columns = this.krameriusIndexesName;
+    }
+
     if (search) {
       this.searchQuery();
     }
@@ -738,8 +742,13 @@ export class KrameriusSearchService {
   onChangeCols(value: any, search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.columns = value.itemTitle;
+
     if (this.query.columns === this.krameriusIndexesName && this.query.rows === this.krameriusIndexesName) {
       this.query.rows = '';
+    }
+
+    if (this.query.columns !== this.krameriusIndexesName && this.query.libraryCode === '') {
+      this.query.rows = this.krameriusIndexesName;
     }
 
     if (search) {

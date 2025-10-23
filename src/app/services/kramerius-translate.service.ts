@@ -717,7 +717,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_barcode',
@@ -726,7 +726,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'čČNB',
@@ -735,7 +735,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_ccnb',
@@ -744,7 +744,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'ISBN',
@@ -753,7 +753,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_isbn',
@@ -762,7 +762,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'ISMN',
@@ -771,7 +771,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_ismn',
@@ -780,7 +780,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'ISSN',
@@ -789,7 +789,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_issn',
@@ -798,7 +798,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'OCLC',
@@ -807,7 +807,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_oclc',
@@ -816,7 +816,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_other',
@@ -825,7 +825,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'Systémové číslo',
@@ -834,7 +834,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_sysno',
@@ -843,7 +843,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'URN:NBN',
@@ -852,7 +852,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_urnnbn',
@@ -861,7 +861,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'UUID',
@@ -870,7 +870,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'id_uuid',
@@ -879,7 +879,7 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'none',
       isRange: false,
-      isAgg: true
+      isAgg: false
     },
     {
       title: 'in_collections',
