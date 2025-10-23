@@ -18,6 +18,7 @@ import { KrameriusDiagnosticsComponent } from "./components/kramerius/kramerius-
 import { KrameriusDiagnosticsResultsComponent } from "./components/kramerius/kramerius-diagnostics-results/kramerius-diagnostics-results.component";
 import { KrameriusDiagnosticsAggregationsComponent } from "./components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component";
 import { SavedQueriesComponent } from "./components/shared/saved-queries/saved-queries.component";
+import { SharedQueryRedirectComponent } from "./components/shared/saved-queries/shared-query-redirect/shared-query-redirect.component";
 
 const routes: Routes = [
     { path: '', redirectTo: '/marc/search', pathMatch: 'full' },
@@ -43,6 +44,8 @@ const routes: Routes = [
     { path: 'dtd/new/:code', component: DtdTemplateRunComponent },
     { path: 'dtd/list/:id', component: DtdDetailComponent },
     { path: 'dtd/list/output/:id', component: DtdOutputComponent },
+
+    { path: 'q/:id', component: SharedQueryRedirectComponent },
 
     { path: 'users', component: UsersComponent, canActivate: [AuthAdminGuard] },
     { path: 'style', component: StyleComponent, canActivate: [AuthAdminGuard] },

@@ -23,6 +23,9 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   loading = true;
 
+  snackBarVisible = false;
+  snackBarMessage = '';
+
   sortingColumn: 'name' | 'created' | 'lastModified' = 'lastModified';
   sortingDirection: 'asc' | 'desc' = 'desc';
 
@@ -34,6 +37,12 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
   showDeleteConfirmationDialog = false;
   showEditDialog = false;
   showLoadingDialog = false;
+  showShareDialog = false;
+
+  shareUrl = '';
+
+
+
 
   private sub?: Subscription;
 
@@ -68,6 +77,11 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
   }
 
   changeSorting(column: 'name' | 'created' | 'lastModified') {
@@ -121,6 +135,7 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
   closeAnyDialog() {
     this.showDeleteConfirmationDialog = false;
     this.showEditDialog = false;
+    this.showShareDialog = false;
   }
 
   editTemplateNameClicked(tpl: PersistedQuery<AnyQuery>) {
@@ -177,6 +192,21 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
       } else {
         this.krameriusSearchService.processSelectedQuery(tpl.query as KrameriusQuery);
       }
+    });
+  }
+
+  openShareDialog(tpl: PersistedQuery<AnyQuery>) {
+    this.selectedTemplate = tpl;
+    this.shareUrl = `${window.location.origin}/q/${tpl.id}`;
+    this.showShareDialog = true;
+  }
+
+  copyShareUrl() {
+    if (!this.shareUrl) return;
+    navigator.clipboard.writeText(this.shareUrl).then(() => {
+      this.snackBarMessage = 'Odkaz zkopírován do schránky';
+      this.snackBarVisible = true;
+      setTimeout(() => this.closeSnackBar(), 2000);
     });
   }
 

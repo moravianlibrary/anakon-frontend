@@ -54,6 +54,7 @@ import { SavedQueriesComponent } from './components/shared/saved-queries/saved-q
 import { SmartTooltipPanelComponent } from './components/shared/smart-tooltip/smart-tooltip-panel/smart-tooltip-panel.component';
 import { OverlayModule } from "@angular/cdk/overlay";
 import { SmartTooltipDirective } from "./components/shared/smart-tooltip/smart-tooltip.directive";
+import { SharedQueryRedirectComponent } from './components/shared/saved-queries/shared-query-redirect/shared-query-redirect.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -981,7 +982,8 @@ export function initializeIcons(
         KrameriusDiagnosticsAggregationsComponent,
         SavedQueriesComponent,
         SmartTooltipPanelComponent,
-        SmartTooltipDirective
+        SmartTooltipDirective,
+        SharedQueryRedirectComponent
     ],
     imports: [
         BrowserModule,

@@ -4,6 +4,7 @@ import { KrameriusQuery } from '../models/kramerius-query.model';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { CoreApiService } from './core-api.service';
+import { PersistedQuery } from './saved-queries-facade.service';
 
 @Injectable({ providedIn: 'root' })
 export class SaveQueryService {
@@ -64,6 +65,29 @@ export class SaveQueryService {
       }))
     );
   }
+
+  getQueryById(id: string) {
+    return this.http.get<any>(this.url(`/user-queries/${id}`), { headers: this.headers() }).pipe(
+      map(q => {
+        const rawLabel = q.label ?? '';
+        const idx = rawLabel.indexOf('::');
+        const type = idx !== -1 ? rawLabel.substring(0, idx) : '';
+        const cleanLabel = idx !== -1 ? rawLabel.substring(idx + 2) : rawLabel;
+
+        const query = typeof q.query === 'string' ? JSON.parse(q.query) : q.query;
+
+        return {
+          id: q.id,
+          created: q.created,
+          lastModified: q.lastModified ?? q.last_modified,
+          type,
+          label: cleanLabel,
+          query
+        } as PersistedQuery<any>;
+      })
+    );
+  }
+
 
 }
 
