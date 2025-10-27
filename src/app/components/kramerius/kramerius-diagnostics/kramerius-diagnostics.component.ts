@@ -67,10 +67,6 @@ export class KrameriusDiagnosticsComponent implements OnInit {
 
     this.krameriusService.loadAllLibraries().subscribe(libraries => {
       this.krameriusService.allLoadedLibraries = KrameriusLibrary.fromJsonArray(libraries);
-
-      // this.krameriusService.allLoadedLibraries = libraries.map(l => ({
-      //   ...l, pageCount: null, aggregations: {}, loadingAggs: true,
-      // }));
       this.krameriusService.allLibrariesLoadedSubject.next();
     });
   }
@@ -135,13 +131,10 @@ export class KrameriusDiagnosticsComponent implements OnInit {
         }
       }
     }
-    // knihovny = z dialogu (kopie)
     const libs = [...this.librarySelectedLibrariesCopy];
 
-    // spustit diagnostiky a přejít na výsledky
     this.diagService.runDiagnostics(libs, selections);
 
-    // A) pokud máš route na výsledky (doporučeno):
     this.router.navigate(['/kramerius', 'diagnostics', 'aggregations'], { relativeTo: this.route });
   }
 

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { MarcApiService } from './services/marc-api.service';
 
 
 @Component({
@@ -11,13 +12,13 @@ import { TranslateService } from '@ngx-translate/core';
 export class AppComponent {
   title = 'anakon-frontend';
 
-  constructor(private translate: TranslateService) {
+  constructor(private translate: TranslateService, private marcApi: MarcApiService) {
     let lang = 'cz';
     this.translate.setDefaultLang('cz');
     this.translate.use(lang);
 
-    // this.api.searchAllAuthorsStartWithQuery('J');
+    // this.marcApi.searchAllAuthorsStartWithQuery('J');
 
-    // this.api.searchDocsWithExactlyTwoDf100();
+    // this.marcApi.searchDocsWithExactlyTwoDf100();
   }
 }

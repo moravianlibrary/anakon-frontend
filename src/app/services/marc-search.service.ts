@@ -249,6 +249,48 @@ export class MarcSearchService {
     }
   }
 
+  searchPredefined(searchVisibleQuery = true): Observable<any> {
+    this.visibleView = 'results';
+    this.isLoading = true;
+    this.itemsPerPage = 1000;
+
+    return this.api.searchRecordsWithMoreThanNSecondaryAuthors(2, this.itemsPerPage).pipe(
+      tap(response => {
+        this.isLoading = false;
+        this.setResults(response.hits.hits);
+        this.resultsCount = response.hits.total.value;
+      }),
+      catchError(error => this.handleError(error))
+    );
+
+    // return this.api.searchRecordsWithExactlyTwoSecondaryAuthors(this.itemsPerPage).pipe(
+    //   tap(response => {
+    //     this.isLoading = false;
+    //     this.setResults(response.hits.hits);
+    //     this.resultsCount = response.hits.total.value;
+    //   }),
+    //   catchError(error => this.handleError(error))
+    // );
+    // return this.api.searchAuthorsExactlyTwoStartWithPrefix('B', this.itemsPerPage).pipe(
+    //   tap(response => {
+    //     this.isLoading = false;
+    //     this.setResults(response.hits.hits);
+    //     this.resultsCount = response.hits.total.value;
+    //   }),
+    //   catchError(error => this.handleError(error))
+    // );
+
+    // return this.api.searchAllAuthorsStartWithQuery('X', this.itemsPerPage).pipe(
+    //   tap(response => {
+    //     this.isLoading = false;
+    //     this.setResults(response.hits.hits);
+    //     this.resultsCount = response.hits.total.value;
+    //   }),
+    //   catchError(error => this.handleError(error))
+    // );
+
+  }
+
   setAggOrigin(page: number, size: number) {
     this.originAggPage = page;
     this.originAggPageSize = size;

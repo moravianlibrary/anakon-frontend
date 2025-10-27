@@ -81,6 +81,8 @@ export class KrameriusSearchService {
   ruleKeyAggItemsWithoutKramerius: StructuredDropdownGroup[] = [];
   structuredLibraries: StructuredDropdownGroup[] = [];
 
+  showGridView: boolean = false;
+
   private valueOptionsCache = new Map<string, StructuredDropdownGroup[]>();
 
 
@@ -146,7 +148,7 @@ export class KrameriusSearchService {
       map((libraries: any[]) =>
         libraries.filter(
           (library) =>
-            library.version && library.version.split('.')[0] === this.versionToFilter
+            library.version && library.version.split('.')[0] === this.versionToFilter && library.code !== 'k7test' && library.code !== 'snk'
         )
       )
     );
@@ -219,6 +221,46 @@ export class KrameriusSearchService {
       this.applyLibrariesCodes(this.allLoadedLibraries.map(l => l.code));
     }
   }
+
+  /** Sestaví URL na thumbnail pro daný PID */
+  private buildThumbUrl(pid: string, lib?: KrameriusLibrary): string {
+    const L = lib || this.recordsLibrary;
+    if (!L?.url || !pid) return '';
+    const base = L.url.replace(/\/+$/, '');
+    // např. https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:....../image/thumb
+    return `${base}/search/api/client/v7.0/items/${pid}/image/thumb`;
+  }
+
+  /** Vrátí dvojici URL: primary + fallback (root), podle pravidla:
+   *  - pokud je to strana (model === 'page'), primárně zobraz 'pid', fallback je 'root.pid'
+   *  - jinak primární je 'root.pid'
+   */
+  getThumbnailPair(result: any): { primary: string; fallback?: string } {
+    const model = (result?.model || '').toString().toLowerCase();
+    const pid = result?.pid || result?.doc?.pid;
+    const rootPid = result?.rootPid || result?.doc?.['root.pid'];
+
+    if (model === 'page') {
+      return {
+        primary: this.buildThumbUrl(pid),
+        fallback: rootPid ? this.buildThumbUrl(rootPid) : undefined
+      };
+    }
+
+    // není strana → primárně root.pid
+    return {
+      primary: rootPid ? this.buildThumbUrl(rootPid) : this.buildThumbUrl(pid),
+      // (fallback nedává smysl, ale můžeš klidně přidat fallback na pid)
+      fallback: pid ? this.buildThumbUrl(pid) : undefined
+    };
+  }
+
+  /** (Ponecháš si, pokud chceš jednoduché API) – vrátí jen primární thumb */
+  getThumbnail(result: any): string {
+    return this.getThumbnailPair(result).primary;
+  }
+
+
 
   private hydrateRuleUIMetadata(q: KrameriusQuery): void {
     const toNum = (v: any): number | null => {
@@ -957,6 +999,7 @@ export class KrameriusSearchService {
               dateStr: doc['date.str'],
               model: doc.model,
               url,
+              rootPid: doc['root.pid'],
               doc
             };
           });
@@ -1317,7 +1360,15 @@ export class KrameriusSearchService {
     return v ?? '';
   }
 
-
+  onViewChange(viewswitch: 'grid' | 'table') {
+    if (viewswitch === 'grid') {
+      LocalStorage.setBoolProperty('showGridView', false);
+      this.showGridView = false;
+    } else {
+      LocalStorage.setBoolProperty('showGridView', true);
+      this.showGridView = true;
+    }
+  }
 
   setFamilyResult(pid: string) {
     const newResultIndex = this.solrFamilyResults.findIndex((result: any) => result.pid === pid);

@@ -15,7 +15,7 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
   tableScrolled = false;
   @ViewChild('sc', { static: true }) private sc!: ElementRef<HTMLDivElement>;
 
-  sortColumn: string | null = null;          // kód knihovny pro řazení řádků podle daného sloupečku
+  sortColumn: string | null = null;
   sortDirection: 'asc' | 'desc' = 'desc';
 
   private sub = new Subscription();
@@ -28,7 +28,6 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
   ) { }
 
   ngOnInit(): void {
-    // když se načtou data, defaultně neseřazeno; případně můžeš předvolit první knihovnu
     this.sub.add(this.diag.ready$.subscribe());
   }
 

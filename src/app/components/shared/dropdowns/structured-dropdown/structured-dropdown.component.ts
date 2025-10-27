@@ -142,6 +142,8 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   onToggleDropdown(event: Event) {
     event.stopPropagation();
+    console.log('here');
+
 
     if (this.disabled) {
       return;

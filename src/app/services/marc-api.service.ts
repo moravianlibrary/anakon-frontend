@@ -656,7 +656,7 @@ export class MarcApiService {
   }
 
 
-  searchAllAuthorsStartWithQuery(prefix: string, size = 50) {
+  searchAllAuthorsStartWithQuery(prefix: string, size = 1000) {
     if (!prefix) {
       throw new Error('prefix is required');
     }
@@ -673,8 +673,8 @@ export class MarcApiService {
           filter: [
             {
               nested: {
-                path: 'df_100',
-                query: { exists: { field: 'df_100.a.keyword' } }
+                path: 'df_700',
+                query: { exists: { field: 'df_700.a.keyword' } }
               }
             }
           ],
@@ -683,18 +683,18 @@ export class MarcApiService {
           must_not: [
             {
               nested: {
-                path: 'df_100',
+                path: 'df_700',
                 query: {
                   bool: {
                     must: [
-                      { exists: { field: 'df_100.a.keyword' } }
+                      { exists: { field: 'df_700.a.keyword' } }
                     ],
                     must_not: [
                       {
                         wildcard: {
-                          'df_100.a.keyword': {
-                            value,                 // např. "J*"
-                            case_insensitive: true // klíčové pro "J/j"
+                          'df_700.a.keyword': {
+                            value,
+                            case_insensitive: true
                           }
                         }
                       }
@@ -712,39 +712,48 @@ export class MarcApiService {
       `${this.coreApi.baseUrl}/search`,
       body,
       { headers }
-    ).subscribe(res => console.log(res));
+    );
   }
 
-  searchAuthorsExactlyTwoStartWithJ(prefix: string = 'A', size = 50) {
-    if (!prefix) {
-      throw new Error('prefix is required');
-    }
+
+  searchAuthorsExactlyTwoStartWithPrefix(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
 
     const headers = this.coreApi.authHeader;
+    const upper = prefix.toUpperCase(); // jen pro jistotu do params
 
     const body = {
       size,
       track_total_hits: true,
+      // malý práh, aby se zahodily dokumenty, kterým script_score vrátí 0
+      min_score: 1,
       query: {
-        script: {
-          script: {
-            lang: 'painless',
-            params: { pfx: prefix },
-            source: `
-              def names = doc['df_100.a.keyword'];
-              if (names == null || names.size() != 2) return false;
-  
-              String p = params.pfx.toUpperCase();
-              for (int i = 0; i < names.size(); i++) {
-                def v = names.get(i);
-                if (v == null) return false;
-                String s = v.value;
-                if (s == null) return false;
-                if (!s.toUpperCase().startsWith(p)) return false;
+        script_score: {
+          query: {
+            nested: {
+              path: "df_700",
+              score_mode: "sum", // SUM = počet shod
+              query: {
+                function_score: {
+                  query: {
+                    // prefix nad keywordu; pokud potřebuješ case-insensitive, viz poznámky níž
+                    wildcard: {
+                      "df_700.a.keyword": {
+                        value: `${prefix}*`,
+                        case_insensitive: true
+                      }
+                    }
+                  },
+                  // každá shoda = 1 bod
+                  boost_mode: "replace",
+                  score_mode: "max",
+                  functions: [{ "weight": 1 }]
+                }
               }
-              return true;
-            `
-          }
+            }
+          },
+          // propusť pouze dokumenty, kde počet shod == 2
+          script: { source: "return (_score == 2) ? 1 : 0;" }
         }
       }
     };
@@ -753,31 +762,37 @@ export class MarcApiService {
       `${this.coreApi.baseUrl}/search`,
       body,
       { headers }
-    ).subscribe(res => console.log(res));
+    );
   }
 
-  searchDocsWithExactlyTwoDf100(size = 50) {
+  searchRecordsWithExactlyTwoSecondaryAuthors(size = 50) {
     const headers = this.coreApi.authHeader;
 
     const body = {
       size,
       track_total_hits: true,
-      // Vypočítáme si za běhu počet položek df_100 a uložíme do runtime pole df100_count
-      runtime_mappings: {
-        df100_count: {
-          type: 'long',
-          script: {
-            lang: 'painless',
-            source: `def s = params._source;
-                     if (s == null) { emit(0); return; }
-                     def arr = s['df_100'];
-                     emit(arr == null ? 0 : arr.size());`
-          }
-        }
-      },
-      // A pak jen vyfiltrujeme přesně dva
+      // zahodí dokumenty, kterým script vrátí 0
+      min_score: 1,
       query: {
-        term: { df100_count: 2 }
+        script_score: {
+          // 1) uvnitř nested matchneme KAŽDÉHO vedlejšího autora
+          query: {
+            nested: {
+              path: "df_700",
+              score_mode: "sum", // suma = počet matchnutých nested objektů
+              query: {
+                function_score: {
+                  query: { match_all: {} },      // počítáme všechny df_700
+                  boost_mode: "replace",
+                  score_mode: "max",
+                  functions: [{ weight: 1 }]     // každý autor = 1 bod
+                }
+              }
+            }
+          },
+          // 2) propusť jen dokumenty, kde počet autorů == 2
+          script: { source: "return (_score == 10) ? 1 : 0;" }
+        }
       }
     };
 
@@ -785,7 +800,46 @@ export class MarcApiService {
       `${this.coreApi.baseUrl}/search`,
       body,
       { headers }
-    ).subscribe(res => console.log(res));
+    );
+  }
+
+  searchRecordsWithMoreThanNSecondaryAuthors(minCount = 6, size = 50) {
+    const headers = this.coreApi.authHeader;
+
+    const body = {
+      size,
+      track_total_hits: true,
+      min_score: 1, // propustí jen dokumenty, kde script_score vrátí > 0
+      query: {
+        script_score: {
+          query: {
+            nested: {
+              path: "df_700",
+              score_mode: "sum", // suma = počet nested objektů df_700
+              query: {
+                function_score: {
+                  query: { match_all: {} }, // počítáme všechny df_700 záznamy
+                  boost_mode: "replace",
+                  score_mode: "max",
+                  functions: [{ weight: 1 }] // každý autor = 1 bod
+                }
+              }
+            }
+          },
+          script: {
+            // Vrátí 1, pokud je počet vedlejších autorů > minCount, jinak 0
+            source: "return (_score > params.min) ? 1 : 0;",
+            params: { min: minCount }
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
   }
 
 }

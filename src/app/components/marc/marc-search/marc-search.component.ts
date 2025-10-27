@@ -487,6 +487,7 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;
 
+    // this.marcSearchService.searchPredefined().subscribe();
     this.marcSearchService.search().subscribe(() => { });
   }
 
