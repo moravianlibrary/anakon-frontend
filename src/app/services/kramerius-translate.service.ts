@@ -238,7 +238,7 @@ export class KrameriusTranslateService {
     {
       title: 'coords.bbox.center',
       inputType: 'toggle',
-      valueType: 'location_rpt',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -248,7 +248,7 @@ export class KrameriusTranslateService {
     {
       title: 'coords.bbox.corner_ne',
       inputType: 'toggle',
-      valueType: 'location_rpt',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -258,7 +258,7 @@ export class KrameriusTranslateService {
     {
       title: 'coords.bbox.corner_sw',
       inputType: 'toggle',
-      valueType: 'location_rpt',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -267,27 +267,27 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Číslo strany',
-      inputType: 'toggle',
-      valueType: 'int',
+      inputType: 'text',
+      valueType: 'string',
       code: 'page.number',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true,
+      isRange: false,
       isAgg: false,
     },
     {
       title: 'page.number',
-      inputType: 'toggle',
-      valueType: 'int',
+      inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true,
+      isRange: false,
       isAgg: false,
     },
     {
       title: 'Počet stran',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: 'count_page',
       iconLeft: '',
@@ -297,7 +297,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'count_page',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -307,7 +307,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'count_track',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -317,7 +317,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'created',
-      inputType: 'toggle',
+      inputType: 'date',
       valueType: 'date',
       code: '',
       iconLeft: '',
@@ -328,7 +328,7 @@ export class KrameriusTranslateService {
 
     {
       title: 'Den (OD - DO)',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: 'date_range_end.day, date_range_start.day',
       iconLeft: '',
@@ -338,7 +338,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Měsíc (OD - DO)',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: 'date_range_end.month, date_range_start.month',
       iconLeft: '',
@@ -348,7 +348,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Rok (OD - DO)',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: 'date_range_end.year, date_range_start.year',
       iconLeft: '',
@@ -358,7 +358,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_end.day',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -368,7 +368,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_end.month',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -378,7 +378,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_end.year',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -388,7 +388,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_start.day',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -398,7 +398,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_start.month',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -408,7 +408,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_start.year',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -418,7 +418,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Datum',
-      inputType: 'toggle',
+      inputType: 'date',
       valueType: 'date',
       code: 'date.max, date.min',
       iconLeft: '',
@@ -428,7 +428,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date.max',
-      inputType: 'toggle',
+      inputType: 'date',
       valueType: 'date',
       code: '',
       iconLeft: '',
@@ -438,7 +438,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date.min',
-      inputType: 'toggle',
+      inputType: 'date',
       valueType: 'date',
       code: '',
       iconLeft: '',
@@ -448,7 +448,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date.str',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -668,7 +668,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'foster_parents.pids',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -758,7 +758,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Čárový kód',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_barcode',
       iconLeft: '',
@@ -768,7 +768,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_barcode',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -778,7 +778,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'čČNB',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_ccnb',
       iconLeft: '',
@@ -788,7 +788,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_ccnb',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -798,7 +798,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'ISBN',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_isbn',
       iconLeft: '',
@@ -808,7 +808,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_isbn',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -818,7 +818,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'ISMN',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_ismn',
       iconLeft: '',
@@ -828,7 +828,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_ismn',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -838,7 +838,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'ISSN',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_issn',
       iconLeft: '',
@@ -848,7 +848,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_issn',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -858,7 +858,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'OCLC',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_oclc',
       iconLeft: '',
@@ -868,7 +868,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_oclc',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -878,7 +878,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_other',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -888,7 +888,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Systémové číslo',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_sysno',
       iconLeft: '',
@@ -898,7 +898,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_sysno',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -908,7 +908,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'URN:NBN',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_urnnbn',
       iconLeft: '',
@@ -918,7 +918,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_urnnbn',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -928,7 +928,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'UUID',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: 'id_uuid',
       iconLeft: '',
@@ -938,7 +938,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_uuid',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -948,7 +948,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'in_collections',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -958,7 +958,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'in_collections.direct',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -968,7 +968,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'indexed',
-      inputType: 'toggle',
+      inputType: 'date',
       valueType: 'date',
       code: '',
       iconLeft: '',
@@ -978,7 +978,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'indexer_version',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -1106,7 +1106,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'issue.type.sort',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -1166,7 +1166,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'level',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -2255,7 +2255,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'modified',
-      inputType: 'toggle',
+      inputType: 'date',
       valueType: 'date',
       code: '',
       iconLeft: '',
@@ -2265,7 +2265,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'own_model_path',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -2384,7 +2384,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'own_parent.pid',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -2405,7 +2405,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'own_pid_path',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -2415,7 +2415,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'page.index',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -2425,7 +2425,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'page.number',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -3617,7 +3617,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'part.number.sort',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -5449,7 +5449,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'pid',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -5459,7 +5459,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'pid_paths',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -5535,7 +5535,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'rels_ext_index.sort',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',
@@ -5621,7 +5621,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'root.pid',
-      inputType: 'toggle',
+      inputType: 'text',
       valueType: 'string',
       code: '',
       iconLeft: '',
@@ -5721,7 +5721,7 @@ export class KrameriusTranslateService {
     },
     {
       title: 'track.length',
-      inputType: 'toggle',
+      inputType: 'number',
       valueType: 'int',
       code: '',
       iconLeft: '',

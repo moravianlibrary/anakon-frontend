@@ -283,12 +283,12 @@ export class KrameriusSearchComponent implements OnInit {
 
     if (prevDef?.valueType !== def.valueType) {
       rule.value = null;
-    }
-    else {
-      if (def.inputType === 'toggle') {
+
+      if (def.valueType === 'boolean') {
         rule.value = true;
       }
     }
+
 
     /* Dropdown – předehraj dostupné hodnoty */
     if (def.valueSource === 'static') {

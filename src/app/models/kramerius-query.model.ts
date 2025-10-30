@@ -103,7 +103,7 @@ export class KrameriusGroup {
 
 export type KrameriusInputType = 'text' | 'dropdown' | 'autocompleter' | 'number' | 'toggle' | 'date' | 'range:number' | 'range:date';
 
-export type KrameriusValueType = 'long' | 'string' | 'location_rpt' | 'boolean' | 'bbox' | 'int' | 'date';
+export type KrameriusValueType = 'string' | 'boolean' | 'int' | 'date';
 
 
 export class KrameriusRule {
