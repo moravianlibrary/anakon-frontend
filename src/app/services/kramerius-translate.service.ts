@@ -14,6 +14,7 @@ export class KrameriusTranslateService {
     {
       title: 'Dostupnost',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'accessibility',
       iconLeft: '',
       valueSource: 'static',
@@ -30,6 +31,7 @@ export class KrameriusTranslateService {
     {
       title: 'accessibility',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -46,6 +48,7 @@ export class KrameriusTranslateService {
     {
       title: 'Autor',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'authors.search',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -55,6 +58,7 @@ export class KrameriusTranslateService {
     {
       title: 'authors.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -64,6 +68,7 @@ export class KrameriusTranslateService {
     {
       title: 'authors.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -73,6 +78,7 @@ export class KrameriusTranslateService {
     {
       title: 'authors',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -82,6 +88,7 @@ export class KrameriusTranslateService {
     {
       title: 'collection.desc',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -91,6 +98,7 @@ export class KrameriusTranslateService {
     {
       title: 'collection_is_standalone',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -100,6 +108,7 @@ export class KrameriusTranslateService {
     {
       title: 'contains_licenses',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -219,6 +228,7 @@ export class KrameriusTranslateService {
     {
       title: 'Obsahuje souřadnice',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: 'coords.bbox.center, coords.bbox.corner_ne, coords.bbox.corner_sw',
       iconLeft: '',
       valueSource: 'none',
@@ -227,7 +237,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'coords.bbox.center',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'location_rpt',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -236,7 +247,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'coords.bbox.corner_ne',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'location_rpt',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -245,7 +257,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'coords.bbox.corner_sw',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'location_rpt',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -254,7 +267,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Číslo strany',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: 'page.number',
       iconLeft: '',
       valueSource: 'none',
@@ -263,7 +277,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'page.number',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -272,7 +287,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Počet stran',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: 'count_page',
       iconLeft: '',
       valueSource: 'none',
@@ -281,7 +297,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'count_page',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -290,7 +307,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'count_track',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -299,7 +317,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'created',
-      inputType: 'date',
+      inputType: 'toggle',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -309,7 +328,8 @@ export class KrameriusTranslateService {
 
     {
       title: 'Den (OD - DO)',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: 'date_range_end.day, date_range_start.day',
       iconLeft: '',
       valueSource: 'none',
@@ -318,7 +338,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Měsíc (OD - DO)',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: 'date_range_end.month, date_range_start.month',
       iconLeft: '',
       valueSource: 'none',
@@ -327,7 +348,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Rok (OD - DO)',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: 'date_range_end.year, date_range_start.year',
       iconLeft: '',
       valueSource: 'none',
@@ -336,7 +358,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_end.day',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -345,7 +368,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_end.month',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -354,7 +378,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_end.year',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -363,7 +388,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_start.day',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -372,7 +398,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_start.month',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -381,7 +408,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date_range_start.year',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -390,7 +418,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Datum',
-      inputType: 'date',
+      inputType: 'toggle',
+      valueType: 'date',
       code: 'date.max, date.min',
       iconLeft: '',
       valueSource: 'none',
@@ -399,7 +428,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date.max',
-      inputType: 'date',
+      inputType: 'toggle',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -408,7 +438,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date.min',
-      inputType: 'date',
+      inputType: 'toggle',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -417,7 +448,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'date.str',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -427,6 +459,7 @@ export class KrameriusTranslateService {
     {
       title: 'ddt',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -436,6 +469,7 @@ export class KrameriusTranslateService {
     {
       title: 'Donátor',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'donator',
       iconLeft: '',
       valueSource: 'static',
@@ -480,6 +514,7 @@ export class KrameriusTranslateService {
     {
       title: 'donator',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -524,6 +559,7 @@ export class KrameriusTranslateService {
     {
       title: 'Formát souboru',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'ds.img_full.mime',
       iconLeft: '',
       valueSource: 'static',
@@ -578,6 +614,7 @@ export class KrameriusTranslateService {
     {
       title: 'ds.img_full.mime',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -631,7 +668,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'foster_parents.pids',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -641,6 +679,7 @@ export class KrameriusTranslateService {
     {
       title: 'full_indexation_in_progress',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -650,6 +689,7 @@ export class KrameriusTranslateService {
     {
       title: 'Žánr',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'genres.search',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -659,6 +699,7 @@ export class KrameriusTranslateService {
     {
       title: 'genres.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -668,6 +709,7 @@ export class KrameriusTranslateService {
     {
       title: 'genres.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -677,6 +719,7 @@ export class KrameriusTranslateService {
     {
       title: 'Geografický název',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'geographic_names.search',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -686,6 +729,7 @@ export class KrameriusTranslateService {
     {
       title: 'geographic_names.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -695,6 +739,7 @@ export class KrameriusTranslateService {
     {
       title: 'geographic_names.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -704,6 +749,7 @@ export class KrameriusTranslateService {
     {
       title: 'has_tiles',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -712,7 +758,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Čárový kód',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_barcode',
       iconLeft: '',
       valueSource: 'none',
@@ -721,7 +768,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_barcode',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -730,7 +778,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'čČNB',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_ccnb',
       iconLeft: '',
       valueSource: 'none',
@@ -739,7 +788,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_ccnb',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -748,7 +798,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'ISBN',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_isbn',
       iconLeft: '',
       valueSource: 'none',
@@ -757,7 +808,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_isbn',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -766,7 +818,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'ISMN',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_ismn',
       iconLeft: '',
       valueSource: 'none',
@@ -775,7 +828,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_ismn',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -784,7 +838,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'ISSN',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_issn',
       iconLeft: '',
       valueSource: 'none',
@@ -793,7 +848,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_issn',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -802,7 +858,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'OCLC',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_oclc',
       iconLeft: '',
       valueSource: 'none',
@@ -811,7 +868,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_oclc',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -820,7 +878,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_other',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -829,7 +888,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'Systémové číslo',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_sysno',
       iconLeft: '',
       valueSource: 'none',
@@ -838,7 +898,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_sysno',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -847,7 +908,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'URN:NBN',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_urnnbn',
       iconLeft: '',
       valueSource: 'none',
@@ -856,7 +918,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_urnnbn',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -865,7 +928,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'UUID',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: 'id_uuid',
       iconLeft: '',
       valueSource: 'none',
@@ -874,7 +938,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'id_uuid',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -883,7 +948,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'in_collections',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -892,7 +958,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'in_collections.direct',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -901,7 +968,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'indexed',
-      inputType: 'date',
+      inputType: 'toggle',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -910,7 +978,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'indexer_version',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -920,6 +989,7 @@ export class KrameriusTranslateService {
     {
       title: 'Vydání výtisku',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'issue.type.code',
       iconLeft: '',
       valueSource: 'static',
@@ -978,6 +1048,7 @@ export class KrameriusTranslateService {
     {
       title: 'issue.type.code',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -1035,7 +1106,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'issue.type.sort',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -1045,6 +1117,7 @@ export class KrameriusTranslateService {
     {
       title: 'Klíčové slovo',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'keywords.search',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -1054,6 +1127,7 @@ export class KrameriusTranslateService {
     {
       title: 'keywords.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -1063,6 +1137,7 @@ export class KrameriusTranslateService {
     {
       title: 'keywords.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -1072,6 +1147,7 @@ export class KrameriusTranslateService {
     {
       title: 'Jazyk',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'languages.facet',
       iconLeft: '',
       valueSource: 'static',
@@ -1081,6 +1157,7 @@ export class KrameriusTranslateService {
     {
       title: 'languages.facet',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -1089,7 +1166,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'level',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -1099,6 +1177,7 @@ export class KrameriusTranslateService {
     {
       title: 'licenses',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -1317,6 +1396,7 @@ export class KrameriusTranslateService {
     {
       title: 'licenses_of_ancestors',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -1530,6 +1610,7 @@ export class KrameriusTranslateService {
     {
       title: 'Licence',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'licenses.facet',
       iconLeft: '',
       valueSource: 'static',
@@ -1713,6 +1794,7 @@ export class KrameriusTranslateService {
     {
       title: 'licenses.facet',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -1896,6 +1978,7 @@ export class KrameriusTranslateService {
     {
       title: 'mdt',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -1905,6 +1988,7 @@ export class KrameriusTranslateService {
     {
       title: 'Model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'model',
       iconLeft: '',
       valueSource: 'static',
@@ -1968,7 +2052,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "Kniha",
+            "groupItemTitle": "Část svazku",
             "groupItemCode": "monographunit",
             "iconLeft": ""
           },
@@ -2038,6 +2122,7 @@ export class KrameriusTranslateService {
     {
       title: 'model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -2170,7 +2255,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'modified',
-      inputType: 'date',
+      inputType: 'toggle',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -2179,7 +2265,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'own_model_path',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -2189,6 +2276,7 @@ export class KrameriusTranslateService {
     {
       title: 'own_parent.model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -2296,7 +2384,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'own_parent.pid',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -2306,6 +2395,7 @@ export class KrameriusTranslateService {
     {
       title: 'own_parent.title',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -2315,7 +2405,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'own_pid_path',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -2324,7 +2415,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'page.index',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -2333,7 +2425,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'page.number',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -2343,6 +2436,7 @@ export class KrameriusTranslateService {
     {
       title: 'Pozice strany',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'page.placement',
       iconLeft: '',
       valueSource: 'static',
@@ -2372,6 +2466,7 @@ export class KrameriusTranslateService {
     {
       title: 'page.placement',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -2401,6 +2496,7 @@ export class KrameriusTranslateService {
     {
       title: 'Typ strany',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'page.type',
       iconLeft: '',
       valueSource: 'static',
@@ -2945,6 +3041,7 @@ export class KrameriusTranslateService {
     {
       title: 'page.type',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -3499,6 +3596,7 @@ export class KrameriusTranslateService {
     {
       title: 'Název části',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'part.name',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -3509,6 +3607,7 @@ export class KrameriusTranslateService {
     {
       title: 'part.name',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -3518,7 +3617,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'part.number.sort',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -3528,6 +3628,7 @@ export class KrameriusTranslateService {
     {
       title: 'Číslo části',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'part.number.str',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -3538,6 +3639,7 @@ export class KrameriusTranslateService {
     {
       title: 'part.number.str',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -3548,6 +3650,7 @@ export class KrameriusTranslateService {
     {
       title: 'Místo uložení',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'physical_locations.facet',
       iconLeft: '',
       valueSource: 'static',
@@ -5346,7 +5449,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'pid',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -5355,7 +5459,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'pid_paths',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -5365,6 +5470,7 @@ export class KrameriusTranslateService {
     {
       title: 'Místo vydání',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'publication_places.search',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5375,6 +5481,7 @@ export class KrameriusTranslateService {
     {
       title: 'publication_places.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5385,6 +5492,7 @@ export class KrameriusTranslateService {
     {
       title: 'publication_places.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5395,6 +5503,7 @@ export class KrameriusTranslateService {
     {
       title: 'Nakladatel',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'publishers.search',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5405,6 +5514,7 @@ export class KrameriusTranslateService {
     {
       title: 'publishers.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5415,6 +5525,7 @@ export class KrameriusTranslateService {
     {
       title: 'publishers.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5424,7 +5535,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'rels_ext_index.sort',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -5434,6 +5546,7 @@ export class KrameriusTranslateService {
     {
       title: 'Root model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'root.model',
       iconLeft: '',
       valueSource: 'static',
@@ -5471,6 +5584,7 @@ export class KrameriusTranslateService {
     {
       title: 'root.model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
@@ -5507,7 +5621,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'root.pid',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
@@ -5517,6 +5632,7 @@ export class KrameriusTranslateService {
     {
       title: 'Titul',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'root.title',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5526,6 +5642,7 @@ export class KrameriusTranslateService {
     {
       title: 'root.title',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5535,6 +5652,7 @@ export class KrameriusTranslateService {
     {
       title: 'root.title.sort',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5544,6 +5662,7 @@ export class KrameriusTranslateService {
     {
       title: 'Signatura',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'shelf_locators',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5553,6 +5672,7 @@ export class KrameriusTranslateService {
     {
       title: 'shelf_locators',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5562,6 +5682,7 @@ export class KrameriusTranslateService {
     {
       title: 'Název',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'title.search',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5571,6 +5692,7 @@ export class KrameriusTranslateService {
     {
       title: 'title.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5580,6 +5702,7 @@ export class KrameriusTranslateService {
     {
       title: 'title.sort',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5589,6 +5712,7 @@ export class KrameriusTranslateService {
     {
       title: 'titles.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
@@ -5597,7 +5721,8 @@ export class KrameriusTranslateService {
     },
     {
       title: 'track.length',
-      inputType: 'number',
+      inputType: 'toggle',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',

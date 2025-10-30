@@ -129,34 +129,58 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+
   onChangeField(value: any, fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
+
     const field = this.findFieldById(fieldId);
+    if (!field) return;
 
-    if (field) {
-      field.fieldUserSelected = true;
-      field.fieldCode = value.groupCode;
-      field.rules = [];
+    field.fieldUserSelected = true;
 
+    const newFieldCode: string = (value?.groupCode ?? '').trim();
+    const newSubfieldCode: string = (value?.itemCode ?? '').trim();
+
+    field.fieldCode = newFieldCode;
+
+    const fieldType = this.determineFieldType(newFieldCode);
+
+    if (!Array.isArray(field.rules) || field.rules.length === 0) {
       const newRule = new MarcRule(
         this.marcSearchService.generateRuleUniqueId(),
-        value.itemCode || '',
+        newSubfieldCode,
         'equals',
         '',
-        !!value.itemCode
+        !!newSubfieldCode
       );
 
-      field.rules.push(newRule);
+      field.rules = [newRule];
 
-      const type = this.determineFieldType(field.fieldCode);
-      if (type === 'cf') {
+      if (fieldType === 'cf') {
         this.focusConditionInput(newRule);
       } else {
-        if (newRule.subfieldCode) this.focusConditionInput(newRule);
-        else this.focusSubfieldDropdown(newRule);
+        if (newRule.subfieldCode) {
+          this.focusConditionInput(newRule);
+        } else {
+          this.focusSubfieldDropdown(newRule);
+        }
       }
+      return;
     }
+
+    const firstRule = field.rules[0];
+
+    if (newSubfieldCode) {
+      firstRule.subfieldCode = newSubfieldCode;
+    } else {
+      firstRule.subfieldCode = '';
+    }
+    if (fieldType === 'df' && !firstRule.subfieldCode) {
+      this.focusSubfieldDropdown(firstRule);
+    }
+
   }
+
 
   onClearField(fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;

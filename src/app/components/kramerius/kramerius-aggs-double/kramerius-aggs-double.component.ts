@@ -38,7 +38,7 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
   }
 
   labelFor(v: string): string {
-    return v === this.TOTAL_KEY ? this.TOTAL_LABEL : this.escapeSolrQuery(v);
+    return v === this.TOTAL_KEY ? this.TOTAL_LABEL : v;
   }
 
   onBackToSearch() {
@@ -61,13 +61,6 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     }
   }
 
-  escapeSolrQuery(value: unknown): string {
-    const v = (value ?? '').toString();
-    if (v === '') return '""';
-    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-    return /\s/.test(v) ? `"${escaped}"` : escaped;
-  }
-
 
   openRecordsDouble(colKey: string, rowKey: string): void {
     const totalKey = '__TOTAL__';
@@ -77,7 +70,7 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     if (this.krameriusService.rowsFacetName && rowKey !== totalKey) {
       this.krameriusService.doubleAggRowFilter = {
         filterName: this.krameriusService.rowsFacetName,
-        filterValue: this.escapeSolrQuery(rowKey)
+        filterValue: rowKey
       };
     } else {
       this.krameriusService.doubleAggRowFilter = null;
@@ -86,7 +79,7 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     if (this.krameriusService.colsFacetName && colKey !== totalKey) {
       this.krameriusService.doubleAggColFilter = {
         filterName: this.krameriusService.colsFacetName,
-        filterValue: this.escapeSolrQuery(colKey)
+        filterValue: colKey
       };
     } else {
       this.krameriusService.doubleAggColFilter = null;

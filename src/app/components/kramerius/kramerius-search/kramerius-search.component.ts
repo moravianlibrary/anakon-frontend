@@ -273,18 +273,24 @@ export class KrameriusSearchComponent implements OnInit {
 
     if (!rule || !def) { return; }
 
+    const prevDef = this.krTranslate.getDefinition(rule.key);
+
     rule.key = value.itemTitle;
     rule.inputType = def.inputType;
     rule.isRange = def.isRange;
-    rule.value = null;
     rule.comparison = 'equals';
     rule.userSelected = true;
 
-    if (def.inputType === 'toggle') {
-      rule.value = true;
+    if (prevDef?.valueType !== def.valueType) {
+      rule.value = null;
+    }
+    else {
+      if (def.inputType === 'toggle') {
+        rule.value = true;
+      }
     }
 
-    /* ▸ Dropdown – předehraj dostupné hodnoty */
+    /* Dropdown – předehraj dostupné hodnoty */
     if (def.valueSource === 'static') {
       this.krTranslate
         .loadValueOptions(def.code || def.title)

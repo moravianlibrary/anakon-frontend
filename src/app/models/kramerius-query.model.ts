@@ -103,6 +103,8 @@ export class KrameriusGroup {
 
 export type KrameriusInputType = 'text' | 'dropdown' | 'autocompleter' | 'number' | 'toggle' | 'date' | 'range:number' | 'range:date';
 
+export type KrameriusValueType = 'long' | 'string' | 'location_rpt' | 'boolean' | 'bbox' | 'int' | 'date';
+
 
 export class KrameriusRule {
     id: string;
@@ -155,6 +157,8 @@ export interface RuleDefinition {
     title: string;
     /** Typ vstupu, který se má po výběru klíče zobrazit */
     inputType: KrameriusInputType;
+    /** Typ uložené hodnoty */
+    valueType: KrameriusValueType;
     /** Jedinečný kód – ten se ukládá do KrameriusRule.key */
     code: string;
     iconLeft: string;

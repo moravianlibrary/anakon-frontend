@@ -206,14 +206,6 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   }
 
 
-  escapeSolrQuery(value: unknown): string {
-    const v = (value ?? '').toString();
-    if (v === '') return '""';
-    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-    return /\s/.test(v) ? `"${escaped}"` : escaped;
-  }
-
-
   openRecords(library: KrameriusLibrary,
     facetFld: string,
     facetVal: string): void {
@@ -222,13 +214,13 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
     if (this.krameriusService.libsInColumns) {
       if (facetFld || facetVal) {
-        this.krameriusService.doubleAggRowFilter = { filterName: facetFld, filterValue: this.escapeSolrQuery(facetVal) };
+        this.krameriusService.doubleAggRowFilter = { filterName: facetFld, filterValue: facetVal };
       } else {
         this.krameriusService.doubleAggRowFilter = null;
       }
     } else {
       if (facetFld || facetVal) {
-        this.krameriusService.doubleAggColFilter = { filterName: facetFld, filterValue: this.escapeSolrQuery(facetVal) };
+        this.krameriusService.doubleAggColFilter = { filterName: facetFld, filterValue: facetVal };
       } else {
         this.krameriusService.doubleAggColFilter = null;
       }
