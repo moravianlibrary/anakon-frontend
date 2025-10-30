@@ -25,9 +25,6 @@ export class SmartTooltipDirective implements OnDestroy {
 
     const el = this.host.nativeElement;
 
-    const hasOverflow = el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight;
-    if (!hasOverflow) return;
-
     const hostRect = el.getBoundingClientRect();
     const positions: ConnectedPosition[] = [
       { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 12 },

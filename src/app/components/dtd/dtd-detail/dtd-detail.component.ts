@@ -1,5 +1,3 @@
-// dtd-detail.component.ts
-
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
@@ -19,7 +17,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
   dtd?: Dtd;
   log?: string;
 
-  // definice & výstup
   def?: DtdDefinition;
   outputFile?: string;
   outputMime?: string | null;
@@ -30,6 +27,7 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     mime?: string | null;
     exists: boolean;
     checking: boolean;
+    kind?: OutputKind;
   }> = [];
 
   // zobrazení výsledku
@@ -129,7 +127,16 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     this.sub.unsubscribe();
   }
 
+  openLog() {
+    this.router.navigate(
+      ['/dtd', 'list', 'output', this.id],
+      { queryParams: { file: '__LOG__' } }
+    );
+  }
+
+
   getFriendlyType(mimeOrFile?: string | null): string {
+    if (mimeOrFile === '__LOG__') return 'Log';
     const mime = (mimeOrFile || '').toLowerCase();
     if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) return 'JSON';
     if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) return 'CSV';
@@ -137,6 +144,7 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) return 'Text';
     return mime || 'Soubor';
   }
+
 
   private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
     if (!mimeOrFile) return false;
@@ -315,3 +323,5 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     return rows;
   }
 }
+
+export type OutputKind = 'file' | 'log';

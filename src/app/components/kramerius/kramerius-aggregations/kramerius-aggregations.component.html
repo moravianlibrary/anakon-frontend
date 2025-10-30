@@ -121,7 +121,7 @@
                             <tr *ngFor="let library of krameriusService.selectedLibrariesData" class="table-row">
                                 <td class="row-head sticky-col">
                                     <div class=" s-small regular cell">
-                                        <img [src]="library.logo" alt="{{ library.name }} logo"
+                                        <img [src]="library.logo" [appSmartTooltip]="library.name"
                                             (load)="recalcFirstColWidth()" />
                                         <span class="lib-name">{{ library.name }}</span>
                                     </div>
@@ -170,7 +170,8 @@
                                 <ng-container *ngFor="let lib of krameriusService.selectedLibrariesData">
                                     <th (click)="onSortByColumn(lib.code, krameriusService.rowsFacetName)">
                                         <div class="main-header number-column">
-                                            <img [src]="lib.logo" [title]="lib.code" (load)="recalcFirstColWidth()" />
+                                            <img [src]="lib.logo" [appSmartTooltip]="lib.name"
+                                                (load)="recalcFirstColWidth()" />
                                             <span class="header-text s-small medium">
                                                 {{ lib.code }}
                                             </span>

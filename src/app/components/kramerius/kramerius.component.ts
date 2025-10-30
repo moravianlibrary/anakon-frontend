@@ -37,6 +37,11 @@ export class KrameriusComponent implements OnInit {
 
   queryName = '';
 
+  trackLib = (_: number, lib: KrameriusLibrary) => lib.code;
+
+
+
+
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,

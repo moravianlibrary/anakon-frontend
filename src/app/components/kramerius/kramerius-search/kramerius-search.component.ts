@@ -320,7 +320,15 @@ export class KrameriusSearchComponent implements OnInit {
     if (this.showHelpDialog && event.key === 'Escape') {
       this.closeAnyDialog();
     }
+  }
 
+
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const el = event.target as HTMLElement;
+    if (el.classList.contains('dialog-background') || el.classList.contains('dialog-background-library')) {
+      this.closeAnyDialog();
+    }
   }
 
 }

@@ -32,12 +32,12 @@
             </div>
 
             <div class="dialog-content">
-                <div class="dialog-line" *ngFor="let library of filteredLibraries"
+                <div class="dialog-line" *ngFor="let library of filteredLibraries; trackBy: trackLib"
                     (click)="toggleDialogLibrary(library)">
                     <span class="material-symbols-outlined icon">
                         {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
                     </span>
-                    <img [src]="library.logo" alt="{{ library.name }} logo" />
+                    <img [src]="library.logo" width="17" height="17">
                     <span class="s-big regular name">{{ library.name }}</span>
                     <span class="s-big regular code">{{ library.code }}</span>
                 </div>

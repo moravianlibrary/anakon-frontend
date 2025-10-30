@@ -32,7 +32,7 @@
                                 <ng-container *ngFor="let lib of diag.libs">
                                     <th (click)="sortBy(lib.code)" class="sortable">
                                         <div class="main-header number-column">
-                                            <img [src]="lib.logo" [title]="lib.code" />
+                                            <img [src]="lib.logo" [appSmartTooltip]="lib.name" />
                                             <span class="header-text s-small medium">{{ lib.code }}</span>
                                             <mat-icon class="col-icon" *ngIf="sortColumn === lib.code"
                                                 [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">

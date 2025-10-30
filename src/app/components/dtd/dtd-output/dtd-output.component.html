@@ -21,7 +21,7 @@
                             <button class="btn-tab btn-tab-primary" *ngFor="let o of outputs"
                                 (click)="selectOutput(o.file)" [class.current]="currentFile === o.file"
                                 [disabled]="o.checking || !o.exists">
-                                <span>{{ o.file }}</span>
+                                <span>{{ o.kind === 'log' ? 'Log' : o.file }}</span>
                             </button>
                         </div>
                     </div>
@@ -38,17 +38,15 @@
                     </div>
                 </div>
 
-                <!-- volitelně informativní hláška, když nejsou žádné dostupné výstupy -->
-                <div class="note s-small regular" *ngIf="outputs?.length && !selected && !loading">
-                    Žádný výstup není aktuálně k dispozici.
-                </div>
-
-
                 <!-- obsah -->
                 <div class="result-view">
                     <app-loader *ngIf="loading" class="loader"></app-loader>
 
                     <div *ngIf="!loading">
+                        <div class="note s-small regular" *ngIf="outputs?.length && !selected && !loading">
+                            Žádný výstup není aktuálně k dispozici.
+                        </div>
+
                         <!-- JSON -->
                         <div *ngIf="resultKind === 'json'" [innerHTML]="jsonHtml"></div>
 

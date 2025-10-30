@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, catchError, map, of, switchMap, tap } from 'rxjs';
 import { PersistedQuery, QueryType, SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
@@ -237,6 +237,13 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
       default: alert('Nastala neočekávaná chyba. Kontaktujte podporu.'); break;
     }
     console.error('Update error:', error);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.closeAnyDialog();
+    }
   }
 
 }

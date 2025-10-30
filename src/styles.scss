@@ -2146,13 +2146,12 @@ a {
 
 /* TOOLTIP */
 
-/* styles.scss */
-.cdk-overlay-container .smart-tooltip-panel {
+.smart-tooltip-panel {
     pointer-events: none;
     z-index: 1500;
 }
 
-.cdk-overlay-container .smart-tooltip-panel .smart-tooltip-content {
+.smart-tooltip-panel .smart-tooltip-content {
     font-size: $font-size-s;
     background-color: $bg-main-base;
     color: $text-secondary;
