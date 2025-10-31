@@ -90,6 +90,7 @@
                             </div>
 
                         </th>
+                        <th class=" small"></th>
                         <th class="last small"></th>
                     </tr>
                 </thead>
@@ -125,6 +126,9 @@
                             class="small clickable warn" (click)="openDeleteDialog($event, d)">
 
                             <mat-icon class="icon" svgIcon="trash"></mat-icon>
+                        </td>
+                        <td *ngIf="d.status!=='COMPLETED' && d.status!=='FAILED' && d.status!=='KILLED'" class="small ">
+
                         </td>
                     </tr>
                 </tbody>

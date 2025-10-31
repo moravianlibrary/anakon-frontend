@@ -3,8 +3,7 @@ import { Subscription, forkJoin, of } from 'rxjs';
 import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { catchError, map as rxMap } from 'rxjs/operators';
-
+import { catchError, map as rxMap } from 'rxjs/operators'
 
 @Component({
   selector: 'app-dtd-detail',
@@ -16,6 +15,9 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
 
   dtd?: Dtd;
   log?: string;
+
+  hasLogButton = false;
+  logExists = false;
 
   def?: DtdDefinition;
   outputFile?: string;
@@ -30,7 +32,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     kind?: OutputKind;
   }> = [];
 
-  // zobrazení výsledku
   viewing = false;
   loadingResult = false;
   resultKind: 'csv' | 'json' | 'text' | 'unsupported' | null = null;
@@ -49,17 +50,23 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    // načti detail
+    // 1) Načti DTD (kvůli statusu a typu)
     this.sub.add(
       this.dtdService.getDtd(this.id).subscribe(d => {
         this.dtd = d;
 
-        // jakmile máme typ, natáhni definici
+        // Rozhodni, zda ukázat Log sekci
+        const st = (d.status || '').toLowerCase();
+        this.hasLogButton = [
+          'running', 'processing', 'in_progress',
+          'finished', 'done', 'completed', 'success',
+          'failed', 'error'
+        ].includes(st);
+
         this.sub.add(
           this.dtdService.getDefinitionByType(d.type).subscribe(def => {
             this.def = def;
 
-            // naplň pole outputs (všechny definované výstupy)
             const defs = def?.outputs ?? [];
             this.outputs = defs.map(o => ({
               file: o.file,
@@ -68,7 +75,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
               checking: true
             }));
 
-            // HEAD pro všechny výstupy (existence + Content-Type z hlavičky)
             const headCalls = this.outputs.map(o =>
               this.dtdService.headOutputFile(this.id, o.file).pipe(
                 rxMap(res => ({
@@ -84,16 +90,19 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
               this.sub.add(
                 forkJoin(headCalls).subscribe(results => {
                   results.forEach(r => {
-                    const item = this.outputs.find(x => x.file === r.file)!;
-                    item.exists = r.exists;
-                    item.mime = r.mime;
-                    item.checking = false;
+                    const item = this.outputs.find(x => x.file === r.file);
+                    if (item) {
+                      item.exists = r.exists;
+                      item.mime = r.mime;
+                      item.checking = false;
+                    }
                   });
                 })
               );
+            } else {
+              this.outputs = [];
             }
 
-            // zachování původní logiky – první výstup pro staré tlačítko (pokud by ses rozhodl ho ponechat)
             this.outputFile = def?.outputs?.[0]?.file;
             this.outputMime = def?.outputs?.[0]?.mime_type || def?.outputs?.[0]?.mile_type || null;
             if (this.outputFile) {
@@ -113,15 +122,24 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
       })
     );
 
-    // načti log (může chybět)
     this.sub.add(
       this.dtdService.getDtdLog(this.id)
         .subscribe({
-          next: txt => this.log = txt,
-          error: () => this.log = undefined
+          next: txt => {
+            this.log = txt;
+            const st = (this.dtd?.status || '').toLowerCase();
+            this.logExists = !!(txt && txt.length) ||
+              st === 'running' || st === 'processing' || st === 'in_progress';
+          },
+          error: () => {
+            this.log = undefined;
+            const st = (this.dtd?.status || '').toLowerCase();
+            this.logExists = st === 'running' || st === 'processing' || st === 'in_progress';
+          }
         })
     );
   }
+
 
   ngOnDestroy(): void {
     this.sub.unsubscribe();

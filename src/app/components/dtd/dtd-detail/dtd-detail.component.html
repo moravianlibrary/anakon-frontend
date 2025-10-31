@@ -59,12 +59,13 @@
                         </div>
                     </div>
 
-                    <!-- Log (scroll) -->
-                    <ng-container *ngIf="log">
+                    <!-- Log -->
+                    <ng-container *ngIf="hasLogButton">
                         <div class="group">
                             <div class="label s-small medium">Log</div>
                             <div class="actions">
-                                <button class="btn-primary btn-s" type="button" (click)="openLog()">
+                                <button class="btn-primary btn-s" type="button" (click)="openLog()"
+                                    [disabled]="!logExists">
                                     <span>Zobrazit</span>
                                     <mat-icon svgIcon="eye"></mat-icon>
                                 </button>
@@ -72,16 +73,16 @@
                         </div>
                     </ng-container>
 
-
                     <!-- Outputs -->
-                    <div class="group" *ngIf="outputs && outputs.length">
+                    <div class="group" *ngIf="def">
                         <div class="label s-small medium">Výstupy</div>
 
-                        <div class="outputs-list">
+                        <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
                             <div class="output-row" *ngFor="let o of outputs">
                                 <div class="meta">
-                                    <div class="type s-small medium">{{ getFriendlyType(o.mime || o.file) }}</div>
-                                    <div class="name s-big regular">{{ o.file }}</div>
+                                    <div class="type s-small medium">
+                                        {{ getFriendlyType(o.mime || o.file) }}
+                                    </div>
                                 </div>
 
                                 <div class="actions">
@@ -99,7 +100,12 @@
                                 </div>
                             </div>
                         </div>
+
+                        <ng-template #noDefinedOutputs>
+                            <div class="s-big regular empty">— Žádné výstupy nejsou definovány —</div>
+                        </ng-template>
                     </div>
+
                 </div>
 
 
