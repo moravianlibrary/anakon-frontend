@@ -43,10 +43,10 @@ export class KrameriusDiagnosticsComponent implements OnInit {
       label: 'Licenční chyby',
       items: [
         { code: '*:* AND -(licenses.facet:[* TO *])', label: 'Objekty bez licence' },
-        { code: 'model:"periodicalvolume" AND (date_range_start.year:[* TO 1914] AND date_range_end.year:[0 TO *]) AND -licenses.facet:"public"', label: 'Periodika do 1914 bez public' },
-        { code: 'model:"periodicalvolume" AND (date_range_start.year:[* TO 1989] AND date_range_end.year:[1915 TO *]) AND -licenses.facet:"dnnto"', label: 'Periodika 1915 - 1989 bez dnnto' },
-        { code: 'model:"periodicalvolume" AND (date_range_start.year:[* TO 2025] AND date_range_end.year:[2015 TO *]) AND licenses.facet:"dnnto"', label: 'Periodika od 2015 s dnnto' },
-        { code: 'model:"monograph" AND (date_range_start.year:[* TO 2025] AND date_range_end.year:[2005 TO *]) AND licenses.facet:"dnnto"', label: 'Knihy od 2025 s dnnto' },
+        { code: 'model:"periodicalvolume" AND ddate_range_start.year:[0 TO 1914] AND -licenses.facet:"public"', label: 'Periodika do 1914 bez public' },
+        { code: 'model:"periodicalvolume" AND date_range_start.year:[1915 TO 1989] AND -licenses.facet:"dnnto"', label: 'Periodika 1915 - 1989 bez dnnto' },
+        { code: 'model:"periodicalvolume" AND date_range_start.year:[2015 TO 2025] AND licenses.facet:"dnnto"', label: 'Periodika od 2015 s dnnto' },
+        { code: 'model:"monograph" AND date_range_start.year:[2005 TO 2005] AND licenses.facet:"dnnto"', label: 'Knihy od 2005 s dnnto' },
       ]
     }
   ];
