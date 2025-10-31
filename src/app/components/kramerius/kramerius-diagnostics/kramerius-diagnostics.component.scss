@@ -67,7 +67,7 @@
                     .header {
                         display: flex;
                         align-items: center;
-                        padding: $gap-16 $gap-16 $gap-16 $gap-24 ;
+                        padding: $gap-16 $gap-16 $gap-12 $gap-24 ;
 
 
                         .title {
@@ -88,14 +88,15 @@
                         display: flex;
                         flex-direction: column;
                         align-items: flex-start;
-                        padding: 0 $gap-24 $gap-16 $gap-24;
-                        gap: $gap-12;
+                        padding: 0 $gap-24 $gap-12 $gap-24;
+                        gap: $gap-4;
                         border-bottom: 1px solid $border-light;
 
 
                         input {
                             // flex: 1 1 auto;
                             width: 100%;
+                            height: 36px;
                             border: 1px solid $border-secondary-default;
                             background-color: $bg-main-light;
                         }
@@ -109,7 +110,11 @@
                                 width: $gap-20;
                                 height: $gap-20;
                                 font-size: $gap-20;
-                                color: $icon-primary-hover;
+                                color: $border-contrast;
+
+                                &.checked {
+                                    color: $bg-main-primary-default;
+                                }
                             }
                         }
                     }
@@ -121,7 +126,7 @@
                         width: 100%;
                         padding: $gap-4 $gap-16 $gap-16 $gap-16;
                         height: max-content;
-                        max-height: calc(100vh - 57px - 52px - 89px - 73px - 2*32px);
+                        max-height: calc(100vh - 57px - 48px - 73px - 73px - 2*32px);
                         overflow: auto;
 
                         .line {
@@ -161,7 +166,11 @@
                                     width: $gap-20;
                                     height: $gap-20;
                                     font-size: $gap-20;
-                                    color: $icon-primary-hover;
+                                    color: $border-contrast;
+
+                                    &.checked {
+                                        color: $bg-main-primary-default;
+                                    }
                                 }
                             }
 
@@ -187,6 +196,8 @@
                 flex-direction: column;
                 gap: $gap-16;
                 padding: $gap-20;
+                overflow: auto;
+                max-height: calc(100vh - 57px - 73px - 64px);
 
                 .diag-header {
                     display: flex;
@@ -229,10 +240,14 @@
                             cursor: pointer;
 
                             .checkbox {
-                                color: $icon-primary-hover;
                                 font-size: $gap-20;
                                 width: $gap-20;
                                 height: $gap-20;
+                                color: $border-contrast;
+
+                                &.checked {
+                                    color: $bg-main-primary-default;
+                                }
                             }
 
                             .group-title {
@@ -253,33 +268,57 @@
                             display: flex;
                             flex-direction: column;
 
-                            .item {
-                                display: grid;
-                                grid-template-columns: auto 1fr auto;
+
+
+                            .line {
+                                display: flex;
+                                flex-direction: row;
+                                justify-content: space-between;
                                 align-items: center;
-                                gap: $gap-8;
+                                gap: $gap-32;
                                 padding: $gap-8 $gap-16;
                                 cursor: pointer;
-
-                                .checkbox {
-                                    color: $icon-primary-hover;
-                                    font-size: $gap-20;
-                                    width: $gap-20;
-                                    height: $gap-20;
-                                }
-
-                                .label {
-                                    color: $text-secondary;
-                                }
-
-                                .code {
-                                    color: $text-tertiary;
-                                }
 
                                 &:hover {
                                     background: $bg-table-base-hover;
                                 }
+
+                                .item {
+                                    display: flex;
+                                    flex-direction: row;
+                                    align-items: center;
+                                    flex: 1 0 auto;
+                                    gap: $gap-8;
+
+                                    .checkbox {
+                                        font-size: $gap-20;
+                                        width: $gap-20;
+                                        height: $gap-20;
+                                        color: $border-contrast;
+
+                                        &.checked {
+                                            color: $bg-main-primary-default;
+                                        }
+                                    }
+
+                                    .label {
+                                        color: $text-secondary;
+                                    }
+
+
+
+
+                                }
+
+
+                                .code {
+                                    color: $text-light;
+                                    text-align: end;
+                                    max-width: 500px;
+                                }
                             }
+
+
                         }
                     }
                 }

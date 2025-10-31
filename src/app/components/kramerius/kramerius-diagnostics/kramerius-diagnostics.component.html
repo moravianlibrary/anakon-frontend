@@ -18,11 +18,11 @@
                     </div>
 
                     <div class="actions">
-                        <input #libraryFilterInput type="text" [(ngModel)]="librariesFilterInput" placeholder="Hledat"
-                            (input)="onLibraryInputChange($event)">
+                        <input #libraryFilterInput type="text" class="m-small" [(ngModel)]="librariesFilterInput"
+                            placeholder="Hledat" (input)="onLibraryInputChange($event)">
 
-                        <button class="link-black link-m" (click)="libraryToggleAllClicked()">
-                            <span class="material-symbols-outlined icon">
+                        <button class="link-black link-s" (click)="libraryToggleAllClicked()">
+                            <span class="material-symbols-outlined icon" [class.checked]="!allLibrariesSelected">
                                 {{ allLibrariesSelected ? 'check_box_outline_blank' : 'check_box'
                                 }}
                             </span>
@@ -37,7 +37,8 @@
                     <div class="content">
                         <div class="line" *ngFor="let library of filteredLibraries" (click)="toggleLibrary(library)">
                             <div class="library-name">
-                                <span class="material-symbols-outlined icon">
+                                <span class="material-symbols-outlined icon"
+                                    [class.checked]="isSelectedLibrary(library)">
                                     {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
                                 </span>
                                 <img [src]="library.logo" />
@@ -62,7 +63,8 @@
                     <div class="diag-group" *ngFor="let g of diagnosticsGroups">
                         <!-- Skupina: tri-state toggle -->
                         <div class="group-header" (click)="toggleGroup(g.code)">
-                            <span class="material-symbols-outlined icon checkbox">
+                            <span class="material-symbols-outlined icon checkbox"
+                                [class.checked]="isGroupChecked(g.code)">
                                 {{ isGroupChecked(g.code) ? 'check_box' : (isGroupIndeterminate(g.code) ?
                                 'indeterminate_check_box' : 'check_box_outline_blank') }}
                             </span>
@@ -73,12 +75,15 @@
 
                         <!-- Položky -->
                         <div class="group-items">
-                            <div class="item" *ngFor="let it of g.items" (click)="toggleItem(g.code, it.code)">
-                                <span class="material-symbols-outlined icon checkbox">
-                                    {{ isItemSelected(g.code, it.code) ? 'check_box' : 'check_box_outline_blank' }}
-                                </span>
-                                <span class="label s-big regular">{{ it.label }}</span>
-                                <span class="code s-small text-light">{{ it.code }}</span>
+                            <div class="line" *ngFor="let it of g.items" (click)="toggleItem(g.code, it.code)">
+                                <div class="item">
+                                    <span class="material-symbols-outlined icon checkbox"
+                                        [class.checked]="isItemSelected(g.code, it.code)">
+                                        {{ isItemSelected(g.code, it.code) ? 'check_box' : 'check_box_outline_blank' }}
+                                    </span>
+                                    <span class="label s-big regular">{{ it.label }}</span>
+                                </div>
+                                <span class="code xs text-light">{{ it.code }}</span>
                             </div>
                         </div>
                     </div>
@@ -91,7 +96,8 @@
                 <span>Zrušit výběr</span>
             </button>
 
-            <button class="btn-primary btn-m" (click)="onStart()">
+            <button class="btn-primary btn-m" (click)="onStart()"
+                [disabled]="librarySelectedLibrariesCopy.length === 0">
                 <span>Spustit</span>
             </button>
 

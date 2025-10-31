@@ -20,7 +20,8 @@
                     (input)="onLibraryDialogInputChange($event)">
 
                 <button class="link-black link-m" (click)="dialogLibraryToggleAllClicked()">
-                    <span class="material-symbols-outlined icon">
+                    <span class="material-symbols-outlined icon"
+                        [class.checked]="!krameriusService.allDialogLibrariesSelected">
                         {{ krameriusService.allDialogLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
                     </span>
                     <span class="regular">
@@ -34,7 +35,7 @@
             <div class="dialog-content">
                 <div class="dialog-line" *ngFor="let library of filteredLibraries; trackBy: trackLib"
                     (click)="toggleDialogLibrary(library)">
-                    <span class="material-symbols-outlined icon">
+                    <span class="material-symbols-outlined icon" [class.checked]="isSelectedLibrary(library)">
                         {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
                     </span>
                     <img [src]="library.logo" width="17" height="17">

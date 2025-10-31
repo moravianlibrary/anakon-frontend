@@ -2164,10 +2164,36 @@ a {
     max-width: 100%;
 }
 
+.smart-tooltip-panel.stp-auto .smart-tooltip-content {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+/* SOFT – jemnější lámání než hard, ale ne “kdekoli” */
+.smart-tooltip-panel.stp-soft .smart-tooltip-content {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* HARD – přesně jak chceš pro dlouhá URL */
+.smart-tooltip-panel.stp-hard .smart-tooltip-content {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* NOWRAP – žádné zalamování (když fakt nechceš) */
+.smart-tooltip-panel.stp-nowrap .smart-tooltip-content {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 
 .material-symbols-outlined {
     font-variation-settings:
-        'FILL' 0,
+        'FILL' 1,
         'wght' 300,
         'GRAD' 0,
         'opsz' 20

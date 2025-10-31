@@ -6,6 +6,7 @@ import { KrameriusLibrary } from '../models/kramerius-library.model';
 
 export type DiagnosticSelection = {
   groupCode: string;
+  groupLabel: string;
   itemCode: string;
   label: string;
 };
@@ -25,26 +26,21 @@ export class KrameriusDiagnosticsService {
 
   constructor(private http: HttpClient) { }
 
-  private escapeLucene(s: string): string {
-    return s.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-  }
-  private fqEquals(field: string, value: string) {
-    return `${field}:"${this.escapeLucene(value)}"`;
-  }
-
-
   private buildFqs(sel: DiagnosticSelection): string[] {
-    return [this.fqEquals(sel.groupCode, sel.itemCode)];
+    return [sel.itemCode];
   }
 
   private getCount(libraryUrl: string, fqs: string[]) {
     let params = new HttpParams().set('q', '*:*').set('rows', '0');
     fqs.forEach(fq => params = params.append('fq', fq));
-    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
-      map(r => Number(r?.response?.numFound ?? 0)),
-      catchError(() => of(0))
-    );
+    return this.http
+      .get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params })
+      .pipe(
+        map(r => Number(r?.response?.numFound ?? 0)),
+        catchError(() => of(0))
+      );
   }
+
   private getTotalForLibrary(libraryUrl: string) {
     return this.getCount(libraryUrl, []);
   }

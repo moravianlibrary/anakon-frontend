@@ -198,6 +198,7 @@
                         .indexes-btn {
                             display: flex;
                             justify-content: space-between;
+                            height: $gap-40;
 
                             .text {
                                 color: $text-btn-tertiary-default;

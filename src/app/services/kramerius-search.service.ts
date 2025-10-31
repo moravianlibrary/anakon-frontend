@@ -44,6 +44,9 @@ export class KrameriusSearchService {
   doubleAggRowFilter: ActiveFilter | null = null;
   doubleAggColFilter: ActiveFilter | null = null;
 
+  public diagnosticsRawFq: string | null = null;
+
+
   libsInColumns = false;
   multiAggData: Record<string, Record<string, number>> = {};
 
@@ -978,6 +981,10 @@ export class KrameriusSearchService {
       fqs.push(extra[0]);
     } else if (extra.length === 2) {
       fqs.push(`(${extra[0]} AND ${extra[1]})`);
+    }
+
+    if (this.diagnosticsRawFq && this.diagnosticsRawFq.trim() !== '') {
+      fqs.push(this.diagnosticsRawFq);
     }
 
     this.apiKramerius

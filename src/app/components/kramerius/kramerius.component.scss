@@ -64,32 +64,6 @@
             }
         }
 
-        // .dialog-actions {
-        //     display: flex;
-        //     flex-direction: column;
-        //     align-items: flex-start;
-        //     padding: $gap-16 $gap-16 0 $gap-16;
-        //     margin-bottom: $gap-16;
-        //     gap: $gap-8;
-
-        //     input {
-        //         width: 100%;
-        //     }
-
-        //     .link-black {
-        //         gap: $gap-8;
-
-        //         .icon {
-        //             display: flex;
-        //             align-items: center;
-        //             width: $gap-20;
-        //             height: $gap-20;
-        //             font-size: $gap-20;
-        //             color: $icon-primary-hover;
-        //         }
-        //     }
-        // }
-
         .dialog-content {
             display: flex;
             flex-direction: column;
@@ -272,7 +246,11 @@
                     width: $gap-20;
                     height: $gap-20;
                     font-size: $gap-20;
-                    color: $icon-primary-hover;
+                    color: $border-contrast;
+
+                    &.checked {
+                        color: $bg-main-primary-default;
+                    }
                 }
             }
         }
@@ -308,7 +286,11 @@
                     width: $gap-20;
                     height: $gap-20;
                     font-size: $gap-20;
-                    color: $icon-primary-hover;
+                    color: $border-contrast;
+
+                    &.checked {
+                        color: $bg-main-primary-default;
+                    }
                 }
 
                 .code {

@@ -40,6 +40,11 @@ export class KrameriusResultsComponent {
   }
 
 
+  checkTextOverflow(element: HTMLElement): boolean {
+    if (!element) return false;
+    return element.scrollWidth > element.clientWidth;
+  }
+
   onBack() {
     this.krameriusService.setVisibleView(this.krameriusService.previousView);
     if (this.krameriusService.visibleView === 'search') {
@@ -74,9 +79,6 @@ export class KrameriusResultsComponent {
     this.krameriusResultComponent.openModal();
     this.modalOpen = true;
   }
-
-
-
 
   onCloseKrameriusModal() {
     this.modalOpen = false;

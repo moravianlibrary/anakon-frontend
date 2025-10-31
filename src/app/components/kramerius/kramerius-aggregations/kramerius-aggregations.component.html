@@ -105,11 +105,6 @@
                                                 [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
                                             </mat-icon>
 
-                                            <!-- <mat-icon class="col-icon remove"
-                                                (click)="onRemoveColumn(column); $event.stopPropagation()"
-                                                svgIcon="trash">
-                                            </mat-icon> -->
-
                                         </div>
 
                                     </th>
@@ -122,7 +117,7 @@
                                 <td class="row-head sticky-col">
                                     <div class=" s-small regular cell">
                                         <img [src]="library.logo" [appSmartTooltip]="library.name"
-                                            (load)="recalcFirstColWidth()" />
+                                            [smartTooltipWrap]="'nowrap'" (load)="recalcFirstColWidth()" />
                                         <span class="lib-name">{{ library.name }}</span>
                                     </div>
                                 </td>

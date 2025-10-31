@@ -134,8 +134,11 @@
                                     <td *ngFor="let col of krameriusService.recordsTableColumns">
                                         <ng-container [ngSwitch]="col === 'url'">
                                             <a *ngSwitchCase="true" class="link s-small regular"
+                                                [appSmartTooltip]="krameriusService.getCell(result, col)"
+                                                [smartTooltipWrap]="'hard'"
                                                 [href]="krameriusService.getCell(result, col)" target="_blank">[1]</a>
-                                            <span *ngSwitchDefault class="s-small regular cell">
+                                            <span *ngSwitchDefault class="s-small regular cell" #textElement1
+                                                [appSmartTooltip]="checkTextOverflow(textElement1)? krameriusService.getCell(result, col) : null">
                                                 {{ krameriusService.getCell(result, col) }}
                                             </span>
                                         </ng-container>

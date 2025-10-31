@@ -121,23 +121,17 @@
                 transition: opacity .15s, width .15s;
             }
 
-            /* --- horizontální scroll oblast --- */
             .scroll-container {
                 height: calc(100vh - 72px - 40.5px);
                 overflow-x: auto;
-                /* vodorovný */
                 overflow-y: auto;
 
-                /* jedna TABULKA (thead + tbody) */
                 .results-table {
                     border-collapse: collapse;
                     width: max-content;
-                    /* kvůli horizontálnímu posuvu */
                     min-width: 100%;
-                    /* ale nikdy ne menší než wrapper */
                     table-layout: fixed;
 
-                    /* ---------- HLAVIČKA ---------- */
                     thead {
 
                         th {
@@ -193,12 +187,34 @@
                         }
                     }
 
-                    /* ---------- TĚLO TABULKY ---------- */
                     tbody .table-row {
                         border-bottom: $border-light 1px solid;
                         cursor: auto;
 
-                        /* buňky */
+                        &.group-row {
+                            background-color: $bg-main-bright;
+
+
+                            td {
+                                cursor: auto;
+
+                                &.sticky-col {
+                                    background: unset;
+
+                                    &:hover {
+                                        background: unset;
+                                    }
+                                }
+
+                                &:hover {
+                                    background-color: $bg-main-bright;
+                                    font-weight: $font-weight-medium;
+
+                                }
+                            }
+
+                        }
+
                         td {
                             color: $text-secondary;
                             padding: $gap-12;
@@ -228,7 +244,6 @@
                             }
                         }
 
-                        /* logo + název v prvním sloupci */
                         .row-head .cell img {
                             width: 20px;
                             height: auto;
@@ -237,18 +252,14 @@
                         }
                     }
 
-                    /* ---------- obecné šířky ---------- */
-                    // první sloupec (logo + název)
                     .sticky-col {
                         position: sticky;
                         left: 0;
                         z-index: 1000;
-                        /* vyšší než ostatní buňky */
                         background: $bg-main-base;
                         min-width: 240px;
                     }
 
-                    // všechny ostatní sloupce (th i td) – jednotná šířka
                     th:not(.sticky-col),
                     td:not(.sticky-col) {
                         min-width: 100px;

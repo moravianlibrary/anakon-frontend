@@ -11,6 +11,8 @@ export class SmartTooltipDirective implements OnDestroy {
 
   @Input('appSmartTooltip') text: string | null = null;
 
+  @Input() smartTooltipWrap: 'auto' | 'hard' | 'soft' | 'nowrap' = 'auto';
+
   constructor(
     private overlay: Overlay,
     private vcr: ViewContainerRef,
@@ -37,11 +39,17 @@ export class SmartTooltipDirective implements OnDestroy {
       .withFlexibleDimensions(false)
       .withPush(true);
 
+    const wrapClass =
+      this.smartTooltipWrap === 'hard' ? 'stp-hard' :
+        this.smartTooltipWrap === 'soft' ? 'stp-soft' :
+          this.smartTooltipWrap === 'nowrap' ? 'stp-nowrap' :
+            'stp-auto';
+
     this.overlayRef = this.overlay.create({
       positionStrategy,
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       hasBackdrop: false,
-      panelClass: 'smart-tooltip-panel',
+      panelClass: ['smart-tooltip-panel', wrapClass],
       width: hostRect.width + 24
     });
 
