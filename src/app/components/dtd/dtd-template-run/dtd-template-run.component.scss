@@ -54,6 +54,7 @@
                         flex-direction: column;
                         gap: $gap-8;
                         width: max-content;
+                        min-width: 200px;
 
                         .label {
                             color: $text-tertiary;

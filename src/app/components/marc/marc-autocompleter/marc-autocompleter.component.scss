@@ -13,17 +13,88 @@
     height: 20px;
 }
 
-.toggle-mode-btn {
-    position: absolute;
-    right: 1px;
-    bottom: 1px;
+.actions {
     display: flex;
-    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-right: $gap-4;
+    gap: 1px;
 
-    .expand-icon {
-        width: $gap-16;
-        height: $gap-16;
+    .btn-s-icon-only {
+        padding: 10px 6px;
+        width: 28px;
+
+        &.toggle {
+            display: none;
+            transition: opacity .15s ease-in-out;
+        }
+
+        &.active {
+            display: flex;
+        }
+
+        &.visible {
+            display: flex;
+
+        }
     }
+
+    .btn-tertiary {
+        background-color: transparent;
+
+        &:hover {
+            background-color: $bg-main-tertiary-hover;
+
+            mat-icon {
+                color: $icon-tertiary-hover;
+            }
+
+            span {
+                color: $text-btn-tertiary-hover;
+            }
+        }
+
+        &:active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &.active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &:disabled {
+            background-color: $bg-main-tertiary-disable;
+
+            mat-icon {
+                color: $icon-tertiary-disable;
+            }
+
+            span {
+                color: $text-btn-tertiary-disable;
+            }
+        }
+    }
+
+}
+
+.autocompleter:focus-within .toggle {
+    display: flex;
 }
 
 .autocompleter {
@@ -31,6 +102,11 @@
     display: flex;
     height: 100%;
     width: 100%;
+
+    &:focus-within .icon-btn.toggle {
+        opacity: 1;
+        display: flex;
+    }
 
     &.open,
     &.focus {
@@ -44,11 +120,18 @@
         height: 100%;
         width: 100%;
 
+        .actions {
+            position: absolute;
+            top: 2px;
+            right: 0;
+            margin-right: $gap-12;
+        }
+
         .textarea {
             width: 100%;
             min-width: 0;
             flex: 1 1 auto;
-            resize: both;
+            resize: none;
             box-sizing: border-box;
             padding: $gap-8 $gap-12;
             gap: $gap-8;
@@ -58,12 +141,13 @@
             box-shadow: inset 0 0 0 1px transparent;
             width: 100%;
             border: none;
+            scrollbar-gutter: stable;
 
             &::-webkit-resizer {
                 display: none;
             }
 
-            &:focus-visible {
+            &:focus {
                 outline: none;
                 box-shadow: inset 0 0 0 1px $border-primary-default;
             }
@@ -75,7 +159,6 @@
         display: flex;
         flex-direction: row;
         align-items: center;
-        padding: $gap-8 18px $gap-8 $gap-12;
         gap: $gap-8;
         background-color: $bg-main-light;
         border-radius: $border-radius;
@@ -113,8 +196,12 @@
             width: 100%;
             cursor: text;
             color: $text-base;
-            padding: 0;
+            padding: $gap-8 $gap-12;
             height: unset;
+        }
+
+        .actions {
+            flex: 0 0 auto;
         }
 
         .icon {

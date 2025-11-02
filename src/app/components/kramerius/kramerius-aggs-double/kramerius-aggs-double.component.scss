@@ -1,6 +1,5 @@
 @import './../../../../variables';
 
-/* ---------- pomocné třídy ---------- */
 .monospace {
     font-family: monospace;
     text-align: end;
@@ -11,13 +10,11 @@
     height: 18px;
 }
 
-/* ---------- obal celé stránky ---------- */
 .results {
     display: flex;
     flex-direction: column;
     height: 100vh;
 
-    /* === horní lišta (breadcrumby / tlačítka) === */
     .table-actions {
         display: flex;
         flex-direction: column;
@@ -62,20 +59,7 @@
                 display: flex;
             }
 
-            /* stín a skrývání názvů knihoven,
-            přidáno/odebráno pomocí .table-wrapper.scrolled */
-
-            .scroll-container .results-table .sticky-col {
-                &::after {
-
-                    opacity: 0;
-                    /* standardně neviditelný */
-
-                }
-            }
-
             &.scrolled .scroll-container .results-table .sticky-col {
-
                 min-width: 0;
 
                 &::after {
@@ -94,43 +78,30 @@
                 }
             }
 
-            &.scrolled .lib-name {
-                opacity: 0;
-                width: 0;
-                margin: 0;
-                padding: 0;
-                overflow: hidden;
-                display: none;
+            .scroll-container .results-table .sticky-col {
+                &::after {
+                    opacity: 0;
+                }
             }
 
-            .lib-name {
-                transition: opacity .15s, width .15s;
-            }
 
-            /* --- horizontální scroll oblast --- */
             .scroll-container {
                 height: calc(100vh - 72px - 40.5px);
                 overflow-x: auto;
-                /* vodorovný */
                 overflow-y: auto;
 
-                /* jedna TABULKA (thead + tbody) */
                 .results-table {
                     border-collapse: collapse;
                     width: max-content;
-                    /* kvůli horizontálnímu posuvu */
                     min-width: 100%;
-                    /* ale nikdy ne menší než wrapper */
-                    table-layout: fixed;
+                    table-layout: auto;
 
-                    /* ---------- HLAVIČKA ---------- */
                     thead {
-
                         th {
                             background: $bg-table-base;
                             position: sticky;
                             top: 0;
-                            z-index: 1; // nad sticky-col bunkami
+                            z-index: 1;
                             cursor: pointer;
                             border-bottom: $border-light 1px solid;
                             padding: $gap-12;
@@ -160,21 +131,13 @@
                                     height: $gap-16;
                                     color: $icon-secondary-default;
                                 }
-
-                                // &:hover {
-                                //     .col-icon {
-                                //         opacity: 1;
-                                //     }
-                                // }
                             }
                         }
                     }
 
-                    /* ---------- TĚLO TABULKY ---------- */
                     tbody .table-row {
                         border-bottom: $border-light 1px solid;
 
-                        /* buňky */
                         td {
                             color: $text-secondary;
                             padding: $gap-12;
@@ -214,7 +177,6 @@
                             }
                         }
 
-                        /* logo + název v prvním sloupci */
                         .row-head .cell img {
                             width: 25px;
                             height: auto;
@@ -223,28 +185,27 @@
                         }
                     }
 
-                    // první sloupec (logo + název)
-                    .sticky-col {
-                        position: sticky;
+                    th.sticky-col,
+                    td.sticky-col {
                         left: 0;
                         z-index: 1000;
-                        /* vyšší než ostatní buňky */
                         background: $bg-main-base;
-                        min-width: 240px;
+                        width: 1px;
+                        white-space: nowrap;
                     }
 
-                    // všechny ostatní sloupce (th i td) – jednotná šířka
                     th:not(.sticky-col),
                     td:not(.sticky-col) {
                         min-width: 100px;
                     }
                 }
             }
+
         }
+
     }
 }
 
-/* ---------- spodní část (paginator apod.) – pokud ji používáte ---------- */
 .down-section {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;

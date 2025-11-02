@@ -198,6 +198,7 @@
                         .indexes-btn {
                             display: flex;
                             justify-content: space-between;
+                            height: $gap-40;
 
                             .text {
                                 color: $text-btn-tertiary-default;
@@ -288,6 +289,18 @@
                                                 flex: 1 1 0;
                                                 min-width: 0;
                                                 width: 100%;
+
+                                                .btn-m {
+                                                    padding: $gap-8 $gap-16;
+                                                    height: 40px;
+
+                                                    .m-small {
+                                                        font-size: 1rem;
+                                                        line-height: 1.25rem;
+                                                    }
+                                                }
+
+
                                             }
 
                                             .input-wrapper .input {

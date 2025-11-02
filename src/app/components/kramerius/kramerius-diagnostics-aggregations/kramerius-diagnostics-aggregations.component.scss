@@ -13,7 +13,6 @@
     flex-direction: column;
     height: 100vh;
 
-    /* === horní lišta (breadcrumby / tlačítka) === */
     .table-actions {
         display: flex;
         flex-direction: column;
@@ -74,7 +73,7 @@
         .table-wrapper {
             background: $bg-main-base;
             border-radius: $border-radius;
-            overflow-x: hidden; // kvůli stínu
+            overflow-x: hidden;
             position: relative;
 
             /* stín a skrývání názvů knihoven,
@@ -122,23 +121,17 @@
                 transition: opacity .15s, width .15s;
             }
 
-            /* --- horizontální scroll oblast --- */
             .scroll-container {
                 height: calc(100vh - 72px - 40.5px);
                 overflow-x: auto;
-                /* vodorovný */
                 overflow-y: auto;
 
-                /* jedna TABULKA (thead + tbody) */
                 .results-table {
                     border-collapse: collapse;
                     width: max-content;
-                    /* kvůli horizontálnímu posuvu */
                     min-width: 100%;
-                    /* ale nikdy ne menší než wrapper */
                     table-layout: fixed;
 
-                    /* ---------- HLAVIČKA ---------- */
                     thead {
 
                         th {
@@ -165,7 +158,7 @@
 
 
                                 &.number-column {
-                                    justify-content: flex-end;
+                                    justify-content: flex-start;
                                 }
 
                                 .header-text {
@@ -194,12 +187,34 @@
                         }
                     }
 
-                    /* ---------- TĚLO TABULKY ---------- */
                     tbody .table-row {
                         border-bottom: $border-light 1px solid;
                         cursor: auto;
 
-                        /* buňky */
+                        &.group-row {
+                            background-color: $bg-main-bright;
+
+
+                            td {
+                                cursor: auto;
+
+                                &.sticky-col {
+                                    background: unset;
+
+                                    &:hover {
+                                        background: unset;
+                                    }
+                                }
+
+                                &:hover {
+                                    background-color: $bg-main-bright;
+                                    font-weight: $font-weight-medium;
+
+                                }
+                            }
+
+                        }
+
                         td {
                             color: $text-secondary;
                             padding: $gap-12;
@@ -229,7 +244,6 @@
                             }
                         }
 
-                        /* logo + název v prvním sloupci */
                         .row-head .cell img {
                             width: 20px;
                             height: auto;
@@ -238,18 +252,14 @@
                         }
                     }
 
-                    /* ---------- obecné šířky ---------- */
-                    // první sloupec (logo + název)
                     .sticky-col {
                         position: sticky;
                         left: 0;
                         z-index: 1000;
-                        /* vyšší než ostatní buňky */
                         background: $bg-main-base;
                         min-width: 240px;
                     }
 
-                    // všechny ostatní sloupce (th i td) – jednotná šířka
                     th:not(.sticky-col),
                     td:not(.sticky-col) {
                         min-width: 100px;
@@ -259,109 +269,3 @@
         }
     }
 }
-
-// .results {
-//     display: flex;
-//     flex-direction: column;
-//     height: 100vh;
-
-//     /* === horní lišta (breadcrumby / tlačítka) === */
-//     .table-actions {
-//         display: flex;
-//         flex-direction: column;
-
-//         .row {
-//             display: grid;
-//             grid-template-columns: 1fr 1fr;
-//             padding: $gap-16;
-
-//             .left {
-//                 display: flex;
-//                 flex-direction: row;
-//                 gap: $gap-8;
-
-//                 app-structured-dropdown {
-//                     width: 180px;
-//                 }
-
-//                 .indexes-btn {
-//                     display: flex;
-//                     justify-content: space-between;
-//                     width: 180px;
-//                     max-height: 40px;
-
-//                     .text {
-//                         color: $text-btn-tertiary-default;
-//                     }
-
-//                     .number {
-//                         display: flex;
-//                         align-items: center;
-//                         justify-content: center;
-//                         background-color: $bg-main-bright;
-//                         color: $text-base;
-//                         border-radius: 38px;
-//                         width: $gap-20;
-//                         height: $gap-20;
-//                         font-size: 11.5px;
-//                     }
-//                 }
-//             }
-
-//             .right {
-//                 margin-left: auto;
-//                 display: flex;
-//                 flex-direction: row;
-//                 align-items: center;
-//                 gap: $gap-8;
-//             }
-//         }
-//     }
-
-//     .table-actions {
-//         margin-bottom: $gap-8;
-//     }
-
-//     .table-wrapper {
-//         border: 1px solid $border-bright;
-//         border-radius: $border-radius;
-//         background: $bg-main-base;
-//     }
-
-//     .scroll-container {
-//         overflow: auto;
-//         max-height: calc(100vh - 220px);
-//     }
-
-//     .results-table {
-//         width: 100%;
-//         border-collapse: collapse;
-
-//         thead th,
-//         tbody td {
-//             white-space: nowrap;
-//             padding: 8px 12px;
-//             border-bottom: 1px solid $border-bright;
-//         }
-
-//         .sticky-col {
-//             position: sticky;
-//             left: 0;
-//             background: inherit;
-//             z-index: 1;
-//         }
-
-//         .number-column {
-//             display: flex;
-//             align-items: center;
-//             gap: 8px;
-
-//             img {
-//                 width: 16px;
-//                 height: 16px;
-//             }
-//         }
-//     }
-
-
-// }

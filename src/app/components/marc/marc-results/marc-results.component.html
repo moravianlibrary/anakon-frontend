@@ -16,8 +16,8 @@
                 <div class="label s-small medium required-label">
                     <span>Zadejte název uloženého dotazu</span>
                 </div>
-                <input type="text" id="save-new-query-name" class="text-input m-big regular" [(ngModel)]="queryName"
-                    (focus)="selectAll($event)">
+                <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
+                    [(ngModel)]="queryName" (focus)="selectAll($event)">
             </div>
 
         </div>
@@ -275,15 +275,16 @@
                                 [class.active]="marcSearchService.getCurrentIndex() === result.index && modalOpen"
                                 (click)="onOpenMarcModal(result.index, $event)">
                                 <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
-                                    <span #textElement1 *ngIf="field !== 'df_856.u'"
-                                        [attr.data-full-text]="checkTextOverflow(textElement1)  ? result[field] : null"
-                                        [class.tooltip]="checkTextOverflow(textElement1)" class="s-small regular cell">
+                                    <span #textElement1 *ngIf="field !== 'df_856.u'" class="s-small regular cell"
+                                        [appSmartTooltip]="checkTextOverflow(textElement1) ? getFormattedFieldValue(field, result) : null">
                                         {{ getFormattedFieldValue(field, result) }}
                                     </span>
+
+
                                     <ng-container
                                         *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl && result[field]">
                                         <span class="link-cell">
-                                            <a *ngFor="let link of (result[field].split('|')); let i = index"
+                                            <a *ngFor="let link of getLinksValue(result[field]); let i = index"
                                                 class="link s-small regular" [href]="sanitizeUrl(link)" target="_blank"
                                                 [title]="link">
                                                 {{'[' + (i + 1) + ']'}}
@@ -293,7 +294,7 @@
                                     </ng-container>
                                     <ng-container
                                         *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl && result[field]">
-                                        <div *ngFor="let link of (result[field].split('|'))"
+                                        <div *ngFor="let link of getLinksValue(result[field])"
                                             class="link-container  s-small regular">
                                             <span class="link-cell">
                                                 <a class="link " [href]="sanitizeUrl(link)" target="_blank"

@@ -4,6 +4,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError, map as rxMap } from 'rxjs/operators';
 import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
+import { OutputKind } from '../dtd-detail/dtd-detail.component';
 
 type ResultKind = 'csv' | 'json' | 'text' | 'unsupported' | null;
 
@@ -22,6 +23,7 @@ export class DtdOutputComponent implements OnInit, OnDestroy {
     mime?: string | null;
     exists: boolean;
     checking: boolean;
+    kind?: OutputKind;
   }> = [];
 
   // aktuálně zvolený výstup
@@ -51,25 +53,35 @@ export class DtdOutputComponent implements OnInit, OnDestroy {
         this.dtd = d;
         this.sub.add(
           this.dtdService.getDefinitionByType(d.type).subscribe(def => {
-            this.def = def;
             const defs = def?.outputs ?? [];
             this.outputs = defs.map(o => ({
               file: o.file,
               mime: o.mime_type || o.mile_type || null,
               exists: false,
-              checking: true
+              checking: true,
+              kind: 'file' as OutputKind
             }));
 
-            const headCalls = this.outputs.map(o =>
-              this.dtdService.headOutputFile(this.id, o.file).pipe(
-                rxMap(res => ({
-                  file: o.file,
-                  exists: res.status === 200,
-                  mime: res.headers.get('Content-Type') || o.mime || null
-                })),
-                catchError(() => of({ file: o.file, exists: false, mime: o.mime || null }))
-              )
-            );
+            this.outputs.push({
+              file: '__LOG__',
+              mime: 'text/plain',
+              exists: true,
+              checking: false,
+              kind: 'log'
+            });
+
+            const headCalls = this.outputs
+              .filter(o => o.kind !== 'log')
+              .map(o =>
+                this.dtdService.headOutputFile(this.id, o.file).pipe(
+                  rxMap(res => ({
+                    file: o.file,
+                    exists: res.status === 200,
+                    mime: res.headers.get('Content-Type') || o.mime || null
+                  })),
+                  catchError(() => of({ file: o.file, exists: false, mime: o.mime || null }))
+                )
+              );
 
             if (headCalls.length > 0) {
               this.sub.add(
@@ -81,16 +93,17 @@ export class DtdOutputComponent implements OnInit, OnDestroy {
                     item.checking = false;
                   });
 
-                  // vyber výchozí soubor: query param 'file' > první dostupný > první v seznamu
                   const qp = this.route.snapshot.queryParamMap.get('file');
                   const preselect = qp && this.outputs.find(o => o.file === qp && o.exists);
-                  const firstAvailable = this.outputs.find(o => o.exists);
+                  const firstAvailable = this.outputs.find(o => o.kind === 'file' && o.exists);
+                  const logTab = this.outputs.find(o => o.kind === 'log');
 
-                  const sel = preselect || firstAvailable; // ← když nic neexistuje, nic nevybírej
+                  const sel = preselect || firstAvailable || logTab;
                   if (sel) this.selectOutput(sel.file);
                 })
               );
             }
+
           })
         );
       })
@@ -110,18 +123,44 @@ export class DtdOutputComponent implements OnInit, OnDestroy {
   selectOutput(file: string) {
     const sel = this.outputs.find(o => o.file === file);
     if (!sel) return;
+
     this.currentFile = sel.file;
     this.currentMime = sel.mime || null;
 
+    if (sel.kind === 'log') {
+      this.loadLogOnDemand();
+      return;
+    }
+
     if (!sel.exists) {
-      // nedostupný → vyčisti view a skonči
       this.clearViewer();
       this.resultKind = 'unsupported';
       return;
     }
 
-    this.loadCurrent();
+    this.loadCurrent(); // původní načtení (file)
   }
+
+
+  private loadLogOnDemand() {
+    this.loading = true;
+    this.clearViewer();
+
+    this.sub.add(
+      this.dtdService.getDtdLog(this.id).subscribe({
+        next: txt => {
+          this.resultKind = 'text';
+          this.textContent = txt || '';
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+          this.resultKind = 'unsupported';
+        }
+      })
+    );
+  }
+
 
   get selected() {
     return this.outputs.find(o => o.file === this.currentFile);
@@ -221,6 +260,7 @@ export class DtdOutputComponent implements OnInit, OnDestroy {
   // -------- helpery (stejné jako v detailu) --------
 
   getFriendlyType(mimeOrFile?: string | null): string {
+    if (mimeOrFile === '__LOG__') return 'Log';
     const mime = (mimeOrFile || '').toLowerCase();
     if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) return 'JSON';
     if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) return 'CSV';
@@ -228,6 +268,7 @@ export class DtdOutputComponent implements OnInit, OnDestroy {
     if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) return 'Text';
     return mime || 'Soubor';
   }
+
 
   private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
     if (!mimeOrFile) return false;

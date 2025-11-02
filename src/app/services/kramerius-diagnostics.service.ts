@@ -1,4 +1,3 @@
-// src/app/services/kramerius-diagnostics.service.ts
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, forkJoin, of } from 'rxjs';
@@ -6,47 +5,42 @@ import { catchError, map } from 'rxjs/operators';
 import { KrameriusLibrary } from '../models/kramerius-library.model';
 
 export type DiagnosticSelection = {
-  groupCode: string;   // např. 'root.model' nebo 'page.type'
-  itemCode: string;    // např. 'periodical'
-  label: string;       // hezký název do řádku tabulky
+  groupCode: string;
+  groupLabel: string;
+  itemCode: string;
+  label: string;
 };
 
-export type DiagnosticsMatrix = Record<string /*diagKey*/, Record<string /*lib.code*/, number>>;
+export type DiagnosticsMatrix = Record<string, Record<string, number>>;
 
 @Injectable({ providedIn: 'root' })
 export class KrameriusDiagnosticsService {
 
-  libs: KrameriusLibrary[] = [];                   // sloupce
-  rows: DiagnosticSelection[] = [];                // řádky (diagnostiky)
-  matrix: DiagnosticsMatrix = {};                  // diagKey -> lib.code -> count
-  totalsByLib: Record<string, number> = {};        // Celkem pro knihovny
+  libs: KrameriusLibrary[] = [];
+  rows: DiagnosticSelection[] = [];
+  matrix: DiagnosticsMatrix = {};
+  totalsByLib: Record<string, number> = {};
 
   loading$ = new BehaviorSubject<boolean>(false);
   ready$ = new BehaviorSubject<boolean>(false);
 
   constructor(private http: HttpClient) { }
 
-  private escapeLucene(s: string): string {
-    return s.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-  }
-  private fqEquals(field: string, value: string) {
-    return `${field}:"${this.escapeLucene(value)}"`;
-  }
-
-
-  /** jednoduchý mapper (pro teď 1:1), sem se později nasype „hardcoded“ logika */
   private buildFqs(sel: DiagnosticSelection): string[] {
-    return [this.fqEquals(sel.groupCode, sel.itemCode)];
+    return [sel.itemCode];
   }
 
   private getCount(libraryUrl: string, fqs: string[]) {
     let params = new HttpParams().set('q', '*:*').set('rows', '0');
     fqs.forEach(fq => params = params.append('fq', fq));
-    return this.http.get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params }).pipe(
-      map(r => Number(r?.response?.numFound ?? 0)),
-      catchError(() => of(0))
-    );
+    return this.http
+      .get<any>(`${libraryUrl}/search/api/client/v7.0/search`, { params })
+      .pipe(
+        map(r => Number(r?.response?.numFound ?? 0)),
+        catchError(() => of(0))
+      );
   }
+
   private getTotalForLibrary(libraryUrl: string) {
     return this.getCount(libraryUrl, []);
   }
@@ -58,7 +52,6 @@ export class KrameriusDiagnosticsService {
     this.libs = [...libs];
     this.rows = [...selections];
 
-    // prázdná matice
     this.matrix = {};
     const diagKeys = selections.map(s => `${s.groupCode}::${s.itemCode}`);
     diagKeys.forEach(k => this.matrix[k] = {});

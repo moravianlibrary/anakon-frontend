@@ -1,8 +1,19 @@
 <div class="input-dropdown">
     <div class="input-wrapper" [ngClass]="btnStyleClasses" (click)="onToggleDropdown($event)">
-        <input #inputField type="text" [(ngModel)]="title" [placeholder]="placeholder" />
-        <mat-icon *ngIf="isOpen" svgIcon="arrow-up-1"></mat-icon>
-        <mat-icon *ngIf="!isOpen" svgIcon="arrow-down-1"></mat-icon>
+        <input #inputField class="m-small" type="text" [(ngModel)]="inputTerm" [placeholder]="placeholder"
+            [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)" />
+
+
+        <button *ngIf="showDefaultIcon && !isOpen" type="button" class=" btn-s-icon-only">
+            <mat-icon class="icon" svgIcon="arrow-down-1">
+            </mat-icon>
+        </button>
+
+        <button *ngIf="showDefaultIcon && isOpen" type="button" class=" btn-s-icon-only">
+            <mat-icon class="icon" svgIcon="arrow-up-1">
+            </mat-icon>
+        </button>
+
     </div>
 
     <ul class="dropdown-list" [ngClass]="listStyleClasses" *ngIf="isOpen">

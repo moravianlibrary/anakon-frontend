@@ -1,14 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  EventEmitter,
-  HostListener,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output,
-  ViewChild
-} from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { Subscription } from 'rxjs';
 
@@ -19,7 +9,7 @@ import { Subscription } from 'rxjs';
 })
 export class InputDropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
-  @Input() title: string = '';
+  @Input() inputTerm: string = '';
   @Input() selectedItem: string = '';
   @Input() showSelectedItem: boolean = false;
   @Input() icon: string = '';
@@ -39,7 +29,7 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
   @Input() sizeClass: string = '';
   @Input() placeholder: string = '';
 
-
+  @Output() inputTermChange = new EventEmitter<string>();
   @Output() selectionChange = new EventEmitter<string>();
 
   @ViewChild('inputField') inputField!: ElementRef;
@@ -55,10 +45,24 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
+      if (state) {
+        setTimeout(() => {
+          this.inputField?.nativeElement?.focus();
+          this.activeIndex = -1;
+        }, 0);
+      }
     });
   }
 
-  ngOnDestroy() { }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  onChangeInputModel(value: string): void {
+    this.inputTerm = value;
+    this.inputTermChange.emit(value);
+  }
 
   onToggleDropdown(event: Event) {
     event.stopPropagation();
@@ -89,7 +93,7 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
     this.selectedItem = item;
     this.selectionChange.emit(item);
     if (this.changeTitle) {
-      this.title = item;
+      this.inputTerm = item;
     }
     this.dropdownService.closeDropdown(this.id);
   }
@@ -154,7 +158,7 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
           event.preventDefault();
         }
         else {
-          this.onSelectItem(this.title, event);
+          this.onSelectItem(this.inputTerm, event);
           event.preventDefault();
         }
 

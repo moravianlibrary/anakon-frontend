@@ -1,6 +1,5 @@
 @import './../../../../variables';
 
-/* ---------- pomocné třídy ---------- */
 .monospace {
     font-family: monospace;
     text-align: end;
@@ -11,14 +10,11 @@
     height: 18px;
 }
 
-
-/* ---------- obal celé stránky ---------- */
 .results {
     display: flex;
     flex-direction: column;
     height: 100vh;
 
-    /* === horní lišta (breadcrumby / tlačítka) === */
     .table-actions {
         display: flex;
         flex-direction: column;
@@ -71,7 +67,6 @@
         }
     }
 
-    /* === vlastní tabulka agregací === */
     .tables-container {
         padding: 0 $gap-16;
         height: 100%;
@@ -79,25 +74,10 @@
         .table-wrapper {
             background: $bg-main-base;
             border-radius: $border-radius;
-            overflow-x: hidden; // kvůli stínu
+            overflow-x: hidden;
             position: relative;
 
-            /* stín a skrývání názvů knihoven,
-            přidáno/odebráno pomocí .table-wrapper.scrolled */
-
-            .scroll-container .results-table .sticky-col {
-                &::after {
-
-                    opacity: 0;
-                    /* standardně neviditelný */
-
-                }
-            }
-
             &.scrolled .scroll-container .results-table .sticky-col {
-
-                min-width: 0;
-
                 &::after {
                     content: '';
                     position: absolute;
@@ -114,43 +94,64 @@
                 }
             }
 
-            &.scrolled .lib-name {
+            .scroll-container .results-table .sticky-col {
+                transition: min-width .25s ease;
+                will-change: min-width;
+            }
+
+
+            &.past-firstcol .scroll-container .results-table .sticky-col {
+                min-width: 56px;
+            }
+
+            .lib-name {
+                transition: opacity .25s ease, width .25s ease;
+            }
+
+            &.past-firstcol .lib-name {
                 opacity: 0;
                 width: 0;
-                margin: 0;
-                padding: 0;
-                overflow: hidden;
                 display: none;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .table-wrapper .scroll-container .results-table .sticky-col {
+                    transition: none !important;
+                }
+
+                .lib-name {
+                    transition: none !important;
+                }
+            }
+
+
+            .scroll-container .results-table .sticky-col {
+                &::after {
+                    opacity: 0;
+                }
             }
 
             .lib-name {
                 transition: opacity .15s, width .15s;
             }
 
-            /* --- horizontální scroll oblast --- */
             .scroll-container {
                 height: calc(100vh - 72px - 40.5px);
                 overflow-x: auto;
-                /* vodorovný */
                 overflow-y: auto;
 
-                /* jedna TABULKA (thead + tbody) */
                 .results-table {
                     border-collapse: collapse;
                     width: max-content;
-                    /* kvůli horizontálnímu posuvu */
                     min-width: 100%;
-                    /* ale nikdy ne menší než wrapper */
                     table-layout: fixed;
 
-                    /* ---------- HLAVIČKA ---------- */
                     thead {
-
                         th {
                             background: $bg-table-base;
                             position: sticky;
                             top: 0;
-                            z-index: 1; // nad sticky-col bunkami
+                            z-index: 1;
                             cursor: pointer;
                             border-bottom: $border-light 1px solid;
                             padding: $gap-12;
@@ -166,8 +167,6 @@
                             .main-header {
                                 display: flex;
                                 gap: $gap-4;
-
-
 
                                 &.number-column {
                                     justify-content: flex-end;
@@ -189,22 +188,14 @@
                                     margin-right: 8px;
                                     vertical-align: middle;
                                 }
-
-                                // &:hover {
-                                //     .col-icon {
-                                //         opacity: 1;
-                                //     }
-                                // }
                             }
                         }
                     }
 
-                    /* ---------- TĚLO TABULKY ---------- */
                     tbody .table-row {
                         border-bottom: $border-light 1px solid;
                         cursor: auto;
 
-                        /* buňky */
                         td {
                             color: $text-secondary;
                             padding: $gap-12;
@@ -234,7 +225,6 @@
                             }
                         }
 
-                        /* logo + název v prvním sloupci */
                         .row-head .cell img {
                             width: 20px;
                             height: auto;
@@ -243,18 +233,14 @@
                         }
                     }
 
-                    /* ---------- obecné šířky ---------- */
-                    // první sloupec (logo + název)
                     .sticky-col {
                         position: sticky;
                         left: 0;
                         z-index: 1000;
-                        /* vyšší než ostatní buňky */
                         background: $bg-main-base;
                         min-width: 240px;
                     }
 
-                    // všechny ostatní sloupce (th i td) – jednotná šířka
                     th:not(.sticky-col),
                     td:not(.sticky-col) {
                         min-width: 100px;
@@ -265,7 +251,49 @@
     }
 }
 
-/* ---------- spodní část (paginator apod.) – pokud ji používáte ---------- */
+.results .tables-container .table-wrapper.libs-in-columns {
+    .scroll-container .results-table {
+        table-layout: auto;
+    }
+
+    .scroll-container .results-table .sticky-col {
+        min-width: auto;
+        width: 1px;
+        max-width: none;
+        white-space: nowrap;
+    }
+
+    .scroll-container .results-table .sticky-col::after {
+        opacity: 0;
+    }
+
+    &.scrolled .scroll-container .results-table .sticky-col::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: -4px;
+        width: 6px;
+        height: 100%;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity .15s;
+        background: linear-gradient(to right,
+                rgba(0, 0, 0, .05) 0%,
+                rgba(0, 0, 0, 0) 100%);
+    }
+}
+
+.results .tables-container .table-wrapper.libs-in-columns.past-firstcol .scroll-container .results-table .sticky-col {
+    min-width: auto;
+}
+
+.results .tables-container .table-wrapper.libs-in-columns .lib-name {
+    opacity: 1;
+    width: auto;
+    display: inline;
+}
+
+
 .down-section {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;

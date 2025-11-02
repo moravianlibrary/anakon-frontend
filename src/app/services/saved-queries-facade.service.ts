@@ -1,0 +1,58 @@
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable, map, switchMap, tap } from 'rxjs';
+import { SaveQueryService } from './save-query.service';
+import { MARCQuery } from '../models/marc-query.model';
+import { KrameriusQuery } from '../models/kramerius-query.model';
+
+export type QueryType = 'marc' | 'kramerius';
+export interface PersistedQuery<T> {
+  id: string;
+  created: string;
+  lastModified: string;
+  type: QueryType;
+  label: string;
+  query: T;
+}
+
+@Injectable({ providedIn: 'root' })
+export class SavedQueriesFacade {
+  private all$ = new BehaviorSubject<PersistedQuery<any>[]>([]);
+  public loaded$ = new BehaviorSubject<boolean>(false);
+
+  constructor(private repo: SaveQueryService) { }
+
+  load(): Observable<PersistedQuery<any>[]> {
+    return this.repo.getSavedQueries().pipe(
+      map(list => list as PersistedQuery<any>[]),
+      tap(list => { this.all$.next(list); this.loaded$.next(true); })
+    );
+  }
+
+  savedQueries$(type: QueryType): Observable<PersistedQuery<any>[]> {
+    return this.all$.pipe(map(all => all.filter(q => q.type === type)));
+  }
+
+  save<T extends MARCQuery | KrameriusQuery>(label: string, type: QueryType, query: T) {
+    return this.repo.saveQuery(label, type, query).pipe(
+      switchMap(() => this.load())
+    );
+  }
+
+  update<T extends MARCQuery | KrameriusQuery>(id: string, label: string, type: QueryType, query: T) {
+    return this.repo.updateQuery(id, label, type, query).pipe(
+      switchMap(() => this.load())
+    );
+  }
+
+  delete(id: string) {
+    return this.repo.deleteQuery(id).pipe(
+      switchMap(() => this.load())
+    );
+  }
+
+  selectById<T>(type: QueryType, id: string): Observable<PersistedQuery<T> | undefined> {
+    return this.savedQueries$(type).pipe(
+      map(list => list.find(q => q.id === id) as PersistedQuery<T> | undefined)
+    );
+  }
+}

@@ -18,14 +18,12 @@ import { AuthService } from "./services/auth.service";
 import { PaginatorComponent } from './components/shared/paginator/paginator.component';
 import { LoaderComponent } from './components/shared/loader/loader.component';
 import { StructuredDropdownComponent } from './components/shared/dropdowns/structured-dropdown/structured-dropdown.component';
-import { MarcTemplatesComponent } from './components/marc/marc-templates/marc-templates.component';
 import { SnackBarComponent } from './components/shared/snack-bar/snack-bar.component';
 import { KrameriusComponent } from './components/kramerius/kramerius.component';
 import { DateDropdownComponent } from './components/shared/dropdowns/date-dropdown/date-dropdown.component';
 import { FormatNumberPipe } from "./pipes/format-number.pipe";
 import { KrameriusResultsComponent } from './components/kramerius/kramerius-results/kramerius-results.component';
 import { KrameriusResultComponent } from './components/kramerius/kramerius-result/kramerius-result.component';
-import { NumberInputDropdownComponent } from './components/shared/dropdowns/number-input-dropdown/number-input-dropdown.component';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AutocompleterComponent } from './components/kramerius/autocompleter/kr-autocompleter.component';
 import { CacheInterceptor } from "./interceptors/cache.interceptor";
@@ -39,8 +37,6 @@ import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { StyleComponent } from './components/style/style.component';
 import { MenuLeftComponent } from './components/menu-left/menu-left.component';
 import { InputDropdownComponent } from './components/shared/dropdowns/input-dropdown/input-dropdown.component';
-import { SwitcherDropdownComponent } from './components/shared/dropdowns/switcher-dropdown/switcher-dropdown.component';
-import { KrameriusTemplatesComponent } from './components/kramerius/kramerius-templates/kramerius-templates.component';
 import { MarcHelpComponent } from './components/marc/marc-help/marc-help.component';
 import { KrameriusHelpComponent } from './components/kramerius/kramerius-help/kramerius-help.component';
 import { KrameriusAggsDoubleComponent } from './components/kramerius/kramerius-aggs-double/kramerius-aggs-double.component';
@@ -54,6 +50,12 @@ import { DtdOutputComponent } from './components/dtd/dtd-output/dtd-output.compo
 import { KrameriusDiagnosticsComponent } from "./components/kramerius/kramerius-diagnostics/kramerius-diagnostics.component";
 import { KrameriusDiagnosticsResultsComponent } from './components/kramerius/kramerius-diagnostics-results/kramerius-diagnostics-results.component';
 import { KrameriusDiagnosticsAggregationsComponent } from './components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component';
+import { SavedQueriesComponent } from './components/shared/saved-queries/saved-queries.component';
+import { SmartTooltipPanelComponent } from './components/shared/smart-tooltip/smart-tooltip-panel/smart-tooltip-panel.component';
+import { OverlayModule } from "@angular/cdk/overlay";
+import { SmartTooltipDirective } from "./components/shared/smart-tooltip/smart-tooltip.directive";
+import { SharedQueryRedirectComponent } from './components/shared/saved-queries/shared-query-redirect/shared-query-redirect.component';
+import { CommonModule } from "@angular/common";
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -273,6 +275,7 @@ export function initializeIcons(
             'coffee',
             'coin-1',
             'coin',
+            'collapse',
             'command-square',
             'command',
             'component',
@@ -366,6 +369,7 @@ export function initializeIcons(
             'eraser',
             'ethereum-(eth)',
             'ethereum-classic-(etc)',
+            'expand',
             'expand-input',
             'export-1',
             'export-2',
@@ -937,8 +941,6 @@ export function initializeIcons(
     };
 }
 
-
-
 @NgModule({
     declarations: [
         AppComponent,
@@ -953,14 +955,12 @@ export function initializeIcons(
         PaginatorComponent,
         LoaderComponent,
         StructuredDropdownComponent,
-        MarcTemplatesComponent,
         SnackBarComponent,
         KrameriusComponent,
         DateDropdownComponent,
         FormatNumberPipe,
         KrameriusResultsComponent,
         KrameriusResultComponent,
-        NumberInputDropdownComponent,
         AutocompleterComponent,
         MarcAutocompleterComponent,
         KrameriusSearchComponent,
@@ -968,8 +968,6 @@ export function initializeIcons(
         StyleComponent,
         MenuLeftComponent,
         InputDropdownComponent,
-        SwitcherDropdownComponent,
-        KrameriusTemplatesComponent,
         MarcHelpComponent,
         KrameriusHelpComponent,
         KrameriusAggsDoubleComponent,
@@ -982,10 +980,15 @@ export function initializeIcons(
         KrameriusDiagnosticsComponent,
         DtdOutputComponent,
         KrameriusDiagnosticsResultsComponent,
-        KrameriusDiagnosticsAggregationsComponent
+        KrameriusDiagnosticsAggregationsComponent,
+        SavedQueriesComponent,
+        SmartTooltipPanelComponent,
+        SmartTooltipDirective,
+        SharedQueryRedirectComponent
     ],
     imports: [
         BrowserModule,
+        CommonModule,
         AppRoutingModule,
         MatIconModule,
         HttpClientModule,
@@ -999,6 +1002,10 @@ export function initializeIcons(
                 deps: [HttpClient]
             }
         }),
+        OverlayModule
+    ],
+    exports: [
+        SmartTooltipDirective
     ],
     providers: [
 

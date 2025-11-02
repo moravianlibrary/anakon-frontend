@@ -1,12 +1,11 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusGroup, KrameriusQuery, KrameriusRule } from '../../../models/kramerius-query.model';
 import { DropdownService } from '../../../services/dropdown.service';
-import { ApiKrameriusService } from '../../../services/api-kramerius.service';
-import { catchError, forkJoin, map, of, tap } from 'rxjs';
+import { ApiKrameriusService } from '../../../services/kramerius-api.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
-import { StructuredDropdownGroup } from '../../../models/structured-dropdown-group.model';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
+import { PersistedQuery, SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -29,19 +28,44 @@ export class KrameriusSearchComponent implements OnInit {
 
   showHelpDialog: boolean = false;
 
+  savedKramQueries$ = this.savedQueriesFacade.savedQueries$('kramerius');
+  savedLoaded$ = this.savedQueriesFacade.loaded$;
+
+
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
     public apiKramerius: ApiKrameriusService,
-    public krTranslate: KrameriusTranslateService
+    public krTranslate: KrameriusTranslateService,
+    public savedQueriesFacade: SavedQueriesFacade
+
   ) { }
 
   ngOnInit(): void {
+    if (!this.savedLoaded$.value) {
+      this.savedQueriesFacade.load().subscribe();
+    }
   }
 
-  onChooseSavedQuery(query: KrameriusQuery) {
-    this.krameriusService.selectSavedQuery(query.id);
+  onChooseSavedQuery(item: PersistedQuery<KrameriusQuery>) {
+    const hydrated = KrameriusQuery.fromJson({
+      id: item.id,
+      created: item.created,
+      lastModified: item.lastModified,
+      label: item.label,
+      query: item.query
+    });
+    this.krameriusService.processSelectedQuery(hydrated);
   }
+
+  get lastGroupHasNoRules(): boolean {
+    const groups = this.krameriusService?.query?.groups ?? [];
+    if (groups.length === 0) return true;
+    const last = groups[groups.length - 1];
+    return (last?.rules?.length ?? 0) === 0;
+  }
+
+
 
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
     // this.krameriusService.dateRangeChanged(event, 'year');
@@ -249,21 +273,27 @@ export class KrameriusSearchComponent implements OnInit {
 
     if (!rule || !def) { return; }
 
+    const prevDef = this.krTranslate.getDefinition(rule.key);
+
     rule.key = value.itemTitle;
     rule.inputType = def.inputType;
     rule.isRange = def.isRange;
-    rule.value = null;
     rule.comparison = 'equals';
     rule.userSelected = true;
 
-    if (def.inputType === 'toggle') {
-      rule.value = true;
+    if (prevDef?.valueType !== def.valueType) {
+      rule.value = null;
+
+      if (def.valueType === 'boolean') {
+        rule.value = true;
+      }
     }
 
-    /* ▸ Dropdown – předehraj dostupné hodnoty */
-    if (def.valueSource === 'static') {
 
-      this.krTranslate.loadValueOptions(def.code)
+    /* Dropdown – předehraj dostupné hodnoty */
+    if (def.valueSource === 'static') {
+      this.krTranslate
+        .loadValueOptions(def.code || def.title)
         .subscribe(opts => rule.valueOptions = opts || []);
     }
   }
@@ -290,7 +320,15 @@ export class KrameriusSearchComponent implements OnInit {
     if (this.showHelpDialog && event.key === 'Escape') {
       this.closeAnyDialog();
     }
+  }
 
+
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const el = event.target as HTMLElement;
+    if (el.classList.contains('dialog-background') || el.classList.contains('dialog-background-library')) {
+      this.closeAnyDialog();
+    }
   }
 
 }

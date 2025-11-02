@@ -48,6 +48,18 @@
             </div>
 
             <div class="right">
+                <div class="switch">
+                    <button class="switch-btn left" [class.active]="!krameriusService.showGridView"
+                        (click)="krameriusService.onViewChange('grid')">
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="row-vertical"></mat-icon>
+                        <!-- <span class="text s-small">Název</span> -->
+                    </button>
+                    <button class="switch-btn right" [class.active]="krameriusService.showGridView"
+                        (click)="krameriusService.onViewChange('table')">
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="element-3"></mat-icon>
+                        <!-- <span class="text s-small">Kód</span> -->
+                    </button>
+                </div>
                 <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
                     <span>Uložit</span>
                 </button>
@@ -63,79 +75,123 @@
         <app-loader *ngIf="krameriusService.tableRecordsLoading " class="loader"></app-loader>
 
         <div *ngIf="!krameriusService.tableRecordsLoading">
-            <div class="table-wrapper">
-
-                <table class="results-table">
-                    <thead class="main-head">
-                        <tr>
-                            <th *ngFor="let col of krameriusService.recordsTableColumns; let i = index"
-                                [class.first]="i === 0"
-                                [class.last]="i === krameriusService.recordsTableColumns.length - 1"
-                                (click)="toggleHeaderTools(i, $event)" [class.open]="openHeaderIndex === i">
-
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">{{ col }}</span>
-
-                                    <!-- stavová ikonka řazení (jen indikace) -->
-                                    <mat-icon class="col-icon"
-                                        *ngIf="krameriusService.recordsTableSortingColumn === col"
-                                        [svgIcon]="krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
-                                </div>
-
-                                <!-- TOOLS BAR: objeví se po kliku na hlavičku -->
-                                <div class="tools" [class.visible]="openHeaderIndex === i"
-                                    (click)="$event.stopPropagation()">
-                                    <button class="btn-secondary btn-s-icon-only" (click)="moveLeft(i)">
-                                        <mat-icon svgIcon="arrow-left-1"></mat-icon>
-                                    </button>
-
-                                    <button class="btn-secondary btn-s-icon-only" (click)="sortBy(col)">
-                                        <mat-icon [svgIcon]="
-                                   krameriusService.recordsTableSortingColumn === col
-                                     ? (krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down')
-                                     : 'arrow-up'
-                                "></mat-icon>
-                                    </button>
-
-                                    <button class="btn-secondary btn-s-icon-only" (click)="removeColumnAt(i)">
-                                        <mat-icon svgIcon="trash"></mat-icon>
-                                    </button>
-
-                                    <button class="btn-secondary btn-s-icon-only" (click)="moveRight(i)"
-                                        [class.disabled]="i === krameriusService.recordsTableColumns.length - 1">
-                                        <mat-icon svgIcon="arrow-right-1"></mat-icon>
-                                    </button>
-                                </div>
-                            </th>
-                        </tr>
-                    </thead>
 
 
-                </table>
-                <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+            <ng-container *ngIf="!krameriusService.showGridView; else gridView">
+                <div class="table-wrapper">
                     <table class="results-table">
-                        <tbody>
-                            <tr class="table-row"
-                                *cdkVirtualFor="let result of krameriusService.solrDataForTable; let i = index"
-                                (click)="onOpenKrameriusModal(i, $event)"
-                                [class.active]="krameriusService.currentRecordPid === result.pid">
+                        <thead class="main-head">
+                            <tr>
+                                <th *ngFor="let col of krameriusService.recordsTableColumns; let i = index"
+                                    [class.first]="i === 0"
+                                    [class.last]="i === krameriusService.recordsTableColumns.length - 1"
+                                    (click)="toggleHeaderTools(i, $event)" [class.open]="openHeaderIndex === i">
 
-                                <td *ngFor="let col of krameriusService.recordsTableColumns">
-                                    <ng-container [ngSwitch]="col === 'url'">
-                                        <a *ngSwitchCase="true" class="link s-small regular"
-                                            [href]="krameriusService.getCell(result, col)" target="_blank">[1]</a>
-                                        <span *ngSwitchDefault class="s-small regular cell">
-                                            {{ krameriusService.getCell(result, col) }}
-                                        </span>
-                                    </ng-container>
-                                </td>
+                                    <div class="main-header">
+                                        <span class="header-text s-small medium">{{ col }}</span>
+                                        <mat-icon class="col-icon"
+                                            *ngIf="krameriusService.recordsTableSortingColumn === col"
+                                            [svgIcon]="krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                        </mat-icon>
+                                    </div>
+
+                                    <div class="tools" [class.visible]="openHeaderIndex === i"
+                                        (click)="$event.stopPropagation()">
+                                        <button class="btn-secondary btn-s-icon-only" (click)="moveLeft(i)">
+                                            <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                                        </button>
+
+                                        <button class="btn-secondary btn-s-icon-only" (click)="sortBy(col)">
+                                            <mat-icon [svgIcon]="
+                            krameriusService.recordsTableSortingColumn === col
+                              ? (krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down')
+                              : 'arrow-up'
+                          "></mat-icon>
+                                        </button>
+
+                                        <button class="btn-secondary btn-s-icon-only" (click)="removeColumnAt(i)">
+                                            <mat-icon svgIcon="trash"></mat-icon>
+                                        </button>
+
+                                        <button class="btn-secondary btn-s-icon-only" (click)="moveRight(i)"
+                                            [class.disabled]="i === krameriusService.recordsTableColumns.length - 1">
+                                            <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                                        </button>
+                                    </div>
+                                </th>
                             </tr>
-                        </tbody>
+                        </thead>
                     </table>
-                </cdk-virtual-scroll-viewport>
 
-            </div>
+                    <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                        <table class="results-table">
+                            <tbody>
+                                <tr class="table-row"
+                                    *cdkVirtualFor="let result of krameriusService.solrDataForTable; let i = index; trackBy: trackByPid"
+                                    (click)="onOpenKrameriusModal(i, $event)"
+                                    [class.active]="krameriusService.currentRecordPid === result.pid">
+
+                                    <td *ngFor="let col of krameriusService.recordsTableColumns">
+                                        <ng-container [ngSwitch]="col === 'url'">
+                                            <a *ngSwitchCase="true" class="link s-small regular"
+                                                [appSmartTooltip]="krameriusService.getCell(result, col)"
+                                                [smartTooltipWrap]="'hard'"
+                                                [href]="krameriusService.getCell(result, col)" target="_blank">[1]</a>
+                                            <span *ngSwitchDefault class="s-small regular cell" #textElement1
+                                                [appSmartTooltip]="checkTextOverflow(textElement1)? krameriusService.getCell(result, col) : null">
+                                                {{ krameriusService.getCell(result, col) }}
+                                            </span>
+                                        </ng-container>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </cdk-virtual-scroll-viewport>
+                </div>
+            </ng-container>
+
+            <!-- GRID VIEW -->
+            <ng-template #gridView>
+                <div class="cards-scroll-container">
+                    <div class="cards-grid" role="list">
+                        <div class="card" role="listitem"
+                            *ngFor="let result of krameriusService.solrDataForTable; let i = index; trackBy: trackByPid"
+                            (click)="onOpenKrameriusModal(i, $event)">
+
+                            <div class="thumb-wrap">
+                                <img class="thumb" [src]="krameriusService.getThumbnail(result)"
+                                    [alt]="krameriusService.getCell(result, 'root.title') || 'Náhled'" loading="lazy"
+                                    (error)="onThumbError($event)">
+                            </div>
+
+                            <div class="card-body">
+                                <h3 class="title m-big">
+                                    {{ krameriusService.getCell(result, 'root.title') ||
+                                    krameriusService.getCell(result, 'title.search') }}
+                                </h3>
+
+                                <p class="subtitle s-small"
+                                    *ngIf="krameriusService.getCell(result, 'title.search') as ts">
+                                    {{ ts }}
+                                </p>
+
+                                <div class="meta xs">
+                                    <span class="meta-item" *ngIf="krameriusService.getCell(result, 'model') as m">
+                                        {{ m }}
+                                    </span>
+
+                                    <a class="meta-item xs link" *ngIf="krameriusService.getCell(result, 'url') as url"
+                                        [href]="url" target="_blank" (click)="$event.stopPropagation()">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="export-3"></mat-icon>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+
+
             <div class="down-section">
 
                 <div class="counts">

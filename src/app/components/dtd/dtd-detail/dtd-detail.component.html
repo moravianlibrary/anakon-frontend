@@ -1,5 +1,3 @@
-<!-- dtd-detail.component.html -->
-
 <div class="container">
     <div class="content-wrapper">
         <div class="row">
@@ -34,13 +32,13 @@
                         </div>
                     </div>
 
-                    <!-- Log (scroll) -->
-                    <ng-container *ngIf="log">
-                        <div class="group">
-                            <div class="label s-small medium">Log</div>
-                            <pre class="log s-small regular">{{ log }}</pre>
+                    <div class="group">
+                        <div class="label s-small medium">Stav</div>
+                        <div class="value s-big regular">
+                            <div class="type s-small medium">{{ dtd?.status }}</div>
+
                         </div>
-                    </ng-container>
+                    </div>
 
                     <!-- Časy -->
                     <div class="two-cols">
@@ -60,21 +58,31 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Log -->
+                    <ng-container *ngIf="hasLogButton">
+                        <div class="group">
+                            <div class="label s-small medium">Log</div>
+                            <div class="actions">
+                                <button class="btn-primary btn-s" type="button" (click)="openLog()"
+                                    [disabled]="!logExists">
+                                    <span>Zobrazit</span>
+                                    <mat-icon svgIcon="eye"></mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </ng-container>
+
                     <!-- Outputs -->
-                    <div class="group" *ngIf="outputs && outputs.length">
+                    <div class="group" *ngIf="def">
                         <div class="label s-small medium">Výstupy</div>
 
-                        <div class="outputs-list">
+                        <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
                             <div class="output-row" *ngFor="let o of outputs">
                                 <div class="meta">
-                                    <div class="type s-small medium">{{ getFriendlyType(o.mime || o.file) }}</div>
-                                    <div class="name s-big regular">{{ o.file }}</div>
-                                    <!-- <div class="status s-small regular" [class.ok]="o.exists" [class.fail]="!o.exists">
-                                        <ng-container class="status" *ngIf="o.checking">Kontroluji…</ng-container>
-                                        <ng-container class="status" *ngIf="!o.checking">
-                                            {{ o.exists ? 'K dispozici' : 'Soubor není k dispozici' }}
-                                        </ng-container>
-                                    </div> -->
+                                    <div class="type s-small medium">
+                                        {{ getFriendlyType(o.mime || o.file) }}
+                                    </div>
                                 </div>
 
                                 <div class="actions">
@@ -92,7 +100,12 @@
                                 </div>
                             </div>
                         </div>
+
+                        <ng-template #noDefinedOutputs>
+                            <div class="s-big regular empty">— Žádné výstupy nejsou definovány —</div>
+                        </ng-template>
                     </div>
+
                 </div>
 
 
