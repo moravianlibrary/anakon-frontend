@@ -259,6 +259,11 @@ export class DtdOutputComponent implements OnInit, OnDestroy {
 
   // -------- helpery (stejné jako v detailu) --------
 
+  checkTextOverflow(element: HTMLElement): boolean {
+    if (!element) return false;
+    return element.scrollWidth > element.clientWidth;
+  }
+
   getFriendlyType(mimeOrFile?: string | null): string {
     if (mimeOrFile === '__LOG__') return 'Log';
     const mime = (mimeOrFile || '').toLowerCase();

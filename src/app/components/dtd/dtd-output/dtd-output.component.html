@@ -70,7 +70,8 @@
                                 <tbody>
                                     <tr class="table-row" *ngFor="let r of csvRows.slice(1)">
                                         <td *ngFor="let c of r">
-                                            <span class="s-small regular cell">
+                                            <span class="s-small regular cell" #textElement1
+                                                [appSmartTooltip]="checkTextOverflow(textElement1)? c : null">
                                                 {{ c }}
                                             </span>
 
