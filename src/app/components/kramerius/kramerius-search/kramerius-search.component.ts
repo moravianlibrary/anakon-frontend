@@ -138,7 +138,7 @@ export class KrameriusSearchComponent implements OnInit {
 
     if (openDropdown) {
       setTimeout(() => {
-        this.dropdownService.openDropdown(ruleId);
+        this.dropdownService.openDropdown("kramerius-rule-key-" + ruleId);
       }, 0);
     }
   }
@@ -267,6 +267,53 @@ export class KrameriusSearchComponent implements OnInit {
     this.krameriusService.searchQuery();
   }
 
+  private hasNonEmptyValue(v: any): boolean {
+    if (v === null || v === undefined) return false;
+    if (typeof v === 'boolean') return true;
+    if (typeof v === 'number') return !Number.isNaN(v);
+    if (typeof v === 'string') return v.trim().length > 0;
+    if (Array.isArray(v)) return v.length > 0;
+    if (typeof v === 'object') return Object.keys(v).length > 0;
+    return !!v;
+  }
+
+  private focusRuleValueControl(ruleId: string, inputType: string): void {
+    const componentIdMap: Record<string, string> = {
+      'dropdown': `rule-value-dropdown-${ruleId}`,
+      'autocompleter': `rule-auto-${ruleId}`,
+    };
+
+    if (inputType === 'dropdown' || inputType === 'autocompleter') {
+      const compId = componentIdMap[inputType];
+      if (compId) {
+        setTimeout(() => {
+          this.dropdownService.openDropdown(compId)
+            , 0
+        })
+      }
+      return;
+    }
+
+    const elementIdMap: Record<string, string> = {
+      'text': `rv-${ruleId}-text`,
+      'number': `rv-${ruleId}-number`,
+      'toggle': `rv-${ruleId}-toggle`,
+      'date': `rv-${ruleId}-date`,
+      'range:number': `rv-${ruleId}-range-from-number`,
+      'range:date': `rv-${ruleId}-range-from-date`,
+    };
+
+    const elId = elementIdMap[inputType];
+    if (!elId) return;
+
+    setTimeout(() => {
+      const el = document.getElementById(elId) as (HTMLElement | null);
+      el?.focus?.();
+    });
+  }
+
+
+
   onRuleKeySelected(value: any, ruleId: string): void {
     const rule = this.findRuleById(ruleId);
     const def = this.krTranslate.getDefinition(value.itemTitle);
@@ -296,6 +343,14 @@ export class KrameriusSearchComponent implements OnInit {
         .loadValueOptions(def.code || def.title)
         .subscribe(opts => rule.valueOptions = opts || []);
     }
+
+    const hasValue = this.hasNonEmptyValue(rule.value);
+    const sameType = prevDef?.valueType === def.valueType;
+    const shouldFocus = !(sameType && hasValue);
+    if (shouldFocus) {
+      this.focusRuleValueControl(rule.id, def.inputType);
+    }
+
   }
 
   onOpenHelpDialog() {

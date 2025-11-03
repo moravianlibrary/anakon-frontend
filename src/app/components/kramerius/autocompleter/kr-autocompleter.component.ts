@@ -44,10 +44,16 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
-      console.log(state);
-
       this.isOpen = state;
+
+      if (this.isOpen) {
+        this.focusInput();
+        if (this.inputTerm.length >= this.threshold) {
+          this.fetchAutocomplete();
+        }
+      }
     });
+
 
     if (this.styleClass) {
       this.inputField.nativeElement.classList.add(this.styleClass);

@@ -170,6 +170,7 @@
 
                                             <div class="field-dropdown-wrapper">
                                                 <app-structured-dropdown [id]="'kramerius-rule-key-' + rule.id"
+                                                    [attr.id]="'kramerius-rule-key-' + rule.id"
                                                     [items]="krameriusService.ruleKeyItems"
                                                     [placeholder]="'Vyberte pole'" [showIconsLeft]="true"
                                                     [showCodesRight]="true" [displayCode]="false"
@@ -190,53 +191,56 @@
 
                                             <div class="input-wrapper" [ngSwitch]="rule.inputType">
 
-                                                <!-- text ---------------------------------------------------------->
+                                                <!-- text -->
                                                 <input *ngSwitchCase="'text'" class="input m-big regular" type="text"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event"
+                                                    [attr.id]="'rv-'+rule.id+'-text'" />
 
-                                                <!-- number -------------------------------------------------------->
+                                                <!-- number -->
                                                 <input *ngSwitchCase="'number'" class="input m-big regular"
                                                     type="number" [ngModel]="rule.value"
-                                                    (ngModelChange)="rule.value = $event" />
+                                                    (ngModelChange)="rule.value = $event"
+                                                    [attr.id]="'rv-'+rule.id+'-number'" />
 
-                                                <!-- toggle -------------------------------------------------------->
+                                                <!-- toggle -->
                                                 <button *ngSwitchCase="'toggle'"
                                                     class="btn-tertiary btn-m btn-width-fill regular"
-                                                    (click)="rule.value = !rule.value">
-                                                    <span class="m-small">
-                                                        {{ rule.value.toString().toUpperCase() }}
-                                                    </span>
+                                                    (click)="rule.value = !rule.value"
+                                                    [attr.id]="'rv-'+rule.id+'-toggle'">
+                                                    <span class="m-small">{{ rule.value.toString().toUpperCase()
+                                                        }}</span>
                                                 </button>
 
-                                                <!-- date (jedno) --------------------------------------------------->
+                                                <!-- date (jedno) -->
                                                 <input *ngSwitchCase="'date'" class="input m-big regular" type="date"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event"
+                                                    [attr.id]="'rv-'+rule.id+'-date'" />
 
-                                                <!-- range:number --------------------------------------------------->
+                                                <!-- range:number – fokusneme první (from) -->
                                                 <div *ngSwitchCase="'range:number'" class="range">
                                                     <input class="input m-big regular" type="number"
                                                         [ngModel]="rule.value?.from"
-                                                        (ngModelChange)="rule.value.from = $event" />
+                                                        (ngModelChange)="rule.value.from = $event"
+                                                        [attr.id]="'rv-'+rule.id+'-range-from-number'" />
                                                     <span>-</span>
                                                     <input class="input m-big regular" type="number"
                                                         [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
-                                                <!-- range:date ----------------------------------------------------->
-
+                                                <!-- range:date – fokusneme první (from) -->
                                                 <div *ngSwitchCase="'range:date'" class="range">
                                                     <input class="input m-big regular" type="date"
                                                         [ngModel]="rule.value?.from"
-                                                        (ngModelChange)="rule.value.from = $event" />
+                                                        (ngModelChange)="rule.value.from = $event"
+                                                        [attr.id]="'rv-'+rule.id+'-range-from-date'" />
                                                     <span>-</span>
                                                     <input class="input m-big regular" type="date"
                                                         [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
-
-                                                <!-- dropdown (statický/dynamický) --------------------------------->
+                                                <!-- dropdown -->
                                                 <app-structured-dropdown *ngSwitchCase="'dropdown'"
                                                     [id]="'rule-value-dropdown-' + rule.id"
                                                     [items]="rule.valueOptions || []" [placeholder]="'Vyberte hodnotu'"
@@ -246,8 +250,9 @@
                                                     [showDeleteIcon]="true" [showSelectedItem]="true"
                                                     [title]="rule.value" [showDefaultIcon]="true"
                                                     (selectionChangeTitle)="rule.value = $event.itemTitle"
-                                                    (clearSelection)="rule.value = ''">
+                                                    (clearSelection)="rule.value = ''" [attr.tabindex]="0">
                                                 </app-structured-dropdown>
+
 
                                                 <!-- autocompleter -------------------------------------------------->
                                                 <app-kr-autocompleter *ngSwitchCase="'autocompleter'"
