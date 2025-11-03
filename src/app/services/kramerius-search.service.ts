@@ -619,6 +619,7 @@ export class KrameriusSearchService {
 
     this.libsInColumns = this.query.columns === this.krameriusIndexesName;
 
+
     /* 3. Scénář  A  – více knihoven (rows = Indexy krameriů) */
     if (!this.query.libraryCode) {
       this.setVisibleView('aggs-multi');
@@ -1323,6 +1324,8 @@ export class KrameriusSearchService {
     this.recordsTableColumns = [...this.DEFAULT_TABLE_COLUMNS];
     this.persistColumns();
     this.query.tableFields = [...this.recordsTableColumns];
+    this.doubleAggColFilter = null;
+    this.doubleAggRowFilter = null;
     this.page = 1;
     this.startSearchTableRecords();
   }
