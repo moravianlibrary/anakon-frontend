@@ -254,14 +254,14 @@ export class MarcSearchService {
     this.isLoading = true;
     this.itemsPerPage = 1000;
 
-    return this.api.searchRecordsWithMoreThanNSecondaryAuthors(2, this.itemsPerPage).pipe(
-      tap(response => {
-        this.isLoading = false;
-        this.setResults(response.hits.hits);
-        this.resultsCount = response.hits.total.value;
-      }),
-      catchError(error => this.handleError(error))
-    );
+    // return this.api.searchRecordsWithMoreThanNSecondaryAuthors(2, this.itemsPerPage).pipe(
+    //   tap(response => {
+    //     this.isLoading = false;
+    //     this.setResults(response.hits.hits);
+    //     this.resultsCount = response.hits.total.value;
+    //   }),
+    //   catchError(error => this.handleError(error))
+    // );
 
     // return this.api.searchRecordsWithExactlyTwoSecondaryAuthors(this.itemsPerPage).pipe(
     //   tap(response => {
@@ -280,14 +280,14 @@ export class MarcSearchService {
     //   catchError(error => this.handleError(error))
     // );
 
-    // return this.api.searchAllAuthorsStartWithQuery('X', this.itemsPerPage).pipe(
-    //   tap(response => {
-    //     this.isLoading = false;
-    //     this.setResults(response.hits.hits);
-    //     this.resultsCount = response.hits.total.value;
-    //   }),
-    //   catchError(error => this.handleError(error))
-    // );
+    return this.api.searchAllAuthorsStartWithQuery('X', this.itemsPerPage).pipe(
+      tap(response => {
+        this.isLoading = false;
+        this.setResults(response.hits.hits);
+        this.resultsCount = response.hits.total.value;
+      }),
+      catchError(error => this.handleError(error))
+    );
 
   }
 

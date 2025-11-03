@@ -46,8 +46,9 @@
         flex-direction: column;
 
         .row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
             padding: $gap-16;
 
             .left {
@@ -68,7 +69,6 @@
             }
 
             .right {
-                margin-left: auto;
                 display: flex;
                 flex-direction: row;
                 align-items: center;
@@ -123,13 +123,13 @@
         padding: 0 $gap-16;
 
         .cards-scroll-container {
-            height: calc(100vh - 72px - 1px - 68px);
+            height: calc(100vh - 72px - 2px - 68px);
             overflow: auto;
             padding: 0;
 
             .cards-grid {
                 display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
                 gap: $gap-12;
                 padding: $gap-8 0;
 
@@ -161,14 +161,14 @@
 
                     .thumb-wrap {
                         position: relative;
-                        height: 200px;
+                        height: 320px;
                         background: $bg-main-bright;
                     }
 
                     .thumb {
                         width: 100%;
                         height: 100%;
-                        object-fit: cover;
+                        object-fit: contain;
                         display: block;
                     }
 

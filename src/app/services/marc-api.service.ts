@@ -778,7 +778,7 @@ export class MarcApiService {
           // 1) uvnitř nested matchneme KAŽDÉHO vedlejšího autora
           query: {
             nested: {
-              path: "df_700",
+              path: "df_100",
               score_mode: "sum", // suma = počet matchnutých nested objektů
               query: {
                 function_score: {
@@ -791,7 +791,7 @@ export class MarcApiService {
             }
           },
           // 2) propusť jen dokumenty, kde počet autorů == 2
-          script: { source: "return (_score == 10) ? 1 : 0;" }
+          script: { source: "return (_score > 1) ? 1 : 0;" }
         }
       }
     };
