@@ -161,7 +161,7 @@
                     </div>
 
 
-                    <div class="info-wrapper">
+                    <div *ngIf="getVufindLink() || result?._source?.df_856?.length > 0" class="info-wrapper">
                         <span class="label xs regular">
                             Odkaz
                         </span>

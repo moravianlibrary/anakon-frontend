@@ -77,16 +77,25 @@ export class MarcResultComponent implements OnChanges {
     this.formattedData = this.sanitizer.bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedJson}</code></pre>`);
   }
 
-  getVufindLink() {
-    // const id = this.result?._source.cf_001
-    // if (id) {
-    //   if ()
+  getVufindLink(): string | null {
+    const id = this.result?._source.cf_001
+    if (id) {
+      if (id.length > 9) {
+        if (id.toLowerCase().startsWith('mzk')) {
+          const trimmed = id.slice(5).trim();
+          if (!trimmed) {
+            return null
+          };
+          return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + trimmed;
+        }
+        return null;
+      }
+      else {
+        return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
 
-    return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
-
-
-    // }
-    // return null;
+      }
+    }
+    return null;
   }
 
   copyResultId(id: string) {
