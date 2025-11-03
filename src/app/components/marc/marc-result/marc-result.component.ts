@@ -78,7 +78,15 @@ export class MarcResultComponent implements OnChanges {
   }
 
   getVufindLink() {
+    // const id = this.result?._source.cf_001
+    // if (id) {
+    //   if ()
+
     return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
+
+
+    // }
+    // return null;
   }
 
   copyResultId(id: string) {

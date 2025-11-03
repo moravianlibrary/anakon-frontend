@@ -169,7 +169,8 @@
                         <a *ngFor="let link of result?._source?.df_856" class="m-big regular link-value" [href]="link.u"
                             target="_blank">{{ link.u }}</a>
 
-                        <a class="m-big regular link-value" [href]="getVufindLink()" target="_blank">
+                        <a *ngIf="getVufindLink()" class="m-big regular link-value" [href]="getVufindLink()"
+                            target="_blank">
                             {{ getVufindLink() }}
                         </a>
                     </div>
