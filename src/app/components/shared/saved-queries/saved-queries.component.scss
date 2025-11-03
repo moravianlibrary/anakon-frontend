@@ -133,6 +133,17 @@
 
                 .table-row {
                     border-bottom: 1px solid $border-light;
+                    cursor: pointer;
+
+                    // &:hover {
+                    //     background-color: $bg-table-grey;
+                    // }
+
+                    &:has(td:not(.small):hover) {
+                        td {
+                            background-color: $bg-table-grey;
+                        }
+                    }
 
                     td {
                         color: $text-secondary;
@@ -156,20 +167,11 @@
 
                         }
 
-                        a {
-                            color: $text-link;
-                            font-weight: $font-weight-regular;
-                            word-break: break-word;
-
-                            &:hover {
-                                color: $text-btn-primary-hover;
-                            }
-                        }
-
                         &.small {
                             cursor: pointer;
                             padding: 0 $gap-12;
                             width: $gap-40;
+                            background-color: $bg-main-base;
 
                             mat-icon {
                                 width: $gap-16;
@@ -182,24 +184,17 @@
                                 &:hover {
                                     background-color: $bg-table-grey;
 
-                                    &.warn {
-                                        &:hover {
-                                            background-color: $color-day-red-50;
-                                        }
+                                    @at-root .table .table-row:has(td.small.clickable:hover) td:not(.small) {
+                                        background-color: transparent;
                                     }
+
+                                    &.warn:hover {
+                                        background-color: $color-day-red-50;
+                                    }
+
                                 }
                             }
 
-                        }
-                    }
-
-                    .data {
-                        &.clickable {
-                            cursor: pointer;
-
-                            &:hover {
-                                background-color: $bg-table-grey;
-                            }
                         }
                     }
                 }

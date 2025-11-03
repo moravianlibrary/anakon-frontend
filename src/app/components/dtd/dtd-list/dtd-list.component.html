@@ -90,13 +90,12 @@
                             </div>
 
                         </th>
-                        <th class=" small"></th>
                         <th class="last small"></th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row">
-                        <td class="data clickable" (click)="open(d.id)">
+                    <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row" (click)="open(d.id)">
+                        <td class="data clickable">
                             <div class="s-small regular cell">
                                 {{ d.type }}
                             </div>
@@ -116,12 +115,7 @@
                                 {{ d.status }}
                             </div>
                         </td>
-                        <td class="small clickable" (click)="open(d.id)">
 
-                            <mat-icon class="icon" svgIcon="export-3">
-                            </mat-icon>
-
-                        </td>
                         <td *ngIf="d.status==='COMPLETED' || d.status==='FAILED' || d.status==='KILLED'"
                             class="small clickable warn" (click)="openDeleteDialog($event, d)">
 

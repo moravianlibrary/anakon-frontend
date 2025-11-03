@@ -126,6 +126,13 @@
 
                 .table-row {
                     border-bottom: 1px solid $border-light;
+                    cursor: pointer;
+
+                    &:has(td:not(.small):hover) {
+                        td {
+                            background-color: $bg-table-grey;
+                        }
+                    }
 
                     td {
                         color: $text-secondary;
@@ -175,25 +182,26 @@
                                 &:hover {
                                     background-color: $bg-table-grey;
 
-                                    &.warn {
-                                        &:hover {
-                                            background-color: $color-day-red-50;
-                                        }
+                                    &.warn:hover {
+                                        background-color: $color-day-red-50;
                                     }
+
                                 }
                             }
 
                         }
                     }
 
-                    .data {
-                        &.clickable {
-                            cursor: pointer;
+                    td.small.clickable:hover {
+                        background-color: $bg-table-grey;
 
-                            &:hover {
-                                background-color: $bg-table-grey;
-                            }
+                        &.warn:hover {
+                            background-color: $color-day-red-50;
                         }
+                    }
+
+                    @at-root .table .table-row:has(td.small.clickable:hover) td:not(.small) {
+                        background-color: transparent;
                     }
                 }
             }

@@ -158,14 +158,13 @@
                         </th>
                         <th class="small"><span></span></th>
                         <th class="small"><span></span></th>
-                        <th class="small"><span></span></th>
                         <th class="last small"><span></span></th>
                     </tr>
                 </thead>
 
                 <tbody>
                     <tr *ngIf="loading" class="table-row">
-                        <td class="data" [attr.colspan]="6">
+                        <td [attr.colspan]="6">
                             <div class="table-loader">
                                 <app-loader class="loader"></app-loader>
                             </div>
@@ -173,19 +172,20 @@
                     </tr>
 
                     <tr *ngIf="!loading && sortedTemplates.length === 0 && !templateSearchInputTerm" class="table-row">
-                        <td class="data" [attr.colspan]="6">
+                        <td [attr.colspan]="6">
                             <span class="s-small regular cell">Nemáte žádné uložené dotazy.</span>
                         </td>
                     </tr>
 
                     <tr *ngIf="!loading && sortedTemplates.length === 0 && templateSearchInputTerm" class="table-row">
-                        <td class="data" [attr.colspan]="6">
+                        <td [attr.colspan]="6">
                             <span class="s-small regular cell">Žádná položka neodpovídá filtru.</span>
                         </td>
                     </tr>
 
-                    <tr *ngFor="let template of sortedTemplates; trackBy: trackById" class="table-row">
-                        <td class="data clickable" (click)="onOpenTemplateClicked(template)">
+                    <tr *ngFor="let template of sortedTemplates; trackBy: trackById" class="table-row"
+                        (click)="onOpenTemplateClicked(template)">
+                        <td class=" clickable">
                             <div class="s-small regular cell">
                                 <span [innerHTML]="template.label | highlight: templateSearchInputTerm">
                                 </span>
@@ -208,19 +208,18 @@
                             </div>
                         </td>
 
-                        <td class="cell small clickable" (click)="openShareDialog(template)">
+                        <td class="cell small clickable" (click)="openShareDialog(template); $event.stopPropagation()">
                             <mat-icon svgIcon="export-2"></mat-icon>
                         </td>
 
-                        <td class="cell small clickable" (click)="onOpenTemplateClicked(template)">
-                            <mat-icon svgIcon="export-3"></mat-icon>
-                        </td>
 
-                        <td class="cell small clickable" (click)="editTemplateNameClicked(template)">
+                        <td class="cell small clickable"
+                            (click)="editTemplateNameClicked(template); $event.stopPropagation()">
                             <mat-icon svgIcon="edit-2"></mat-icon>
                         </td>
 
-                        <td class="cell small clickable warn" (click)="onDeleteTemplateClicked(template)">
+                        <td class="cell small clickable warn"
+                            (click)="onDeleteTemplateClicked(template); $event.stopPropagation()">
                             <mat-icon svgIcon="trash"></mat-icon>
                         </td>
                     </tr>
