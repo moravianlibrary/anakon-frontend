@@ -22,7 +22,7 @@
 
         &.toggle {
             display: none;
-            transition: opacity .15s ease-in-out;
+            transition: opacity .2s ease-in-out;
         }
 
         &.active {
@@ -89,11 +89,22 @@
 
 }
 
+.autocompleter:focus-within .toggle {
+    display: flex;
+}
+
+
 .autocompleter {
     position: relative;
     display: flex;
     height: 100%;
     width: 100%;
+
+
+    &:focus-within .icon-btn.toggle {
+        opacity: 1;
+        display: flex;
+    }
 
     &.open,
     &.focus {

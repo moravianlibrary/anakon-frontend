@@ -192,9 +192,12 @@
                                             <div class="input-wrapper" [ngSwitch]="rule.inputType">
 
                                                 <!-- text -->
-                                                <input *ngSwitchCase="'text'" class="input m-big regular" type="text"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event"
-                                                    [attr.id]="'rv-'+rule.id+'-text'" />
+                                                <app-text-input *ngSwitchCase="'text'" [attr.id]="'rv-'+rule.id+'-text'"
+                                                    [useRegex]="rule.regex"
+                                                    (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                    [inputTerm]="rule.value || ''"
+                                                    (inputTermChange)="rule.value = $event">
+                                                </app-text-input>
 
                                                 <!-- number -->
                                                 <input *ngSwitchCase="'number'" class="input m-big regular"
@@ -248,7 +251,10 @@
                                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                     [showDeleteIcon]="true" [showSelectedItem]="true"
-                                                    [title]="rule.value" [showDefaultIcon]="true"
+                                                    [deletePreviousInputValue]="false" [toggleDropdown]="false"
+                                                    [title]="rule.value" [showDefaultIcon]="true" [showRegexIcon]="true"
+                                                    [useRegex]="rule.regex"
+                                                    (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     (selectionChangeTitle)="rule.value = $event.itemTitle"
                                                     (clearSelection)="rule.value = ''" [attr.tabindex]="0">
                                                 </app-structured-dropdown>
@@ -257,7 +263,8 @@
                                                 <!-- autocompleter -------------------------------------------------->
                                                 <app-kr-autocompleter *ngSwitchCase="'autocompleter'"
                                                     [id]="'rule-auto-' + rule.id" [field]="rule.key"
-                                                    [libraryScope]="getAutocompleteLibraries()"
+                                                    [libraryScope]="getAutocompleteLibraries()" [useRegex]="rule.regex"
+                                                    (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     [inputTerm]="rule.value || ''"
                                                     (inputTermChange)="rule.value = $event">
                                                 </app-kr-autocompleter>

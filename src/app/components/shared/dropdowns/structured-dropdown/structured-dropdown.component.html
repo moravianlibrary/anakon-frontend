@@ -18,6 +18,14 @@
             [(ngModel)]="inputText" [placeholder]="placeholder" (input)="filterItems()" [class.open]="isOpen"
             class="m-big regular" />
 
+        <button *ngIf="showRegexIcon" type="button" class="btn-tertiary btn-s-icon-only toggle"
+            [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
+            (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
+            <span>
+                .*
+            </span>
+        </button>
+
         <button *ngIf="showDeleteIcon && title" type="button" class="btn-tertiary btn-s-icon-only"
             (click)="onClearSelection($event)">
             <mat-icon class="icon" svgIcon="x">

@@ -263,7 +263,9 @@ export class KrameriusSearchService {
     return this.getThumbnailPair(result).primary;
   }
 
-
+  onShowSaveQueryDialog() {
+    this.showSaveQueryDialog = true;
+  }
 
   private hydrateRuleUIMetadata(q: KrameriusQuery): void {
     const toNum = (v: any): number | null => {
@@ -306,18 +308,15 @@ export class KrameriusSearchService {
         const def = this.krTranslate.getDefinition(r.key);
         if (!def) continue;
 
-        // --- 1) Odvoď cílový inputType a isRange ------------------------------
         let inputType = def.inputType || r.inputType;
         const code = (def.code ?? '').toString();
         const title = (def.title ?? '').toString();
 
-        // heuristika pro "range" (kromě explicitního def.isRange):
         const looksRangeByCode = /\b(start|min|end|max)\b/i.test(code) || code.includes(',');
         const looksRangeByTitle = /\(\s*OD\s*-\s*DO\s*\)/i.test(title);
 
         const defIsRange = !!def.isRange || looksRangeByCode || looksRangeByTitle;
 
-        // zachovej již uložený range:* pokud byl
         if (r.inputType === 'range:number' || r.inputType === 'range:date') {
           inputType = r.inputType;
         } else {
@@ -328,13 +327,12 @@ export class KrameriusSearchService {
         r.inputType = inputType as any;
         r.isRange = (inputType?.startsWith('range:') ?? false) || !!def.isRange;
         r.userSelected = r.userSelected ?? true;
+        r.regex = (r.regex === true || r.regex.toString() === 'true') ? true : false;
 
-        // --- 2) Comparison default --------------------------------------------
         if (r.comparison !== 'equals' && r.comparison !== 'not-equals') {
           r.comparison = 'equals';
         }
 
-        // --- 3) Normalizuj hodnotu podle typu ---------------------------------
         switch (r.inputType) {
           case 'toggle': {
             if (r.value === null || r.value === undefined) r.value = true;
@@ -350,13 +348,11 @@ export class KrameriusSearchService {
             break;
           }
           case 'number': {
-            // nerange číslo
             const n = toNum(r.value);
             r.value = n ?? null;
             break;
           }
           case 'date': {
-            // legacy {from,to} → zploštit na jeden den (vezmeme from nebo to)
             if (r.value && typeof r.value === 'object') {
               const v = (r.value.from ?? r.value.to ?? '').toString();
               r.value = v;
@@ -366,13 +362,11 @@ export class KrameriusSearchService {
             break;
           }
           default: {
-            // text/dropdown/autocompleter
             if (r.value === null || r.value === undefined) r.value = '';
             r.value = String(r.value);
           }
         }
 
-        // --- 4) Statické dropdowny – hydrace options s cache -------------------
         if (def.valueSource === 'static' && def.code) {
           const cached = this.valueOptionsCache.get(def.code);
           if (cached) {
@@ -389,10 +383,6 @@ export class KrameriusSearchService {
         }
       }
     }
-  }
-
-  onShowSaveQueryDialog() {
-    this.showSaveQueryDialog = true;
   }
 
   processSelectedQuery(query: KrameriusQuery) {
@@ -420,197 +410,249 @@ export class KrameriusSearchService {
   }
 
 
-  private buildSolrFilterStrings(src: KrameriusQuery): string[] {
 
-    const splitCodes = (s: string | undefined | null): string[] =>
-      (s ?? '').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
+  private splitCodes(codesOrEmpty: string | undefined | null): string[] {
+    return (codesOrEmpty ?? '')
+      .split(/\s*,\s*/)
+      .map(x => x.trim())
+      .filter(Boolean);
+  }
 
-    const toStartEnd = (codes: string[]): { start: string, end: string } | null => {
-      if (codes.length < 2) return null;
-      const by = (re: RegExp) => codes.find(c => re.test(c));
-      const s = by(/\b(start|min)\b/i);
-      const e = by(/\b(end|max)\b/i);
-      if (s && e) return { start: s, end: e };
-      const [c0, c1] = codes;            // fallback: "end, start"
-      return { start: c1, end: c0 };
-    };
+  private isNumber(v: any) { return typeof v === 'number' && isFinite(v); }
 
-    const isBlank = (v: any) => v === null || v === undefined || v === '';
-    const isNum = (v: any) => typeof v === 'number' && isFinite(v);
-    const toNum = (v: any): number | null => {
-      if (isNum(v)) return v as number;
-      const n = Number(v);
-      return isFinite(n) ? n : null;
-    };
+  private toNumber(v: any): number | null {
+    if (this.isNumber(v)) return v as number;
+    const n = Number(v);
+    return isFinite(n) ? n : null;
+  }
 
-    const negate = (expr: string) => `*:* AND -(${expr})`;
-    const exists = (field: string) => `${field}:[* TO *]`;
-    const toQuoted = (s: string) => `"${this.escapeSolrQuery(s)}"`;
+  private negate(expr: string) { return `*:* AND -(${expr})`; }
 
-    const fieldRange = (field: string, from: string | number | null, to: string | number | null): string | null => {
+  private exists(field: string) { return `${field}:[* TO *]`; }
+
+  private quote(s: string) { return `"${this.escapeSolrQuery(s)}"`; }
+
+  private isQuoted(raw: string): boolean {
+    return raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"');
+  }
+
+  private stripOuterQuotes(raw: string): string {
+    return this.isQuoted(raw) ? raw.slice(1, -1) : raw;
+  }
+
+  private escapeSolrKeepWildcards(s: string): string {
+    return s.replace(/([+\-!(){}\[\]^"~:\\/]|&&|\|\|)/g, '\\$1');
+  }
+
+  private wildcardToRegex(raw: string): string {
+    const escaped = raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return '/' + escaped.replace(/\\\*/g, '.*').replace(/\\\?/g, '.') + '/';
+  }
+
+  private toStartEnd(codes: string[]): { start: string; end: string } | null {
+    if (codes.length < 2) return null;
+    const findBy = (re: RegExp) => codes.find(c => re.test(c));
+    const start = findBy(/\b(start|min)\b/i);
+    const end = findBy(/\b(end|max)\b/i);
+    if (start && end) return { start, end };
+    const [first, second] = codes;
+    return { start: second, end: first };
+  }
+
+  private numericOrDateRangeExpr(field: string, from: string | number | null, to: string | number | null): string | null {
+    if (from == null && to == null) return null;
+    if (from != null && to != null) return `${field}:[${from} TO ${to}]`;
+    if (from != null) return `${field}:[${from} TO *]`;
+    return `${field}:[* TO ${to}]`;
+  }
+
+  // ======== datum helpery ========
+  private isISODateOnly(s: string) { return /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  private toDayStartZ(s: string) { return this.isISODateOnly(s) ? `${s}T00:00:00Z` : s; }
+
+  private toDayEndZ(s: string) { return this.isISODateOnly(s) ? `${s}T23:59:59.999Z` : s; }
+
+
+  private mapDisplayToCodeIfPossible(rule: KrameriusRule, definition: any, value: string): string {
+    const defItems = definition?.staticOptions?.flatMap((g: any) => g.groupItems) ?? [];
+    const defHit = defItems.find((i: any) => i?.groupItemTitle === value);
+    if (defHit?.groupItemCode) return defHit.groupItemCode;
+
+    const ruleItems = (rule as any)?.valueOptions?.flatMap((g: any) => g.groupItems) ?? [];
+    const ruleHit = ruleItems.find((i: any) => i?.groupItemTitle === value);
+    if (ruleHit?.groupItemCode) return ruleHit.groupItemCode;
+
+    if (definition?.code === 'languages.facet') {
+      const langCode = this.krTranslate.toLanguageCode(value);
+      if (langCode) return langCode;
+    }
+    return value;
+  }
+
+  // ======== handler pro rule ========
+  private buildFilterForRule(rule: KrameriusRule): string | null {
+    const definition = this.krTranslate.getDefinition(rule.key);
+    const fieldRaw = definition ? (definition.code || definition.title || rule.key) : rule.key;
+    if (!fieldRaw) return null;
+
+    const fieldCodes = this.splitCodes(fieldRaw);
+    const singleField = fieldCodes[0];
+    const startEnd = this.toStartEnd(fieldCodes);
+
+    if (rule.inputType === 'text' || rule.inputType === 'dropdown' || rule.inputType === 'autocompleter') {
+      const rawUserValue = (rule.value ?? '') as string;
+
+      if (rawUserValue === '') {
+        const existsExpr = this.exists(singleField);
+        return rule.comparison === 'equals' ? existsExpr : this.negate(existsExpr);
+      }
+
+      if (rule.regex) {
+        const luceneRegex = rawUserValue.startsWith('/') && rawUserValue.endsWith('/') ? rawUserValue : `/${rawUserValue}/`;
+        const regexExpr = `${singleField}:${luceneRegex}`;
+        return rule.comparison === 'equals' ? regexExpr : `-(${regexExpr})`;
+      }
+
+      const definition = this.krTranslate.getDefinition(rule.key);
+      const supportsWildcards = !!(definition as any)?.supportsWildcards;
+
+      const isUserQuoted = this.isQuoted(rawUserValue);
+      const userCore = this.stripOuterQuotes(rawUserValue);
+
+      const containsWildcard = /[*?]/.test(userCore);
+
+      if (!containsWildcard || isUserQuoted) {
+        const mapped = definition ? this.mapDisplayToCodeIfPossible(rule, definition, userCore) : userCore;
+        const termExpr = `${singleField}:${this.quote(mapped)}`;
+        return rule.comparison === 'equals' ? termExpr : `-(${termExpr})`;
+      }
+
+      if (containsWildcard && supportsWildcards) {
+        const safe = this.escapeSolrKeepWildcards(userCore);
+        const mapped = definition ? this.mapDisplayToCodeIfPossible(rule, definition, safe) : safe;
+        const expr = `${singleField}:${mapped}`;
+        return rule.comparison === 'equals' ? expr : `-(${expr})`;
+      } else {
+        const mappedCore = definition ? this.mapDisplayToCodeIfPossible(rule, definition, userCore) : userCore;
+        const regex = this.wildcardToRegex(mappedCore);
+        const expr = `${singleField}:${regex}`;
+        return rule.comparison === 'equals' ? expr : `-(${expr})`;
+      }
+    }
+
+
+    if (rule.inputType === 'toggle') {
+      let boolVal: boolean | null = null;
+      if (typeof rule.value === 'boolean') boolVal = rule.value;
+      else if (typeof rule.value === 'string') boolVal = (rule.value === 'true');
+
+      if (boolVal === null) {
+        const expr = this.exists(singleField);
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
+      }
+      const term = `${singleField}:${boolVal ? 'true' : 'false'}`;
+      return rule.comparison === 'equals' ? term : `-${term}`;
+    }
+
+    if (rule.inputType === 'number') {
+      const numberValue = this.toNumber(rule.value);
+      if (numberValue == null) return null;
+
+      if (!startEnd) {
+        const term = `${singleField}:${numberValue}`;
+        return rule.comparison === 'equals' ? term : `-${term}`;
+      }
+      const positive = `(${startEnd.start}:[* TO ${numberValue}] AND ${startEnd.end}:[${numberValue} TO *])`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
+
+    if (rule.inputType === 'date') {
+      const raw = `${rule.value ?? ''}`.trim();
+      if (!raw) return null;
+
+      if (!startEnd) {
+        const expr = this.numericOrDateRangeExpr(singleField, this.toDayStartZ(raw), this.toDayEndZ(raw));
+        if (!expr) return null;
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
+      }
+      const positive = `(${startEnd.start}:[* TO ${this.toDayEndZ(raw)}] AND ${startEnd.end}:[${this.toDayStartZ(raw)} TO *])`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
+
+    if (rule.inputType === 'range:number') {
+      const from = this.toNumber(rule.value?.from);
+      const to = this.toNumber(rule.value?.to);
+
+      if (!startEnd) {
+        const expr = this.numericOrDateRangeExpr(singleField, from, to);
+        if (!expr) return null;
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
+      }
       if (from == null && to == null) return null;
-      if (from != null && to != null) return `${field}:[${from} TO ${to}]`;
-      if (from != null) return `${field}:[${from} TO *]`;
-      return `${field}:[* TO ${to}]`;
-    };
 
-    // === DATE helpery ===
-    const isISODateOnly = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
-    const toDayStartZ = (s: string) => isISODateOnly(s) ? `${s}T00:00:00Z` : s;
-    const toDayEndZ = (s: string) => isISODateOnly(s) ? `${s}T23:59:59.999Z` : s;
+      const condA = (to != null) ? `${startEnd.start}:[* TO ${to}]` : null;
+      const condB = (from != null) ? `${startEnd.end}:[${from} TO *]` : null;
+      const parts = [condA, condB].filter(Boolean) as string[];
+      const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
 
-    const toFq = (r: KrameriusRule): string | null => {
-      const def = this.krTranslate.getDefinition(r.key);
-      const fieldRaw = def ? (def.code || def.title || r.key) : r.key;
-      if (!fieldRaw) return null;
+    if (rule.inputType === 'range:date') {
+      const fromRaw: string = (rule.value?.from || '').trim();
+      const toRaw: string = (rule.value?.to || '').trim();
+      const fromZ = fromRaw ? this.toDayStartZ(fromRaw) : null;
+      const toZ = toRaw ? this.toDayEndZ(toRaw) : null;
 
-      const codes = splitCodes(fieldRaw);
-      const singleField = codes[0];
-      const se = toStartEnd(codes);
-
-      // === STRINGY ===
-      if (r.inputType === 'text' || r.inputType === 'dropdown' || r.inputType === 'autocompleter') {
-        const raw = r.value as string | null | undefined;
-        const val = (raw ?? '');
-        if (val === '') {
-          const ex = exists(singleField);
-          return r.comparison === 'equals' ? ex : negate(ex);
-        }
-        let finalVal = val;
-        if (def) {
-          const defItems = def.staticOptions?.flatMap((g: any) => g.groupItems) ?? [];
-          const byDef = defItems.find((i: any) => i?.groupItemTitle === val);
-          if (byDef?.groupItemCode) {
-            finalVal = byDef.groupItemCode;
-          } else {
-            const ruleItems = (r as any)?.valueOptions?.flatMap((g: any) => g.groupItems) ?? [];
-            const byRule = ruleItems.find((i: any) => i?.groupItemTitle === val);
-            if (byRule?.groupItemCode) {
-              finalVal = byRule.groupItemCode;
-            } else if (def.code === 'languages.facet') {
-              const langCode = this.krTranslate.toLanguageCode(val);
-              if (langCode) finalVal = langCode;
-            }
-          }
-        }
-        const term = `${singleField}:${toQuoted(finalVal)}`;
-        return r.comparison === 'equals' ? term : `-${term}`;
+      if (!startEnd) {
+        const expr = this.numericOrDateRangeExpr(singleField, fromZ, toZ);
+        if (!expr) return null;
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
       }
+      if (!fromZ && !toZ) return null;
 
-      // === TOGGLE ===
-      if (r.inputType === 'toggle') {
-        const b = (typeof r.value === 'boolean') ? r.value
-          : (typeof r.value === 'string') ? (r.value === 'true') : null;
-        if (b === null) {
-          const ex = exists(singleField);
-          return r.comparison === 'equals' ? ex : negate(ex);
-        }
-        const term = `${singleField}:${b ? 'true' : 'false'}`;
-        return r.comparison === 'equals' ? term : `-${term}`;
-      }
+      const condA = toZ ? `${startEnd.start}:[* TO ${toZ}]` : null;
+      const condB = fromZ ? `${startEnd.end}:[${fromZ} TO *]` : null;
+      const parts = [condA, condB].filter(Boolean) as string[];
+      const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
 
-      // === NUMBER ===
-      if (r.inputType === 'number') {
-        const n = toNum(r.value);
-        if (n == null) return null;
-        if (!se) {
-          const term = `${singleField}:${n}`;
-          return r.comparison === 'equals' ? term : `-${term}`;
-        }
-        const positive = `(${se.start}:[* TO ${n}] AND ${se.end}:[${n} TO *])`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
+    const raw = String(rule.value ?? '');
+    if (raw === '') {
+      const expr = this.exists(singleField);
+      return rule.comparison === 'equals' ? expr : this.negate(expr);
+    }
 
-      // === DATE (single) – **opraveno na ISO s časem** ===
-      if (r.inputType === 'date') {
-        const raw = (r.value ?? '') as string;
-        const v = raw.trim();
-        if (!v) return null;
+    const term = `${singleField}:${this.quote(raw)}`;
+    return rule.comparison === 'equals' ? term : `-${term}`;
+  }
 
-        if (!se) {
-          // jediné pole: den jako uzavřený interval
-          const expr = fieldRange(singleField, toDayStartZ(v), toDayEndZ(v));
-          if (!expr) return null;
-          return r.comparison === 'equals' ? expr : negate(expr);
-        }
-        // dvě pole (min/max) – membership do intervalu dokumentu
-        const positive = `(${se.start}:[* TO ${toDayEndZ(v)}] AND ${se.end}:[${toDayStartZ(v)} TO *])`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
+  // ======== zpracování skupin ========
+  private buildFilterForGroup(group: KrameriusGroup): string | null {
+    const parts = group.rules.map(r => this.buildFilterForRule(r)).filter(Boolean) as string[];
 
-      // === RANGE: NUMBER ===
-      if (r.inputType === 'range:number') {
-        const from = toNum(r.value?.from);
-        const to = toNum(r.value?.to);
-        if (!se) {
-          const expr = fieldRange(singleField, from, to);
-          if (!expr) return null;
-          return r.comparison === 'equals' ? expr : negate(expr);
-        }
-        if (from == null && to == null) return null;
-        const condA = (to != null) ? `${se.start}:[* TO ${to}]` : null;
-        const condB = (from != null) ? `${se.end}:[${from} TO *]` : null;
-        const parts = [condA, condB].filter(Boolean) as string[];
-        const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
+    if (!parts.length) return null;
+    if (parts.length === 1) return parts[0]!;
+    const joiner = ` ${group.operator ?? 'AND'} `;
+    return `(${parts.join(joiner)})`;
+  }
 
-      // === RANGE: DATE – **opraveno na ISO s časem** ===
-      if (r.inputType === 'range:date') {
-        const fromRaw: string = (r.value?.from || '').trim();
-        const toRaw: string = (r.value?.to || '').trim();
-        const fromZ = fromRaw ? toDayStartZ(fromRaw) : null;
-        const toZ = toRaw ? toDayEndZ(toRaw) : null;
-
-        if (!se) {
-          const expr = fieldRange(singleField, fromZ, toZ);
-          if (!expr) return null;
-          return r.comparison === 'equals' ? expr : negate(expr);
-        }
-        if (!fromZ && !toZ) return null;
-        const condA = toZ ? `${se.start}:[* TO ${toZ}]` : null;
-        const condB = fromZ ? `${se.end}:[${fromZ} TO *]` : null;
-        const parts = [condA, condB].filter(Boolean) as string[];
-        const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
-
-      // fallback
-      const raw = String(r.value ?? '');
-      if (raw === '') {
-        const ex = exists(singleField);
-        return r.comparison === 'equals' ? ex : negate(ex);
-      }
-      const term = `${singleField}:${toQuoted(raw)}`;
-      return r.comparison === 'equals' ? term : `-${term}`;
-    };
-
-    const evalGroup = (g: KrameriusGroup): string | null => {
-      const parts = g.rules.map(toFq).filter(Boolean) as string[];
-      if (!parts.length) return null;
-      if (parts.length === 1) return parts[0];
-      const joiner = ` ${g.operator ?? 'AND'} `;
-      return `(${parts.join(joiner)})`;
-    };
-
-    const groupFilters = src.groups.map(evalGroup).filter(Boolean) as string[];
+  // ======== hlavní skládání ========
+  private buildSolrFilterStrings(query: KrameriusQuery): string[] {
+    const groupFilters = query.groups.map(g => this.buildFilterForGroup(g)).filter(Boolean) as string[];
     if (!groupFilters.length) return [];
-    if (groupFilters.length === 1) return [groupFilters[0]];
-    const joiner = ` ${src.operator ?? 'AND'} `;
+    if (groupFilters.length === 1) return [groupFilters[0]!];
+    const joiner = ` ${query.operator ?? 'AND'} `;
     return [`(${groupFilters.join(joiner)})`];
   }
 
 
-
-
-
   searchQuery(): void {
-    /* 1. Ulož kopii pro případné „Zpět“ a pro „uložené dotazy“ */
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
 
-    /* 2. Vygeneruj FQ filtry */
     const fqs = this.buildSolrFilterStrings(this.query);
-    /* ---- překlad řádků & sloupců na facet‑field ----------------- */
+
     const rowsFacet = this.getFacetField(this.query.rows);
     const colsFacet = this.getFacetField(this.query.columns);
 

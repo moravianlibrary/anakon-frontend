@@ -23,12 +23,16 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   @Input() styleClass: string;
   @Input() inputTerm: string = '';
 
+  @Input() useRegex = false;
+
+  @Output() useRegexChange = new EventEmitter<boolean>();
   @Output() inputTermChange = new EventEmitter<string>();
   @Output() autocompleterTermEntered = new EventEmitter<string>();
 
   items: string[] = [];
   loading: boolean = false;
   isAutocompleteHovered = false;
+  activeIndex: number = -1;
 
   isOpen: boolean = false;
 
@@ -47,6 +51,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
       this.isOpen = state;
 
       if (this.isOpen) {
+        this.activeIndex = -1;
         this.focusInput();
         if (this.inputTerm.length >= this.threshold) {
           this.fetchAutocomplete();
@@ -103,6 +108,11 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     this.inputTerm = term;
     this.inputTermChange.emit(term);
     this.dropdownService.closeDropdown(this.id);
+  }
+
+  onToggleUseRegex(): void {
+    this.useRegex = !this.useRegex;
+    this.useRegexChange.emit(this.useRegex);
   }
 
 
@@ -217,9 +227,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     tryNextLibrary(librariesToTry);
   }
 
-
-
-
   getFormattedResult(result: string): SafeHtml {
     if (!this.inputTerm || this.inputTerm.trim() === '') {
       return this.sanitizer.bypassSecurityTrustHtml(result);
@@ -237,6 +244,43 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     if (!clickedInside && this.isOpen && !(event.target as HTMLElement).closest('.autocompleter')) {
       this.dropdownService.closeDropdown(this.id);
     }
+  }
+
+  @HostListener('document:keydown.arrowdown', ['$event'])
+  onArrowDown(e: KeyboardEvent) {
+    if (!this.isOpen || !this.items.length) return;
+    e.preventDefault();
+    this.activeIndex = (this.activeIndex + 1) % this.items.length;
+  }
+
+  @HostListener('document:keydown.arrowup', ['$event'])
+  onArrowUp(e: KeyboardEvent) {
+    if (!this.isOpen || !this.items.length) return;
+    e.preventDefault();
+    this.activeIndex = this.activeIndex < 0 ? this.items.length - 1 : this.activeIndex - 1;
+  }
+
+
+  @HostListener('document:keydown.enter', ['$event'])
+  onEnterKey(event: KeyboardEvent) {
+    if (!this.isOpen) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.activeIndex >= 0 && this.activeIndex < this.items.length) {
+      const picked = this.items[this.activeIndex];
+      this.onClickSearchTerm(picked);
+      return;
+    }
+
+    const term = (this.inputTerm || '').trim();
+    if (term) {
+      this.onClickSearchTerm(term);
+      return;
+    }
+
+    this.dropdownService.closeDropdown(this.id);
   }
 
   ngOnDestroy(): void {

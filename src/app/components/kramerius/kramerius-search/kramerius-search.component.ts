@@ -294,8 +294,17 @@ export class KrameriusSearchComponent implements OnInit {
       return;
     }
 
+    if (inputType === 'text') {
+      const hostId = `rv-${ruleId}-text`;
+      setTimeout(() => {
+        const host = document.getElementById(hostId);
+        const innerInput = host?.querySelector('input') as (HTMLInputElement | null);
+        innerInput?.focus?.();
+      }, 0);
+      return;
+    }
+
     const elementIdMap: Record<string, string> = {
-      'text': `rv-${ruleId}-text`,
       'number': `rv-${ruleId}-number`,
       'toggle': `rv-${ruleId}-toggle`,
       'date': `rv-${ruleId}-date`,
@@ -312,7 +321,14 @@ export class KrameriusSearchComponent implements OnInit {
     });
   }
 
+  onChangeRegex(regex: boolean, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
 
+    if (rule) {
+      rule.regex = regex;
+    }
+  }
 
   onRuleKeySelected(value: any, ruleId: string): void {
     const rule = this.findRuleById(ruleId);
@@ -330,14 +346,13 @@ export class KrameriusSearchComponent implements OnInit {
 
     if (prevDef?.valueType !== def.valueType) {
       rule.value = null;
+      rule.regex = false;
 
       if (def.valueType === 'boolean') {
         rule.value = true;
       }
     }
 
-
-    /* Dropdown – předehraj dostupné hodnoty */
     if (def.valueSource === 'static') {
       this.krTranslate
         .loadValueOptions(def.code || def.title)
@@ -350,7 +365,6 @@ export class KrameriusSearchComponent implements OnInit {
     if (shouldFocus) {
       this.focusRuleValueControl(rule.id, def.inputType);
     }
-
   }
 
   onOpenHelpDialog() {

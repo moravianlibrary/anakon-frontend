@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { KrameriusInputType, RuleDefinition } from '../models/kramerius-query.model';
+import { RuleDefinition } from '../models/kramerius-query.model';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { Observable, map, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -53,7 +53,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'authors.facet',
@@ -73,7 +75,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'authors',
@@ -694,7 +698,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'genres.facet',
@@ -714,7 +720,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'Geografický název',
@@ -724,7 +732,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'geographic_names.facet',
@@ -744,7 +754,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'has_tiles',
@@ -1122,7 +1134,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'keywords.facet',
@@ -1142,7 +1156,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'Jazyk',
@@ -5476,6 +5492,8 @@ export class KrameriusTranslateService {
       valueSource: 'dynamic',
       isRange: false,
       isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
 
     },
     {
@@ -5498,6 +5516,8 @@ export class KrameriusTranslateService {
       valueSource: 'dynamic',
       isRange: false,
       isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
 
     },
     {
@@ -5509,6 +5529,8 @@ export class KrameriusTranslateService {
       valueSource: 'dynamic',
       isRange: false,
       isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
 
     },
     {
@@ -5531,6 +5553,8 @@ export class KrameriusTranslateService {
       valueSource: 'dynamic',
       isRange: false,
       isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
 
     },
     {
@@ -5687,7 +5711,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'title.search',
@@ -5697,7 +5723,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'title.sort',
@@ -5717,7 +5745,9 @@ export class KrameriusTranslateService {
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
-      isAgg: true
+      isAgg: true,
+      isAnalyzed: true,
+      supportsWildcards: false
     },
     {
       title: 'track.length',

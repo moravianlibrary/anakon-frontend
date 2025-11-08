@@ -26,12 +26,17 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() showSelectedItem: boolean = true;
   @Input() displayCode: boolean = false;
 
+  @Input() deletePreviousInputValue: boolean = true;
+  @Input() toggleDropdown: boolean = true;
+
+
   @Input() btnStyleClasses: string[] = [];
   @Input() listStyleClasses: string[] = [];
 
   @Input() showDefaultIcon: boolean = false;
   @Input() showInputIcon: boolean = false;
   @Input() showDeleteIcon: boolean = false;
+  @Input() showRegexIcon: boolean = false;
   @Input() inputIcon: string = '';
 
   @Input() disabled: boolean = false;
@@ -39,6 +44,8 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   @Input() isMarcDropdown: boolean = false;
   @Input() isMarcSubfieldDropdown: boolean = false;
+
+  @Input() useRegex = false;
 
   @Output() selectionChange = new EventEmitter<{
     groupCode: string;
@@ -51,6 +58,9 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   }>();
 
   @Output() clearSelection = new EventEmitter<void>();
+
+  @Output() useRegexChange = new EventEmitter<boolean>();
+
 
   @ViewChild('inputField') inputField!: ElementRef;
   @ViewChildren('groupTitle') groupTitleElements!: QueryList<ElementRef>;
@@ -142,16 +152,21 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   onToggleDropdown(event: Event) {
     event.stopPropagation();
-    console.log('here');
-
 
     if (this.disabled) {
       return;
     }
     if (!this.isOpen) {
 
-      this.previousSelectedText = this.inputText;
-      this.inputText = '';
+      if (this.deletePreviousInputValue) {
+        this.previousSelectedText = this.inputText;
+        this.inputText = '';
+      }
+      else {
+        if (!this.inputText && (this.title || this.code)) {
+          this.inputText = this.displayCode && this.code ? this.code : this.title;
+        }
+      }
 
       this.filteredItems = this.items;
 
@@ -160,7 +175,10 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         this.inputField?.nativeElement.focus();
       }, 0);
     } else {
-      this.closeDropdown(true);
+      if (this.toggleDropdown) {
+        this.closeDropdown(true);
+
+      }
     }
   }
 
@@ -206,6 +224,11 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     if (!isCF) rest = rest.toLowerCase();
 
     return { code, rest };
+  }
+
+  onToggleUseRegex(): void {
+    this.useRegex = !this.useRegex;
+    this.useRegexChange.emit(this.useRegex);
   }
 
 

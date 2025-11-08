@@ -20,19 +20,35 @@
 
     }
 
+    &:focus-within .icon-btn.toggle {
+        opacity: 1;
+        display: flex;
+    }
+
+    &.open,
+    &.focus {
+        ul {
+            display: block;
+        }
+    }
+
+
     .btn-s-icon-only {
         padding: 10px 6px;
-        width: 28px;
-        color: $text-btn-tertiary-default;
-
+        min-width: 28px;
 
         &.toggle {
             display: none;
-            transition: opacity .15s ease-in-out;
+            transition: opacity .2s ease-in-out;
         }
 
         &.active {
             display: flex;
+        }
+
+        &.visible {
+            display: flex;
+
         }
     }
 
@@ -76,7 +92,7 @@
         }
 
         &:disabled {
-            background-color: transparent;
+            background-color: $bg-main-tertiary-disable;
 
             mat-icon {
                 color: $icon-tertiary-disable;
@@ -88,4 +104,8 @@
         }
     }
 
+}
+
+.dropdown:focus-within .toggle {
+    display: flex;
 }

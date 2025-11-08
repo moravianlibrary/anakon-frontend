@@ -114,6 +114,7 @@ export class KrameriusRule {
     value: any;
     input: string;
     comparison: 'equals' | 'not-equals';
+    regex: boolean;
     userSelected: boolean;
     valueOptions?: StructuredDropdownGroup[];
 
@@ -125,6 +126,7 @@ export class KrameriusRule {
         value: any,
         input: string,
         comparison: 'equals' | 'not-equals',
+        regex: boolean = false,
         userSelected: boolean = false
     ) {
         this.id = id;
@@ -134,6 +136,7 @@ export class KrameriusRule {
         this.value = value;
         this.input = input;
         this.comparison = comparison;
+        this.regex = regex;
         this.userSelected = userSelected;
     }
 
@@ -146,6 +149,7 @@ export class KrameriusRule {
             json?.value ?? '',
             json?.input ?? '',
             (json?.comparison as ('equals' | 'not-equals')) ?? 'equals',
+            (json?.regex === true || json?.regex === 'true') ? true : false,
             Boolean(json?.userSelected)
         );
     }
@@ -166,6 +170,10 @@ export interface RuleDefinition {
     isRange: boolean;
     /** Zda jdou hodnoty pole aggregovat */
     isAgg: boolean;
+    /** Je pole analyzované (text_*), tedy tokenizované? */
+    isAnalyzed?: boolean;
+    /** Dovoluje spolehlivě Solr wildcardy (*, ?) bez uvozovek? (typicky string) */
+    supportsWildcards?: boolean;
     /**
      * Zdroj hodnot pro následný dropdown / autocompleter
      *  - 'static'  … výčtové hodnoty jsou v paměti

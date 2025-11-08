@@ -56,6 +56,7 @@ import { OverlayModule } from "@angular/cdk/overlay";
 import { SmartTooltipDirective } from "./components/shared/smart-tooltip/smart-tooltip.directive";
 import { SharedQueryRedirectComponent } from './components/shared/saved-queries/shared-query-redirect/shared-query-redirect.component';
 import { CommonModule } from "@angular/common";
+import { TextInputComponent } from './components/shared/text-input/text-input.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -984,7 +985,8 @@ export function initializeIcons(
         SavedQueriesComponent,
         SmartTooltipPanelComponent,
         SmartTooltipDirective,
-        SharedQueryRedirectComponent
+        SharedQueryRedirectComponent,
+        TextInputComponent
     ],
     imports: [
         BrowserModule,
