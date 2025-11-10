@@ -647,11 +647,27 @@ export class KrameriusSearchService {
     return [`(${groupFilters.join(joiner)})`];
   }
 
+  private pruneDisabled(q: KrameriusQuery): KrameriusQuery {
+    const groups = (q.groups || [])
+      .map(g => ({
+        ...g,
+        rules: (g.rules || []).filter(r => !r.disabled)
+      }))
+      .filter(g => g.rules.length > 0);
+
+    return {
+      ...q,
+      groups,
+      operator: groups.length > 1 ? q.operator : undefined
+    };
+  }
+
 
   searchQuery(): void {
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
 
-    const fqs = this.buildSolrFilterStrings(this.query);
+    const activeQuery = this.pruneDisabled(this.query);
+    const fqs = this.buildSolrFilterStrings(activeQuery);
 
     const rowsFacet = this.getFacetField(this.query.rows);
     const colsFacet = this.getFacetField(this.query.columns);
@@ -774,6 +790,7 @@ export class KrameriusSearchService {
           cloneValue(r.value),
           r.input,
           r.comparison,
+          r.disabled,
           r.userSelected
         )),
         g.operator

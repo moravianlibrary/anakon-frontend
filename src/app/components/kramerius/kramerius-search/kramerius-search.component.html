@@ -177,11 +177,13 @@
                                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                     [title]="rule.key" [showDefaultIcon]="true"
+                                                    [disabled]="rule.disabled"
                                                     (selectionChangeTitle)="onRuleKeySelected($event, rule.id)">
                                                 </app-structured-dropdown>
                                             </div>
 
                                             <button class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                [disabled]="rule.disabled"
                                                 [class.red]="rule.comparison === 'not-equals'"
                                                 (click)="onChangeComparison(rule.id)">
                                                 <mat-icon
@@ -193,20 +195,20 @@
 
                                                 <!-- text -->
                                                 <app-text-input *ngSwitchCase="'text'" [attr.id]="'rv-'+rule.id+'-text'"
-                                                    [useRegex]="rule.regex"
+                                                    [disabled]="rule.disabled" [useRegex]="rule.regex"
                                                     (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     [inputTerm]="rule.value || ''"
                                                     (inputTermChange)="rule.value = $event">
                                                 </app-text-input>
 
                                                 <!-- number -->
-                                                <input *ngSwitchCase="'number'" class="input m-big regular"
-                                                    type="number" [ngModel]="rule.value"
+                                                <input *ngSwitchCase="'number'" [disabled]="rule.disabled"
+                                                    class="input m-big regular" type="number" [ngModel]="rule.value"
                                                     (ngModelChange)="rule.value = $event"
                                                     [attr.id]="'rv-'+rule.id+'-number'" />
 
                                                 <!-- toggle -->
-                                                <button *ngSwitchCase="'toggle'"
+                                                <button *ngSwitchCase="'toggle'" [disabled]="rule.disabled"
                                                     class="btn-tertiary btn-m btn-width-fill regular"
                                                     (click)="rule.value = !rule.value"
                                                     [attr.id]="'rv-'+rule.id+'-toggle'">
@@ -215,31 +217,32 @@
                                                 </button>
 
                                                 <!-- date (jedno) -->
-                                                <input *ngSwitchCase="'date'" class="input m-big regular" type="date"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event"
+                                                <input *ngSwitchCase="'date'" [disabled]="rule.disabled"
+                                                    class="input m-big regular" type="date" [ngModel]="rule.value"
+                                                    (ngModelChange)="rule.value = $event"
                                                     [attr.id]="'rv-'+rule.id+'-date'" />
 
                                                 <!-- range:number – fokusneme první (from) -->
                                                 <div *ngSwitchCase="'range:number'" class="range">
-                                                    <input class="input m-big regular" type="number"
-                                                        [ngModel]="rule.value?.from"
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="number" [ngModel]="rule.value?.from"
                                                         (ngModelChange)="rule.value.from = $event"
                                                         [attr.id]="'rv-'+rule.id+'-range-from-number'" />
                                                     <span>-</span>
-                                                    <input class="input m-big regular" type="number"
-                                                        [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="number" [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
                                                 <!-- range:date – fokusneme první (from) -->
                                                 <div *ngSwitchCase="'range:date'" class="range">
-                                                    <input class="input m-big regular" type="date"
-                                                        [ngModel]="rule.value?.from"
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="date" [ngModel]="rule.value?.from"
                                                         (ngModelChange)="rule.value.from = $event"
                                                         [attr.id]="'rv-'+rule.id+'-range-from-date'" />
                                                     <span>-</span>
-                                                    <input class="input m-big regular" type="date"
-                                                        [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="date" [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
@@ -252,7 +255,8 @@
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                     [showDeleteIcon]="true" [showSelectedItem]="true"
                                                     [deletePreviousInputValue]="false" [toggleDropdown]="false"
-                                                    [title]="rule.value" [showDefaultIcon]="true" [showRegexIcon]="true"
+                                                    [title]="rule.value" [showDefaultIcon]="true"
+                                                    [disabled]="rule.disabled" [showRegexIcon]="true"
                                                     [useRegex]="rule.regex"
                                                     (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     (selectionChangeTitle)="rule.value = $event.itemTitle"
@@ -263,7 +267,8 @@
                                                 <!-- autocompleter -------------------------------------------------->
                                                 <app-kr-autocompleter *ngSwitchCase="'autocompleter'"
                                                     [id]="'rule-auto-' + rule.id" [field]="rule.key"
-                                                    [libraryScope]="getAutocompleteLibraries()" [useRegex]="rule.regex"
+                                                    [libraryScope]="getAutocompleteLibraries()"
+                                                    [disabled]="rule.disabled" [useRegex]="rule.regex"
                                                     (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     [inputTerm]="rule.value || ''"
                                                     (inputTermChange)="rule.value = $event">
@@ -273,15 +278,19 @@
 
 
                                             <button class="btn-tertiary btn-m-icon-only"
-                                                (click)="onRemoveRule(group.id, rule.id)">
-                                                <mat-icon svgIcon="trash"></mat-icon>
+                                                (click)="onRemoveOrToggleRule(group.id, rule.id, $event)">
+                                                <mat-icon *ngIf="!rule.disabled"
+                                                    [svgIcon]="(shiftDown) ? 'eye' : 'trash'">
+                                                </mat-icon>
+                                                <mat-icon *ngIf="rule.disabled" [svgIcon]="'eye-slash'">
+                                                </mat-icon>
                                             </button>
                                         </div>
                                         <div *ngIf="rule.isRange" class="range-toggle-row">
                                             <div></div>
                                             <div></div>
                                             <div class="range-toggle">
-                                                <app-toggle [checked]="rule.inputType.includes('range')"
+                                                <app-toggle [disabled]="rule.disabled"
                                                     (checkedChange)="onToggleRuleRange($event, rule.id)">
                                                 </app-toggle>
                                                 <span class="xs regular">

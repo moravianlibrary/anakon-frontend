@@ -116,6 +116,7 @@ export class KrameriusRule {
     comparison: 'equals' | 'not-equals';
     regex: boolean;
     userSelected: boolean;
+    disabled: boolean;
     valueOptions?: StructuredDropdownGroup[];
 
     constructor(
@@ -127,6 +128,7 @@ export class KrameriusRule {
         input: string,
         comparison: 'equals' | 'not-equals',
         regex: boolean = false,
+        disabled: boolean = false,
         userSelected: boolean = false
     ) {
         this.id = id;
@@ -137,6 +139,7 @@ export class KrameriusRule {
         this.input = input;
         this.comparison = comparison;
         this.regex = regex;
+        this.disabled = disabled;
         this.userSelected = userSelected;
     }
 
@@ -150,6 +153,7 @@ export class KrameriusRule {
             json?.input ?? '',
             (json?.comparison as ('equals' | 'not-equals')) ?? 'equals',
             (json?.regex === true || json?.regex === 'true') ? true : false,
+            (json?.disabled === true || json?.disabled === 'true') ? true : false,
             Boolean(json?.userSelected)
         );
     }

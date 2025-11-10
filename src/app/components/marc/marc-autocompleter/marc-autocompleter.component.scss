@@ -79,7 +79,7 @@
         }
 
         &:disabled {
-            background-color: $bg-main-tertiary-disable;
+            background-color: transparent;
 
             mat-icon {
                 color: $icon-tertiary-disable;
@@ -127,7 +127,21 @@
             margin-right: $gap-12;
         }
 
-        .textarea {
+        &.disabled {
+            cursor: auto;
+            opacity: 0.6;
+
+            textarea {
+                pointer-events: none;
+                color: $text-disable;
+            }
+
+            .icon {
+                color: $text-disable;
+            }
+        }
+
+        textarea {
             width: 100%;
             min-width: 0;
             flex: 1 1 auto;
@@ -150,6 +164,10 @@
             &:focus {
                 outline: none;
                 box-shadow: inset 0 0 0 1px $border-primary-default;
+            }
+
+            &:disabled {
+                color: $text-btn-tertiary-disable;
             }
         }
     }
@@ -178,7 +196,6 @@
                 pointer-events: none;
                 background-color: transparent;
                 color: $text-disable;
-
             }
 
             .icon {

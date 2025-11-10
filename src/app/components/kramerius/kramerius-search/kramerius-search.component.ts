@@ -31,6 +31,7 @@ export class KrameriusSearchComponent implements OnInit {
   savedKramQueries$ = this.savedQueriesFacade.savedQueries$('kramerius');
   savedLoaded$ = this.savedQueriesFacade.loaded$;
 
+  shiftDown = false;
 
   constructor(
     public krameriusService: KrameriusSearchService,
@@ -152,6 +153,19 @@ export class KrameriusSearchComponent implements OnInit {
       rule.userSelected = true;
       rule.key = value;
     }
+  }
+
+  onRemoveOrToggleRule(groupId: string, ruleId: string, ev: MouseEvent) {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    if (this.shiftDown || rule.disabled) {
+      rule.disabled = !rule.disabled;
+      this.krameriusService.query.modifiedAfterSearch = true;
+      return;
+    }
+
+    this.onRemoveRule(groupId, ruleId);
   }
 
   onRemoveRule(groupId: string, ruleId: string) {
@@ -389,6 +403,17 @@ export class KrameriusSearchComponent implements OnInit {
     if (this.showHelpDialog && event.key === 'Escape') {
       this.closeAnyDialog();
     }
+  }
+
+
+  @HostListener('document:keydown', ['$event'])
+  onDocKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Shift') this.shiftDown = true;
+  }
+
+  @HostListener('document:keyup', ['$event'])
+  onDocKeyUp(e: KeyboardEvent) {
+    if (e.key === 'Shift') this.shiftDown = false;
   }
 
 

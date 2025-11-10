@@ -4,7 +4,6 @@
     display: inline-block;
 }
 
-/* Tlačítko */
 .a-toggle {
     display: inline-flex;
     align-items: center;
@@ -17,52 +16,46 @@
 
     &:disabled {
         opacity: .6;
-        cursor: not-allowed;
+        cursor: auto;
     }
 }
 
-/* Dráha (vypnuto = šedá/bright) */
 .track {
     position: relative;
     width: 32px;
     height: 20px;
     background: $bg-main-bright;
     border-radius: 20px;
-    transition: background .2s ease;
+    transition: background-color .2s ease;
     box-sizing: border-box;
 }
 
-/* Palec */
 .thumb {
     position: absolute;
     top: 2px;
     left: 2px;
-    width: 16px;
-    height: 16px;
-    background: #fff;
+    width: $gap-16;
+    height: $gap-16;
+    background-color: $bg-main-base;
     border-radius: 9999px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
     transition: transform .2s ease;
     will-change: transform;
 }
 
-/* Zapnuto = primární barva */
 .a-toggle.on .track {
     background: $bg-main-primary-default;
 }
 
-/* Posun palce vpravo (32 - 16 - 2*2 = 12) */
 .a-toggle.on .thumb {
     transform: translateX(12px);
 }
 
-/* Focus ring v primární barvě */
 .a-toggle:focus-visible .track {
     outline: 2px solid $bg-main-primary-default;
     outline-offset: 2px;
 }
 
-/* Volitelný text vedle přepínače */
 .label {
     font-size: .95rem;
 }

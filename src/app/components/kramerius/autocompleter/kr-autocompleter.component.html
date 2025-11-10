@@ -1,22 +1,22 @@
 <div class="autocompleter" [class.focus]="isOpen">
 
-    <div class="dropdown-trigger" [class.open]="isOpen">
+    <div class="dropdown-trigger" [class.open]="isOpen" [class.disabled]="disabled">
         <input #inputField class="m-big regular" (click)="onClickInput()" [class.open]="isOpen"
             id="kr-autocompleter-input-{{ id }}" autocomplete="off" type="text" [ngModel]="inputTerm"
             (ngModelChange)="onChangeInputModel($event)" name="inputTerm" tabindex="-1" />
 
         <div class="actions">
 
-            <button type="button" class="btn-tertiary btn-s-icon-only toggle" [class.active]="useRegex"
-                (click)="$event.stopPropagation(); onToggleUseRegex()"
+            <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
+                [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
                 (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
                 <span>
                     .*
                 </span>
             </button>
 
-            <button [class.visible]="inputTerm.length > 0" type="button" class="btn-tertiary btn-s-icon-only toggle"
-                title="Smazat" (click)="onCleanInput()">
+            <button [disabled]="disabled" [class.visible]="inputTerm.length > 0" type="button"
+                class="btn-tertiary btn-s-icon-only toggle" title="Smazat" (click)="onCleanInput()">
                 <mat-icon svgIcon="x"></mat-icon>
             </button>
         </div>

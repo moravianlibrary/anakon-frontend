@@ -21,23 +21,6 @@
         display: flex;
     }
 
-    &.disabled {
-        cursor: auto;
-        opacity: 0.6;
-
-        input {
-            pointer-events: none;
-            background-color: transparent;
-            color: $text-disable;
-            padding: 0;
-            height: unset;
-        }
-
-        .icon {
-            color: $text-disable;
-        }
-    }
-
     input {
         flex: 1 1 auto;
         min-width: 0;
@@ -49,6 +32,21 @@
         color: $text-base;
         padding: $gap-8 $gap-12;
         height: unset;
+    }
+
+    &.disabled {
+        cursor: auto;
+        opacity: 0.6;
+
+        input {
+            pointer-events: none;
+            background-color: transparent;
+            color: $text-btn-tertiary-disable;
+        }
+
+        .icon {
+            color: $text-disable;
+        }
     }
 
     .actions {
@@ -129,7 +127,7 @@
         }
 
         &:disabled {
-            background-color: $bg-main-tertiary-disable;
+            background-color: transparent;
 
             mat-icon {
                 color: $icon-tertiary-disable;

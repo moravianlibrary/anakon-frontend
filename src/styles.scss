@@ -187,6 +187,10 @@ input {
     &:focus {
         border: $border-primary-pressed 1px solid;
     }
+
+    &:disabled {
+        color: $text-btn-secondary-disable;
+    }
 }
 
 /* IKONY */
@@ -1552,7 +1556,7 @@ button {
         input {
             pointer-events: none;
             background-color: transparent;
-            color: $text-disable;
+            color: $text-btn-tertiary-disable;
         }
 
         .icon {

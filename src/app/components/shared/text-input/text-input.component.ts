@@ -13,6 +13,7 @@ export class TextInputComponent {
   @Input() styleClass: string;
   @Input() inputTerm: string = '';
 
+  @Input() disabled = false;
   @Input() useRegex = false;
 
   @Output() inputTermChange = new EventEmitter<string>();

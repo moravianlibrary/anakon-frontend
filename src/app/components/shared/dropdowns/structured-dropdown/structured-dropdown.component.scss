@@ -8,6 +8,10 @@
         padding: 0 $gap-4;
         height: $gap-40;
         gap: 0;
+
+        &.disabled .trigger-value {
+            color: $text-btn-tertiary-disable;
+        }
     }
 
     .trigger-value {

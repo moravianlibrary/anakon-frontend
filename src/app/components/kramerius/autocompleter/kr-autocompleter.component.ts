@@ -23,6 +23,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   @Input() styleClass: string;
   @Input() inputTerm: string = '';
 
+  @Input() disabled = false;
   @Input() useRegex = false;
 
   @Output() useRegexChange = new EventEmitter<boolean>();
