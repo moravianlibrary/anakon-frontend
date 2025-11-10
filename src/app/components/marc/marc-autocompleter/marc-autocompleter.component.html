@@ -23,22 +23,23 @@
     </div>
 
     <ng-container *ngIf="!expanded">
-        <div class="dropdown-trigger" [class.open]="isOpen">
-            <input #inputField class="m-big regular" [class.open]="isOpen" id="autocompleter-input-{{ id }}"
-                autocomplete="off" type="text" [ngModel]="inputTerm" (click)="onClickInput($event)"
-                (ngModelChange)="onChangeInputModel($event)" name="inputTerm" tabindex="-1" />
+        <div class="dropdown-trigger" [class.open]="isOpen" [class.disabled]="disabled">
+            <input #inputField class="m-big regular" [disabled]="disabled" [class.open]="isOpen"
+                id="autocompleter-input-{{ id }}" autocomplete="off" type="text" [ngModel]="inputTerm"
+                (click)="onClickInput($event)" (ngModelChange)="onChangeInputModel($event)" name="inputTerm"
+                tabindex="-1" />
             <div class="actions">
 
-                <button type="button" class="btn-tertiary btn-s-icon-only toggle" [class.active]="matchCase"
-                    (click)="$event.stopPropagation(); onToggleMatchCase()"
+                <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
+                    [class.active]="matchCase" (click)="$event.stopPropagation(); onToggleMatchCase()"
                     (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Rozlišovat velikost písmen">
                     <span>
                         aA
                     </span>
                 </button>
 
-                <button type="button" class="btn-tertiary btn-s-icon-only toggle" [class.active]="useRegex"
-                    (click)="$event.stopPropagation(); onToggleUseRegex()"
+                <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
+                    [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
                     (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
                     <span>
                         .*

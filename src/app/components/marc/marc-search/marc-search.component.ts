@@ -212,6 +212,9 @@ export class MarcSearchComponent implements OnInit {
     return determineFieldType(fieldCode);
   }
 
+  allRulesDisabled = (rules: MarcRule[] = []) =>
+    rules.length > 0 && rules.every(r => r.disabled);
+
 
   onChangeSubfield(value: any, fieldId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;

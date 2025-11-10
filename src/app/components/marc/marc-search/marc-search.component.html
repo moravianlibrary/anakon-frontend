@@ -331,7 +331,8 @@
                                                 [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                 [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                 [title]="marcTranslateService.getFieldName(field.fieldCode + '.', marcSearchService.showCodes)"
-                                                [showDefaultIcon]="true" [isMarcDropdown]="true" [showDeleteIcon]="true"
+                                                [showDefaultIcon]="true" [disabled]="allRulesDisabled(field.rules)"
+                                                [isMarcDropdown]="true" [showDeleteIcon]="true"
                                                 (clearSelection)="onClearField(field.id)"
                                                 (selectionChange)="onChangeField($event, field.id)">
                                             </app-structured-dropdown>
@@ -350,8 +351,9 @@
                                                         [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                         [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                         [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
-                                                        [showDefaultIcon]="true" [isMarcDropdown]="true"
-                                                        [isMarcSubfieldDropdown]="true" [showDeleteIcon]="true"
+                                                        [disabled]="rule.disabled" [showDefaultIcon]="true"
+                                                        [isMarcDropdown]="true" [isMarcSubfieldDropdown]="true"
+                                                        [showDeleteIcon]="true"
                                                         (clearSelection)="onClearSubfield(field.id, rule.id)"
                                                         (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
                                                     </app-structured-dropdown>
@@ -362,7 +364,8 @@
                                                 </div>
 
 
-                                                <button class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                <button [disabled]="rule.disabled"
+                                                    class="btn-no-bg-accent btn-slim-m-icon-only"
                                                     [class.red]="rule.comparison === 'not-equals'"
                                                     (click)="onChangeComparison(rule.id)">
                                                     <mat-icon
@@ -377,7 +380,7 @@
                                                         [id]="'autocompleter-' + rule.id"
                                                         [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
                                                         [(inputTerm)]="rule.input" [expanded]="rule.expanded"
-                                                        [matchCase]="rule.matchCase"
+                                                        [disabled]="rule.disabled" [matchCase]="rule.matchCase"
                                                         (matchCaseChange)="onChangeMatchCase($event, rule.id)"
                                                         [useRegex]="rule.regex"
                                                         (useRegexChange)="onChangeRegex($event, rule.id)"

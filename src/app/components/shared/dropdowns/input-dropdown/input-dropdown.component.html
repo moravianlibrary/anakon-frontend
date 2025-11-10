@@ -1,15 +1,16 @@
 <div class="input-dropdown">
-    <div class="input-wrapper" [ngClass]="btnStyleClasses" (click)="onToggleDropdown($event)">
-        <input [class.disabled]="disabled" #inputField class="m-small" type="text" [(ngModel)]="inputTerm"
+    <div class="input-wrapper" [class.disabled]="disabled" [ngClass]="btnStyleClasses"
+        (click)="onToggleDropdown($event)">
+        <input [disabled]="disabled" #inputField class="m-small" type="text" [(ngModel)]="inputTerm"
             [placeholder]="placeholder" [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)" />
 
 
-        <button [class.disabled]="disabled" *ngIf="showDefaultIcon && !isOpen" type="button" class=" btn-s-icon-only">
+        <button [disabled]="disabled" *ngIf="showDefaultIcon && !isOpen" type="button" class=" btn-s-icon-only">
             <mat-icon class="icon" svgIcon="arrow-down-1">
             </mat-icon>
         </button>
 
-        <button [class.disabled]="disabled" *ngIf="showDefaultIcon && isOpen" type="button" class=" btn-s-icon-only">
+        <button [disabled]="disabled" *ngIf="showDefaultIcon && isOpen" type="button" class=" btn-s-icon-only">
             <mat-icon class="icon" svgIcon="arrow-up-1">
             </mat-icon>
         </button>

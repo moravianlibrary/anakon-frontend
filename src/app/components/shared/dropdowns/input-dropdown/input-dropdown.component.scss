@@ -25,6 +25,21 @@
             height: unset;
         }
 
+        &.disabled {
+            cursor: auto;
+            opacity: 0.6;
+
+            input {
+                pointer-events: none;
+                background-color: transparent;
+                color: $text-disable;
+            }
+
+            .icon {
+                color: $text-disable;
+            }
+        }
+
         mat-icon {
             height: $gap-16;
             width: $gap-16;

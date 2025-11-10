@@ -45,10 +45,14 @@
 
     </div>
 
-    <div [ngClass]="btnStyleClasses" class="dropdown-trigger disabled" *ngIf="disabled">
+    <div *ngIf="disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger disabled">
         <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
 
-        <input #inputField type="text" [placeholder]="placeholder" autocomplete="off" class="m-big" [disabled]="true" />
+        <div class="trigger-value" *ngIf="!isOpen">
+            <span class="title-span" *ngIf="title">{{ title }}</span>
+            <span class="code-span" *ngIf="displayCode && code">{{ code }}</span>
+            <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>
+        </div>
 
         <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only " disabled
             (click)="onClearSelection($event)">

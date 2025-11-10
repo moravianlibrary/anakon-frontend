@@ -21,6 +21,7 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
   @Input() styleClass: string;
   @Input() inputTerm: string = '';
 
+  @Input() disabled: boolean = false;
   @Input() expanded: boolean = false;
   @Input() matchCase = false;
   @Input() useRegex = false;

@@ -68,6 +68,10 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
   onToggleDropdown(event: Event) {
     event.stopPropagation();
 
+    if (this.disabled) {
+      return;
+    }
+
     if (!this.isOpen) {
       this.dropdownService.openDropdown(this.id);
       this.activeIndex = -1;
