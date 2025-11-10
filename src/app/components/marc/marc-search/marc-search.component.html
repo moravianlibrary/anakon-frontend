@@ -387,6 +387,7 @@
 
                                                     <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
                                                         [id]="'indicator-' + rule.id" [showDefaultIcon]="true"
+                                                        [disabled]="rule.disabled"
                                                         [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
                                                         [listStyleClasses]="['dropdown-list-tertiary']"
                                                         [(inputTerm)]="rule.input" [inputTerm]="rule.input"
@@ -397,9 +398,14 @@
                                                 </div>
 
                                                 <button class="btn-tertiary btn-m-icon-only"
-                                                    (click)="onRemoveRule(group.id, field.id, rule.id)">
-                                                    <mat-icon svgIcon="trash"></mat-icon>
+                                                    (click)="onRemoveOrToggleRule(group.id, field.id, rule.id, $event)">
+                                                    <mat-icon *ngIf="!rule.disabled"
+                                                        [svgIcon]="(shiftDown) ? 'eye' : 'trash'">
+                                                    </mat-icon>
+                                                    <mat-icon *ngIf="rule.disabled" [svgIcon]="'eye-slash'">
+                                                    </mat-icon>
                                                 </button>
+
                                             </div>
                                             <button class="btn-tertiary btn-m-icon-only"
                                                 *ngIf="field.rules.length === 0"

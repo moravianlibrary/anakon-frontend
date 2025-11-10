@@ -16,6 +16,7 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
   @Input() showIcon: boolean = false;
   @Input() items: string[] = [];
   @Input() displayWith?: (item: any) => string;
+  @Input() disabled: boolean = false;
 
   @Input() loading: boolean = false;
   @Input() isComparisonDropdown: boolean = false;

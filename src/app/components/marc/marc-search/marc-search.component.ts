@@ -24,8 +24,8 @@ export class MarcSearchComponent implements OnInit {
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
   displayBase = (opt: BaseOption) => (opt?.label || '').toUpperCase();
 
-
   showHelpDialog: boolean = false;
+  shiftDown = false;
 
   resetKeys: any = {
     aggregation1: 0,
@@ -52,22 +52,37 @@ export class MarcSearchComponent implements OnInit {
   private cleanAndValidateBeforeSearch(): boolean {
     const q = this.marcSearchService.query;
 
-    // 1) Smazat úplně prázdná pole (uživatel klikl "Přidat podmínku", ale nic nevybral)
     q.groups = q.groups
       .map(g => {
         g.fields = g.fields.filter(f => (f.fieldCode || '').trim().length > 0);
-        // když je ve skupině ≤1 field, operátor skupiny je zbytečný
         g.operator = g.fields.length > 1 ? g.operator : undefined;
         return g;
       })
       .filter(g => g.fields.length > 0);
 
-    // query operátor jen pokud je víc než 1 skupina
     q.operator = q.groups.length > 1 ? q.operator : undefined;
+
+    this.invalidRuleIds.clear();
+
+    for (const g of q.groups) {
+      for (const f of g.fields) {
+        for (const r of f.rules) {
+          if (r.disabled) continue;
+
+          const fieldType = this.determineFieldType(f.fieldCode);
+          const needsSubfield = fieldType === 'df';
+
+          if (needsSubfield && !(r.subfieldCode || '').trim()) {
+            this.invalidRuleIds.add(r.id);
+          }
+        }
+      }
+    }
 
     this.submitted = true;
     return this.invalidRuleIds.size === 0;
   }
+
 
   hasRuleError(ruleId: string): boolean {
     return this.submitted && this.invalidRuleIds.has(ruleId);
@@ -385,6 +400,20 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+  onRemoveOrToggleRule(groupId: string, fieldId: string, ruleId: string, ev: MouseEvent) {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    if (this.shiftDown || rule.disabled) {
+      rule.disabled = !rule.disabled;
+      this.marcSearchService.query.modifiedAfterSearch = true;
+      return;
+    }
+
+    this.onRemoveRule(groupId, fieldId, ruleId);
+  }
+
+
   onChangeComparison(ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
@@ -504,9 +533,6 @@ export class MarcSearchComponent implements OnInit {
       return;
     }
 
-    console.log(this.marcSearchService.query);
-
-
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;
@@ -537,7 +563,16 @@ export class MarcSearchComponent implements OnInit {
     if (this.showHelpDialog && event.key === 'Escape') {
       this.closeAnyDialog();
     }
+  }
 
+  @HostListener('document:keydown', ['$event'])
+  onDocKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Shift') this.shiftDown = true;
+  }
+
+  @HostListener('document:keyup', ['$event'])
+  onDocKeyUp(e: KeyboardEvent) {
+    if (e.key === 'Shift') this.shiftDown = false;
   }
 
   @HostListener('click', ['$event'])

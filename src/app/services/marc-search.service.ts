@@ -172,6 +172,25 @@ export class MarcSearchService {
     const validAggregations = [requestQuery.aggregation1, requestQuery.aggregation2, requestQuery.aggregation3]
       .filter(agg => agg.fieldCode?.trim() && agg.subfieldCode?.trim() && agg.userSelected);
 
+    requestQuery.groups = requestQuery.groups
+      .map(g => {
+        const ng = new MARCGroup(g.id,
+          g.fields.map(f => new MARCField(
+            f.id,
+            f.fieldCode,
+            f.fieldUserSelected,
+            f.rules.filter(r => !r.disabled)
+          )).filter(f => f.rules.length > 0),
+          g.operator
+        );
+        ng.operator = ng.fields.length > 1 ? g.operator : undefined;
+        return ng;
+      })
+      .filter(g => g.fields.length > 0);
+
+    requestQuery.operator = requestQuery.groups.length > 1 ? requestQuery.operator : undefined;
+
+
     requestQuery.groups.forEach(group => {
       group.fields.forEach(field => {
         field.rules.forEach(rule => {
@@ -937,7 +956,8 @@ export class MarcSearchService {
             rule.subfieldUserSelected,
             rule.expanded,
             rule.regex,
-            rule.matchCase
+            rule.matchCase,
+            rule.disabled
           ))
         )),
         group.operator
