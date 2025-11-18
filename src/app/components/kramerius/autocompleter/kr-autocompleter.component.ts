@@ -248,14 +248,14 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:keydown.arrowdown', ['$event'])
-  onArrowDown(e: KeyboardEvent) {
+  onArrowDown(e: Event) {
     if (!this.isOpen || !this.items.length) return;
     e.preventDefault();
     this.activeIndex = (this.activeIndex + 1) % this.items.length;
   }
 
   @HostListener('document:keydown.arrowup', ['$event'])
-  onArrowUp(e: KeyboardEvent) {
+  onArrowUp(e: Event) {
     if (!this.isOpen || !this.items.length) return;
     e.preventDefault();
     this.activeIndex = this.activeIndex < 0 ? this.items.length - 1 : this.activeIndex - 1;
@@ -263,7 +263,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
 
   @HostListener('document:keydown.enter', ['$event'])
-  onEnterKey(event: KeyboardEvent) {
+  onEnterKey(event: Event) {
     if (!this.isOpen) return;
 
     event.preventDefault();

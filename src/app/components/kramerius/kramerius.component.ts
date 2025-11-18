@@ -112,9 +112,12 @@ export class KrameriusComponent implements OnInit {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
+    console.log(this.krameriusService.searchedQuery);
+
 
     const copy = this.krameriusService.deepCopyQuery(this.krameriusService.searchedQuery);
 
+    console.log(copy);
     this.savedQueriesFacade.save<KrameriusQuery>(label, 'kramerius', copy).subscribe({
       next: () => {
         this.krameriusService.showSaveQueryDialog = false;

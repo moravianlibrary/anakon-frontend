@@ -226,13 +226,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
-    if (this.marcSearchService.visibleView === 'agg') {
-      this.marcSearchService.itemsPerPageAgg = count;
-      this.marcSearchService.search(false).subscribe();
+    if (this.marcSearchService.previousView === 'agg') {
+      this.marcSearchService.itemsPerPage = count;
+      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
     }
     else {
-      this.marcSearchService.itemsPerPage = count;
-      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe(() => { });
+      this.marcSearchService.itemsPerPageAgg = count;
+      this.marcSearchService.search(false).subscribe();
     }
   }
 
@@ -326,12 +326,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.sortAggField = sortField;
       this.marcSearchService.sortAggOrder = 'asc';
     }
-    this.marcSearchService.search(false).subscribe(() => { });
+    this.marcSearchService.search(false).subscribe();
   }
 
 
   onPageChanged(index: number) {
-    this.marcSearchService.onPageChanged(index).subscribe(() => { });
+    this.marcSearchService.onPageChanged(index).subscribe();
   }
 
 
@@ -774,7 +774,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
-  @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
+  @HostListener('document:keydown.enter', ['$event'])
+  onEnterKey(event: Event) {
     this.dropdownService.isAnyDropdownOpen()
     if (this.showSaveQueryDialog) {
       this.saveQuery()

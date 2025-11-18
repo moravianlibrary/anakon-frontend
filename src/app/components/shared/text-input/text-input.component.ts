@@ -81,13 +81,11 @@ export class TextInputComponent {
   }
 
   @HostListener('document:keydown.enter', ['$event'])
-  onEnterKey(event: KeyboardEvent) {
+  onEnterKey(event: Event) {
     if (!this.isFocused) return;
     event.preventDefault();
     event.stopPropagation();
     this.blurInput();
   }
-
-
 
 }

@@ -59,6 +59,8 @@ export class KrameriusSearchService {
   tableRecordsLoading: boolean = false;
   tableDoubleAggsLoading: boolean = false;
 
+  tableRecordsError: string | null = null;
+
   solrDataForTable: any[] = [];
   solrResults: any[] = [];
   solrFamilyResults: any[] = [];
@@ -790,6 +792,7 @@ export class KrameriusSearchService {
           cloneValue(r.value),
           r.input,
           r.comparison,
+          r.regex,
           r.disabled,
           r.userSelected
         )),
@@ -1019,6 +1022,31 @@ export class KrameriusSearchService {
     return this.buildPublicItemUrl(L, pid);
   }
 
+  private buildTableErrorMessage(error: any): string {
+    if (!error) {
+      return 'Nastala neznámá chyba při načítání záznamů.';
+    }
+
+    const status = error.status;
+    const msg = (error.error?.message || error.message || '').toString();
+
+    switch (status) {
+      case 0:
+        return 'Server není dostupný (síťová chyba nebo CORS).';
+      case 400:
+        return 'Server odmítl dotaz jako neplatný (400).';
+      case 403:
+        return 'Nemáte oprávnění k zobrazení těchto dat (403).';
+      case 404:
+        return 'Služba nebyla nalezena (404).';
+      case 500:
+        return 'Na serveru došlo k interní chybě (500).';
+      default:
+        return `Server vrátil chybu${status ? ' ' + status : ''}${msg ? ` – ${msg}` : '.'}`;
+    }
+  }
+
+
 
   startSearchTableRecords() {
     this.tableRecordsLoading = true;
@@ -1047,14 +1075,12 @@ export class KrameriusSearchService {
       fqs.push(this.diagnosticsRawFq);
     }
 
-    this.apiKramerius
-      .searchResults(this.recordsLibrary?.url,
-        fqs,
-        this.recordsTableSortingColumn,
-        this.sortOrder,
-        this.itemsPerPage,
-        this.page - 1)
-      .subscribe({
+    this.apiKramerius.searchResults(this.recordsLibrary?.url,
+      fqs,
+      this.recordsTableSortingColumn,
+      this.sortOrder,
+      this.itemsPerPage,
+      this.page - 1).subscribe({
         next: (response: any) => {
           this.solrDataForTable = response.docs.map((doc: any) => {
             const url = this.getPublicItemUrl(doc['pid'], this.recordsLibrary);
@@ -1075,12 +1101,14 @@ export class KrameriusSearchService {
           this.resultsCount = response.numFound;
           this.tableRecordsLoading = false;
         },
-        error: () => {
-          console.error('Chyba při načítání výsledků.');
+        error: (err) => {
+          console.error('Chyba při načítání výsledků ', err);
+          this.tableRecordsError = this.buildTableErrorMessage(err);
+          this.solrResults = [];
+          this.resultsCount = 0;
           this.tableRecordsLoading = false;
         }
       });
-
   }
 
   searchTableRecordsFrom(): number {

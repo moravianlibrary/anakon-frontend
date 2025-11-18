@@ -35,6 +35,23 @@
     }
 }
 
+.alert {
+    padding: $gap-24 $gap-16;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $gap-8;
+
+    .alert-message {
+        color: $text-error;
+    }
+
+    &.alert-info {
+        color: $text-secondary;
+    }
+}
+
+
 
 .results {
     display: flex;
@@ -122,6 +139,7 @@
 
     .tables-container {
         padding: 0 $gap-16;
+        height: 100%;
 
         .cards-scroll-container {
             height: calc(100vh - 72px - 2px - 68px);
@@ -231,6 +249,18 @@
         .table-wrapper {
             background-color: $bg-main-base;
             border-radius: $border-radius;
+            position: relative;
+
+            .loader-overlay {
+                position: absolute;
+                z-index: 1001;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+                background: rgba(255, 255, 255, 0.6);
+            }
 
             .scroll-container {
                 height: calc(100vh - 72px - 40.5px - 1px - 68px);

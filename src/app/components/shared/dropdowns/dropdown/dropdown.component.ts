@@ -83,8 +83,6 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
   onSelectItem(item: any, event: Event) {
     event.stopPropagation();
-    console.log(item);
-
     this.selectedItem = item;
     this.selectionChange.emit(item);
     if (this.changeTitle) {

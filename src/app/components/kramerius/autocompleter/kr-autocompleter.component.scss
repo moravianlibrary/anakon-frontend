@@ -75,7 +75,7 @@
         }
 
         &:disabled {
-            background-color: $bg-main-tertiary-disable;
+            background-color: transparent;
 
             mat-icon {
                 color: $icon-tertiary-disable;

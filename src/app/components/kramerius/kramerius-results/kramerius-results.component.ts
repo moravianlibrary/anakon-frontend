@@ -18,6 +18,7 @@ export class KrameriusResultsComponent {
 
   openHeaderIndex = -1;
 
+
   itemsPerPageList = [
     '10',
     '50',
@@ -41,6 +42,7 @@ export class KrameriusResultsComponent {
 
 
   checkTextOverflow(element: HTMLElement): boolean {
+    return false;
     if (!element) return false;
     return element.scrollWidth > element.clientWidth;
   }

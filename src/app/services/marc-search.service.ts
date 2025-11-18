@@ -134,7 +134,8 @@ export class MarcSearchService {
     { field: '245', subfields: ['a', 'b', 'n', 'p'] },
     { field: '910', subfields: ['a', 'b'] },
     { field: '856', subfields: ['u', 'y', 'z'] },
-    { field: '260', subfields: ['a', 'b', 'c'] }
+    { field: '260', subfields: ['a', 'b', 'c'] },
+    { field: '264', subfields: ['a', 'b', 'c'] }
   ];
 
   private controlCodes = [
@@ -382,17 +383,7 @@ export class MarcSearchService {
     return Math.min(end, this.aggResults.length);
   }
 
-  onPageAggChanged(page: number): Observable<any> {
-    const loadedPages = this.loadedAggPages();
-    const needsFetch = page > loadedPages && this.hasMoreAgg();
 
-    this.pageAgg = page;
-
-    if (!needsFetch) {
-      return of(null);
-    }
-    return this.search(true);
-  }
 
   searchInAgg(row: AggregationTableData, index: number): Observable<any> {
     this.searchInAggValues = [];
@@ -473,19 +464,25 @@ export class MarcSearchService {
       );
   }
 
+  onPageAggChanged(page: number): Observable<any> {
+    const loadedPages = this.loadedAggPages();
+    const needsFetch = page > loadedPages && this.hasMoreAgg();
+
+    this.pageAgg = page;
+
+    if (!needsFetch) {
+      return of(null);
+    }
+    return this.search(true);
+  }
+
   onPageChanged(page: number): Observable<any> {
     this.page = page;
 
     if (this.visibleView === 'results' && this.previousView === 'agg') {
-      return this.searchInAgg(this.currentAggResultRow, this.currentAggResultIndex).pipe(
-        tap(() => {
-        })
-      );
+      return this.searchInAgg(this.currentAggResultRow, this.currentAggResultIndex);
     } else {
-      return this.search(false).pipe(
-        tap(() => {
-        })
-      );
+      return this.search(false);
     }
   }
 

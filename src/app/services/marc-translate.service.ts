@@ -72,7 +72,16 @@ export class MARCTranslateService {
       "ind_2": "indikátor 2"
     },
     "260": {
-      "field": "Nakladatelské údaje",
+      "field": "Nakladatelské údaje (AACR2)",
+      "a": "místo vydání",
+      "b": "nakladatel",
+      "c": "datum vydání",
+      "ind_1": "indikátor 1",
+      "ind_2": "indikátor 2"
+    }
+    ,
+    "264": {
+      "field": "Nakladatelské údaje (RDA)",
       "a": "místo vydání",
       "b": "nakladatel",
       "c": "datum vydání",

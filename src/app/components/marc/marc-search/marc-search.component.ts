@@ -64,21 +64,6 @@ export class MarcSearchComponent implements OnInit {
 
     this.invalidRuleIds.clear();
 
-    for (const g of q.groups) {
-      for (const f of g.fields) {
-        for (const r of f.rules) {
-          if (r.disabled) continue;
-
-          const fieldType = this.determineFieldType(f.fieldCode);
-          const needsSubfield = fieldType === 'df';
-
-          if (needsSubfield && !(r.subfieldCode || '').trim()) {
-            this.invalidRuleIds.add(r.id);
-          }
-        }
-      }
-    }
-
     this.submitted = true;
     return this.invalidRuleIds.size === 0;
   }
