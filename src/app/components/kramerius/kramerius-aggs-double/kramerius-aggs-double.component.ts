@@ -1,5 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
-import { KrameriusLibrary } from '../../../models/kramerius-library.model';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
 
@@ -8,13 +7,13 @@ import { DropdownService } from '../../../services/dropdown.service';
   templateUrl: './kramerius-aggs-double.component.html',
   styleUrl: './kramerius-aggs-double.component.scss'
 })
-export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
+export class KrameriusAggsDoubleComponent implements AfterViewInit {
 
   tableScrolled = false;
   @ViewChild('sc', { static: false })
   private sc!: ElementRef<HTMLDivElement>;
 
-  sortColumn: string = '';
+  sortColumn: string | null = null;
   sortDirection: 'asc' | 'desc' = 'desc';
   sortColumnKey: string = '';
 
@@ -27,9 +26,6 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService) { }
 
-  ngOnInit(): void {
-
-  }
 
   ngAfterViewInit(): void {
     this.sc.nativeElement.addEventListener('scroll', () => {
@@ -43,8 +39,10 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
 
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
+    this.krameriusService.resetResults();
     this.krameriusService.query = this.krameriusService.searchedQuery;
   }
+
 
   onChangeColumns(filterName: string): void {
     if (filterName === this.krameriusService.colsFacetName) {

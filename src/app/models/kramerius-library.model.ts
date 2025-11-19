@@ -12,6 +12,7 @@ export class KrameriusLibrary {
     filtersLoaded: boolean;
     loadingAggs: boolean;
     pageCount: number;
+    aggError?: boolean;
 
     static fromJson(library: any): KrameriusLibrary {
         const item = new KrameriusLibrary();
@@ -25,8 +26,6 @@ export class KrameriusLibrary {
         item.version = library['version'];
         item.web = library['web'];
         item.filtersLoaded = false;
-        // item.aggregations = {};
-        // item.loading = false;
         return item;
     }
 

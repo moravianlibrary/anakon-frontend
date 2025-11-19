@@ -49,14 +49,25 @@
     </div>
     <div class="tables-container">
 
-        <app-loader *ngIf="krameriusService.tableDoubleAggsLoading" class="loader"></app-loader>
 
-        <div [class.visible]="!krameriusService.tableDoubleAggsLoading" class="table-wrapper"
-            [class.scrolled]="tableScrolled">
+
+        <div class="table-wrapper" [class.scrolled]="tableScrolled">
 
             <div class="scroll-container" #sc (scroll)="onHScroll(sc)">
 
-                <table class="results-table">
+                <div class="alert alert-error" *ngIf="krameriusService.tableDoubleAggsError">
+                    <span class="alert-title m-small">Došlo k chybě při načítání agregací.</span>
+                    <span class="alert-message m-small">
+                        {{ krameriusService.tableDoubleAggsError }}
+                    </span>
+                </div>
+
+                <app-loader *ngIf="krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError"
+                    class="loader">
+                </app-loader>
+
+                <table *ngIf="!krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError"
+                    class="results-table">
                     <thead class="main-head">
                         <tr>
                             <th class="sortable first sticky-col">

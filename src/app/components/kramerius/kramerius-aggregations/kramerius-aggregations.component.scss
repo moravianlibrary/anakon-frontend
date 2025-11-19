@@ -94,6 +94,21 @@
                 }
             }
 
+            td.has-error {
+
+                .monospace,
+                .error-dash {
+                    color: $text-error;
+                }
+            }
+
+            .error-dash {
+                display: inline-block;
+                min-width: 0.75rem;
+                text-align: center;
+            }
+
+
             .scroll-container .results-table .sticky-col {
                 transition: min-width .25s ease;
                 will-change: min-width;
@@ -216,6 +231,16 @@
                                 background: $bg-table-base-hover;
                                 font-weight: $font-weight-medium;
                             }
+
+                            &.has-error {
+                                cursor: default;
+
+                                &:hover {
+                                    background: transparent;
+                                    font-weight: $font-weight-regular;
+                                }
+                            }
+
 
                             .cell {
                                 display: block;

@@ -71,6 +71,10 @@
         <div class="table-wrapper" [class.scrolled]="tableScrolled" [class.past-firstcol]="pastFirstCol"
             [class.libs-in-columns]="krameriusService.libsInColumns">
 
+            <ng-template #aggErrorDash>
+                <span class="error-dash" aria-label="Chyba při načítání">—</span>
+            </ng-template>
+
             <div class="scroll-container #sc" #sc (scroll)="onHScroll(sc)">
 
 
@@ -115,35 +119,42 @@
                         <tbody>
                             <tr *ngFor="let library of krameriusService.selectedLibrariesData" class="table-row">
                                 <td class="row-head sticky-col">
-                                    <div class=" s-small regular cell">
+                                    <div class="s-small regular cell">
                                         <img [src]="library.logo" [appSmartTooltip]="library.name"
                                             [smartTooltipWrap]="'nowrap'" (load)="recalcFirstColWidth()" />
                                         <span class="lib-name">{{ library.name }}</span>
                                     </div>
                                 </td>
 
-                                <td class="cell" (click)="openRecords(library, '', '')">
+                                <td class="cell" [class.has-error]="library.aggError"
+                                    (click)="!library.aggError && openRecords(library, '', '')">
+
                                     <app-loader *ngIf="library.loadingAggs" class="loader"></app-loader>
+
                                     <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
-                                        <span>
+                                        <span *ngIf="!library.aggError; else aggErrorDash">
                                             {{ library.pageCount | formatNumber }}
                                         </span>
                                     </div>
                                 </td>
 
+
                                 <ng-container *ngFor="let column of krameriusService.colsFacetValues">
                                     <td *ngIf="!isColumnHidden(column)" class="cell"
-                                        (click)="openRecords(library, krameriusService.colsFacetName, column)">
+                                        [class.has-error]="library.aggError"
+                                        (click)="!library.aggError && openRecords(library, krameriusService.colsFacetName, column)">
+
                                         <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
-                                            <span>
+                                            <span *ngIf="!library.aggError; else aggErrorDash">
                                                 {{
-                                                (library.aggregations?.[krameriusService.colsFacetName]?.[column]
-                                                || 0)
-                                                | formatNumber}}
+                                                (library.aggregations?.[krameriusService.colsFacetName]?.[column] || 0)
+                                                | formatNumber
+                                                }}
                                             </span>
                                         </div>
                                     </td>
                                 </ng-container>
+
 
                             </tr>
                         </tbody>
@@ -185,39 +196,35 @@
                                 <td class="row-head sticky-col">
                                     <div class="s-small regular cell">
                                         <span class="header-text s-small medium">{{ "common.total" | translate }}</span>
-
                                     </div>
                                 </td>
+
                                 <td class="cell" *ngFor="let lib of krameriusService.selectedLibrariesData"
-                                    (click)="openRecords(lib, '', '')">
+                                    [class.has-error]="lib.aggError"
+                                    (click)="!lib.aggError && openRecords(lib, '', '')">
+
                                     <app-loader *ngIf="lib.loadingAggs" class="loader"></app-loader>
+
                                     <div class="monospace s-small regular cell" *ngIf="!lib.loadingAggs">
-                                        <span>
+                                        <span *ngIf="!lib.aggError; else aggErrorDash">
                                             {{ lib.pageCount | formatNumber }}
                                         </span>
                                     </div>
                                 </td>
-
-
                             </tr>
+
                             <tr *ngFor="let row of krameriusService.rowsFacetValues" class="table-row">
-                                <!-- název řádku -->
                                 <td class="sticky-col">
                                     <div class="s-small regular cell">
-                                        <span class="header-text s-small medium">
-                                            {{ row }}
-
-                                        </span>
-
+                                        <span class="header-text s-small medium">{{ row }}</span>
                                     </div>
-
                                 </td>
 
-                                <!-- hodnoty -->
                                 <ng-container *ngFor="let lib of krameriusService.selectedLibrariesData">
-                                    <td class="cell" (click)="openRecords(lib, krameriusService.rowsFacetName, row)">
+                                    <td class="cell" [class.has-error]="lib.aggError"
+                                        (click)="!lib.aggError && openRecords(lib, krameriusService.rowsFacetName, row)">
                                         <div class="monospace s-small regular cell">
-                                            <span>
+                                            <span *ngIf="!lib.aggError; else aggErrorDash">
                                                 {{
                                                 (lib.code === row
                                                 ? lib.pageCount
@@ -226,10 +233,10 @@
                                                 }}
                                             </span>
                                         </div>
-
                                     </td>
                                 </ng-container>
                             </tr>
+
                         </tbody>
                     </table>
                 </ng-template>

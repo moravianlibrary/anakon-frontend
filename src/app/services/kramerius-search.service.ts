@@ -33,6 +33,9 @@ export class KrameriusSearchService {
   private allLibrariesDataLoadedSubject = new Subject<void>();
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
 
+  private aggLibraryLoadedSubject = new Subject<void>();
+  aggLibraryLoaded$ = this.aggLibraryLoadedSubject.asObservable();
+
   rowsFacetName: string = '';
   rowsFacetValues: string[] = [];
   colsFacetName: string = '';
@@ -45,7 +48,6 @@ export class KrameriusSearchService {
   doubleAggColFilter: ActiveFilter | null = null;
 
   public diagnosticsRawFq: string | null = null;
-
 
   libsInColumns = false;
   multiAggData: Record<string, Record<string, number>> = {};
@@ -60,6 +62,7 @@ export class KrameriusSearchService {
   tableDoubleAggsLoading: boolean = false;
 
   tableRecordsError: string | null = null;
+  tableDoubleAggsError: string | null = null;
 
   solrDataForTable: any[] = [];
   solrResults: any[] = [];
@@ -664,6 +667,35 @@ export class KrameriusSearchService {
     };
   }
 
+  resetResults() {
+    this.recordsTableColumns = [...this.DEFAULT_TABLE_COLUMNS];
+    this.query.tableFields = [...this.recordsTableColumns];
+    this.persistColumns();
+    this.recordsLibrary.aggError = false;
+
+    this.selectedLibrariesData.forEach(lib => {
+      lib.loadingAggs = false;
+      lib.aggError = false;
+      lib.pageCount = 0;
+      lib.aggregations = {};
+    });
+
+    this.rowsFacetValues = [];
+    this.colsFacetValues = [];
+    this.doubleAggsData = {};
+
+    this.solrDataForTable = [];
+    this.tableRecordsError = null;
+    this.solrResults = [];
+    this.resultsCount = 0;
+    this.tableRecordsLoading = false;
+
+    this.sortOrder = undefined;
+    this.itemsPerPage = 50;
+
+    this.page = 1;
+  }
+
 
   searchQuery(): void {
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
@@ -686,9 +718,11 @@ export class KrameriusSearchService {
       this.colsFacetName = colsFacet;
       this.rowsFacetName = rowsFacet;
 
-      /* iterace přes vybrané knihovny zůstává, pouze se předá nové ˙fqs˙ */
       this.selectedLibrariesData.forEach(lib => {
         lib.loadingAggs = true;
+        lib.aggError = false;
+        lib.pageCount = 0;
+        lib.aggregations = {};
 
         this.apiKramerius
           .searchLibraryAgg(lib.url,
@@ -706,8 +740,16 @@ export class KrameriusSearchService {
               }
               this.checkIfAllLibrariesDataLoaded();
             },
-            error: () => {
+            error: (err) => {
+              console.error(
+                `Chyba při načítání agregací pro knihovnu ${lib.code}`,
+                err
+              );
+              lib.aggError = true;
+              lib.pageCount = 0;
+              lib.aggregations = {};
               lib.loadingAggs = false;
+
               this.checkIfAllLibrariesDataLoaded();
             }
           });
@@ -720,6 +762,7 @@ export class KrameriusSearchService {
       this.setVisibleView('aggs-double');
       this.doubleAggsLibrary = this.allLoadedLibraries.find(l => l.code === this.query.libraryCode)!;
       this.tableDoubleAggsLoading = true;
+      this.tableDoubleAggsError = null;
 
       const rowsFacet = this.getFacetField(this.query.rows);
       const colsFacet = this.getFacetField(this.query.columns);
@@ -754,7 +797,14 @@ export class KrameriusSearchService {
             }
             this.tableDoubleAggsLoading = false;
           },
-          error: () => this.tableDoubleAggsLoading = false
+          error: (err) => {
+            console.error('Chyba při načítání dvoj-agregací', err);
+            this.tableDoubleAggsLoading = false;
+            this.doubleAggsData = {};
+            this.rowsFacetValues = [];
+            this.colsFacetValues = [];
+            this.tableDoubleAggsError = this.buildTableErrorMessage(err);
+          }
         });
 
       return;
@@ -769,6 +819,70 @@ export class KrameriusSearchService {
     this.recordsTableSortingColumn = '';
 
     this.startSearchTableRecords();
+  }
+
+  startSearchTableRecords() {
+    this.tableRecordsLoading = true;
+
+    const fqs = this.buildSolrFilterStrings(this.query);
+
+    const extra: string[] = [];
+
+    if (this.doubleAggRowFilter) {
+      const r = this.doubleAggRowFilter;
+      extra.push(`${r.filterName}:${r.filterValue}`);
+    }
+
+    if (this.doubleAggColFilter) {
+      const c = this.doubleAggColFilter;
+      extra.push(`${c.filterName}:${c.filterValue}`);
+    }
+
+    if (extra.length === 1) {
+      fqs.push(extra[0]);
+    } else if (extra.length === 2) {
+      fqs.push(`(${extra[0]} AND ${extra[1]})`);
+    }
+
+    if (this.diagnosticsRawFq && this.diagnosticsRawFq.trim() !== '') {
+      fqs.push(this.diagnosticsRawFq);
+    }
+
+    this.apiKramerius.searchResults(this.recordsLibrary?.url,
+      fqs,
+      this.recordsTableSortingColumn,
+      this.sortOrder,
+      this.itemsPerPage,
+      this.page - 1).subscribe({
+        next: (response: any) => {
+          this.solrDataForTable = response.docs.map((doc: any) => {
+            const url = this.getPublicItemUrl(doc['pid'], this.recordsLibrary);
+
+            return {
+              pid: doc.pid,
+              rootTitle: doc['root.title'],
+              titleSearch: doc['title.search'],
+              dateStr: doc['date.str'],
+              model: doc.model,
+              url,
+              rootPid: doc['root.pid'],
+              doc
+            };
+          });
+
+          this.tableRecordsError = null;
+          this.solrResults = response.docs;
+          this.resultsCount = response.numFound;
+          this.tableRecordsLoading = false;
+        },
+        error: (err) => {
+          console.error('Chyba při načítání výsledků ', err);
+          this.tableRecordsError = this.buildTableErrorMessage(err);
+          this.solrResults = [];
+          this.resultsCount = 0;
+          this.tableRecordsLoading = false;
+        }
+      });
   }
 
   deepCopyQuery(query: KrameriusQuery): KrameriusQuery {
@@ -810,6 +924,9 @@ export class KrameriusSearchService {
 
 
   checkIfAllLibrariesDataLoaded() {
+    this.aggLibraryLoadedSubject.next();
+
+
     const allLoaded = this.selectedLibrariesData.every((library) => !library.loadingAggs);
 
     if (allLoaded) {
@@ -1046,70 +1163,6 @@ export class KrameriusSearchService {
     }
   }
 
-
-
-  startSearchTableRecords() {
-    this.tableRecordsLoading = true;
-
-    const fqs = this.buildSolrFilterStrings(this.query);
-
-    const extra: string[] = [];
-
-    if (this.doubleAggRowFilter) {
-      const r = this.doubleAggRowFilter;
-      extra.push(`${r.filterName}:${r.filterValue}`);
-    }
-
-    if (this.doubleAggColFilter) {
-      const c = this.doubleAggColFilter;
-      extra.push(`${c.filterName}:${c.filterValue}`);
-    }
-
-    if (extra.length === 1) {
-      fqs.push(extra[0]);
-    } else if (extra.length === 2) {
-      fqs.push(`(${extra[0]} AND ${extra[1]})`);
-    }
-
-    if (this.diagnosticsRawFq && this.diagnosticsRawFq.trim() !== '') {
-      fqs.push(this.diagnosticsRawFq);
-    }
-
-    this.apiKramerius.searchResults(this.recordsLibrary?.url,
-      fqs,
-      this.recordsTableSortingColumn,
-      this.sortOrder,
-      this.itemsPerPage,
-      this.page - 1).subscribe({
-        next: (response: any) => {
-          this.solrDataForTable = response.docs.map((doc: any) => {
-            const url = this.getPublicItemUrl(doc['pid'], this.recordsLibrary);
-
-            return {
-              pid: doc.pid,
-              rootTitle: doc['root.title'],
-              titleSearch: doc['title.search'],
-              dateStr: doc['date.str'],
-              model: doc.model,
-              url,
-              rootPid: doc['root.pid'],
-              doc
-            };
-          });
-
-          this.solrResults = response.docs;
-          this.resultsCount = response.numFound;
-          this.tableRecordsLoading = false;
-        },
-        error: (err) => {
-          console.error('Chyba při načítání výsledků ', err);
-          this.tableRecordsError = this.buildTableErrorMessage(err);
-          this.solrResults = [];
-          this.resultsCount = 0;
-          this.tableRecordsLoading = false;
-        }
-      });
-  }
 
   searchTableRecordsFrom(): number {
     return (this.page - 1) * this.itemsPerPage;
@@ -1360,7 +1413,6 @@ export class KrameriusSearchService {
     }
   }
 
-  /** odeber sloupec (pokud je), ulož a refreshni data */
   removeTableColumn(fieldCode: string) {
     const code = (fieldCode || '').trim();
     if (!code) return;
@@ -1375,7 +1427,6 @@ export class KrameriusSearchService {
     }
   }
 
-  /** přesuň sloupec podle indexů (ohraničení safe), ulož a volitelně refresh */
   moveTableColumn(fromIndex: number, toIndex: number, refresh = true) {
     const arr = [...this.recordsTableColumns];
     if (fromIndex === toIndex) return;
@@ -1396,7 +1447,6 @@ export class KrameriusSearchService {
     }
   }
 
-  /** rychlé posuny (pro tlačítka „vlevo/vpravo“ v UI) */
   moveColumnLeft(code: string) {
     const idx = this.recordsTableColumns.indexOf(code);
     if (idx > 0) this.moveTableColumn(idx, idx - 1);
@@ -1406,18 +1456,17 @@ export class KrameriusSearchService {
     if (idx !== -1 && idx < this.recordsTableColumns.length - 1) this.moveTableColumn(idx, idx + 1);
   }
 
-  /** reset na výchozí pořadí/obsah, ulož a refresh */
   resetTableColumns() {
     this.recordsTableColumns = [...this.DEFAULT_TABLE_COLUMNS];
-    this.persistColumns();
     this.query.tableFields = [...this.recordsTableColumns];
+    this.persistColumns();
     this.doubleAggColFilter = null;
     this.doubleAggRowFilter = null;
     this.page = 1;
-    this.startSearchTableRecords();
   }
 
-  /** helper: načti uložené sloupce (JSON string) nebo vrať default */
+
+
   private loadColumnsFromStorageOrDefault(): string[] {
     try {
       const raw = LocalStorage.getStringProperty(this.COLUMNS_LS_KEY);
@@ -1425,7 +1474,6 @@ export class KrameriusSearchService {
 
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        // očisti: jen neprázdné unikátní stringy
         const uniq = Array.from(new Set(parsed.filter(x => typeof x === 'string' && x.trim() !== '').map(x => x.trim())));
         return uniq.length ? uniq : [...this.DEFAULT_TABLE_COLUMNS];
       }
@@ -1433,14 +1481,12 @@ export class KrameriusSearchService {
     return [...this.DEFAULT_TABLE_COLUMNS];
   }
 
-  /** helper: ulož aktuální pořadí do LS */
   private persistColumns() {
     try {
       LocalStorage.setStringProperty(this.COLUMNS_LS_KEY, JSON.stringify(this.recordsTableColumns));
     } catch { }
   }
 
-  /** čtení hodnoty buňky pro libovolné pole (aliasy i raw Solr doc) */
   getCell(row: any, field: string): any {
     if (field === 'pid') return row.pid ?? '';
     if (field === 'root.title') return row.rootTitle ?? '';
@@ -1449,7 +1495,6 @@ export class KrameriusSearchService {
     if (field === 'model') return row.model ?? '';
     if (field === 'url') return row.url ?? '';
 
-    // ostatní pole z raw dokumentu
     const v = row?.doc?.[field];
     if (Array.isArray(v)) return v.join('; ');
     return v ?? '';

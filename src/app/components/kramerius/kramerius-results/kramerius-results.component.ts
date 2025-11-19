@@ -50,6 +50,7 @@ export class KrameriusResultsComponent {
   onBack() {
     this.krameriusService.setVisibleView(this.krameriusService.previousView);
     if (this.krameriusService.visibleView === 'search') {
+      this.krameriusService.resetResults();
       this.krameriusService.query = this.krameriusService.searchedQuery;
     }
   }

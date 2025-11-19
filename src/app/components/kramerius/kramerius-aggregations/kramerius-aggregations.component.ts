@@ -31,6 +31,10 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     public dropdownService: DropdownService) { }
 
   ngOnInit(): void {
+    this.krameriusService.aggLibraryLoaded$.subscribe(() => {
+      this.sortTableData();
+    });
+
     this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
       this.sortTableData();
       this.hiddenColumns = [];
@@ -231,17 +235,32 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     this.krameriusService.startSearchTableRecords();
   }
 
-
   sortTableData(): void {
     if (!this.sortColumn) return;
 
     const factor = this.sortDirection === 'asc' ? 1 : -1;
 
+    const rowType = (lib: KrameriusLibrary): number => {
+      if (lib.loadingAggs) return 0;
+      if (lib.aggError) return 2;
+      return 1;
+    };
+
+    const toNum = (v: unknown): number => {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    // ================== 1) KNIHOVNY V ŘÁDCÍCH  ==================
     if (!this.krameriusService.libsInColumns) {
-      // KNIHOVNY v řádcích
       const key = this.sortColumnKey;
 
       this.krameriusService.selectedLibrariesData.sort((a, b) => {
+        const ta = rowType(a);
+        const tb = rowType(b);
+
+        if (ta !== tb) return ta - tb;
+
         if (this.sortColumn === 'libraryName') {
           const av = a.name || '';
           const bv = b.name || '';
@@ -249,20 +268,35 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
         }
 
         if (this.sortColumn === 'pageCount') {
-          const av = Number(a.pageCount ?? 0);
-          const bv = Number(b.pageCount ?? 0);
+          const av = toNum(a.pageCount);
+          const bv = toNum(b.pageCount);
           return factor * (av - bv);
         }
 
-        const av = Number(a.aggregations?.[key]?.[this.sortColumn] ?? 0);
-        const bv = Number(b.aggregations?.[key]?.[this.sortColumn] ?? 0);
+        const av = toNum(a.aggregations?.[key]?.[this.sortColumn] ?? 0);
+        const bv = toNum(b.aggregations?.[key]?.[this.sortColumn] ?? 0);
         return factor * (av - bv);
       });
 
       return;
     }
 
-    // KNIHOVNY ve sloupcích 
+    // ================== 2) KNIHOVNY VE SLOUPCÍCH ==================
+    if (this.sortColumn === 'pageCount') {
+      this.krameriusService.selectedLibrariesData.sort((a, b) => {
+        const ta = rowType(a);
+        const tb = rowType(b);
+
+        if (ta !== tb) return ta - tb;
+
+        const av = toNum(a.pageCount);
+        const bv = toNum(b.pageCount);
+        return factor * (av - bv);
+      });
+
+      return;
+    }
+
     const libByCode = new Map(
       this.krameriusService.selectedLibrariesData.map(l => [l.code, l] as const)
     );
@@ -271,11 +305,17 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     this.krameriusService.rowsFacetValues.sort((ra, rb) => {
       const val = (row: string): number => {
         const lib = libByCode.get(this.sortColumn);
+
         if (lib) {
-          return Number(lib.aggregations?.[rowsField]?.[row] ?? 0);
+
+          if (rowType(lib) !== 1) {
+            return 0;
+          }
+          return toNum(lib.aggregations?.[rowsField]?.[row] ?? 0);
         }
+
         return this.krameriusService.selectedLibrariesData.reduce((sum, l) =>
-          sum + Number(l.aggregations?.[rowsField]?.[row] ?? 0), 0);
+          sum + toNum(l.aggregations?.[rowsField]?.[row] ?? 0), 0);
       };
 
       const a = val(ra);
@@ -283,6 +323,9 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
       return (a - b) * factor;
     });
   }
+
+
+
 
   @HostListener('window:resize')
   onResize(): void {

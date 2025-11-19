@@ -40,13 +40,13 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: $gap-8;
+    gap: $gap-16;
 
     .alert-message {
         color: $text-error;
     }
 
-    &.alert-info {
+    .alert-title {
         color: $text-secondary;
     }
 }
