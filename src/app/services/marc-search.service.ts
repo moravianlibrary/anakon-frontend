@@ -32,6 +32,8 @@ export class MarcSearchService {
   resultsCount: number = 0;
   aggResultsCount: number = 0;
   isLoading = false;
+  tableRecordsError: string | null = null;
+
   filteredResults: FilteredResult[] = [];
 
   controlFields: string[] = [];
@@ -46,12 +48,12 @@ export class MarcSearchService {
   searchInAggValues: string[] = [];
 
   originAggPage = 1;
-  originAggPageSize = 50;
+  originAggPageSize = 100;
 
-  itemsPerPage = 50;
+  itemsPerPage = 100;
   page = 1;
 
-  itemsPerPageAgg = 50;
+  itemsPerPageAgg = 100;
   pageAgg = 1;
 
   jsonData: any;
@@ -158,8 +160,61 @@ export class MarcSearchService {
     this.searchedQuery.tableFields = this.tableFieldFullCodes;
   }
 
+  private handleError(error: any) {
+    console.error(error);
+
+    this.isLoading = false;
+    this.tableRecordsError = this.buildErrorMessage(error);
+    this.results = [];
+    this.resultsCount = 0;
+    this.aggResults = [];
+    this.aggResultsCount = 0;
+
+    return throwError(() => error);
+  }
+
+  private buildErrorMessage(error: any): string {
+    if (!error) {
+      return 'Neznámá chyba.';
+    }
+
+    const status: number | undefined = error.status;
+
+    if (status === 403) {
+      return 'Neplatné nebo chybějící přihlašovací údaje, nebo nemáte oprávnění k této operaci.';
+    }
+
+    if (status === 500) {
+      return 'Došlo k interní chybě serveru. Zkuste to prosím znovu později. Pokud problém přetrvává, kontaktujte správce.';
+    }
+
+    if (status === 0) {
+      return 'Server není dostupný. Zkontrolujte prosím připojení k internetu nebo to zkuste později.';
+    }
+
+    // Elasticsearch reason (root_cause → detailnější)
+    const esRootReason =
+      error?.error?.error?.root_cause?.[0]?.reason as string | undefined;
+
+    if (esRootReason) {
+      return esRootReason;
+    }
+
+    // Fallback na méně detailní ES reason
+    const esReason = error?.error?.error?.reason as string | undefined;
+    if (esReason) {
+      return esReason;
+    }
+
+    return 'Došlo k chybě při načítání výsledků.';
+  }
+
+
+
   search(searchVisibleQuery = true): Observable<any> {
     this.aggResults = [];
+    this.results = [];
+    this.tableRecordsError = null;
     this.isLoading = true;
 
     if (searchVisibleQuery) {
@@ -235,7 +290,6 @@ export class MarcSearchService {
 
       return this.api.search(requestQuery, '_count', this.sortAggOrder, true, limitAgg, 0).pipe(
         tap(response => {
-          this.isLoading = false;
 
           if (response.aggregations) {
             const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
@@ -246,19 +300,26 @@ export class MarcSearchService {
             this.sortAggField = 'count';
             this.sortAggOrder = 'desc';
             this.sortAggTable();
-            this.showResultsSubject.next(true);
+            // this.showResultsSubject.next(true);
+            this.isLoading = false;
           } else {
             this.setResults(response.hits.hits);
             this.resultsCount = response.hits.total.value;
             this.visibleView === 'results';
+            this.isLoading = false;
           }
         }),
-        catchError(error => this.handleError(error))
+        catchError((error) => {
+          this.handleError(error);
+          this.isLoading = false;
+          return error;
+        })
       );
     }
 
     else {
-      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, this.itemsPerPage, this.searchFrom()).pipe(
+      const limit = this.page * this.itemsPerPage;
+      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, limit, this.searchFrom()).pipe(
         tap(response => {
           this.isLoading = false;
           this.setResults(response.hits.hits);
@@ -367,6 +428,7 @@ export class MarcSearchService {
   }
 
   private aggReachedEnd = false;
+
   hasMoreAgg(): boolean {
     return !this.aggReachedEnd;
   }
@@ -491,6 +553,10 @@ export class MarcSearchService {
       this.previousView = this.visibleView;
     }
     this.visibleView = next;
+    if (this.visibleView === 'search') {
+      this.itemsPerPage = 100;
+      this.itemsPerPageAgg = 100;
+    }
   }
 
   resetData(): void {
@@ -806,37 +872,6 @@ export class MarcSearchService {
     this.processSelectedQuery(copy);
   }
 
-  private handleError(error: any): Observable<never> {
-    this.isLoading = false;
-
-    switch (error.status) {
-      case 400:
-        console.error("Incorrect input data provided:", error.message);
-        alert("Nesprávná data. Zkontrolujte, prosím, svůj dotaz.");
-        break;
-
-      case 403:
-        console.error("Invalid or missing credentials or permission denied:", error.message);
-        alert("Nedostatečná oprávnění. Ujistěte se, že máte správný přístup.");
-        break;
-
-      case 500:
-        console.error("Internal server error:", error.message);
-        alert("Interní chyba serveru. Zkuste to prosím později.");
-        break;
-
-      case 201:
-        console.log("Response from Elasticsearch:", error.message);
-        alert("Elasticsearch odpověděl, ale vyžádaná data nejsou k dispozici.");
-        break;
-
-      default:
-        console.error("Unknown error occurred:", error.message);
-        alert("Nastala neočekávaná chyba. Kontaktujte podporu.");
-        break;
-    }
-    return throwError(() => new Error("Request failed with status: " + error.status));
-  }
 
   private processAggregation(
     aggregationData: any,

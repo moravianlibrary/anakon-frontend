@@ -60,7 +60,7 @@
 
                             <tr>
                                 <td class="s-big bold">LEADER</td>
-                                <td class="s-big regular" colspan="3">{{ result._source?.leader}}</td>
+                                <td class="s-big regular" colspan="3">{{ result?._source?.leader}}</td>
                             </tr>
                             <ng-container *ngFor="let data of marcResult">
                                 <tr *ngIf="data.dataType === 'df'">

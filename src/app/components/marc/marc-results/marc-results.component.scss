@@ -180,6 +180,22 @@
     }
 }
 
+.alert {
+    padding: $gap-24 $gap-16;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $gap-16;
+
+    .alert-message {
+        color: $text-error;
+    }
+
+    .alert-title {
+        color: $text-secondary;
+    }
+}
+
 ::ng-deep.value-divider {
     color: $icon-grey;
 }
@@ -267,6 +283,20 @@
         .table-wrapper {
             background-color: $bg-main-base;
             border-radius: $border-radius;
+            position: relative;
+
+
+            .loader-overlay {
+                position: absolute;
+                z-index: 1001;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+                background: rgba(255, 255, 255, 0.6);
+            }
+
 
             .scroll-container {
                 height: calc(100vh - 72px - 40.5px - 68px - 1px);

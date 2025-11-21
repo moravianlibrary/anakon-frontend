@@ -18,7 +18,6 @@ export class KrameriusResultsComponent {
 
   openHeaderIndex = -1;
 
-
   itemsPerPageList = [
     '10',
     '50',
@@ -26,6 +25,8 @@ export class KrameriusResultsComponent {
     '200',
     '500',
     '1000',
+    '5000',
+    '10000',
     '20000'
   ];
 

@@ -79,7 +79,6 @@
                     </app-dropdown>
 
 
-
                     <button class="btn-secondary btn-m-icon-only" (click)="onClickNextAggResult()"
                         [class.active]="marcSearchService.canGoNextInAggOrigin()"
                         [disabled]="!marcSearchService.canGoNextInAggOrigin()">
@@ -102,9 +101,12 @@
     </div>
     <div class="tables-container">
 
-        <app-loader *ngIf="marcSearchService.isLoading"></app-loader>
         <div *ngIf="marcSearchService.visibleView === 'agg'">
             <div class="table-wrapper">
+
+                <div class="loader-overlay" *ngIf="marcSearchService.isLoading">
+                    <app-loader class="loader"></app-loader>
+                </div>
 
                 <table class="results-table">
                     <thead class="main-head">
@@ -136,10 +138,20 @@
                     </thead>
                 </table>
                 <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                    <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
+                        <span class="alert-title m-small">Došlo k chybě při načítání výsledků.</span>
+                        <span class="alert-message s-small">{{ marcSearchService.tableRecordsError }}</span>
+                    </div>
+
+                    <div class="alert alert-info" *ngIf="!marcSearchService.tableRecordsError
+                                  && !marcSearchService.isLoading
+                                  && marcSearchService.aggResults.length === 0">
+                        <span class="alert-title m-small">Nebyly nalezeny žádné výsledky.</span>
+                    </div>
                     <table class="results-table">
+
                         <tbody>
-                            <ng-container
-                                *cdkVirtualFor="let row of marcSearchService.getAggPageSlice(); let i = index">
+                            <ng-container *cdkVirtualFor=" let row of marcSearchService.getAggPageSlice(); let i=index">
                                 <tr class="table-row"
                                     (click)="onClickAggRow(row, i + marcSearchService.aggPageStart())">
                                     <td *ngFor="let key of marcSearchService.searchedAggKeys">
@@ -165,6 +177,10 @@
 
         <div *ngIf="marcSearchService.visibleView === 'results'">
             <div class="table-wrapper">
+
+                <div class="loader-overlay" *ngIf="marcSearchService.isLoading">
+                    <app-loader class="loader"></app-loader>
+                </div>
 
                 <table class="results-table">
                     <thead class="main-head">
@@ -286,8 +302,18 @@
 
                 <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
                     <table class="results-table">
+                        <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
+                            <span class="alert-title m-small">Došlo k chybě při načítání výsledků.</span>
+                            <span class="alert-message s-small">{{ marcSearchService.tableRecordsError }}</span>
+                        </div>
 
-                        <tbody>
+                        <div class="alert alert-info" *ngIf="!marcSearchService.tableRecordsError
+                                      && !marcSearchService.isLoading
+                                      && marcSearchService.resultsCount === 0">
+                            <span class="alert-title m-small">Nebyly nalezeny žádné výsledky.</span>
+                        </div>
+
+                        <tbody *ngIf="!marcSearchService.tableRecordsError && marcSearchService.resultsCount > 0">
                             <tr *cdkVirtualFor="let result of marcSearchService.filteredResults" class="table-row"
                                 [class.even]="(result.index  % 2 === 0) && marcSearchService.splitByFullCode"
                                 [class.odd]="(result.index % 2 !== 0) && marcSearchService.splitByFullCode"
@@ -377,7 +403,7 @@
                     [title]="marcSearchService.visibleView === 'agg'? marcSearchService.itemsPerPageAgg.toString() : marcSearchService.itemsPerPage.toString()"
                     [selectedItem]="marcSearchService.visibleView === 'agg'? marcSearchService.itemsPerPageAgg.toString() : marcSearchService.itemsPerPage.toString()"
                     [showSelectedItem]="true" [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
-                    [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
+                    [formatNumbers]="true" [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
                     [listStyleClasses]="['dropdown-list-secondary']" [items]="itemsPerPageList"
                     (selectionChange)="onChangeItemsPerPage($event)">
                 </app-dropdown>

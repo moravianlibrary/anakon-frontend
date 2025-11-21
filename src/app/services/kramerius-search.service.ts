@@ -70,7 +70,7 @@ export class KrameriusSearchService {
   doubleAggsData: Record<string, Record<string, number>> = {};
 
   page: number = 1;
-  itemsPerPage: number = 50;
+  itemsPerPage: number = 100;
   resultsCount: number = 0;
 
   currentRecordIndex: number = 0;

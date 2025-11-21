@@ -37,6 +37,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     '200',
     '500',
     '1000',
+    '5000',
+    '10000',
     '20000'
   ];
   modalOpen = false;
@@ -226,15 +228,29 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
-    if (this.marcSearchService.previousView === 'agg') {
+
+    if (this.marcSearchService.previousView === 'agg'
+      && this.marcSearchService.visibleView === 'results') {
       this.marcSearchService.itemsPerPage = count;
-      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe();
-    }
-    else {
-      this.marcSearchService.itemsPerPageAgg = count;
+      this.marcSearchService.page = 1;
+      this.marcSearchService
+        .searchInAgg(this.marcSearchService.currentAggResultRow,
+          this.marcSearchService.currentAggResultIndex)
+        .subscribe();
+    } else {
+      if (this.marcSearchService.visibleView === 'agg') {
+        this.marcSearchService.itemsPerPageAgg = count;
+        this.marcSearchService.pageAgg = 1;
+      } else {
+        this.marcSearchService.itemsPerPage = count;
+        this.marcSearchService.page = 1;
+      }
       this.marcSearchService.search(false).subscribe();
     }
   }
+
+
+
 
   onSort(sortField: string) {
     const fieldType = determineFieldType(extractFieldCode(sortField));
