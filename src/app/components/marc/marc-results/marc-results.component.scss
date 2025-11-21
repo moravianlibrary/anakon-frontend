@@ -280,7 +280,7 @@
 
                             td {
                                 color: $text-secondary;
-                                padding: $gap-12;
+
                                 position: relative;
 
                                 .link-cell {
@@ -288,12 +288,13 @@
                                     text-overflow: ellipsis;
                                     white-space: nowrap;
                                     overflow: hidden;
-                                    gap: $gap-4;
 
                                     a {
                                         color: $text-link;
                                         font-weight: $font-weight-regular;
                                         word-break: break-word;
+                                        padding: $gap-12 $gap-2;
+
 
                                         &:hover {
                                             color: $text-btn-primary-hover;
@@ -307,6 +308,8 @@
                                     white-space: pre;
                                     overflow: hidden;
                                     text-overflow: ellipsis;
+                                    padding: $gap-12;
+
 
 
                                 }

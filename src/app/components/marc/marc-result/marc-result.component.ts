@@ -1,15 +1,18 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, HostListener } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, HostListener, OnInit } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import hljs from 'highlight.js/lib/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MARCResultField } from '../../../models/marc-data.model';
+import { LocalStorage } from '../../../utils/local-storage.service';
 
 @Component({
   selector: 'app-marc-result',
   templateUrl: './marc-result.component.html',
   styleUrls: ['./marc-result.component.scss']
 })
-export class MarcResultComponent implements OnChanges {
+export class MarcResultComponent implements OnChanges, OnInit {
+
+  private readonly VIEW_STORAGE_KEY = 'marcResultCurrentView';
 
   currentView: 'json' | 'marc' | 'info' = 'info';
   isVisible: boolean = false;
@@ -29,6 +32,15 @@ export class MarcResultComponent implements OnChanges {
 
   constructor(public marcSearchService: MarcSearchService, private sanitizer: DomSanitizer) { }
 
+  ngOnInit() {
+    const stored = LocalStorage.getStringProperty(this.VIEW_STORAGE_KEY, 'info');
+
+    if (stored === 'json' || stored === 'marc' || stored === 'info') {
+      this.currentView = stored;
+    } else {
+      this.currentView = 'info';
+    }
+  }
   ngOnChanges(changes: SimpleChanges) {
     if (changes['result'] && this.result) {
       this.marcResult = MARCResultField.fromJsonArray(this.result._source);
@@ -48,26 +60,18 @@ export class MarcResultComponent implements OnChanges {
 
   switchView(view: 'json' | 'marc' | 'info') {
     this.currentView = view;
+    LocalStorage.setStringProperty(this.VIEW_STORAGE_KEY, view);
   }
 
   navigateRecord(direction: 'previous' | 'next') {
     if (direction === 'previous' && this.index > 0) {
       if (this.index > this.marcSearchService.searchFrom()) {
         this.changePageClicked.emit(this.index - 1);
-      } else {
-        // this.marcSearchService.onPageChanged(this.marcSearchService.page - 1).subscribe(() => {
-        //   this.changePageClicked.emit(this.index - 1);
-        // })
       }
     } else if (direction === 'next' && this.index < this.resultsCount - 1) {
       if (this.index < this.marcSearchService.searchFrom() + this.marcSearchService.itemsPerPage - 1) {
         this.changePageClicked.emit(this.index + 1);
-      } else {
-        // this.marcSearchService.onPageChanged(this.marcSearchService.page + 1).subscribe(() => {
-        //   this.changePageClicked.emit(this.index + 1);
-        // })
       }
-
     }
   }
 

@@ -13,6 +13,9 @@ export class SmartTooltipDirective implements OnDestroy {
 
   @Input() smartTooltipWrap: 'auto' | 'hard' | 'soft' | 'nowrap' = 'auto';
 
+  @Input() smartTooltipMinWidth: number | null = null;
+
+
   constructor(
     private overlay: Overlay,
     private vcr: ViewContainerRef,
@@ -50,7 +53,8 @@ export class SmartTooltipDirective implements OnDestroy {
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       hasBackdrop: false,
       panelClass: ['smart-tooltip-panel', wrapClass],
-      width: hostRect.width + 24
+      width: hostRect.width + 24,
+      minWidth: this.smartTooltipMinWidth ?? undefined
     });
 
     const portal = new ComponentPortal(SmartTooltipPanelComponent, this.vcr);

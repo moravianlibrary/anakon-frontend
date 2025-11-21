@@ -200,60 +200,79 @@
                                             class="text-input s-big regular" placeholder="Upravit obsah"
                                             [(ngModel)]="writingRegex" (click)="$event.stopPropagation()" />
                                         <button class="btn-primary btn-s-icon-only"
-                                            (click)="confirmRegexChange(field);$event.stopPropagation()">
+                                            (click)="confirmRegexChange(field);$event.stopPropagation()"
+                                            appSmartTooltip="Potvrdit změnu filtru" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="check"></mat-icon>
                                         </button>
                                     </div>
                                     <ng-container *ngIf="editingField !== field">
                                         <button class="btn-secondary btn-s-icon-only"
                                             (click)="onMoveFieldLeft(i);$event.stopPropagation()"
-                                            [class.disabled]="i === 0">
+                                            [class.disabled]="i === 0" appSmartTooltip="Posunout sloupec doleva"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="arrow-left-1"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleEditField(field);$event.stopPropagation()">
+                                            (click)="onToggleEditField(field);$event.stopPropagation()"
+                                            appSmartTooltip="Filtrovat obsah sloupce regulárním výrazem"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="filter-edit"></mat-icon>
                                         </button>
 
                                         <button *ngIf="marcSearchService.splitByFullCode === field"
                                             class="btn-secondary btn-s-icon-only"
-                                            (click)="onMergeValues();$event.stopPropagation()">
+                                            (click)="onMergeValues();$event.stopPropagation()"
+                                            appSmartTooltip="Sloučit hodnoty do jednoho řádku" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="merge"></mat-icon>
                                         </button>
 
                                         <button *ngIf="marcSearchService.splitByFullCode !== field"
                                             class="btn-secondary btn-s-icon-only"
-                                            (click)="onSplitValues(i, field);$event.stopPropagation()">
+                                            (click)="onSplitValues(i, field);$event.stopPropagation()"
+                                            appSmartTooltip="Rozdělit hodnoty do více řádků" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="split"></mat-icon>
                                         </button>
 
                                         <button *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
                                             class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleShowFullUrl(true);$event.stopPropagation()">
+                                            (click)="onToggleShowFullUrl(true);$event.stopPropagation()"
+                                            appSmartTooltip="Zobrazit plnou URL adresu" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="text"></mat-icon>
                                         </button>
 
                                         <button *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
                                             class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleShowFullUrl(false);$event.stopPropagation()">
+                                            (click)="onToggleShowFullUrl(false);$event.stopPropagation()"
+                                            appSmartTooltip="Zkrátit zobrazení URL adresy" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="text"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onSort(field);$event.stopPropagation()">
+                                            (click)="onSort(field);$event.stopPropagation()"
+                                            [appSmartTooltip]="marcSearchService.sortOrder === 'asc'? 'Řadit sestupně' : 'Řadit vzestupně'"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon
                                                 [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onRemoveTableField(field);$event.stopPropagation()">
+                                            (click)="onRemoveTableField(field);$event.stopPropagation()"
+                                            appSmartTooltip="Odebrat sloupec z tabulky" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="trash"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
                                             (click)="onMoveFieldRight(i);$event.stopPropagation()"
-                                            [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1">
+                                            [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1"
+                                            appSmartTooltip="Posunout sloupec doprava" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="arrow-right-1"></mat-icon>
                                         </button>
 
@@ -286,7 +305,8 @@
                                         <span class="link-cell">
                                             <a *ngFor="let link of getLinksValue(result[field]); let i = index"
                                                 class="link s-small regular" [href]="sanitizeUrl(link)" target="_blank"
-                                                [title]="link">
+                                                [appSmartTooltip]="link" [smartTooltipWrap]="'hard'"
+                                                [smartTooltipMinWidth]="300">
                                                 {{'[' + (i + 1) + ']'}}
                                             </a>
                                         </span>
@@ -298,7 +318,8 @@
                                             class="link-container  s-small regular">
                                             <span class="link-cell">
                                                 <a class="link " [href]="sanitizeUrl(link)" target="_blank"
-                                                    [title]="link">
+                                                    [appSmartTooltip]="link" [smartTooltipWrap]="'hard'"
+                                                    [smartTooltipMinWidth]="300">
                                                     {{ formatLink(link) }}
                                                 </a>
                                             </span>
