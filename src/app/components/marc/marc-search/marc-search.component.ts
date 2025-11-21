@@ -1,5 +1,5 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation, BaseOption } from '../../../models/marc-query.model';
+import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation, BaseOption, MarcQuantifierType } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { DropdownService } from '../../../services/dropdown.service';
@@ -18,6 +18,22 @@ export class MarcSearchComponent implements OnInit {
 
   savedMarcQueries$ = this.savedQueriesFacade.savedQueries$('marc');
   savedLoaded$ = this.savedQueriesFacade.loaded$;
+
+  quantifierOptions: { value: MarcQuantifierType; label: string }[] = [
+    { value: 'exists', label: 'Existuje' },
+    { value: 'at-least-one', label: 'Alespoň 1' },
+    { value: 'greater-than', label: 'Více než' },
+    { value: 'less-than', label: 'Méně než' },
+    { value: 'exactly', label: 'Právě' },
+  ];
+
+  quantifierValues: MarcQuantifierType[] = this.quantifierOptions.map(o => o.value);
+
+  displayQuantifier = (value: MarcQuantifierType | undefined): string => {
+    const opt = this.quantifierOptions.find(o => o.value === value);
+    return opt ? opt.label : '';
+  };
+
 
   displaySavedQuery = (query: MARCQuery) => query.label;
 
@@ -190,6 +206,9 @@ export class MarcSearchComponent implements OnInit {
       field.fieldUserSelected = false;
       field.fieldCode = '';
       field.rules = [];
+      field.quantifierOpen = false;
+      field.quantifierType = undefined;
+      field.quantifierValue = null;
     }
   }
 
@@ -270,6 +289,52 @@ export class MarcSearchComponent implements OnInit {
       }
     }
   }
+
+  onOpenQuantifier(groupId: string, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
+    const field = this.findFieldById(fieldId);
+    if (group && field) {
+      field.quantifierOpen = true;
+
+      if (!field.quantifierType) {
+        const hasInput = (field.rules ?? []).some(r => (r.input ?? '').trim().length > 0);
+        field.quantifierType = hasInput ? 'at-least-one' : 'exists';
+        field.quantifierValue = null;
+      }
+    }
+  }
+
+  onChangeFieldQuantifier(value: MarcQuantifierType, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const field = this.findFieldById(fieldId);
+    if (!field) return;
+
+    field.quantifierType = value;
+
+    if (!this.quantifierRequiresValue(value)) {
+      field.quantifierValue = null;
+    }
+  }
+
+  quantifierRequiresValue(value: MarcQuantifierType | undefined): boolean {
+    return value === 'greater-than' || value === 'less-than' || value === 'exactly';
+  }
+
+  onChangeFieldQuantifierValue(fieldId: string, raw: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const field = this.findFieldById(fieldId);
+    if (!field) return;
+
+    const parsed = Number(raw);
+    if (!Number.isNaN(parsed) && parsed >= 0) {
+      field.quantifierValue = parsed;
+    } else if (raw === '') {
+      field.quantifierValue = null;
+    }
+  }
+
+
 
   onAddRuleToField(groupId: string, fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
@@ -525,8 +590,8 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;
 
-    // this.marcSearchService.searchPredefined().subscribe();
-    this.marcSearchService.search().subscribe(() => { });
+    this.marcSearchService.searchPredefined().subscribe();
+    // this.marcSearchService.search().subscribe(() => { });
   }
 
 
