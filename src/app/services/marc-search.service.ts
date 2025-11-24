@@ -230,19 +230,27 @@ export class MarcSearchService {
 
     requestQuery.groups = requestQuery.groups
       .map(g => {
-        const ng = new MARCGroup(g.id,
-          g.fields.map(f => new MARCField(
-            f.id,
-            f.fieldCode,
-            f.fieldUserSelected,
-            f.rules.filter(r => !r.disabled)
-          )).filter(f => f.rules.length > 0),
+        const ng = new MARCGroup(
+          g.id,
+          g.fields
+            .map(f => new MARCField(
+              f.id,
+              f.fieldCode,
+              f.fieldUserSelected,
+              f.rules.filter(r => !r.disabled),
+              f.quantifierOpen,
+              f.quantifierType,
+              f.quantifierValue ?? null
+            ))
+            .filter(f => f.rules.length > 0),
           g.operator
         );
+
         ng.operator = ng.fields.length > 1 ? g.operator : undefined;
         return ng;
       })
       .filter(g => g.fields.length > 0);
+
 
     requestQuery.operator = requestQuery.groups.length > 1 ? requestQuery.operator : undefined;
 
@@ -352,7 +360,8 @@ export class MarcSearchService {
     //   }),
     //   catchError(error => this.handleError(error))
     // );
-    // return this.api.searchAuthorsExactlyTwoStartWithPrefix('B', this.itemsPerPage).pipe(
+
+    // return this.api.searchTwoScriptScoreOR('A', this.itemsPerPage).pipe(
     //   tap(response => {
     //     this.isLoading = false;
     //     this.setResults(response.hits.hits);
@@ -361,7 +370,7 @@ export class MarcSearchService {
     //   catchError(error => this.handleError(error))
     // );
 
-    return this.api.searchAllAuthorsStartWithQuery('X', this.itemsPerPage).pipe(
+    return this.api.searchQuantifiedComplexExample('A', this.itemsPerPage).pipe(
       tap(response => {
         this.isLoading = false;
         this.setResults(response.hits.hits);
@@ -369,6 +378,23 @@ export class MarcSearchService {
       }),
       catchError(error => this.handleError(error))
     );
+    // return this.api.searchSourceDebug().pipe(
+    //   tap(response => {
+    //     this.isLoading = false;
+    //     this.setResults(response.hits.hits);
+    //     this.resultsCount = response.hits.total.value;
+    //   }),
+    //   catchError(error => this.handleError(error))
+    // );
+
+    // return this.api.searchAllAuthorsStartWithQuery('X', this.itemsPerPage).pipe(
+    //   tap(response => {
+    //     this.isLoading = false;
+    //     this.setResults(response.hits.hits);
+    //     this.resultsCount = response.hits.total.value;
+    //   }),
+    //   catchError(error => this.handleError(error))
+    // );
 
   }
 
@@ -990,7 +1016,10 @@ export class MarcSearchService {
             rule.regex,
             rule.matchCase,
             rule.disabled
-          ))
+          )),
+          field.quantifierOpen,
+          field.quantifierType,
+          field.quantifierValue ?? null
         )),
         group.operator
       )),
@@ -1019,6 +1048,7 @@ export class MarcSearchService {
       false
     );
   }
+
 
   searchFrom(): number {
     return (this.page - 1) * this.itemsPerPage;

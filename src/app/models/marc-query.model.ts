@@ -105,17 +105,26 @@ export class MARCField {
     fieldCode: string;
     fieldUserSelected: boolean;
     rules: MarcRule[];
+    quantifierOpen: boolean = false;
+    quantifierType?: MarcQuantifierType;
+    quantifierValue?: number | null;
 
     constructor(
         id: string,
         fieldCode: string,
         fieldUserSelected = false,
-        rules: MarcRule[] = []
+        rules: MarcRule[] = [],
+        quantifierOpen = false,
+        quantifierType?: MarcQuantifierType,
+        quantifierValue: number | null = null
     ) {
         this.id = id;
         this.fieldCode = fieldCode;
         this.fieldUserSelected = fieldUserSelected;
         this.rules = MarcRule.fromJsonArray(rules);
+        this.quantifierOpen = quantifierOpen;
+        this.quantifierType = quantifierType;
+        this.quantifierValue = quantifierValue;
     }
 
     static fromJson(json: any): MARCField {
@@ -123,10 +132,21 @@ export class MARCField {
             json.id,
             json.fieldCode,
             json.fieldUserSelected,
-            json.rules
+            json.rules,
+            json.quantifierOpen ?? json.quatifierOpen ?? false,
+            json.quantifierType,
+            json.quantifierValue ?? null
         );
     }
 }
+
+export type MarcQuantifierType =
+    | 'exists'
+    | 'at-least-one'
+    | 'greater-than'
+    | 'less-than'
+    | 'exactly';
+
 
 export class MarcRule {
     id: string;

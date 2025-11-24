@@ -321,7 +321,6 @@
                             <div class="group-filters">
                                 <ng-container *ngFor="let field of group.fields">
                                     <div class="field">
-
                                         <div class="field-dropdown-wrapper">
                                             <app-structured-dropdown class="field-dropdown" [id]="field.id"
                                                 [placeholder]="'Vyberte pole'"
@@ -365,7 +364,7 @@
 
 
                                                 <button [disabled]="rule.disabled"
-                                                    class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                    class="btn-no-bg-accent btn-slim-m-icon-only btn-equals"
                                                     [class.red]="rule.comparison === 'not-equals'"
                                                     (click)="onChangeComparison(rule.id)">
                                                     <mat-icon
@@ -418,15 +417,56 @@
                                         </div>
 
                                     </div>
-                                    <a class="link-black link-s add-rule"
-                                        [class.invisible]="!field.fieldUserSelected || determineFieldType(field.fieldCode) === 'cf'"
-                                        (click)="onAddRuleToField(group.id, field.id)">
-                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                                        <span>
-                                            {{ 'Přidat k "' + marcTranslateService.getFieldName(field.fieldCode +
-                                            '.', marcSearchService.showCodes) + '"'}}
-                                        </span>
-                                    </a>
+                                    <div class="field" [class.invisible]=" !field.fieldUserSelected
+                                     || determineFieldType(field.fieldCode) === 'cf'
+                                    || !canShowQuantifier(group, field)  ">
+                                        <div class="field-dropdown-wrapper">
+                                            <div class="field-quatifier">
+                                                <button *ngIf="!field.quantifierOpen && canShowQuantifier(group, field)"
+                                                    class="btn-tertiary" (click)="onOpenQuantifier(group.id, field.id)">
+                                                    <span>&gt;</span>
+                                                </button>
+
+                                                <div class="field-quatifier-open"
+                                                    *ngIf="field.quantifierOpen && canShowQuantifier(group, field)">
+                                                    <div class="quantifier">
+                                                        <app-dropdown [id]="'quantifier-' + field.id"
+                                                            [title]="displayQuantifier(field.quantifierType)"
+                                                            [selectedItem]="field.quantifierType"
+                                                            [displayWith]="displayQuantifier" [showSelectedItem]="true"
+                                                            [showDefaultIcon]="true"
+                                                            [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-s']"
+                                                            [listStyleClasses]="['dropdown-list-tertiary']"
+                                                            [items]="quantifierValues"
+                                                            (selectionChange)="onChangeFieldQuantifier($event, field.id)">
+                                                        </app-dropdown>
+                                                    </div>
+
+                                                    <div class="quantifier-value"
+                                                        *ngIf="quantifierRequiresValue(field.quantifierType)">
+                                                        <input #qVal type="text" inputmode="numeric" pattern="[0-9]*"
+                                                            class="input-quantifier"
+                                                            [value]="field.quantifierValue ?? ''"
+                                                            (input)="onChangeFieldQuantifierValue(field.id, qVal.value)" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="rule-rows">
+                                            <a class="link-black link-s add-rule"
+                                                (click)="onAddRuleToField(group.id, field.id)">
+                                                <mat-icon class="icon" aria-hidden="true"
+                                                    svgIcon="add-square"></mat-icon>
+                                                <span>
+                                                    {{ 'Přidat k "' + marcTranslateService.getFieldName(field.fieldCode
+                                                    +
+                                                    '.', marcSearchService.showCodes) + '"'}}
+                                                </span>
+                                            </a>
+                                        </div>
+
+                                    </div>
+
                                 </ng-container>
 
                                 <div class="group-actions">

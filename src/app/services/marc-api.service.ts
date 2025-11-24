@@ -35,6 +35,19 @@ export class MarcApiService {
       mainMust.push({ term: { 'base.keyword': query.base } });
     }
 
+    const countQuantQuery = this.buildCountQuantifierQueryIfSimple(
+      query,
+      sortField,
+      sortOrder,
+      searchAgg,
+      limit,
+      from,
+      aggFields
+    );
+    if (countQuantQuery) {
+      return countQuantQuery;
+    }
+
     // agregace 
     if (!searchAgg && aggFields.length > 0) {
       aggFields.forEach(field => {
@@ -258,6 +271,168 @@ export class MarcApiService {
     return { bool: { must: innerMust } };
   }
 
+  private findActiveQuantifierField(query: MARCQuery): { group: MARCGroup; field: MARCField } | null {
+    if (!query?.groups?.length) return null;
+
+    let found: { group: MARCGroup; field: MARCField } | null = null;
+
+    for (const g of query.groups) {
+      if (!g?.fields?.length) continue;
+
+      for (const f of g.fields) {
+        const qType = (f as any).quantifierType as string | undefined;
+        const qValue = (f as any).quantifierValue as number | undefined;
+
+
+        if (!qType || qValue == null) continue;
+        if (qType === 'exists' || qType === 'at-least-one') continue;
+
+        if (qType !== 'greater-than' && qType !== 'less-than' && qType !== 'exactly') continue;
+
+        if (found) {
+          return null;
+        }
+
+        found = { group: g, field: f };
+      }
+    }
+
+    return found;
+  }
+
+
+  private buildCountQuantifierQueryIfSimple(
+    query: MARCQuery,
+    sortField: string | undefined,
+    sortOrder: 'asc' | 'desc' | undefined,
+    searchAgg: boolean,
+    limit: number,
+    from: number,
+    aggFields: MARCField[] = []
+  ): any | null {
+
+    // 2) musí být aspoň jedna skupina a jedno pole
+    if (!query?.groups?.length) return null;
+    const group = query.groups[0];
+    if (!group?.fields?.length) return null;
+
+    const field = group.fields[0];
+    const qType = field.quantifierType;
+    const qValue = field.quantifierValue;
+
+    if (!qType || qValue == null) return null;
+    if (qType === 'exists' || qType === 'at-least-one') return null;
+
+    const fieldType = determineFieldType(field.fieldCode);
+    if (fieldType !== 'df') return null;
+
+    const nestedPath = `df_${field.fieldCode}`;
+
+    // složíme podmínky stejně jako u normálního dotazu
+    const perRuleConds: any[] = [];
+    field.rules.forEach(rule => {
+      const cond = this.createDfCondition(rule, field.fieldCode);
+      if (cond) perRuleConds.push(cond);
+    });
+
+    const fsQuery = perRuleConds.length
+      ? { bool: { must: perRuleConds } }
+      : { match_all: {} };
+
+    const nestedQuery = {
+      nested: {
+        path: nestedPath,
+        score_mode: 'sum',
+        query: {
+          function_score: {
+            query: fsQuery,
+            boost_mode: 'replace',
+            score_mode: 'max',
+            functions: [{ weight: 1 }]
+          }
+        }
+      }
+    };
+
+    let scriptSource: string;
+    const params: any = {};
+
+    if (qType === 'greater-than') {
+      scriptSource = 'return (_score > params.min) ? 1 : 0;';
+      params.min = qValue;
+    } else if (qType === 'less-than') {
+      scriptSource = 'return (_score < params.max) ? 1 : 0;';
+      params.max = qValue;
+    } else if (qType === 'exactly') {
+      scriptSource = 'return (_score == params.exact) ? 1 : 0;';
+      params.exact = qValue;
+    } else {
+      return null;
+    }
+
+    // knihovna + báze
+    const filters: any[] = [
+      { term: { 'library.keyword': query.library.toLowerCase() } }
+    ];
+
+    const normalizedBase = MARCQuery.normalizeBase(query.base);
+    if (normalizedBase && normalizedBase !== 'ALL') {
+      filters.push({ term: { 'base.keyword': query.base } });
+    }
+
+    if (!searchAgg && aggFields && aggFields.length) {
+      aggFields.forEach(f => {
+        const perRule: any[] = [];
+
+        const ft = determineFieldType(f.fieldCode);
+        const builder =
+          ft === 'df'
+            ? this.createDfCondition.bind(this)
+            : this.createCfCondition.bind(this);
+
+        f.rules.forEach(r => {
+          const cond = builder(r, f.fieldCode);
+          if (cond) perRule.push(cond);
+        });
+
+        const node = this.nodeForField(f.fieldCode, perRule);
+        if (node) {
+          filters.push(node); // jako AND filtr
+        }
+      });
+    }
+    const aggs = this.buildAggs(query, limit, searchAgg);
+    const sort = this.buildSort(sortField, sortOrder, searchAgg);
+    const size = searchAgg ? 0 : limit;
+
+    return {
+      size,
+      from,
+      track_total_hits: true,
+      min_score: 1,
+      query: {
+        bool: {
+          filter: filters,
+          must: [
+            {
+              script_score: {
+                query: nestedQuery,
+                script: {
+                  source: scriptSource,
+                  params
+                }
+              }
+            }
+          ]
+        }
+      },
+      ...(aggs ? { aggs } : {}),
+      ...(sort ? { sort } : {})
+    };
+  }
+
+
+
   private createCfCondition(rule: MarcRule, fieldCode: string): any {
     const isLeader = fieldCode.toUpperCase() === 'LDR' || fieldCode.toUpperCase() === 'LEADER';
     const elasticField = isLeader ? 'leader.keyword' : `cf_${fieldCode}.keyword`;
@@ -403,7 +578,6 @@ export class MarcApiService {
   private createDfCondition(rule: MarcRule, fieldCode: string): any {
     const fieldPath = `df_${fieldCode}.${rule.subfieldCode}.keyword`;
     let raw = (rule.input ?? '').trim();
-    console.log(raw);
 
     // indikátory mají v ES "_" prefix
     if (rule.subfieldCode === 'ind_1' || rule.subfieldCode === 'ind_2') {
@@ -661,7 +835,7 @@ export class MarcApiService {
       throw new Error('prefix is required');
     }
 
-    const value = `${prefix}*`; // začíná na prefix (bez ^)
+    const value = `${prefix}*`;
 
     const headers = this.coreApi.authHeader;
 
@@ -669,7 +843,6 @@ export class MarcApiService {
       size,
       query: {
         bool: {
-          // musí existovat aspoň jeden autor
           filter: [
             {
               nested: {
@@ -678,8 +851,6 @@ export class MarcApiService {
               }
             }
           ],
-          // vyřaď záznamy, kde existuje NĚJAKÝ autor,
-          // jehož jméno NEzačíná na prefix (tj. neodpovídá wildcardu)
           must_not: [
             {
               nested: {
@@ -716,11 +887,13 @@ export class MarcApiService {
   }
 
 
+
+
   searchAuthorsExactlyTwoStartWithPrefix(prefix: string = 'A', size = 50) {
     if (!prefix) throw new Error('prefix is required');
 
     const headers = this.coreApi.authHeader;
-    const upper = prefix.toUpperCase(); // jen pro jistotu do params
+    const upper = prefix.toUpperCase();
 
     const body = {
       size,
@@ -737,12 +910,26 @@ export class MarcApiService {
                 function_score: {
                   query: {
                     // prefix nad keywordu; pokud potřebuješ case-insensitive, viz poznámky níž
-                    wildcard: {
-                      "df_700.a.keyword": {
-                        value: `${prefix}*`,
-                        case_insensitive: true
+                    bool: {
+                      must: [{
+                        wildcard: {
+                          "df_700.a.keyword": {
+                            value: `${prefix}*`,
+                            case_insensitive: true
+                          }
+                        }
+                      },
+                      {
+                        wildcard: {
+                          "df_700.4.keyword": {
+                            value: `ill`,
+                            case_insensitive: true
+                          }
+                        }
                       }
+                      ]
                     }
+
                   },
                   // každá shoda = 1 bod
                   boost_mode: "replace",
@@ -764,6 +951,1054 @@ export class MarcApiService {
       { headers }
     );
   }
+
+  //   (více než 1 df_700 splňují: a = 'A*' a 4 = 'ill')
+  // AND
+  // (df_245.a začíná na 'A*')
+  searchExactlyQuery(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
+
+    const headers = this.coreApi.authHeader;
+
+    // můžeš mít klidně jinou proměnnou pro název, kdybys chtěla
+    const titlePrefix = prefix;
+
+    const body = {
+      "size": 1000,
+      "track_total_hits": true,
+      "min_score": 1,
+      "query": {
+        "script_score": {
+          "query": {
+            "bool": {
+              "must": [
+                {
+                  "nested": {
+                    "path": "df_700",
+                    "score_mode": "sum",
+                    "query": {
+                      "function_score": {
+                        "query": {
+                          "bool": {
+                            "must": [
+                              {
+                                "wildcard": {
+                                  "df_700.a.keyword": {
+                                    "value": "A*",
+                                    "case_insensitive": true
+                                  }
+                                }
+                              },
+                              {
+                                "wildcard": {
+                                  "df_700.4.keyword": {
+                                    "value": "ill",
+                                    "case_insensitive": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "boost_mode": "replace",
+                        "score_mode": "max",
+                        "functions": [
+                          { "weight": 1 }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ],
+              "filter": [
+                {
+                  "nested": {
+                    "path": "df_245",
+                    "query": {
+                      "wildcard": {
+                        "df_245.a.keyword": {
+                          "value": "A*",
+                          "case_insensitive": true
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "script": {
+            "source": "return (_score >= 2) ? 1 : 0;"
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
+  searchQuantifiedComplexExample(prefix: string = 'A', size: number = 50) {
+    if (!prefix) {
+      throw new Error('prefix is required');
+    }
+
+    const headers = this.coreApi.authHeader;
+    const valuePrefix = `${prefix}*`;
+
+    const body = {
+      size,
+      track_total_hits: true,
+      min_score: 1, // kvantifikátor: propustí jen dokumenty, kde script_score vrátí > 0
+      query: {
+        script_score: {
+          // 1) Tady je CELÝ logický dotaz: ( (A AND B) OR (C AND D) ) AND library
+          //    + nested + function_score pro kvantifikátor
+          query: {
+            bool: {
+              // věci, které NEMÁME počítat do score → filter
+              filter: [
+                // knihovna
+                { term: { 'library.keyword': 'mzk' } },
+
+                // (A AND B) OR (C AND D)
+                {
+                  bool: {
+                    should: [
+                      // A AND B
+                      {
+                        bool: {
+                          must: [
+                            // A: df_245.a obsahuje "*hudba*"
+                            {
+                              nested: {
+                                path: 'df_245',
+                                query: {
+                                  wildcard: {
+                                    'df_245.a.keyword': {
+                                      value: '*bot*',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            // B: df_245.c obsahuje "*2000*"
+                            {
+                              nested: {
+                                path: 'df_245',
+                                query: {
+                                  wildcard: {
+                                    'df_245.c.keyword': {
+                                      value: '*jan*',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+
+                      // C AND D
+                      {
+                        bool: {
+                          must: [
+                            // C: df_100.a začíná na "Novák*"
+                            {
+                              nested: {
+                                path: 'df_100',
+                                query: {
+                                  wildcard: {
+                                    'df_100.a.keyword': {
+                                      value: '*nov*',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            // D: df_100.4 = "aut"
+                            {
+                              nested: {
+                                path: 'df_100',
+                                query: {
+                                  wildcard: {
+                                    'df_100.4.keyword': {
+                                      value: 'aut',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    minimum_should_match: 1 // => (A AND B) OR (C AND D)
+                  }
+                }
+              ],
+
+              // must = část, která počítá SCORE pro kvantifikátor
+              must: [
+                {
+                  // nested + function_score nad df_700 pro kvantifikátor
+                  nested: {
+                    path: 'df_700',
+                    score_mode: 'sum', // suma = počet shod
+                    query: {
+                      function_score: {
+                        query: {
+                          wildcard: {
+                            'df_700.a.keyword': {
+                              value: valuePrefix,      // např. "A*"
+                              case_insensitive: true
+                            }
+                          }
+                        },
+                        boost_mode: 'replace',
+                        score_mode: 'sum',
+                        functions: [
+                          { weight: 1 } // každá shoda = +1
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+
+          // 2) KVANTIFIKÁTOR: víc než 3 df_700.a začínají na prefix
+          script: {
+            source: 'return (_score > params.min) ? 1 : 0;',
+            params: {
+              min: 1 // „více než 3“
+            }
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
+
+  searchTwoScriptScore(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
+
+    const headers = this.coreApi.authHeader;
+    const valuePrefix = `${prefix}*`;
+
+    const body =
+    {
+      "size": 50,
+      "track_total_hits": true,
+      "min_score": 1,
+      "query": {
+        "script_score": {
+          "query": {
+            "bool": {
+              "filter": [
+                { "term": { "library.keyword": "mzk" } }
+              ],
+              "must": [
+                {
+                  // kvantifikátor 1 – df_700, váha 1 (jednotky)
+                  "nested": {
+                    "path": "df_700",
+                    "score_mode": "sum",
+                    "query": {
+                      "function_score": {
+                        "query": {
+                          "bool": {
+                            "must": [
+                              {
+                                "wildcard": {
+                                  "df_700.a.keyword": {
+                                    "value": "A*",
+                                    "case_insensitive": true
+                                  }
+                                }
+                              },
+                              {
+                                "wildcard": {
+                                  "df_700.4.keyword": {
+                                    "value": "ill",
+                                    "case_insensitive": true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "boost_mode": "replace",
+                        "score_mode": "sum",
+                        "functions": [
+                          { "weight": 1 }   // 1 shoda = +1
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  // kvantifikátor 2 – df_245, váha 10 (desítky)
+                  "nested": {
+                    "path": "df_CAT",
+                    "score_mode": "sum",
+                    "query": {
+                      "function_score": {
+                        "query": {
+                          "wildcard": {
+                            "df_CAT.a.keyword": {
+                              "value": "B*",
+                              "case_insensitive": true
+                            }
+                          }
+                        },
+                        "boost_mode": "replace",
+                        "score_mode": "sum",
+                        "functions": [
+                          { "weight": 10 }  // 1 shoda = +10
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "script": {
+            "source": `
+              // výsledné skóre: score = count700*1 + count245*10
+              int total = (int)_score;
+              int n700 = total % 10;       // jednotky
+              int nCAT = (total / 10) % 10;// desítky (kdybys měl 3. kvantifikátor, dal bys stovky)
+    
+              // tady si nastavíš logiku kvantifikátorů:
+              if (n700 > params.min700 && nCAT >= params.minCAT) {
+                return 1;
+              } else {
+                return 0;
+              }
+            `,
+            "params": {
+              "min700": 1,   // „více než 1 df_700“
+              "minCAT": 2    // „aspoň 0 df_CAT“, nebo si dáš třeba 1
+            }
+          }
+        }
+      }
+    };
+
+
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+
+  }
+
+  searchTwoScriptScoreOR(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
+
+    const headers = this.coreApi.authHeader;
+    const valuePrefix = `${prefix}*`;
+
+    const body =
+    {
+      size,
+      track_total_hits: true,
+      min_score: 1,
+      query: {
+        script_score: {
+          query: {
+            bool: {
+              filter: [
+                { term: { 'library.keyword': 'mzk' } }
+              ],
+              // 🔽 OR mezi kvantifikátory -> SHOULD + minimum_should_match: 1
+              should: [
+                {
+                  // kvantifikátor 1 – df_700, váha 1 (jednotky)
+                  nested: {
+                    path: 'df_700',
+                    score_mode: 'sum',
+                    query: {
+                      function_score: {
+                        query: {
+                          bool: {
+                            must: [
+                              {
+                                wildcard: {
+                                  'df_700.a.keyword': {
+                                    value: valuePrefix,
+                                    case_insensitive: true
+                                  }
+                                }
+                              },
+                              {
+                                wildcard: {
+                                  'df_700.4.keyword': {
+                                    value: 'ill',
+                                    case_insensitive: true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        boost_mode: 'replace',
+                        score_mode: 'sum',
+                        functions: [
+                          { weight: 1 }   // 1 shoda = +1 (jednotky)
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  // kvantifikátor 2 – df_CAT, váha 10 (desítky)
+                  nested: {
+                    path: 'df_CAT',
+                    score_mode: 'sum',
+                    query: {
+                      function_score: {
+                        query: {
+                          wildcard: {
+                            'df_CAT.a.keyword': {
+                              value: 'BO*',       // klidně valuePrefix nebo něco jiného
+                              case_insensitive: true
+                            }
+                          }
+                        },
+                        boost_mode: 'replace',
+                        score_mode: 'sum',
+                        functions: [
+                          { weight: 10 }  // 1 shoda = +10 (desítky)
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  // kvantifikátor 1 – df_700, váha 1 (jednotky)
+                  nested: {
+                    path: 'df_245',
+
+                    query: {
+                      bool: {
+                        must: [
+                          {
+                            wildcard: {
+                              'df_245.a.keyword': {
+                                value: 'B*',
+                                case_insensitive: true
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+
+                  }
+                },
+              ],
+              minimum_should_match: 1   // => stačí splnit jeden kvantifikátor
+            }
+          },
+          script: {
+            source: `
+              // výsledné skóre: score = count700*1 + countCAT*10
+              int total = (int)_score;
+              int n700 = total % 10;        // jednotky
+              int nCAT = (total / 10) % 10; // desítky
+  
+              // OR logika: stačí, když projde aspoň jeden kvantifikátor
+              if (n700 > params.min700 || nCAT >= params.minCAT) {
+                return 1;
+              } else {
+                return 0;
+              }
+            `,
+            params: {
+              min700: 1, // „více než 1 df_700…“
+              minCAT: 2  // třeba „alespoň 2 df_CAT…“, uprav si podle potřeby
+            }
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
+
+  // (více než 1 df_700 splňují: a = 'A*' a 4 = 'ill')
+  // OR
+  // (df_245.a začíná na 'A*')
+
+  searchExactlyQueryOR(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
+
+    const headers = this.coreApi.authHeader;
+    const valuePrefix = `${prefix}*`;
+
+    const body = {
+      size,
+      track_total_hits: true,
+      min_score: 1, // zahodí dokumenty, které nakonec mají score 0
+      query: {
+        bool: {
+          should: [
+            // větev 1: kvantifikátor nad df_700 přes script_score
+            {
+              script_score: {
+                query: {
+                  nested: {
+                    path: "df_700",
+                    score_mode: "sum",           // sum = sečti skóre všech shod
+                    query: {
+                      function_score: {
+                        query: {
+                          bool: {
+                            must: [
+                              {
+                                wildcard: {
+                                  "df_700.a.keyword": {
+                                    value: valuePrefix,
+                                    case_insensitive: true
+                                  }
+                                }
+                              },
+                              {
+                                wildcard: {
+                                  "df_700.4.keyword": {
+                                    value: "ill",
+                                    case_insensitive: true
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        boost_mode: "replace",
+                        score_mode: "max",        // každá shodná nested řádka dá 1
+                        functions: [
+                          { weight: 1 }
+                        ]
+                      }
+                    }
+                  }
+                },
+                // tady z kvantifikátoru uděláme binární "prošlo / neprošlo"
+                script: {
+                  source: "return (_score >= params.min) ? 1 : 0;",
+                  params: {
+                    min: 2   // >= 2 shody v df_700
+                  }
+                }
+              }
+            },
+
+            // větev 2: df_245.a začíná na prefix
+            {
+              nested: {
+                path: "df_245",
+                query: {
+                  wildcard: {
+                    "df_245.a.keyword": {
+                      value: 'Q',
+                      case_insensitive: true
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          minimum_should_match: 1   // => OR (stačí splnit jednu z větví)
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
+
+
+  // (
+  //   (více než 1 df_700 splňují: a = 'A*' a 4 = 'ill')
+  //   OR
+  //   (df_245.a začíná na '*a*')
+  // )
+  // AND
+  // (df_856.u existuje)
+
+  searchExactlyQueryGroups(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
+
+    const headers = this.coreApi.authHeader;
+
+
+    const body = {
+      "size": 50,
+      "track_total_hits": true,
+      "query": {
+        "bool": {
+          "must": [
+            {
+              "nested": {
+                "path": "df_856",
+                "query": {
+                  "exists": {
+                    "field": "df_856.u.keyword"
+                  }
+                }
+              }
+            },
+            {
+              "bool": {
+                "should": [
+                  {
+                    "script": {
+                      "script": {
+                        "lang": "painless",
+                        "source": `
+                          def src = params['_source'];
+                          if (src == null) return false;
+    
+                          def arr = src[params.fieldPath];
+                          if (arr == null) return false;
+    
+                          int n = 0;
+    
+                          if (arr != null) {
+                            for (def obj : arr) {
+                              boolean ok = true;
+    
+                              for (def r : params.rules) {
+                                String sub = r.subfieldCode;
+                                def v = obj[sub];
+                                String cmp = r.comparison;
+                                String inp = r.input != null ? r.input : '';
+                                boolean hasVal = (v != null && v.toString().length() > 0);
+                                boolean isQuoted = (r.isQuoted != null && r.isQuoted);
+    
+                                if (inp.length() == 0) {
+                                  if (cmp == 'equals') {
+                                    if (!hasVal) { ok = false; break; }
+                                  } else {
+                                    if (hasVal) { ok = false; break; }
+                                  }
+                                } else {
+                                  if (!hasVal) { ok = false; break; }
+                                  String s = v.toString();
+    
+                                  if (isQuoted) {
+                                    String exact = inp;
+                                    boolean matched = s.equals(exact);
+                                    if (cmp == 'equals' && !matched) { ok = false; break; }
+                                    if (cmp == 'not-equals' && matched) { ok = false; break; }
+                                  } else {
+                                    String p = inp.toLowerCase();
+                                    String v2 = s.toLowerCase();
+                                    boolean matched = false;
+    
+                                    int firstStar = p.indexOf('*');
+                                    int lastStar = p.lastIndexOf('*');
+    
+                                    if (firstStar == -1) {
+                                      matched = v2.equals(p);
+                                    } else if (firstStar == 0 && lastStar == p.length() - 1 && p.length() > 2) {
+                                      String mid = p.substring(1, p.length() - 1);
+                                      matched = v2.contains(mid);
+                                    } else if (firstStar == 0) {
+                                      String suf = p.substring(1);
+                                      matched = v2.endsWith(suf);
+                                    } else if (lastStar == p.length() - 1) {
+                                      String pref = p.substring(0, p.length() - 1);
+                                      matched = v2.startsWith(pref);
+                                    } else {
+                                      String pref = p.substring(0, firstStar);
+                                      String suf = p.substring(lastStar + 1);
+                                      matched = v2.startsWith(pref) && v2.endsWith(suf);
+                                    }
+    
+                                    if (cmp == 'equals' && !matched) { ok = false; break; }
+                                    if (cmp == 'not-equals' && matched) { ok = false; break; }
+                                  }
+                                }
+                              }
+    
+                              if (ok) { n++; }
+                            }
+                          }
+    
+                          if (params.type == 'greater-than') {
+                            return n > params.value;
+                          } else if (params.type == 'less-than') {
+                            return n < params.value;
+                          } else if (params.type == 'exactly') {
+                            return n == params.value;
+                          }
+                          return true;
+                        `,
+                        "params": {
+                          "fieldPath": "df_700",
+                          "type": "greater-than",
+                          "value": 1,
+                          "rules": [
+                            { "subfieldCode": "a", "comparison": "equals", "input": "A*", "isQuoted": false },
+                            { "subfieldCode": "4", "comparison": "equals", "input": "ill", "isQuoted": false }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "nested": {
+                      "path": "df_245",
+                      "query": {
+                        "wildcard": {
+                          "df_245.a.keyword": {
+                            "value": "*a*",
+                            "case_insensitive": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "minimum_should_match": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+      ;
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
+  searchSourceDebug() {
+    const headers = this.coreApi.authHeader;
+
+    const body = {
+      "size": 1,
+      "query": {
+        "term": { "_id": "F3sIK5kBWYF1gd1VN116" }
+      },
+      "script_fields": {
+        "debug_src": {
+          "script": {
+            "lang": "painless",
+            "source": "return params['df_700'];"
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
+
+  // (
+  //   (více než 0 df_700 splňují: a = 'A*' a 4 = 'ill')
+  //   AND
+  //   (df_245.a obsahuje '*a*')
+  // )
+  // AND
+  // (df_856.u existuje)
+  searchExactlyQueryGroupsA(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
+
+    const headers = this.coreApi.authHeader;
+
+
+    const body = {
+      "size": 50,
+      "track_total_hits": true,
+      "query": {
+        "bool": {
+          "must": [
+            {
+              "nested": {
+                "path": "df_856",
+                "query": {
+                  "exists": {
+                    "field": "df_856.u.keyword"
+                  }
+                }
+              }
+            },
+            {
+              "bool": {
+                "must": [
+                  {
+                    "script": {
+                      "script": {
+                        "lang": "painless",
+                        "source": `
+                        def src = _source; 
+                        def arr = src[params.fieldPath];
+
+                          if (arr == null) return false;
+    
+                          int n = 0;
+    
+                          if (arr != null) {
+                            for (def obj : arr) {
+                              boolean ok = true;
+    
+                              for (def r : params.rules) {
+                                String sub = r.subfieldCode;
+                                def v = obj[sub];
+                                String cmp = r.comparison;
+                                String inp = r.input != null ? r.input : '';
+                                boolean hasVal = (v != null && v.toString().length() > 0);
+                                boolean isQuoted = (r.isQuoted != null && r.isQuoted);
+    
+                                if (inp.length() == 0) {
+                                  if (cmp == 'equals') {
+                                    if (!hasVal) { ok = false; break; }
+                                  } else {
+                                    if (hasVal) { ok = false; break; }
+                                  }
+                                } else {
+                                  if (!hasVal) { ok = false; break; }
+                                  String s = v.toString();
+    
+                                  if (isQuoted) {
+                                    String exact = inp;
+                                    boolean matched = s.equals(exact);
+                                    if (cmp == 'equals' && !matched) { ok = false; break; }
+                                    if (cmp == 'not-equals' && matched) { ok = false; break; }
+                                  } else {
+                                    String p = inp.toLowerCase();
+                                    String v2 = s.toLowerCase();
+                                    boolean matched = false;
+    
+                                    int firstStar = p.indexOf('*');
+                                    int lastStar = p.lastIndexOf('*');
+    
+                                    if (firstStar == -1) {
+                                      matched = v2.equals(p);
+                                    } else if (firstStar == 0 && lastStar == p.length() - 1 && p.length() > 2) {
+                                      String mid = p.substring(1, p.length() - 1);
+                                      matched = v2.contains(mid);
+                                    } else if (firstStar == 0) {
+                                      String suf = p.substring(1);
+                                      matched = v2.endsWith(suf);
+                                    } else if (lastStar == p.length() - 1) {
+                                      String pref = p.substring(0, p.length() - 1);
+                                      matched = v2.startsWith(pref);
+                                    } else {
+                                      String pref = p.substring(0, firstStar);
+                                      String suf = p.substring(lastStar + 1);
+                                      matched = v2.startsWith(pref) && v2.endsWith(suf);
+                                    }
+    
+                                    if (cmp == 'equals' && !matched) { ok = false; break; }
+                                    if (cmp == 'not-equals' && matched) { ok = false; break; }
+                                  }
+                                }
+                              }
+    
+                              if (ok) { n++; }
+                            }
+                          }
+    
+                          if (params.type == 'greater-than') {
+                            return n > params.value;
+                          } else if (params.type == 'less-than') {
+                            return n < params.value;
+                          } else if (params.type == 'exactly') {
+                            return n == params.value;
+                          }
+                          return true;
+                        `,
+                        "params": {
+                          "fieldPath": "df_700",
+                          "type": "greater-than",
+                          "value": 0,
+                          "rules": [
+                            { "subfieldCode": "a", "comparison": "equals", "input": "A*", "isQuoted": false },
+                            { "subfieldCode": "4", "comparison": "equals", "input": "ill", "isQuoted": false }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "nested": {
+                      "path": "df_245",
+                      "query": {
+                        "wildcard": {
+                          "df_245.a.keyword": {
+                            "value": "*a*",
+                            "case_insensitive": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+              }
+            }
+          ]
+        }
+      }
+    }
+      ;
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
+  // (
+  //   (více než 2 df_700 splňují: a = 'A*' a 4 = 'ill')
+  //   AND
+  //   (df_245.a začíná na 'A*')
+  // )
+  // AND
+  // (df_856.u existuje)
+
+  searchExactlyQueryGroupsAND(prefix: string = 'A', size = 50) {
+    if (!prefix) throw new Error('prefix is required');
+
+    const headers = this.coreApi.authHeader;
+
+    const body = {
+      size,
+      track_total_hits: true,
+      query: {
+        script_score: {
+          query: {
+            bool: {
+              filter: [
+                // knihovna
+                {
+                  term: { 'library.keyword': 'mzk' }
+                },
+                // df_856.u existuje
+                {
+                  nested: {
+                    path: 'df_856',
+                    query: {
+                      exists: { field: 'df_856.u.keyword' }
+                    }
+                  }
+                },
+                // tenhle bool = (df_245.a začíná na prefix) AND (více než 2 df_700 splňují ...)
+                {
+                  bool: {
+                    must: [
+                      // df_245.a začíná na prefix (A*)
+                      {
+                        nested: {
+                          path: 'df_245',
+                          query: {
+                            wildcard: {
+                              'df_245.a.keyword': {
+                                value: `${prefix}*`,
+                                case_insensitive: true
+                              }
+                            }
+                          }
+                        }
+                      },
+                      // kvantifikátor nad df_700: víc než 2 shody (a prefix*, 4 = ill)
+                      {
+                        nested: {
+                          path: 'df_700',
+                          score_mode: 'sum',
+                          query: {
+                            function_score: {
+                              query: {
+                                bool: {
+                                  must: [
+                                    {
+                                      wildcard: {
+                                        'df_700.a.keyword': {
+                                          value: `${prefix}*`,
+                                          case_insensitive: true
+                                        }
+                                      }
+                                    },
+                                    {
+                                      wildcard: {
+                                        'df_700.4.keyword': {
+                                          value: 'ill',
+                                          case_insensitive: true
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              boost_mode: 'replace',
+                              score_mode: 'sum',
+                              functions: [
+                                { weight: 1 } // každá shoda = +1 bod
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          // kvantifikátor: víc než 2 shody -> _score > 2
+          script: {
+            source: 'return _score > params.min ? 1 : 0;',
+            params: { min: 2 }
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
 
   searchRecordsWithExactlyTwoSecondaryAuthors(size = 50) {
     const headers = this.coreApi.authHeader;

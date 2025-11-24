@@ -323,6 +323,10 @@
                                     flex-direction: row;
                                     gap: $gap-8;
 
+                                    &.invisible {
+                                        display: none;
+                                    }
+
                                     .field-dropdown-wrapper {
                                         min-width: 230px;
                                         max-width: 230px;
@@ -383,6 +387,10 @@
                                                 }
                                             }
 
+                                            .btn-equals {
+                                                height: $gap-40;
+                                            }
+
 
                                             .input-wrapper {
                                                 flex: 1 1 0;
@@ -428,37 +436,56 @@
                                             }
                                         }
                                     }
+
+                                    .field-quatifier {
+                                        display: flex;
+                                        align-items: center;
+                                        gap: $gap-8;
+
+                                        button.btn-tertiary {
+                                            padding: 0 $gap-4;
+                                            min-width: 0;
+                                            height: $gap-16;
+                                            display: inline-flex;
+                                            align-items: center;
+                                            justify-content: center;
+
+                                            span {
+                                                font-weight: $font-weight-medium;
+                                            }
+                                        }
+
+                                        .field-quatifier-open {
+                                            display: flex;
+                                            flex-direction: row;
+                                            align-items: center;
+                                            gap: $gap-8;
+                                            width: 100%;
+
+                                            .quantifier {
+                                                min-width: max-content;
+                                            }
+
+                                            .quantifier-value {
+                                                display: flex;
+
+                                                .input-quantifier {
+                                                    width: 100%;
+                                                    height: $gap-32;
+                                                    padding: 0 $gap-8;
+                                                }
+                                            }
+                                        }
+                                    }
+
                                 }
 
                                 .add-rule {
-                                    margin-left: calc(230px + $gap-8);
                                     max-width: max-content;
 
-                                    &.invisible {
-                                        display: none;
-                                    }
+
                                 }
 
-                                @media (max-width: 1620px) {
-                                    .add-rule {
-                                        margin-left: calc(180px + $gap-8);
-                                        max-width: max-content;
-                                    }
-                                }
-
-                                @media (max-width: 1410px) {
-                                    .add-rule {
-                                        margin-left: calc(150px + $gap-8);
-                                        max-width: max-content;
-                                    }
-                                }
-
-                                @media (max-width: 1270px) {
-                                    .add-rule {
-                                        margin-left: calc(120px + $gap-8);
-                                        max-width: max-content;
-                                    }
-                                }
 
                                 .group-actions {
                                     display: flex;
