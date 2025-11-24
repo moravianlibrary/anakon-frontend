@@ -418,9 +418,8 @@
 
                                     </div>
                                     <div class="field" [class.invisible]=" !field.fieldUserSelected
-                                     || determineFieldType(field.fieldCode) === 'cf'
-                                    || !canShowQuantifier(group, field)  ">
-                                        <div class="field-dropdown-wrapper">
+                                     || determineFieldType(field.fieldCode) === 'cf'">
+                                        <div class=" field-dropdown-wrapper">
                                             <div class="field-quatifier">
                                                 <button *ngIf="!field.quantifierOpen && canShowQuantifier(group, field)"
                                                     class="btn-tertiary" (click)="onOpenQuantifier(group.id, field.id)">
