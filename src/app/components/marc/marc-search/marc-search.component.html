@@ -67,33 +67,33 @@
                         </p>
 
                         <div class="image-text">
-                            <img src="/assets/img/100e.jpg" alt="">
+                            <img src="/assets/img/700e.jpg" alt="">
                             <p class="paragraph s-big regular">
-                                Podmínka 100= se interpretuje jako: <span class="bold">existuje pole 100</span>.
+                                Podmínka 700= se interpretuje jako: <span class="bold">existuje pole 700</span>.
                             </p>
                         </div>
 
 
                         <div class="image-text">
-                            <img src="/assets/img/100ae.jpg" alt="">
+                            <img src="/assets/img/700ae.jpg" alt="">
                             <p class="paragraph s-big regular">
-                                Podmínka 100.a= se interpretuje jako: <span class="bold">existuje pole 100 a zároveň v
+                                Podmínka 700.a= se interpretuje jako: <span class="bold">existuje pole 700 a zároveň v
                                     něm existuje podpole a</span>.
                             </p>
                         </div>
 
                         <div class="image-text">
-                            <img src="/assets/img/100n.jpg" alt="">
+                            <img src="/assets/img/700n.jpg" alt="">
                             <p class="paragraph s-big regular">
-                                Podmínka 100≠ se interpretuje jako: <span class="bold">neexistuje pole 100</span>.
+                                Podmínka 700≠ se interpretuje jako: <span class="bold">neexistuje pole 700</span>.
                             </p>
                         </div>
 
                         <div class="image-text">
-                            <img src="/assets/img/100an.jpg" alt="">
+                            <img src="/assets/img/700an.jpg" alt="">
                             <p class="paragraph s-big regular">
-                                Podmínka 100.a≠ se interpretuje jako: <span class="bold">neexistuje pole 100 nebo
-                                    (existuje pole 100 a zároveň v něm existuje podpole a)</span>.
+                                Podmínka 700.a≠ se interpretuje jako: <span class="bold">neexistuje pole 700 nebo
+                                    (existuje pole 700 a zároveň v něm neexistuje podpole a)</span>.
                             </p>
                         </div>
 
@@ -266,7 +266,18 @@
             <div class="properties">
                 <div class="library">
                     <h5 class="medium m-small">Knihovna</h5>
-                    <div class="dropdowns">
+                    <div class="dropdowns" *ngIf="auth.isAkm()">
+                        <app-dropdown [id]="'marc-libraries-akm'" [showDefaultIcon]="true"
+                            [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                            [title]="(marcSearchService.query.library || '').toUpperCase()" [disabled]="true">
+                        </app-dropdown>
+
+                        <app-dropdown *ngIf="marcSearchService.bases.length > 1" [id]="'marc-bases-akm'"
+                            [title]="getSelectedBase() ? displayBase(getSelectedBase()!) : ''" [showDefaultIcon]="true"
+                            [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']" [disabled]="true">
+                        </app-dropdown>
+                    </div>
+                    <div class="dropdowns" *ngIf="!auth.isAkm()">
                         <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
                             [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
                             [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"

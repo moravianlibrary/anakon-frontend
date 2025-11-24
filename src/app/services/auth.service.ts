@@ -115,4 +115,8 @@ export class AuthService {
     return this.user?.accessRights.includes("DTD");
   }
 
+  isAkm() {
+    return this.user?.email === "akm@trinera.cz";
+  }
+
 }

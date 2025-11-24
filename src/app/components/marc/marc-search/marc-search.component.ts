@@ -5,6 +5,7 @@ import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { DropdownService } from '../../../services/dropdown.service';
 import { determineFieldType } from '../../../utils/marc-utils';
 import { SavedQueriesFacade, PersistedQuery } from '../../../services/saved-queries-facade.service';
+import { AuthService } from '../../../services/auth.service';
 
 
 @Component({
@@ -55,7 +56,8 @@ export class MarcSearchComponent implements OnInit {
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
     private dropdownService: DropdownService,
-    public savedQueriesFacade: SavedQueriesFacade
+    public savedQueriesFacade: SavedQueriesFacade,
+    public auth: AuthService
   ) { }
 
   ngOnInit(): void {

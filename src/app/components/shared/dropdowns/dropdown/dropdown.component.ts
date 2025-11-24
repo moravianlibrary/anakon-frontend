@@ -19,6 +19,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() displayWith?: (item: any) => string;
 
   @Input() loading: boolean = false;
+  @Input() disabled: boolean = false;
 
   @Input() showDefaultIcon: boolean = false;
   @Input() showDeleteIcon: boolean = false;
@@ -63,6 +64,10 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
   onToggleDropdown(event: Event) {
     event.stopPropagation();
+
+    if (this.disabled) {
+      return;
+    }
 
     if (!this.isOpen) {
       this.dropdownService.openDropdown(this.id);
