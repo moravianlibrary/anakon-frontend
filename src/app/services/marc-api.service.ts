@@ -41,7 +41,8 @@ export class MarcApiService {
       sortOrder,
       searchAgg,
       limit,
-      from
+      from,
+      aggFields
     );
     if (countQuantQuery) {
       return countQuantQuery;
@@ -270,21 +271,50 @@ export class MarcApiService {
     return { bool: { must: innerMust } };
   }
 
+  private findActiveQuantifierField(query: MARCQuery): { group: MARCGroup; field: MARCField } | null {
+    if (!query?.groups?.length) return null;
+
+    let found: { group: MARCGroup; field: MARCField } | null = null;
+
+    for (const g of query.groups) {
+      if (!g?.fields?.length) continue;
+
+      for (const f of g.fields) {
+        const qType = (f as any).quantifierType as string | undefined;
+        const qValue = (f as any).quantifierValue as number | undefined;
+
+
+        if (!qType || qValue == null) continue;
+        if (qType === 'exists' || qType === 'at-least-one') continue;
+
+        if (qType !== 'greater-than' && qType !== 'less-than' && qType !== 'exactly') continue;
+
+        if (found) {
+          return null;
+        }
+
+        found = { group: g, field: f };
+      }
+    }
+
+    return found;
+  }
+
+
   private buildCountQuantifierQueryIfSimple(
     query: MARCQuery,
     sortField: string | undefined,
     sortOrder: 'asc' | 'desc' | undefined,
     searchAgg: boolean,
     limit: number,
-    from: number
+    from: number,
+    aggFields: MARCField[] = []
   ): any | null {
-    // 1) jen pro výsledky (ne aggs)
-    if (searchAgg) return null;
 
-    // 2) musí být přesně 1 skupina a 1 pole
-    if (!query?.groups?.length || query.groups.length !== 1) return null;
+    // 2) musí být aspoň jedna skupina a jedno pole
+    if (!query?.groups?.length) return null;
     const group = query.groups[0];
-    if (!group.fields?.length || group.fields.length !== 1) return null;
+    if (!group?.fields?.length) return null;
 
     const field = group.fields[0];
     const qType = field.quantifierType;
@@ -298,7 +328,7 @@ export class MarcApiService {
 
     const nestedPath = `df_${field.fieldCode}`;
 
-    // poskládáme podmínky stejně jako v klasickém dotazu (pro text/rule)
+    // složíme podmínky stejně jako u normálního dotazu
     const perRuleConds: any[] = [];
     field.rules.forEach(rule => {
       const cond = this.createDfCondition(rule, field.fieldCode);
@@ -309,7 +339,6 @@ export class MarcApiService {
       ? { bool: { must: perRuleConds } }
       : { match_all: {} };
 
-    // nested + function_score – každá shoda = 1 bod → SUM = počet výskytů
     const nestedQuery = {
       nested: {
         path: nestedPath,
@@ -325,7 +354,6 @@ export class MarcApiService {
       }
     };
 
-    // script podle typu kvantifikátoru
     let scriptSource: string;
     const params: any = {};
 
@@ -342,7 +370,7 @@ export class MarcApiService {
       return null;
     }
 
-    // knihovna + báze jako filtr (neovlivní _score)
+    // knihovna + báze
     const filters: any[] = [
       { term: { 'library.keyword': query.library.toLowerCase() } }
     ];
@@ -352,10 +380,33 @@ export class MarcApiService {
       filters.push({ term: { 'base.keyword': query.base } });
     }
 
-    const sort = this.buildSort(sortField, sortOrder, false);
+    if (!searchAgg && aggFields && aggFields.length) {
+      aggFields.forEach(f => {
+        const perRule: any[] = [];
+
+        const ft = determineFieldType(f.fieldCode);
+        const builder =
+          ft === 'df'
+            ? this.createDfCondition.bind(this)
+            : this.createCfCondition.bind(this);
+
+        f.rules.forEach(r => {
+          const cond = builder(r, f.fieldCode);
+          if (cond) perRule.push(cond);
+        });
+
+        const node = this.nodeForField(f.fieldCode, perRule);
+        if (node) {
+          filters.push(node); // jako AND filtr
+        }
+      });
+    }
+    const aggs = this.buildAggs(query, limit, searchAgg);
+    const sort = this.buildSort(sortField, sortOrder, searchAgg);
+    const size = searchAgg ? 0 : limit;
 
     return {
-      size: limit,
+      size,
       from,
       track_total_hits: true,
       min_score: 1,
@@ -375,9 +426,11 @@ export class MarcApiService {
           ]
         }
       },
+      ...(aggs ? { aggs } : {}),
       ...(sort ? { sort } : {})
     };
   }
+
 
 
   private createCfCondition(rule: MarcRule, fieldCode: string): any {
@@ -525,7 +578,6 @@ export class MarcApiService {
   private createDfCondition(rule: MarcRule, fieldCode: string): any {
     const fieldPath = `df_${fieldCode}.${rule.subfieldCode}.keyword`;
     let raw = (rule.input ?? '').trim();
-    console.log(raw);
 
     // indikátory mají v ES "_" prefix
     if (rule.subfieldCode === 'ind_1' || rule.subfieldCode === 'ind_2') {
@@ -988,6 +1040,159 @@ export class MarcApiService {
       { headers }
     );
   }
+
+  searchQuantifiedComplexExample(prefix: string = 'A', size: number = 50) {
+    if (!prefix) {
+      throw new Error('prefix is required');
+    }
+
+    const headers = this.coreApi.authHeader;
+    const valuePrefix = `${prefix}*`;
+
+    const body = {
+      size,
+      track_total_hits: true,
+      min_score: 1, // kvantifikátor: propustí jen dokumenty, kde script_score vrátí > 0
+      query: {
+        script_score: {
+          // 1) Tady je CELÝ logický dotaz: ( (A AND B) OR (C AND D) ) AND library
+          //    + nested + function_score pro kvantifikátor
+          query: {
+            bool: {
+              // věci, které NEMÁME počítat do score → filter
+              filter: [
+                // knihovna
+                { term: { 'library.keyword': 'mzk' } },
+
+                // (A AND B) OR (C AND D)
+                {
+                  bool: {
+                    should: [
+                      // A AND B
+                      {
+                        bool: {
+                          must: [
+                            // A: df_245.a obsahuje "*hudba*"
+                            {
+                              nested: {
+                                path: 'df_245',
+                                query: {
+                                  wildcard: {
+                                    'df_245.a.keyword': {
+                                      value: '*bot*',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            // B: df_245.c obsahuje "*2000*"
+                            {
+                              nested: {
+                                path: 'df_245',
+                                query: {
+                                  wildcard: {
+                                    'df_245.c.keyword': {
+                                      value: '*jan*',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      },
+
+                      // C AND D
+                      {
+                        bool: {
+                          must: [
+                            // C: df_100.a začíná na "Novák*"
+                            {
+                              nested: {
+                                path: 'df_100',
+                                query: {
+                                  wildcard: {
+                                    'df_100.a.keyword': {
+                                      value: '*nov*',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            // D: df_100.4 = "aut"
+                            {
+                              nested: {
+                                path: 'df_100',
+                                query: {
+                                  wildcard: {
+                                    'df_100.4.keyword': {
+                                      value: 'aut',
+                                      case_insensitive: true
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    minimum_should_match: 1 // => (A AND B) OR (C AND D)
+                  }
+                }
+              ],
+
+              // must = část, která počítá SCORE pro kvantifikátor
+              must: [
+                {
+                  // nested + function_score nad df_700 pro kvantifikátor
+                  nested: {
+                    path: 'df_700',
+                    score_mode: 'sum', // suma = počet shod
+                    query: {
+                      function_score: {
+                        query: {
+                          wildcard: {
+                            'df_700.a.keyword': {
+                              value: valuePrefix,      // např. "A*"
+                              case_insensitive: true
+                            }
+                          }
+                        },
+                        boost_mode: 'replace',
+                        score_mode: 'sum',
+                        functions: [
+                          { weight: 1 } // každá shoda = +1
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+
+          // 2) KVANTIFIKÁTOR: víc než 3 df_700.a začínají na prefix
+          script: {
+            source: 'return (_score > params.min) ? 1 : 0;',
+            params: {
+              min: 1 // „více než 3“
+            }
+          }
+        }
+      }
+    };
+
+    return this.http.post<any>(
+      `${this.coreApi.baseUrl}/search`,
+      body,
+      { headers }
+    );
+  }
+
 
   searchTwoScriptScore(prefix: string = 'A', size = 50) {
     if (!prefix) throw new Error('prefix is required');

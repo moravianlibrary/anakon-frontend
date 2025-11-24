@@ -300,7 +300,16 @@ export class MarcSearchService {
     //   catchError(error => this.handleError(error))
     // );
 
-    return this.api.searchTwoScriptScoreOR('A', this.itemsPerPage).pipe(
+    // return this.api.searchTwoScriptScoreOR('A', this.itemsPerPage).pipe(
+    //   tap(response => {
+    //     this.isLoading = false;
+    //     this.setResults(response.hits.hits);
+    //     this.resultsCount = response.hits.total.value;
+    //   }),
+    //   catchError(error => this.handleError(error))
+    // );
+
+    return this.api.searchQuantifiedComplexExample('A', this.itemsPerPage).pipe(
       tap(response => {
         this.isLoading = false;
         this.setResults(response.hits.hits);

@@ -417,16 +417,18 @@
                                         </div>
 
                                     </div>
-                                    <div class="field"
-                                        [class.invisible]="!field.fieldUserSelected || determineFieldType(field.fieldCode) === 'cf'">
+                                    <div class="field" [class.invisible]=" !field.fieldUserSelected
+                                     || determineFieldType(field.fieldCode) === 'cf'
+                                    || !canShowQuantifier(group, field)  ">
                                         <div class="field-dropdown-wrapper">
                                             <div class="field-quatifier">
-                                                <button *ngIf="!field.quantifierOpen" class="btn-tertiary"
-                                                    (click)="onOpenQuantifier(group.id, field.id)">
+                                                <button *ngIf="!field.quantifierOpen && canShowQuantifier(group, field)"
+                                                    class="btn-tertiary" (click)="onOpenQuantifier(group.id, field.id)">
                                                     <span>&gt;</span>
                                                 </button>
 
-                                                <div class="field-quatifier-open" *ngIf="field.quantifierOpen">
+                                                <div class="field-quatifier-open"
+                                                    *ngIf="field.quantifierOpen && canShowQuantifier(group, field)">
                                                     <div class="quantifier">
                                                         <app-dropdown [id]="'quantifier-' + field.id"
                                                             [title]="displayQuantifier(field.quantifierType)"
@@ -440,7 +442,6 @@
                                                         </app-dropdown>
                                                     </div>
 
-
                                                     <div class="quantifier-value"
                                                         *ngIf="quantifierRequiresValue(field.quantifierType)">
                                                         <input #qVal type="text" inputmode="numeric" pattern="[0-9]*"
@@ -448,10 +449,8 @@
                                                             [value]="field.quantifierValue ?? ''"
                                                             (input)="onChangeFieldQuantifierValue(field.id, qVal.value)" />
                                                     </div>
-
                                                 </div>
                                             </div>
-
                                         </div>
                                         <div class="rule-rows">
                                             <a class="link-black link-s add-rule"
