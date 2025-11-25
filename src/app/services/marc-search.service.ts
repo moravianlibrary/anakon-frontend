@@ -131,13 +131,22 @@ export class MarcSearchService {
   ];
 
   private dataCodes = [
+    { field: '015', subfields: ['a', 'z'] },
+    { field: '020', subfields: ['a', 'z'] },
     { field: '100', subfields: ['a', 'd', '4', '7'] },
-    { field: '700', subfields: ['a', 'd', '4', '7'] },
     { field: '245', subfields: ['a', 'b', 'n', 'p'] },
-    { field: '910', subfields: ['a', 'b'] },
-    { field: '856', subfields: ['u', 'y', 'z'] },
     { field: '260', subfields: ['a', 'b', 'c'] },
-    { field: '264', subfields: ['a', 'b', 'c'] }
+    { field: '264', subfields: ['a', 'b', 'c'] },
+    { field: '600', subfields: ['a'] },
+    { field: '610', subfields: ['a'] },
+    { field: '648', subfields: ['a'] },
+    { field: '650', subfields: ['a'] },
+    { field: '651', subfields: ['a'] },
+    { field: '655', subfields: ['a'] },
+    { field: '700', subfields: ['a', 'd', '4', '7'] },
+    { field: '730', subfields: ['5'] },
+    { field: '856', subfields: ['u', 'y', 'z'] },
+    { field: '910', subfields: ['a', 'b'] }
   ];
 
   private controlCodes = [

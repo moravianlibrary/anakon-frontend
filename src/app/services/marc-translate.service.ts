@@ -29,17 +29,18 @@ export class MARCTranslateService {
       '38': 'Změněný záznam',
       '39': 'Zdroj katalogizace'
     },
+    "015": {
+      "field": "čČNB",
+      "a": "Platné čČNB",
+      'z': 'Neplatné čČNB'
+    },
+    "020": {
+      "field": "ISBN",
+      "a": "Platné ISBN",
+      'z': 'Neplatné ISBN'
+    },
     "100": {
       "field": "Autor",
-      "a": "jméno",
-      "d": "datum",
-      "4": "role",
-      "7": "číslo autority",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "700": {
-      "field": "Vedlejší autor",
       "a": "jméno",
       "d": "datum",
       "4": "role",
@@ -56,12 +57,58 @@ export class MARCTranslateService {
       "ind_1": "indikátor 1",
       "ind_2": "indikátor 2"
     },
-    "910": {
-      "field": "Lokační údaje",
-      "a": "sigla",
-      "b": "signatura",
+    "260": {
+      "field": "Nakladatelské údaje (AACR2)",
+      "a": "místo vydání",
+      "b": "nakladatel",
+      "c": "datum vydání",
       "ind_1": "indikátor 1",
       "ind_2": "indikátor 2"
+    },
+    "264": {
+      "field": "Nakladatelské údaje (RDA)",
+      "a": "místo vydání",
+      "b": "nakladatel",
+      "c": "datum vydání",
+      "ind_1": "indikátor 1",
+      "ind_2": "indikátor 2"
+    },
+    "600": {
+      "field": "Osobní jméno",
+      "a": "Osobní jméno"
+    },
+    "610": {
+      "field": "Jméno korporace",
+      "a": "Jméno korporace"
+    },
+    "648": {
+      "field": "Chronologický termín",
+      "a": "Chronologický termín"
+    },
+    "650": {
+      "field": "Věcné téma",
+      "a": "Věcné téma"
+    },
+    "651": {
+      "field": "Geografické jméno",
+      "a": "Geografické jméno"
+    },
+    "655": {
+      "field": "Žánr/forma",
+      "a": "Žánr/forma"
+    },
+    "700": {
+      "field": "Vedlejší autor",
+      "a": "jméno",
+      "d": "datum",
+      "4": "role",
+      "7": "číslo autority",
+      "ind_1": "indikátor 1",
+      "ind_2": "indikátor 2"
+    },
+    "730": {
+      "field": "Jednotka",
+      "5": "Čárový kód"
     },
     "856": {
       "field": "Elektronická lokace",
@@ -71,20 +118,10 @@ export class MARCTranslateService {
       "ind_1": "indikátor 1",
       "ind_2": "indikátor 2"
     },
-    "260": {
-      "field": "Nakladatelské údaje (AACR2)",
-      "a": "místo vydání",
-      "b": "nakladatel",
-      "c": "datum vydání",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    }
-    ,
-    "264": {
-      "field": "Nakladatelské údaje (RDA)",
-      "a": "místo vydání",
-      "b": "nakladatel",
-      "c": "datum vydání",
+    "910": {
+      "field": "Lokační údaje",
+      "a": "sigla",
+      "b": "signatura",
       "ind_1": "indikátor 1",
       "ind_2": "indikátor 2"
     }
