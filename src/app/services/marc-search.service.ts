@@ -17,6 +17,10 @@ export class MarcSearchService {
   readonly ALL_BASE_CODE = 'ALL';
   readonly ALL_BASE_LABEL = 'Všechny báze';
 
+  readonly ES_MAX_RESULT_WINDOW = 50000;
+
+  private lastRequestId = 0;
+
   librariesWithBases: { [library: string]: string[] } = {};
   libraries: string[] = [];
   bases: BaseOption[] = [];
@@ -226,6 +230,9 @@ export class MarcSearchService {
     this.tableRecordsError = null;
     this.isLoading = true;
 
+    const requestId = ++this.lastRequestId;
+
+
     if (searchVisibleQuery) {
       this.query.modifiedAfterSearch = false;
     }
@@ -308,6 +315,9 @@ export class MarcSearchService {
       return this.api.search(requestQuery, '_count', this.sortAggOrder, true, limitAgg, 0).pipe(
         tap(response => {
 
+          if (requestId !== this.lastRequestId) {
+            return;
+          }
           if (response.aggregations) {
             const processedRows = this.processAggregation(response.aggregations, searchedAggKeys);
 
@@ -335,9 +345,32 @@ export class MarcSearchService {
     }
 
     else {
-      const limit = this.page * this.itemsPerPage;
-      return this.api.search(requestQuery, this.sortFieldFullCode, this.sortOrder, false, limit, this.searchFrom()).pipe(
+      const maxWindow = this.ES_MAX_RESULT_WINDOW;
+      const from = this.searchFrom();
+      let size = this.itemsPerPage;
+
+      if (from >= maxWindow) {
+        this.isLoading = false;
+        this.tableRecordsError = `Lze zobrazit pouze prvních ${maxWindow.toLocaleString('cs-CZ')} záznamů.`;
+        return of(null);
+      }
+
+      if (from + size > maxWindow) {
+        size = maxWindow - from;
+      }
+
+      return this.api.search(
+        requestQuery,
+        this.sortFieldFullCode || undefined,
+        this.sortOrder,
+        false,
+        size,
+        from
+      ).pipe(
         tap(response => {
+          if (requestId !== this.lastRequestId) {
+            return;
+          }
           this.isLoading = false;
           this.setResults(response.hits.hits);
           this.resultsCount = response.hits.total.value;
@@ -345,7 +378,33 @@ export class MarcSearchService {
         catchError(error => this.handleError(error))
       );
     }
+
   }
+
+
+  getWindowCap(): number {
+    if (!this.resultsCount) {
+      return 0;
+    }
+    return Math.min(this.resultsCount, this.ES_MAX_RESULT_WINDOW);
+  }
+
+  getPaginatorTotal(): number {
+    return this.getWindowCap();
+  }
+
+  getDisplayFrom(): number {
+    if (!this.resultsCount) return 0;
+    return this.searchFrom() + 1;
+  }
+
+  getDisplayTo(): number {
+    if (!this.resultsCount) return 0;
+    const windowCap = this.getWindowCap();
+    const theoreticalEnd = this.searchFrom() + this.itemsPerPage;
+    return Math.min(windowCap, theoreticalEnd);
+  }
+
 
   searchPredefined(searchVisibleQuery = true): Observable<any> {
     this.visibleView = 'results';
@@ -489,6 +548,8 @@ export class MarcSearchService {
     this.previousView = 'agg';
     this.searchedQuery.modifiedAfterSearch = false;
 
+    const requestId = ++this.lastRequestId;
+
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
     const aggregations = [requestQuery.aggregation1, requestQuery.aggregation2, requestQuery.aggregation3];
@@ -550,6 +611,10 @@ export class MarcSearchService {
       )
       .pipe(
         tap(response => {
+
+          if (requestId !== this.lastRequestId) {
+            return;
+          }
           this.currentAggResultIndex = index;
           this.currentAggResultRow = row;
           this.setResults(response.hits.hits);

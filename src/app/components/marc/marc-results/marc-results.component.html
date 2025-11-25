@@ -370,13 +370,14 @@
 
                 <div *ngIf="marcSearchService.visibleView === 'results'" class="results-count xs regular">
                     <span>
-                        {{ (marcSearchService.resultsCount === 0? 0 :
-                        (marcSearchService.searchFrom() + 1) | formatNumber) + " - " +
-                        (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
-                            marcSearchService.itemsPerPage)? (marcSearchService.resultsCount | formatNumber) :
-                            ((marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) | formatNumber) + " / "
-                            + ( marcSearchService.resultsCount | formatNumber )}} </span>
+                        {{ marcSearchService.getDisplayFrom() | formatNumber }}
+                        -
+                        {{ marcSearchService.getDisplayTo() | formatNumber }}
+                        /
+                        {{ marcSearchService.resultsCount | formatNumber }}
+                    </span>
                 </div>
+
 
                 <div *ngIf="marcSearchService.results.length && marcSearchService.visibleView === 'results' && marcSearchService.splitByFullCode !== ''"
                     class="results-info xs regular">
@@ -384,11 +385,11 @@
                 </div>
             </div>
 
-            <div *ngIf="marcSearchService.visibleView === 'results'" class="paginator">
-                <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
-                    [mode]="'finite'" [total]="marcSearchService.resultsCount" (change)="onPageChanged($event)">
-                </app-paginator>
-            </div>
+            <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage" [mode]="'finite'"
+                [total]="marcSearchService.getPaginatorTotal()" (change)="onPageChanged($event)">
+            </app-paginator>
+
+
 
             <div *ngIf="marcSearchService.visibleView === 'agg'" class="paginator">
                 <app-paginator [mode]="'infinite'" [page]="marcSearchService.pageAgg"

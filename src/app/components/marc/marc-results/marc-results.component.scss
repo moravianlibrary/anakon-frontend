@@ -281,9 +281,12 @@
 
 
         .table-wrapper {
+            display: flex;
+            flex-direction: column;
             background-color: $bg-main-base;
             border-radius: $border-radius;
             position: relative;
+            height: calc(100vh - 72px - 68px - 1px);
 
 
             .loader-overlay {
@@ -299,8 +302,10 @@
 
 
             .scroll-container {
-                height: calc(100vh - 72px - 40.5px - 68px - 1px);
+                flex: 1 1 auto;
                 overflow: auto;
+                height: auto;
+
 
                 .results-table {
                     tbody {
