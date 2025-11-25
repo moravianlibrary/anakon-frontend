@@ -2,7 +2,8 @@
     <div class="input-wrapper" [class.disabled]="disabled" [ngClass]="btnStyleClasses"
         (click)="onToggleDropdown($event)">
         <input [disabled]="disabled" #inputField class="m-small" type="text" [(ngModel)]="inputTerm"
-            [placeholder]="placeholder" [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)" />
+            [placeholder]="placeholder" (ngModelChange)="onChangeInputModel($event)" />
+
 
 
         <button [disabled]="disabled" *ngIf="showDefaultIcon && !isOpen" type="button" class=" btn-s-icon-only">
@@ -20,7 +21,7 @@
     <ul class="dropdown-list" [ngClass]="listStyleClasses" *ngIf="isOpen">
         <li class="item" *ngFor="let item of items; let i = index" (click)="onSelectItem(item, $event)"
             [class.active]="i === activeIndex" [class.selected]="item === selectedItem">
-            {{ item }}
+            {{ labelOf(item) }}
             <mat-icon *ngIf="item === selectedItem" svgIcon="check"></mat-icon>
         </li>
     </ul>

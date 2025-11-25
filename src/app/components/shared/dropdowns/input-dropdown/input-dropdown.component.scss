@@ -64,6 +64,7 @@
             cursor: pointer;
             display: flex;
             justify-content: space-between;
+            white-space: pre;
 
             &:hover {
                 background: $bg-table-base-hover;

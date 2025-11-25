@@ -30,16 +30,18 @@
                 tabindex="-1" />
             <div class="actions">
 
-                <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
-                    [class.active]="matchCase" (click)="$event.stopPropagation(); onToggleMatchCase()"
+                <button *ngIf="!useRegex" type="button" [disabled]="disabled"
+                    class="btn-tertiary btn-s-icon-only toggle" [class.active]="matchCase"
+                    (click)="$event.stopPropagation(); onToggleMatchCase()"
                     (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Rozlišovat velikost písmen">
                     <span>
                         aA
                     </span>
                 </button>
 
-                <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
-                    [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
+                <button *ngIf="!matchCase" type="button" [disabled]="disabled"
+                    class="btn-tertiary btn-s-icon-only toggle" [class.active]="useRegex"
+                    (click)="$event.stopPropagation(); onToggleUseRegex()"
                     (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
                     <span>
                         .*

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
+import { IndicatorOption } from '../models/marc-query.model';
 
 interface MARCDefinition {
   [key: string]: {
@@ -127,6 +128,17 @@ export class MARCTranslateService {
     }
   };
 
+  indicatorLabels: Record<string, Record<string, string>> = {
+    '264.ind_2': {
+      '0': 'Vytvoření/vznik',
+      '1': 'Nakladatel',
+      '2': 'Distributor',
+      '3': 'Výrobce',
+      '4': 'Údaje o autorských právech'
+    }
+  };
+
+
   parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
     const parts = fullCode.split('.');
     return {
@@ -190,6 +202,23 @@ export class MARCTranslateService {
   deleteFieldTypePrefix(fullCode: string): string {
     return fullCode.replace(/^(df_|cf_)/, '');
   }
+
+  getIndicatorValues(fieldCode: string, indicator: string): string[] {
+    const key = `${fieldCode}.${indicator}`;
+    const labelsForField = this.indicatorLabels[key] || {};
+
+    const result: string[] = [];
+
+    for (let i = 0; i <= 9; i++) {
+      const code = String(i);
+      const label = labelsForField[code];
+
+      result.push(label ? `${code}     ${label}` : code);
+    }
+    return result;
+  }
+
+
 
   generateStructuredGroups(codes: { field: string; subfields: string[] }[]): StructuredDropdownGroup[] {
     return codes.map(({ field, subfields }) => {

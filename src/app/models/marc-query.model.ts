@@ -232,3 +232,9 @@ export class MarcAggregation {
 }
 
 export interface BaseOption { code: string; label: string; }
+
+export interface IndicatorOption {
+    code: string;
+    label?: string;
+}
+

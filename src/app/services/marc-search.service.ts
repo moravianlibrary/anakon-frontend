@@ -783,7 +783,7 @@ export class MarcSearchService {
   getDropdownGroupItemsList(groupCode: string): StructuredDropdownGroup[] {
     const group = this.structuredAllFields.find(g => g.groupCode === groupCode);
     if (!group) {
-      const isDataField = Number(groupCode) >= 100;
+      const isDataField = Number(groupCode) >= 10;
 
       if (isDataField) {
         return [{
@@ -806,7 +806,7 @@ export class MarcSearchService {
       return [];
     }
 
-    const isDataField = Number(groupCode) >= 100;
+    const isDataField = Number(groupCode) >= 10;
 
     const extendedGroupItems: StructuredDropdownItem[] = [...group.groupItems];
 

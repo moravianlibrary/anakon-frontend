@@ -1,5 +1,5 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation, BaseOption, MarcQuantifierType } from '../../../models/marc-query.model';
+import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation, BaseOption, MarcQuantifierType, IndicatorOption } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { DropdownService } from '../../../services/dropdown.service';
@@ -39,6 +39,13 @@ export class MarcSearchComponent implements OnInit {
 
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
   displayBase = (opt: BaseOption) => (opt?.label || '').toUpperCase();
+
+  displayIndicator = (item: IndicatorOption) => {
+    if (!item) return '';
+    return item.label ? `${item.code}    ${item.label}` : item.code;
+  }
+
+  indicatorDisplayMap: { [ruleId: string]: string } = {};
 
   showHelpDialog: boolean = false;
   shiftDown = false;
@@ -601,6 +608,23 @@ export class MarcSearchComponent implements OnInit {
     }
     return undefined;
   }
+
+
+  onIndicatorSelected(selected: string, rule: MarcRule): void {
+    if (!selected) {
+      rule.input = '';
+      this.indicatorDisplayMap[rule.id] = '';
+      return;
+    }
+
+    const trimmed = selected.trimStart();
+    const code = trimmed.charAt(0);
+
+    rule.input = code;
+    this.indicatorDisplayMap[rule.id] = selected;
+  }
+
+
 
   onChangeLibrary(value: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
