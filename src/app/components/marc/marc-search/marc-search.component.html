@@ -404,13 +404,9 @@
                                                         [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
                                                         [listStyleClasses]="['dropdown-list-tertiary']"
                                                         [items]="marcTranslateService.getIndicatorValues(field.fieldCode, rule.subfieldCode)"
-                                                        [(inputTerm)]="indicatorDisplayMap[rule.id]"
-                                                        [selectedItem]="indicatorDisplayMap[rule.id] || ''"
-                                                        [changeTitle]="true"
+                                                        [(inputTerm)]="rule.input" [selectedItem]="rule.input"
                                                         (selectionChange)="onIndicatorSelected($event, rule)">
                                                     </app-input-dropdown>
-
-
 
                                                 </div>
 

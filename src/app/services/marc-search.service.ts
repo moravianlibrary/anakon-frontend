@@ -238,8 +238,8 @@ export class MarcSearchService {
     }
 
     let requestQuery = searchVisibleQuery
-      ? this.deepCopyQuery(this.query)
-      : this.deepCopyQuery(this.searchedQuery);
+      ? this.normalizeIndicatorsForSearch(this.query)
+      : this.normalizeIndicatorsForSearch(this.searchedQuery);
 
     const validAggregations = [requestQuery.aggregation1, requestQuery.aggregation2, requestQuery.aggregation3]
       .filter(agg => agg.fieldCode?.trim() && agg.subfieldCode?.trim() && agg.userSelected);
@@ -380,6 +380,30 @@ export class MarcSearchService {
     }
 
   }
+
+
+  private extractIndicatorValue(raw: string | null | undefined): string {
+    if (!raw) return '';
+    const m = raw.trim().match(/^(\d)/);
+    return m ? m[1] : raw.trim();
+  }
+
+  private normalizeIndicatorsForSearch(query: MARCQuery): MARCQuery {
+    const q = this.deepCopyQuery(query);
+
+    q.groups.forEach(group => {
+      group.fields.forEach(field => {
+        field.rules.forEach(rule => {
+          if (rule.subfieldCode?.startsWith('ind') && rule.input) {
+            rule.input = this.extractIndicatorValue(rule.input);
+          }
+        });
+      });
+    });
+
+    return q;
+  }
+
 
 
   getWindowCap(): number {
@@ -779,6 +803,8 @@ export class MarcSearchService {
       this.showCodes = true;
     }
   }
+
+
 
   getDropdownGroupItemsList(groupCode: string): StructuredDropdownGroup[] {
     const group = this.structuredAllFields.find(g => g.groupCode === groupCode);

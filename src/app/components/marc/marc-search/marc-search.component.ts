@@ -610,19 +610,10 @@ export class MarcSearchComponent implements OnInit {
   }
 
 
-  onIndicatorSelected(selected: string, rule: MarcRule): void {
-    if (!selected) {
-      rule.input = '';
-      this.indicatorDisplayMap[rule.id] = '';
-      return;
-    }
-
-    const trimmed = selected.trimStart();
-    const code = trimmed.charAt(0);
-
-    rule.input = code;
-    this.indicatorDisplayMap[rule.id] = selected;
+  onIndicatorSelected(selected: string, rule: MarcRule) {
+    rule.input = selected;
   }
+
 
 
 
