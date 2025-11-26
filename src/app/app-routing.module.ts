@@ -19,37 +19,41 @@ import { KrameriusDiagnosticsResultsComponent } from "./components/kramerius/kra
 import { KrameriusDiagnosticsAggregationsComponent } from "./components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component";
 import { SavedQueriesComponent } from "./components/shared/saved-queries/saved-queries.component";
 import { SharedQueryRedirectComponent } from "./components/shared/saved-queries/shared-query-redirect/shared-query-redirect.component";
+import { MarcAuthGuard } from "./marc-auth.guard";
+import { KrameriusAuthGuard } from "./kramerius-auth.guard";
+import { DtdAuthGuard } from "./dtd-auth.guard";
+import { LoginAuthGuard } from "./login-auth.guard";
 
 const routes: Routes = [
     { path: '', redirectTo: '/marc/search', pathMatch: 'full' },
     { path: 'marc', redirectTo: '/marc/search', pathMatch: 'full' },
-    { path: 'marc/search', component: MarcComponent, canActivate: [AuthGuard] },
-    { path: 'marc/help', component: MarcHelpComponent, canActivate: [AuthGuard] },
+    { path: 'marc/search', component: MarcComponent, canActivate: [MarcAuthGuard] },
+    { path: 'marc/help', component: MarcHelpComponent, canActivate: [MarcAuthGuard] },
 
     { path: 'kramerius', redirectTo: '/kramerius/search', pathMatch: 'full' },
-    { path: 'kramerius/search', component: KrameriusComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius/aggregations', component: KrameriusComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius/results', component: KrameriusComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius/help', component: KrameriusHelpComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius/diagnostics', component: KrameriusDiagnosticsComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius/diagnostics/aggregations', component: KrameriusDiagnosticsAggregationsComponent, canActivate: [AuthGuard] },
-    { path: 'kramerius/diagnostics/results', component: KrameriusDiagnosticsResultsComponent },
+    { path: 'kramerius/search', component: KrameriusComponent, canActivate: [KrameriusAuthGuard] },
+    { path: 'kramerius/aggregations', component: KrameriusComponent, canActivate: [KrameriusAuthGuard] },
+    { path: 'kramerius/results', component: KrameriusComponent, canActivate: [KrameriusAuthGuard] },
+    { path: 'kramerius/help', component: KrameriusHelpComponent, canActivate: [KrameriusAuthGuard] },
+    { path: 'kramerius/diagnostics', component: KrameriusDiagnosticsComponent, canActivate: [KrameriusAuthGuard] },
+    { path: 'kramerius/diagnostics/aggregations', component: KrameriusDiagnosticsAggregationsComponent, canActivate: [KrameriusAuthGuard] },
+    { path: 'kramerius/diagnostics/results', component: KrameriusDiagnosticsResultsComponent, canActivate: [KrameriusAuthGuard] },
 
-    { path: 'kramerius/saved-queries', component: SavedQueriesComponent, data: { type: 'kramerius' }, canActivate: [AuthGuard] },
-    { path: 'marc/saved-queries', component: SavedQueriesComponent, data: { type: 'marc' }, canActivate: [AuthGuard] },
+    { path: 'kramerius/saved-queries', component: SavedQueriesComponent, data: { type: 'kramerius' }, canActivate: [KrameriusAuthGuard] },
+    { path: 'marc/saved-queries', component: SavedQueriesComponent, data: { type: 'marc' }, canActivate: [MarcAuthGuard] },
 
     { path: 'dtd', redirectTo: '/dtd/list', pathMatch: 'full' },
-    { path: 'dtd/list', component: DtdListComponent },
-    { path: 'dtd/new', component: DtdTemplateListComponent },
-    { path: 'dtd/new/:code', component: DtdTemplateRunComponent },
-    { path: 'dtd/list/:id', component: DtdDetailComponent },
-    { path: 'dtd/list/output/:id', component: DtdOutputComponent },
+    { path: 'dtd/list', component: DtdListComponent, canActivate: [DtdAuthGuard] },
+    { path: 'dtd/new', component: DtdTemplateListComponent, canActivate: [DtdAuthGuard] },
+    { path: 'dtd/new/:code', component: DtdTemplateRunComponent, canActivate: [DtdAuthGuard] },
+    { path: 'dtd/list/:id', component: DtdDetailComponent, canActivate: [DtdAuthGuard] },
+    { path: 'dtd/list/output/:id', component: DtdOutputComponent, canActivate: [DtdAuthGuard] },
 
     { path: 'q/:id', component: SharedQueryRedirectComponent },
 
     { path: 'users', component: UsersComponent, canActivate: [AuthAdminGuard] },
     { path: 'style', component: StyleComponent, canActivate: [AuthAdminGuard] },
-    { path: 'login', component: LoginComponent }
+    { path: 'login', component: LoginComponent, canActivate: [LoginAuthGuard] }
 ];
 
 

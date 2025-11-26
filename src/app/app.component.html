@@ -1,4 +1,4 @@
 <div class="content">
-  <app-menu-left class="menu-left"></app-menu-left>
+  <app-menu-left *ngIf="auth.isLoggedIn()" class="menu-left"></app-menu-left>
   <router-outlet></router-outlet>
 </div>

@@ -14,7 +14,26 @@ export class AuthService {
   public user: User | undefined;
 
   constructor(private envService: EnvironmentService, private http: HttpClient, private router: Router) {
+    this.initStorageListener();
   }
+
+  private initStorageListener() {
+    window.addEventListener('storage', (event: StorageEvent) => {
+      if (event.key === 'username' || event.key === 'password') {
+        const username = localStorage.getItem('username');
+        const password = localStorage.getItem('password');
+
+        if (!username || !password) {
+          this.user = undefined;
+
+          if (this.router.url !== '/login') {
+            this.router.navigate(['/login']);
+          }
+        }
+      }
+    });
+  }
+
 
 
   isLoggedIn(): boolean {
@@ -89,7 +108,7 @@ export class AuthService {
         error => {
           this.logout();
           if (error.status === 401) {
-            callback(false, "Neplatné přihlašovací údaje");
+            callback(false, "Neplatné přihlašovací údaje, kontaktujte administrátora.");
           } else if (error.status === 403) {
             callback(false, "Účet byl zablokován");
           } else {

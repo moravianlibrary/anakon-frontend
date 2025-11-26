@@ -14,7 +14,7 @@ export class AuthGuard implements CanActivate {
         if (this.authService.canMarc() || this.authService.canKramerius()) {
             return true;
         } else {
-            if (this.authService.canUsers() || this.authService.canUsers()) {
+            if (this.authService.canUsers()) {
                 this.router.navigate(['/users']);
             } else {
                 this.router.navigate(['/login']);
