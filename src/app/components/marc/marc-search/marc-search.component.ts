@@ -40,10 +40,10 @@ export class MarcSearchComponent implements OnInit {
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
   displayBase = (opt: BaseOption) => (opt?.label || '').toUpperCase();
 
-  displayIndicator = (item: IndicatorOption) => {
-    if (!item) return '';
-    return item.label ? `${item.code}    ${item.label}` : item.code;
-  }
+  displayIndicator = (opt: IndicatorOption | null): string => {
+    if (!opt) return '';
+    return opt.label;
+  };
 
   indicatorDisplayMap: { [ruleId: string]: string } = {};
 
@@ -610,11 +610,9 @@ export class MarcSearchComponent implements OnInit {
   }
 
 
-  onIndicatorSelected(selected: string, rule: MarcRule) {
-    rule.input = selected;
+  onIndicatorSelected(option: IndicatorOption, rule: MarcRule) {
+    rule.input = option?.value ?? '';
   }
-
-
 
 
   onChangeLibrary(value: string) {

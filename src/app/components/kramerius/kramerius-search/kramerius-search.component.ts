@@ -277,7 +277,6 @@ export class KrameriusSearchComponent implements OnInit {
   }
 
   onSearch() {
-    this.krameriusService.resetTableColumns();
     this.krameriusService.searchQuery();
   }
 

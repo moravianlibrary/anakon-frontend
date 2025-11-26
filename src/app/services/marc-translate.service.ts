@@ -107,9 +107,9 @@ export class MARCTranslateService {
       "ind_1": "indikátor 1",
       "ind_2": "indikátor 2"
     },
-    "730": {
+    "Z30": {
       "field": "Jednotka",
-      "5": "Čárový kód"
+      "6": "Čárový kód"
     },
     "856": {
       "field": "Elektronická lokace",
@@ -128,15 +128,22 @@ export class MARCTranslateService {
     }
   };
 
-  indicatorLabels: Record<string, Record<string, string>> = {
-    '264.ind_2': {
-      '0': 'Vytvoření/vznik',
-      '1': 'Nakladatel',
-      '2': 'Distributor',
-      '3': 'Výrobce',
-      '4': 'Údaje o autorských právech'
-    }
-  };
+  private indicatorMap: {
+    [fieldCode: string]: {
+      [subfield in 'ind_1' | 'ind_2']?: { [value: string]: string };
+    };
+  } = {
+      '264': {
+        ind_2: {
+          '0': 'Vytvoření/vznik',
+          '1': 'Nakladatel',
+          '2': 'Distributor',
+          '3': 'Výrobce',
+          '4': 'Údaje o autorských právech'
+        }
+      }
+    };
+
 
 
   parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
@@ -203,21 +210,24 @@ export class MARCTranslateService {
     return fullCode.replace(/^(df_|cf_)/, '');
   }
 
-  getIndicatorValues(fieldCode: string, indicator: string): string[] {
-    const key = `${fieldCode}.${indicator}`;
-    const labelsForField = this.indicatorLabels[key] || {};
+  getIndicatorOptions(fieldCode: string, subfieldCode: string): string[] {
+    const map = this.indicatorMap[fieldCode]?.[subfieldCode as 'ind_1' | 'ind_2'] ?? {};
 
-    const result: string[] = [];
+    const options: string[] = [];
 
     for (let i = 0; i <= 9; i++) {
-      const code = String(i);
-      const label = labelsForField[code];
+      const value = String(i);
+      const name = map[value];
 
-      result.push(label ? `${code}     ${label}` : code);
+      if (name) {
+        options.push(`${value}     ${name}`);
+      } else {
+        options.push(value);
+      }
     }
-    return result;
-  }
 
+    return options;
+  }
 
 
   generateStructuredGroups(codes: { field: string; subfields: string[] }[]): StructuredDropdownGroup[] {

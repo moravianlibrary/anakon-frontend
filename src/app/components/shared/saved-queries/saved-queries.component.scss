@@ -66,9 +66,19 @@
         padding: 0 $gap-16;
 
         .table-wrapper {
+            display: flex;
+            flex-direction: column;
             background-color: $bg-main-base;
             border-radius: $border-radius;
             overflow: hidden;
+            height: calc(100vh - 72px - $gap-16);
+
+            .scroll-container {
+                flex: 1 1 auto;
+                overflow: auto;
+                height: auto;
+
+            }
 
             .table {
                 width: 100%;
@@ -199,6 +209,7 @@
                     }
                 }
             }
+
         }
     }
 }

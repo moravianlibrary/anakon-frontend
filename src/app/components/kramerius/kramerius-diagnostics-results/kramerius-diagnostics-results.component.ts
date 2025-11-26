@@ -54,7 +54,6 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
   }
 
   removeColumn(code: string) { this.krameriusService.removeTableColumn(code); }
-  resetColumns() { this.krameriusService.resetTableColumns(); }
 
   onOpenKrameriusModal(index: number, event: any): void {
     const target = event.target as HTMLElement;

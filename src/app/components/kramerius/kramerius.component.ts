@@ -112,12 +112,9 @@ export class KrameriusComponent implements OnInit {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
-    console.log(this.krameriusService.searchedQuery);
 
+    const copy = this.krameriusService.deepCopyQuery(this.krameriusService.queryForSaving);
 
-    const copy = this.krameriusService.deepCopyQuery(this.krameriusService.searchedQuery);
-
-    console.log(copy);
     this.savedQueriesFacade.save<KrameriusQuery>(label, 'kramerius', copy).subscribe({
       next: () => {
         this.krameriusService.showSaveQueryDialog = false;
@@ -205,6 +202,14 @@ export class KrameriusComponent implements OnInit {
     const el = event.target as HTMLElement;
     if (el.classList.contains('dialog-background') || el.classList.contains('dialog-background-library')) {
       this.closeAnyDialog();
+    }
+  }
+
+  @HostListener('document:keydown.enter', ['$event'])
+  onEnterKey(event: Event) {
+    this.dropdownService.isAnyDropdownOpen()
+    if (this.krameriusService.showSaveQueryDialog) {
+      this.saveQuery()
     }
   }
 }

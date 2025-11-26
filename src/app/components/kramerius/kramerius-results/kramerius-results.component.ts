@@ -51,8 +51,9 @@ export class KrameriusResultsComponent {
   onBack() {
     this.krameriusService.setVisibleView(this.krameriusService.previousView);
     if (this.krameriusService.visibleView === 'search') {
-      this.krameriusService.resetResults();
       this.krameriusService.query = this.krameriusService.searchedQuery;
+      this.krameriusService.resetResults();
+
     }
   }
 
@@ -68,10 +69,6 @@ export class KrameriusResultsComponent {
 
   removeColumn(code: string) {
     this.krameriusService.removeTableColumn(code);
-  }
-
-  resetColumns() {
-    this.krameriusService.resetTableColumns();
   }
 
   onOpenKrameriusModal(index: number, event: any): void {

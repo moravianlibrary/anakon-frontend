@@ -403,11 +403,11 @@
                                                         [disabled]="rule.disabled"
                                                         [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
                                                         [listStyleClasses]="['dropdown-list-tertiary']"
-                                                        [items]="marcTranslateService.getIndicatorValues(field.fieldCode, rule.subfieldCode)"
-                                                        [(inputTerm)]="rule.input" [selectedItem]="rule.input"
-                                                        (selectionChange)="onIndicatorSelected($event, rule)">
+                                                        [(inputTerm)]="rule.input" [inputTerm]="rule.input"
+                                                        [selectedItem]="rule.input" [showSelectedItem]="true"
+                                                        [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
+                                                        (selectionChange)="onChangeRuleInput($event, rule.id)">
                                                     </app-input-dropdown>
-
                                                 </div>
 
                                                 <button class="btn-tertiary btn-m-icon-only"

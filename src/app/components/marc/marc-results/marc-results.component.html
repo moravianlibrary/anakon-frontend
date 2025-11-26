@@ -385,7 +385,8 @@
                 </div>
             </div>
 
-            <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage" [mode]="'finite'"
+            <app-paginator *ngIf="marcSearchService.visibleView === 'results'" [page]="marcSearchService.page"
+                [batch]="marcSearchService.itemsPerPage" [mode]="'finite'"
                 [total]="marcSearchService.getPaginatorTotal()" (change)="onPageChanged($event)">
             </app-paginator>
 

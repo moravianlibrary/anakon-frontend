@@ -213,6 +213,11 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
     }
+
+    if (!this.marcSearchService.queryForSaving.tableFields.includes(fullCode)) {
+      this.marcSearchService.queryForSaving.tableFields.push(fullCode);
+      this.marcSearchService.queryForSaving.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
+    }
     this.prepareFilteredResults();
   }
 
@@ -751,7 +756,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       return;
     }
 
-    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.queryForSaving);
 
     this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
       next: () => {

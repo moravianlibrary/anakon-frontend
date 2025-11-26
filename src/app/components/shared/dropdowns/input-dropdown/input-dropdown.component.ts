@@ -56,12 +56,6 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
   }
 
 
-  labelOf(item: any): string {
-    if (this.displayWith) return this.displayWith(item);
-    return item;
-  }
-
-
   ngOnDestroy() {
     this.subscription.unsubscribe();
   }
@@ -102,16 +96,12 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
     event.stopPropagation();
 
     this.selectedItem = item;
-
+    this.selectionChange.emit(item);
     if (this.changeTitle) {
       this.inputTerm = item;
-      this.inputTermChange.emit(this.inputTerm);
     }
-
-    this.selectionChange.emit(item);
     this.dropdownService.closeDropdown(this.id);
   }
-
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {

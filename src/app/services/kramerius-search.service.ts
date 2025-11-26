@@ -121,7 +121,7 @@ export class KrameriusSearchService {
     rows: this.krameriusIndexesName,
     librariesCodes: [],
     columns: '',
-    tableFields: [],
+    tableFields: [...this.DEFAULT_TABLE_COLUMNS],
     modifiedAfterSearch: false
   };
 
@@ -136,7 +136,22 @@ export class KrameriusSearchService {
     rows: this.krameriusIndexesName,
     librariesCodes: [],
     columns: '',
-    tableFields: [],
+    tableFields: [...this.DEFAULT_TABLE_COLUMNS],
+    modifiedAfterSearch: false
+  };
+
+  queryForSaving: KrameriusQuery = {
+    id: 'searched-kr-query',
+    created: '',
+    lastModified: '',
+    label: '',
+    groups: [],
+    operator: undefined,
+    libraryCode: '',
+    rows: this.krameriusIndexesName,
+    librariesCodes: [],
+    columns: '',
+    tableFields: [...this.DEFAULT_TABLE_COLUMNS],
     modifiedAfterSearch: false
   };
 
@@ -699,6 +714,10 @@ export class KrameriusSearchService {
 
   searchQuery(): void {
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
+
+    this.queryForSaving = JSON.parse(JSON.stringify(this.query));
+
+    this.recordsTableColumns = this.query.tableFields;
 
     const activeQuery = this.pruneDisabled(this.query);
     const fqs = this.buildSolrFilterStrings(activeQuery);
@@ -1408,6 +1427,7 @@ export class KrameriusSearchService {
       this.recordsTableColumns = [...this.recordsTableColumns, code];
       this.persistColumns();
       this.query.tableFields = [...this.recordsTableColumns];
+      this.queryForSaving.tableFields = [...this.recordsTableColumns];
       this.page = 1;
       this.startSearchTableRecords();
     }
@@ -1455,17 +1475,6 @@ export class KrameriusSearchService {
     const idx = this.recordsTableColumns.indexOf(code);
     if (idx !== -1 && idx < this.recordsTableColumns.length - 1) this.moveTableColumn(idx, idx + 1);
   }
-
-  resetTableColumns() {
-    this.recordsTableColumns = [...this.DEFAULT_TABLE_COLUMNS];
-    this.query.tableFields = [...this.recordsTableColumns];
-    this.persistColumns();
-    this.doubleAggColFilter = null;
-    this.doubleAggRowFilter = null;
-    this.page = 1;
-  }
-
-
 
   private loadColumnsFromStorageOrDefault(): string[] {
     try {

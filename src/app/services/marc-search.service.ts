@@ -105,6 +105,22 @@ export class MarcSearchService {
     modifiedAfterSearch: false
   };
 
+  queryForSaving: MARCQuery = {
+    id: 'new-query',
+    created: '',
+    lastModified: '',
+    label: '',
+    groups: [],
+    operator: undefined,
+    base: this.ALL_BASE_CODE,
+    library: 'mzk',
+    aggregation1: new MarcAggregation('agg-1', '', '', false),
+    aggregation2: new MarcAggregation('agg-2', '', '', false),
+    aggregation3: new MarcAggregation('agg-3', '', '', false),
+    tableFields: [],
+    modifiedAfterSearch: false
+  };
+
   searchedAggKeys: string[] = [];
   searchedNewRule: MARCField;
 
@@ -237,6 +253,10 @@ export class MarcSearchService {
       this.query.modifiedAfterSearch = false;
     }
 
+    this.queryForSaving = searchVisibleQuery
+      ? this.deepCopyQuery(this.query)
+      : this.deepCopyQuery(this.searchedQuery);
+
     let requestQuery = searchVisibleQuery
       ? this.normalizeIndicatorsForSearch(this.query)
       : this.normalizeIndicatorsForSearch(this.searchedQuery);
@@ -270,7 +290,6 @@ export class MarcSearchService {
 
     requestQuery.operator = requestQuery.groups.length > 1 ? requestQuery.operator : undefined;
 
-
     requestQuery.groups.forEach(group => {
       group.fields.forEach(field => {
         field.rules.forEach(rule => {
@@ -294,6 +313,7 @@ export class MarcSearchService {
     });
 
     requestQuery.tableFields = this.sortTableFields(requestQuery.tableFields);
+    this.queryForSaving.tableFields = this.sortTableFields(requestQuery.tableFields);
 
     if (searchVisibleQuery) {
       this.searchedQuery = this.deepCopyQuery(requestQuery);

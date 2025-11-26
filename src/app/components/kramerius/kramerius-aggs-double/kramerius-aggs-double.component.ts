@@ -39,8 +39,8 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
 
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
-    this.krameriusService.resetResults();
     this.krameriusService.query = this.krameriusService.searchedQuery;
+    this.krameriusService.resetResults();
   }
 
 

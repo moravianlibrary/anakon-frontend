@@ -67,6 +67,7 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
     this.krameriusService.query = this.krameriusService.searchedQuery;
+    this.krameriusService.resetResults();
   }
 
   onChangeColumns(filterName: string): void {
