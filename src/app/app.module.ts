@@ -57,6 +57,7 @@ import { SmartTooltipDirective } from "./components/shared/smart-tooltip/smart-t
 import { SharedQueryRedirectComponent } from './components/shared/saved-queries/shared-query-redirect/shared-query-redirect.component';
 import { CommonModule } from "@angular/common";
 import { TextInputComponent } from './components/shared/text-input/text-input.component';
+import { AboutComponent } from './components/about/about.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -986,7 +987,8 @@ export function initializeIcons(
         SmartTooltipPanelComponent,
         SmartTooltipDirective,
         SharedQueryRedirectComponent,
-        TextInputComponent
+        TextInputComponent,
+        AboutComponent
     ],
     imports: [
         BrowserModule,

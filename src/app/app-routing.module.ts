@@ -23,6 +23,7 @@ import { MarcAuthGuard } from "./marc-auth.guard";
 import { KrameriusAuthGuard } from "./kramerius-auth.guard";
 import { DtdAuthGuard } from "./dtd-auth.guard";
 import { LoginAuthGuard } from "./login-auth.guard";
+import { AboutComponent } from "./components/about/about.component";
 
 const routes: Routes = [
     { path: '', redirectTo: '/marc/search', pathMatch: 'full' },
@@ -53,6 +54,7 @@ const routes: Routes = [
 
     { path: 'users', component: UsersComponent, canActivate: [AuthAdminGuard] },
     { path: 'style', component: StyleComponent, canActivate: [AuthAdminGuard] },
+    { path: 'dev-info', component: AboutComponent, canActivate: [AuthAdminGuard] },
     { path: 'login', component: LoginComponent, canActivate: [LoginAuthGuard] }
 ];
 

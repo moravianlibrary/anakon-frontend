@@ -48,5 +48,23 @@
     },
     "sentence": {
         "delete_template": "Opravdu chcete smazat šablonu"
+    },
+    "about": {
+        "title": "Dev Info",
+        "build_info": "Build informace",
+        "commit": "Commit:",
+        "tag": "Tag:",
+        "dirty": "Neuložené změny:",
+        "build_date": "Build datum:",
+        "env_config": "Konfigurace prostředí",
+        "env_name": "Název prostředí:",
+        "env_code": "Kód prostředí:",
+        "dev_mode": "Dev mode:",
+        "static_config": "Statická konfigurace:",
+        "anakon_api": "Anakon API:",
+        "bool": {
+            "true": "Ano",
+            "false": "Ne"
+        }
     }
 }
