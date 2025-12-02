@@ -22,6 +22,10 @@ export class KrameriusResultComponent {
   metadataError: string | null = null;
   metadata: any;
 
+  children: any[] = [];
+  childrenSortField: string = '';
+  childrenSortDir: 'asc' | 'desc' = 'asc';
+
   viewedResultsPidsAndStates: KrameriusViewState[] = [];
 
   @Output() changePageClicked = new EventEmitter<number>();
@@ -44,7 +48,7 @@ export class KrameriusResultComponent {
     this.isVisible = false;
     this.krameriusSearchService.currentSolrRecord = null;
     this.krameriusSearchService.currentRecordPid = '';
-    this.modalClosed.emit(); // ⬅️ dej parentovi vědět
+    this.modalClosed.emit();
   }
 
   onOpenFamilyModal(pid: string) {
@@ -113,11 +117,15 @@ export class KrameriusResultComponent {
             formattedData = this.sanitizer.bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedJson}</code></pre>`);
           }
 
-          // synchronizuj index, pokud se liší
           const resultIndex = this.krameriusSearchService.findResultIndex(pid);
           if (resultIndex !== -1 && resultIndex !== this.krameriusSearchService.currentRecordIndex) {
             this.krameriusSearchService.changeCurrentRecordByIndex(resultIndex);
-            this.changePageClicked.emit(resultIndex); // ⬅️ řekni parentovi
+            this.changePageClicked.emit(resultIndex);
+          }
+
+          if (type === 'potomci') {
+            this.children = Array.isArray(data) ? [...data] : [];
+            this.applyChildrenSort();
           }
 
           this.metadata = formattedData;
@@ -148,26 +156,54 @@ export class KrameriusResultComponent {
     });
   }
 
+  onSortChildren(field: string): void {
+    if (this.childrenSortField === field) {
+      this.childrenSortDir = this.childrenSortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.childrenSortField = field;
+      this.childrenSortDir = 'asc';
+    }
+    this.applyChildrenSort();
+  }
+
+  private applyChildrenSort(): void {
+    if (!this.children || !this.childrenSortField) {
+      return;
+    }
+
+    const field = this.childrenSortField;
+    const dir = this.childrenSortDir;
+
+    this.children = [...this.children].sort((a, b) => {
+      const va = (a?.[field] ?? '').toString();
+      const vb = (b?.[field] ?? '').toString();
+
+      const cmp = va.localeCompare(vb, 'cs', { sensitivity: 'base', numeric: true });
+      return dir === 'asc' ? cmp : -cmp;
+    });
+  }
+
+
   navigateRecord(direction: 'previous' | 'next'): void {
     const currentIndex = this.krameriusSearchService.currentRecordIndex;
     if (direction === 'previous' && currentIndex > 0) {
       const next = currentIndex - 1;
       this.krameriusSearchService.changeCurrentRecordByIndex(next);
-      this.changePageClicked.emit(next);      // ⬅️ emituju index
+      this.changePageClicked.emit(next);
       this.loadMetadata(this.currentView);
     } else if (direction === 'next' &&
       currentIndex < this.krameriusSearchService.solrDataForTable.length - 1) {
       const next = currentIndex + 1;
       this.krameriusSearchService.changeCurrentRecordByIndex(next);
-      this.changePageClicked.emit(next);      // ⬅️ emituju index
+      this.changePageClicked.emit(next);
       this.loadMetadata(this.currentView);
     }
   }
 
   onBackToPrevResult() {
     this.loading = true;
-    this.viewedResultsPidsAndStates.pop(); // current
-    const result = this.viewedResultsPidsAndStates.pop(); // previous
+    this.viewedResultsPidsAndStates.pop();
+    const result = this.viewedResultsPidsAndStates.pop();
 
     this.krameriusSearchService.getRecordByPid(result?.pid || '').subscribe((response) => {
       this.krameriusSearchService.currentSolrRecord = response.docs[0];
@@ -176,7 +212,7 @@ export class KrameriusResultComponent {
       const idx = this.krameriusSearchService.findResultIndex(this.krameriusSearchService.currentRecordPid);
       if (idx >= 0) {
         this.krameriusSearchService.changeCurrentRecordByIndex(idx);
-        this.changePageClicked.emit(idx); // ⬅️ sync s parentem
+        this.changePageClicked.emit(idx);
       }
       this.loadMetadata(this.currentView, result?.pid || '');
     });

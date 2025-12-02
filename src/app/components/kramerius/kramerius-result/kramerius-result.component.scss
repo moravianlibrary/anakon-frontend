@@ -172,6 +172,19 @@
                 color: $text-warning;
             }
 
+            .children-table-wrapper {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                max-height: calc(100vh - 114px - 32px);
+                border-collapse: collapse;
+            }
+
+            .children-scroll-container {
+                flex: 1 1 auto;
+                overflow: auto;
+            }
+
             .children-table {
                 width: 100%;
                 border-collapse: collapse;
@@ -187,8 +200,6 @@
                     tr {
                         th {
                             background-color: $bg-table-header;
-                            position: sticky;
-                            top: 0;
                             z-index: 1;
                             cursor: pointer;
                             transition: background-color 0.2s;
@@ -212,23 +223,15 @@
 
                             &.first {
                                 border-radius: $border-radius 0 0 0;
-
-                                .tools {
-                                    left: 0;
-                                    transform: none;
-                                }
                             }
 
                             &.last {
                                 border-radius: 0 $border-radius 0 0;
-
-                                .tools {
-                                    left: auto;
-                                    right: 0;
-                                    transform: none;
-                                }
                             }
 
+                            &:hover {
+                                background-color: $bg-table-header-hover;
+                            }
                         }
                     }
                 }
@@ -248,29 +251,6 @@
                                 text-overflow: ellipsis;
                                 white-space: nowrap;
                                 overflow: hidden;
-
-
-                                &.tooltip:hover::after {
-                                    content: attr(data-full-text);
-                                    position: absolute;
-                                    top: calc(100% + 4px);
-                                    left: 50%;
-                                    transform: translateX(-50%);
-                                    z-index: 1000;
-                                    background-color: $bg-main-base;
-                                    color: $text-secondary;
-                                    padding: $gap-8 $gap-12;
-                                    border: 1px solid $border-bright;
-                                    border-radius: $border-radius;
-                                    white-space: pre-wrap;
-                                    word-wrap: break-word;
-                                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                                    width: 100%;
-                                    max-width: 100%;
-                                    visibility: visible;
-                                    opacity: 1;
-                                    transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
-                                }
                             }
 
                             a {
@@ -295,19 +275,6 @@
                         }
                     }
                 }
-
-            }
-
-
-
-            .html-view {
-                .title {}
-
-                .subtitle {}
-
-                .author {}
-
-                p {}
             }
         }
     }

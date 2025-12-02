@@ -140,92 +140,120 @@
 
                 <img class="img-view" *ngIf="currentView === 'image'" src="{{metadata}}" alt="">
                 <div *ngIf="currentView === 'potomci'">
-                    <div class="metadata-error" *ngIf="metadata.length === 0">
+                    <div class="metadata-error" *ngIf="children.length === 0">
                         Objekt nemá žádné potomky
                     </div>
-                    <table *ngIf="metadata.length !== 0" class="children-table">
-                        <thead class="main-head">
-                            <tr>
-                                <th class="first">
-                                    <div class="main-header">
-                                        <span class="header-text s-small medium">
-                                            PID
-                                        </span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="main-header">
-                                        <span class="header-text s-small medium">
-                                            Název
-                                        </span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="main-header">
-                                        <span class="header-text s-small medium">
-                                            Title Search
-                                        </span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="main-header">
-                                        <span class="header-text s-small medium">
-                                            Datum
-                                        </span>
-                                    </div>
-                                </th>
-                                <th>
-                                    <div class="main-header">
-                                        <span class="header-text s-small medium">
-                                            Model
-                                        </span>
-                                    </div>
-                                </th>
-                                <th class="last">
-                                    <div class="main-header">
-                                        <span class="header-text s-small medium">
-                                            URL
-                                        </span>
-                                    </div>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="table-rows">
 
-                            <tr *ngFor="let child of metadata" class="table-row" (click)="onOpenFamilyModal(child.pid)">
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ child.pid }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ child['rootTitle'] }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ child['titleSearch'] }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ child['dateStr'] }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="s-small regular cell">
-                                        {{ child.model }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <a class="link s-small regular" [href]="child.url" target="_blank">{{ "common.link"
-                                        | translate}}</a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="children-table-wrapper" *ngIf="children.length !== 0">
+                        <table class="children-table">
+                            <thead class="main-head">
+                                <tr>
+                                    <th class="first" (click)="onSortChildren('pid')">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                PID
+                                            </span>
+                                            <mat-icon class="col-icon" *ngIf="childrenSortField === 'pid'"
+                                                [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortChildren('rootTitle')">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                Název
+                                            </span>
+                                            <mat-icon class="col-icon" *ngIf="childrenSortField === 'rootTitle'"
+                                                [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortChildren('titleSearch')">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                Title Search
+                                            </span>
+                                            <mat-icon class="col-icon" *ngIf="childrenSortField === 'titleSearch'"
+                                                [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortChildren('dateStr')">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                Datum
+                                            </span>
+                                            <mat-icon class="col-icon" *ngIf="childrenSortField === 'dateStr'"
+                                                [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
+                                        </div>
+                                    </th>
+                                    <th (click)="onSortChildren('model')">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                Model
+                                            </span>
+                                            <mat-icon class="col-icon" *ngIf="childrenSortField === 'model'"
+                                                [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
+                                        </div>
+                                    </th>
+                                    <th class="last" (click)="onSortChildren('url')">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                URL
+                                            </span>
+                                            <mat-icon class="col-icon" *ngIf="childrenSortField === 'url'"
+                                                [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+
+                        <div class="children-scroll-container">
+                            <table class="children-table">
+                                <tbody class="table-rows">
+                                    <tr *ngFor="let child of children" class="table-row"
+                                        (click)="onOpenFamilyModal(child.pid)">
+                                        <td>
+                                            <span class="s-small regular cell">
+                                                {{ child.pid }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="s-small regular cell">
+                                                {{ child['rootTitle'] }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="s-small regular cell">
+                                                {{ child['titleSearch'] }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="s-small regular cell">
+                                                {{ child['dateStr'] }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="s-small regular cell">
+                                                {{ child.model }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a class="link s-small regular" [href]="child.url" target="_blank">
+                                                {{ "common.link" | translate }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
+
             </ng-container>
 
         </div>
