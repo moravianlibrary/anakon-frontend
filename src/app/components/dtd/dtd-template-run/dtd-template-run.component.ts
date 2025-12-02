@@ -31,7 +31,6 @@ export class DtdTemplateRunComponent implements OnInit {
     this.dtd.getDefinitions().subscribe({
       next: res => {
         const defs = res.definitions || [];
-        // najdi definici case-insensitive
         const def = defs.find(d => d.type?.toLowerCase() === this.code.toLowerCase());
         if (!def) {
           this.error = `Šablona "${this.code}" nebyla nalezena.`;
@@ -117,7 +116,6 @@ export class DtdTemplateRunComponent implements OnInit {
     for (const inp of this.inputs) {
       const raw = this.values[inp.name];
 
-      // validace "mandatory"
       if (inp.mandatory) {
         if (!this.hasValue(inp.type, raw)) {
           this.errors.push(`Pole "${inp.name}" je povinné.`);
@@ -125,7 +123,6 @@ export class DtdTemplateRunComponent implements OnInit {
         }
       }
 
-      // typový převod
       switch (inp.type) {
         case 'integer': {
           const n = this.toInt(raw, null);
@@ -140,7 +137,6 @@ export class DtdTemplateRunComponent implements OnInit {
           parsed[inp.name] = !!raw;
           break;
         case 'date':
-          // necháváme jako YYYY-MM-DD (string); backend si s tím poradí
           parsed[inp.name] = (raw ?? '').toString();
           break;
         case 'enum': {

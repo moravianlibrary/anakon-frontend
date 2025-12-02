@@ -7,6 +7,10 @@
     margin: 0;
 }
 
+::ng-deep .highlight {
+    background-color: $bg-other-subdued-yellow500-30 !important;
+}
+
 .container {
     display: flex;
     flex-direction: column;
@@ -223,6 +227,8 @@
                             .text-light {
                                 color: $text-light;
                             }
+
+
 
 
                             &.tags {

@@ -1,9 +1,8 @@
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 import { MarcComponent } from "./components/marc/marc.component";
-import { AuthGuard } from "./auth.guard";
 import { UsersComponent } from "./user-management/users/users.component";
-import { AuthAdminGuard } from "./admin-auth.guard";
+import { AuthAdminGuard } from "./guards/admin-auth.guard";
 import { LoginComponent } from "./components/login/login.component";
 import { KrameriusComponent } from "./components/kramerius/kramerius.component";
 import { StyleComponent } from "./components/style/style.component";
@@ -13,16 +12,15 @@ import { DtdListComponent } from "./components/dtd/dtd-list/dtd-list.component";
 import { DtdTemplateListComponent } from "./components/dtd/dtd-template-list/dtd-template-list.component";
 import { DtdTemplateRunComponent } from "./components/dtd/dtd-template-run/dtd-template-run.component";
 import { DtdDetailComponent } from "./components/dtd/dtd-detail/dtd-detail.component";
-import { DtdOutputComponent } from "./components/dtd/dtd-output/dtd-output.component";
 import { KrameriusDiagnosticsComponent } from "./components/kramerius/kramerius-diagnostics/kramerius-diagnostics.component";
 import { KrameriusDiagnosticsResultsComponent } from "./components/kramerius/kramerius-diagnostics-results/kramerius-diagnostics-results.component";
 import { KrameriusDiagnosticsAggregationsComponent } from "./components/kramerius/kramerius-diagnostics-aggregations/kramerius-diagnostics-aggregations.component";
 import { SavedQueriesComponent } from "./components/shared/saved-queries/saved-queries.component";
 import { SharedQueryRedirectComponent } from "./components/shared/saved-queries/shared-query-redirect/shared-query-redirect.component";
-import { MarcAuthGuard } from "./marc-auth.guard";
-import { KrameriusAuthGuard } from "./kramerius-auth.guard";
-import { DtdAuthGuard } from "./dtd-auth.guard";
-import { LoginAuthGuard } from "./login-auth.guard";
+import { MarcAuthGuard } from "./guards/marc-auth.guard";
+import { KrameriusAuthGuard } from "./guards/kramerius-auth.guard";
+import { DtdAuthGuard } from "./guards/dtd-auth.guard";
+import { LoginAuthGuard } from "./guards/login-auth.guard";
 import { AboutComponent } from "./components/about/about.component";
 
 const routes: Routes = [
@@ -48,7 +46,6 @@ const routes: Routes = [
     { path: 'dtd/new', component: DtdTemplateListComponent, canActivate: [DtdAuthGuard] },
     { path: 'dtd/new/:code', component: DtdTemplateRunComponent, canActivate: [DtdAuthGuard] },
     { path: 'dtd/list/:id', component: DtdDetailComponent, canActivate: [DtdAuthGuard] },
-    { path: 'dtd/list/output/:id', component: DtdOutputComponent, canActivate: [DtdAuthGuard] },
 
     { path: 'q/:id', component: SharedQueryRedirectComponent },
 

@@ -32,8 +32,8 @@ export class SmartTooltipDirective implements OnDestroy {
 
     const hostRect = el.getBoundingClientRect();
     const positions: ConnectedPosition[] = [
-      { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 12 },
-      { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -12 },
+      { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 4 },
+      { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -4 },
     ];
 
     const positionStrategy = this.positionBuilder

@@ -1,113 +1,215 @@
 <div class="container">
     <div class="content-wrapper">
-        <div class="row">
-            <div class="left">
-                <button class="btn-secondary btn-m-icon-only" (click)="onBackToTable()">
-                    <mat-icon svgIcon="arrow-left"></mat-icon>
-                    <span>Zpět na seznam</span>
-                </button>
-            </div>
-        </div>
+
+        <!-- horní lišta -->
+
 
         <section class="template-container">
             <div class="template">
 
-                <!-- HLAVIČKA -->
                 <div class="header">
-                    <h2 class="l regular">{{ dtd?.type }}</h2>
-                </div>
+                    <div class="row">
+                        <div class="left">
+                            <button class="btn-secondary btn-s-icon-only" (click)="backToList()">
+                                <mat-icon svgIcon="arrow-left"></mat-icon>
 
-                <!-- TĚLO -->
-                <div class="content">
-
-                    <!-- Parametry (label → hodnota) -->
-                    <div class="group">
-                        <div class="label s-small medium">Zadané parametry</div>
-                        <div class="list">
-                            <div class="list-item" *ngFor="let p of inputPairs">
-                                <div class="list-label s-small medium">{{ p.label }}</div>
-                                <div class="value s-big regular">{{ p.value }}</div>
-                            </div>
-                            <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
-                        </div>
-                    </div>
-
-                    <div class="group">
-                        <div class="label s-small medium">Stav</div>
-                        <div class="value s-big regular">
-                            <div class="type s-small medium">{{ dtd?.status }}</div>
-
-                        </div>
-                    </div>
-
-                    <!-- Časy -->
-                    <div class="two-cols">
-                        <div class="group">
-                            <span class="label s-small medium">Spuštěno</span>
-                            <div class="value s-big regular">
-                                <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
-                                <span class="text-light">{{ dtd?.started | date:'H:mm:ss' }}</span>
-                            </div>
+                            </button>
                         </div>
 
-                        <div class="group">
-                            <span class="label s-small medium">Dokončeno</span>
-                            <div class="value s-big regular">
-                                <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
-                                <span class="text-light">{{ dtd?.finished | date:'H:mm:ss' }}</span>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Log -->
-                    <ng-container *ngIf="hasLogButton">
-                        <div class="group">
-                            <div class="label s-small medium">Log</div>
+
+                        <h2 class="l regular">
+                            <span class="text-light">{{ dtd?.type }}</span>
+                        </h2>
+
+                        <div class=" tools"
+                            *ngIf="currentTab !== INFO_TAB &&  currentTab !== LOG_FILE && selected as sel">
                             <div class="actions">
-                                <button class="btn-primary btn-s" type="button" (click)="openLog()"
-                                    [disabled]="!logExists">
-                                    <span>Zobrazit</span>
-                                    <mat-icon svgIcon="eye"></mat-icon>
+                                <button class="btn-secondary btn-s" type="button" (click)="downloadCurrent()"
+                                    [disabled]="!sel.exists">
+                                    <span>Stáhnout</span>
+                                    <mat-icon svgIcon="download"></mat-icon>
                                 </button>
                             </div>
                         </div>
-                    </ng-container>
 
-                    <!-- Outputs -->
-                    <div class="group" *ngIf="def">
-                        <div class="label s-small medium">Výstupy</div>
+                    </div>
 
-                        <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
-                            <div class="output-row" *ngFor="let o of outputs">
-                                <div class="meta">
-                                    <div class="type s-small medium">
-                                        {{ getFriendlyType(o.mime || o.file) }}
-                                    </div>
+                    <div class="row-switcher">
+                        <div class="view-switcher">
+
+                            <button class="btn-tab btn-tab-primary" (click)="selectTab(INFO_TAB)"
+                                [class.current]="currentTab === INFO_TAB">
+                                <span>Info</span>
+                            </button>
+
+                            <button class="btn-tab btn-tab-primary" *ngFor="let o of outputs"
+                                (click)="selectTab(o.file)" [class.current]="currentTab === o.file"
+                                [disabled]="o.checking || (!o.exists && o.kind !== 'log')">
+                                <span>{{ o.kind === 'log' ? 'Log' : o.file }}</span>
+                            </button>
+
+
+                        </div>
+
+                        <div class="search" *ngIf="resultKind === 'csv'" [ngClass]="{ 'focus': searchHasFocus }">
+                            <label class="label" for="csv-table-search">
+                                <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                            </label>
+
+                            <input class="s-small regular" id="csv-table-search" type="text" autocomplete="off"
+                                (input)="onSearchInputChange()" [(ngModel)]="searchInputTerm"
+                                (focus)="searchHasFocus = true" (blur)="searchHasFocus = false"
+                                placeholder="Hledat v tabulce">
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="content">
+
+                    <!-- INFO ZÁLOŽKA -->
+                    <ng-container *ngIf="currentTab === INFO_TAB; else outputView">
+
+                        <!-- Parametry -->
+                        <div class="group">
+                            <div class="label m-big medium">Zadané parametry</div>
+                            <div class="list">
+                                <div class="list-item" *ngFor="let p of inputPairs">
+                                    <div class="list-label xs regular">{{ p.label }}</div>
+                                    <div class="value s-big regular">{{ p.value }}</div>
                                 </div>
+                                <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
+                            </div>
+                        </div>
 
-                                <div class="actions">
-                                    <button class="btn-secondary btn-s" type="button" (click)="downloadOutput(o)"
-                                        [disabled]="!o.exists">
-                                        <span>Stáhnout</span>
-                                        <mat-icon svgIcon="download"></mat-icon>
-                                    </button>
+                        <!-- Stav -->
+                        <div class="group">
+                            <div class="label m-big medium">Stav</div>
+                            <div class="value s-big regular">
+                                <div class="type s-small regular">{{ dtd?.status }}</div>
+                            </div>
+                        </div>
 
-                                    <button class="btn-primary btn-s" type="button" (click)="openOutput(o)"
-                                        [disabled]="!o.exists">
-                                        <span>Zobrazit</span>
-                                        <mat-icon svgIcon="eye"></mat-icon>
-                                    </button>
+                        <!-- Časy -->
+                        <div class="two-cols">
+                            <div class="group">
+                                <span class="label m-big medium">Vytvořeno</span>
+                                <div class="value s-big regular">
+                                    <span class="date">{{ dtd?.created | date:'d.M.yyyy' }}</span>
+                                    <span class="text-light">{{ dtd?.created | date:'H:mm:ss' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="group">
+                                <span class="label m-big medium">Spuštěno</span>
+                                <div class="value s-big regular">
+                                    <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
+                                    <span class="text-light">{{ dtd?.started | date:'H:mm:ss' }}</span>
+                                </div>
+                            </div>
+
+
+                            <div class="group">
+                                <span class="label m-big medium">Dokončeno</span>
+                                <div class="value s-big regular">
+                                    <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
+                                    <span class="text-light">{{ dtd?.finished | date:'H:mm:ss' }}</span>
                                 </div>
                             </div>
                         </div>
 
-                        <ng-template #noDefinedOutputs>
-                            <div class="s-big regular empty">— Žádné výstupy nejsou definovány —</div>
-                        </ng-template>
-                    </div>
+
+                        <!-- Seznam výstupů (přes tlačítka se přepne na záložku výstupu) -->
+                        <div class="group" *ngIf="def">
+                            <div class="label m-big medium">Výstupy</div>
+
+                            <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
+                                <div class="output-row" *ngFor="let o of outputs"
+                                    [ngClass]="{ 'is-log': o.kind === 'log' }">
+                                    <div class="meta">
+                                        <div class="type s-small regular">
+                                            {{ getFriendlyType(o.kind === 'log' ? LOG_FILE : (o.mime || o.file)) }}
+                                        </div>
+                                        <div class="file-name s-small medium" *ngIf="o.kind !== 'log'">
+                                            {{ o.file }}
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <ng-template #noDefinedOutputs>
+                                <div class="s-big regular empty">— Žádné výstupy nejsou definovány —</div>
+                            </ng-template>
+                        </div>
+
+                    </ng-container>
+
+                    <ng-template #outputView>
+                        <app-loader *ngIf="loading" class="loader"></app-loader>
+
+                        <div class="output-content" *ngIf="!loading">
+                            <div class="note s-small regular" *ngIf="outputs?.length && !selected">
+                                Žádný výstup není aktuálně k dispozici.
+                            </div>
+
+                            <!-- JSON -->
+                            <div class="json" *ngIf="resultKind === 'json'" [innerHTML]="jsonHtml"></div>
+
+                            <!-- CSV tabulka -->
+                            <div *ngIf="resultKind === 'csv'" class="table-wrapper">
+
+                                <table class="results-table">
+                                    <thead class="main-head" *ngIf="csvRows.length > 0">
+                                        <tr>
+                                            <th *ngFor="let h of csvRows[0]; let i = index" [class.first]="i === 0"
+                                                [class.last]="i === (csvRows[0].length - 1)">
+                                                <div class="main-header">
+                                                    <span class="header-text s-small medium">
+                                                        {{ h }}
+                                                    </span>
+                                                </div>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                </table>
+
+                                <cdk-virtual-scroll-viewport
+                                    *ngIf="resultKind === 'csv' && csvFilteredRows.length !== 0" [itemSize]="35"
+                                    class="scroll-container">
+                                    <table class="results-table">
+                                        <tbody>
+                                            <tr class="table-row" *cdkVirtualFor="let r of csvFilteredRows">
+                                                <td *ngFor="let c of r">
+                                                    <span class="s-small regular cell" #textElement1
+                                                        [innerHTML]="(c || '') | highlight:searchInputTerm"
+                                                        [appSmartTooltip]="checkTextOverflow(textElement1) ? c : null"
+                                                        smartTooltipWrap="hard">
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </cdk-virtual-scroll-viewport>
+                                <div class="alert alert-info"
+                                    *ngIf="resultKind === 'csv' && searchInputTerm && csvFilteredRows.length === 0">
+                                    <span class="alert-title m-small">Nebyly nalezeny žádné výsledky.</span>
+                                </div>
+
+                            </div>
+
+
+                            <pre *ngIf="resultKind === 'text'" class="plain s-small regular">{{ textContent }}</pre>
+
+                            <div *ngIf="resultKind === 'unsupported'" class="note s-small regular">
+                                Tento typ souboru nelze zobrazit. Použijte prosím „Stáhnout“.
+                            </div>
+                        </div>
+                    </ng-template>
 
                 </div>
-
 
             </div>
         </section>

@@ -86,7 +86,6 @@
                             position: sticky;
                             top: 0;
                             z-index: 1;
-                            cursor: pointer;
                             transition: background-color 0.2s ease;
                             border-bottom: 1px solid $border-light;
                             padding: $gap-12;
@@ -304,6 +303,24 @@
 
                     &.error {
                         color: $text-error;
+                    }
+
+                    &.center {
+                        text-align: center;
+                    }
+
+                    .icon {
+                        width: $gap-40;
+                        height: $gap-40;
+                        font-size: $gap-40;
+
+                        &.success {
+                            color: $text-success;
+                        }
+
+                        &.error {
+                            color: $text-error;
+                        }
                     }
                 }
             }

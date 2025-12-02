@@ -1,21 +1,48 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Dtd, DtdService } from '../../../services/dtd.service';
 import { Router } from '@angular/router';
+import { Observable, Subject, interval, merge } from 'rxjs';
+import { shareReplay, startWith, switchMap, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-dtd-list',
   templateUrl: './dtd-list.component.html',
   styleUrl: './dtd-list.component.scss'
 })
-export class DtdListComponent {
-  dtds$ = this.dtd.getMyDtds();
+export class DtdListComponent implements OnInit, OnDestroy {
+
+  dtds$!: Observable<Dtd[]>;
   searchInput = '';
 
   showDeleteDtdDialog = false;
+  showKillDtdDialog = false;
+
+  showLoadingDialog = false;
+  loadingInProgress = false;
+  loadingMessage = '';
+  loadingIsError = false;
+
   selectedDtd: Dtd | null = null;
   deleting = false;
+  killing = false;
+
+  private destroy$ = new Subject<void>();
+
+  private manualRefresh$ = new Subject<void>();
 
   constructor(private dtd: DtdService, private router: Router) { }
+
+
+  ngOnInit(): void {
+    this.dtds$ = merge(
+      this.manualRefresh$.pipe(startWith(void 0)),
+      interval(15000)
+    ).pipe(
+      switchMap(() => this.dtd.getMyDtds()),
+      takeUntil(this.destroy$),
+      shareReplay(1)
+    );
+  }
 
   filtered(d: Dtd[], term: string) {
     term = term.toLowerCase();
@@ -29,33 +56,108 @@ export class DtdListComponent {
   goNew() { this.router.navigate(['/dtd/new']); }
   open(id: string) { this.router.navigate(['/dtd/list', id]); }
 
-  /** otevře potvrzovací dialog */
+
   openDeleteDialog(evt: Event, d: Dtd) {
     evt.stopPropagation();
     this.selectedDtd = d;
     this.showDeleteDtdDialog = true;
   }
 
-  /** potvrzení mazání */
+  openKillDialog(evt: Event, d: Dtd) {
+    evt.stopPropagation();
+    this.selectedDtd = d;
+    this.showKillDtdDialog = true;
+  }
+
   confirmDelete() {
     if (!this.selectedDtd) return;
-    this.deleting = true;
+
+    this.showDeleteDtdDialog = false;
+
+    this.showLoadingDialog = true;
+    this.loadingInProgress = true;
+    this.loadingIsError = false;
+    this.loadingMessage = 'Odstraňuji proces…';
+
     this.dtd.deleteDtd(this.selectedDtd.id).subscribe({
       next: () => {
-        this.dtds$ = this.dtd.getMyDtds();  // refresh
-        this.deleting = false;
-        this.closeAnyDialog();
+        this.loadingInProgress = false;
+        this.loadingIsError = false;
+        this.loadingMessage = 'Proces byl úspěšně odstraněn.';
+
+        this.triggerRefresh();
+
+        setTimeout(() => {
+          this.closeLoadingDialog();
+        }, 5000);
       },
       error: () => {
-        this.deleting = false;
-        alert('Dotaz se nepodařilo odstranit. Zkuste to prosím znovu.');
+        this.loadingInProgress = false;
+        this.loadingIsError = true;
+        this.loadingMessage = 'Dotaz se nepodařilo odstranit. Zkuste to prosím znovu.';
+
+        this.triggerRefresh();
+
+        setTimeout(() => {
+          this.closeLoadingDialog();
+        }, 2500);
       }
     });
   }
 
+
+  confirmKill() {
+    if (!this.selectedDtd) return;
+
+    this.showKillDtdDialog = false;
+
+    this.showLoadingDialog = true;
+    this.loadingInProgress = true;
+    this.loadingIsError = false;
+    this.loadingMessage = 'Ukončuji proces…';
+
+    this.dtd.killDtd(this.selectedDtd.id).subscribe({
+      next: () => {
+        this.loadingInProgress = false;
+        this.loadingIsError = false;
+        this.loadingMessage = 'Proces byl úspěšně ukončen.';
+
+        this.triggerRefresh();
+
+        setTimeout(() => {
+          this.closeLoadingDialog();
+        }, 5000);
+      },
+      error: () => {
+        this.loadingInProgress = false;
+        this.loadingIsError = true;
+        this.loadingMessage = 'Proces se nepodařilo ukončit. Zkuste to prosím znovu.';
+
+        this.triggerRefresh();
+
+        setTimeout(() => {
+          this.closeLoadingDialog();
+        }, 2500);
+      }
+    });
+  }
+
+  private triggerRefresh() {
+    this.manualRefresh$.next();
+  }
+
   closeAnyDialog() {
     this.showDeleteDtdDialog = false;
+    this.showKillDtdDialog = false;
     this.selectedDtd = null;
+    this.closeLoadingDialog();
+  }
+
+  private closeLoadingDialog() {
+    this.showLoadingDialog = false;
+    this.loadingInProgress = false;
+    this.loadingMessage = '';
+    this.loadingIsError = false;
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -64,4 +166,11 @@ export class DtdListComponent {
       this.closeAnyDialog();
     }
   }
+
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
 }

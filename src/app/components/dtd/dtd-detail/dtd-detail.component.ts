@@ -1,9 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subscription, forkJoin, of } from 'rxjs';
-import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { catchError, map as rxMap } from 'rxjs/operators'
+import { Subscription, forkJoin, of } from 'rxjs';
+import { catchError, map as rxMap } from 'rxjs/operators';
+import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
+import hljs from 'highlight.js/lib/core';
+
+export type OutputKind = 'file' | 'log';
+type ResultKind = 'csv' | 'json' | 'text' | 'unsupported' | null;
 
 @Component({
   selector: 'app-dtd-detail',
@@ -11,18 +15,13 @@ import { catchError, map as rxMap } from 'rxjs/operators'
   styleUrl: './dtd-detail.component.scss'
 })
 export class DtdDetailComponent implements OnInit, OnDestroy {
+  readonly INFO_TAB = '__INFO__';
+  readonly LOG_FILE = '__LOG__';
+
   id = this.route.snapshot.paramMap.get('id')!;
 
   dtd?: Dtd;
-  log?: string;
-
-  hasLogButton = false;
-  logExists = false;
-
   def?: DtdDefinition;
-  outputFile?: string;
-  outputMime?: string | null;
-  outputExists = false;
 
   outputs: Array<{
     file: string;
@@ -32,13 +31,23 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     kind?: OutputKind;
   }> = [];
 
-  viewing = false;
-  loadingResult = false;
-  resultKind: 'csv' | 'json' | 'text' | 'unsupported' | null = null;
+  logExists = false;
 
-  csvRows: string[][] = [];
+  currentTab: string = this.INFO_TAB;
+  currentFile?: string;
+  currentMime?: string | null;
+
+  loading = false;
+  resultKind: ResultKind = null;
   jsonHtml?: SafeHtml;
   textContent?: string;
+
+  csvRows: string[][] = [];
+  csvDataRows: string[][] = [];
+  csvFilteredRows: string[][] = [];
+
+  searchInputTerm = '';
+  searchHasFocus = false;
 
   private sub = new Subscription();
 
@@ -49,19 +58,32 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     private sanitizer: DomSanitizer
   ) { }
 
+  onSearchInputChange(): void {
+    this.applyCsvFilter();
+  }
+
+  private applyCsvFilter(): void {
+    if (!this.csvDataRows) {
+      this.csvFilteredRows = [];
+      return;
+    }
+
+    const term = (this.searchInputTerm || '').trim().toLowerCase();
+
+    if (!term) {
+      this.csvFilteredRows = this.csvDataRows.slice();
+      return;
+    }
+
+    this.csvFilteredRows = this.csvDataRows.filter(row =>
+      row.some(cell => (cell ?? '').toLowerCase().includes(term))
+    );
+  }
+
   ngOnInit(): void {
-    // 1) Načti DTD (kvůli statusu a typu)
     this.sub.add(
       this.dtdService.getDtd(this.id).subscribe(d => {
         this.dtd = d;
-
-        // Rozhodni, zda ukázat Log sekci
-        const st = (d.status || '').toLowerCase();
-        this.hasLogButton = [
-          'running', 'processing', 'in_progress',
-          'finished', 'done', 'completed', 'success',
-          'failed', 'error'
-        ].includes(st);
 
         this.sub.add(
           this.dtdService.getDefinitionByType(d.type).subscribe(def => {
@@ -72,19 +94,30 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
               file: o.file,
               mime: o.mime_type || o.mile_type || null,
               exists: false,
-              checking: true
+              checking: true,
+              kind: 'file' as OutputKind
             }));
 
-            const headCalls = this.outputs.map(o =>
-              this.dtdService.headOutputFile(this.id, o.file).pipe(
-                rxMap(res => ({
-                  file: o.file,
-                  exists: res.status === 200,
-                  mime: res.headers.get('Content-Type') || o.mime || null
-                })),
-                catchError(() => of({ file: o.file, exists: false, mime: o.mime || null }))
-              )
-            );
+            this.outputs.push({
+              file: this.LOG_FILE,
+              mime: 'text/plain',
+              exists: true,
+              checking: false,
+              kind: 'log'
+            });
+
+            const headCalls = this.outputs
+              .filter(o => o.kind !== 'log')
+              .map(o =>
+                this.dtdService.headOutputFile(this.id, o.file).pipe(
+                  rxMap(res => ({
+                    file: o.file,
+                    exists: res.status === 200,
+                    mime: res.headers.get('Content-Type') || o.mime || null
+                  })),
+                  catchError(() => of({ file: o.file, exists: false, mime: o.mime || null }))
+                )
+              );
 
             if (headCalls.length > 0) {
               this.sub.add(
@@ -97,23 +130,16 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
                       item.checking = false;
                     }
                   });
-                })
-              );
-            } else {
-              this.outputs = [];
-            }
 
-            this.outputFile = def?.outputs?.[0]?.file;
-            this.outputMime = def?.outputs?.[0]?.mime_type || def?.outputs?.[0]?.mile_type || null;
-            if (this.outputFile) {
-              this.sub.add(
-                this.dtdService.headOutputFile(this.id, this.outputFile).subscribe({
-                  next: res => {
-                    this.outputExists = (res.status === 200);
-                    const ct = res.headers.get('Content-Type');
-                    if (ct) this.outputMime = ct;
-                  },
-                  error: () => this.outputExists = false
+                  const qp = this.route.snapshot.queryParamMap.get('file');
+                  const preselect = qp && this.outputs.find(o => o.file === qp && (o.exists || o.kind === 'log'));
+
+                  if (preselect) {
+                    this.selectTab(preselect.file, false);
+                  } else {
+                    this.selectTab(this.INFO_TAB, false);
+                  }
+
                 })
               );
             }
@@ -126,13 +152,11 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
       this.dtdService.getDtdLog(this.id)
         .subscribe({
           next: txt => {
-            this.log = txt;
             const st = (this.dtd?.status || '').toLowerCase();
             this.logExists = !!(txt && txt.length) ||
               st === 'running' || st === 'processing' || st === 'in_progress';
           },
           error: () => {
-            this.log = undefined;
             const st = (this.dtd?.status || '').toLowerCase();
             this.logExists = st === 'running' || st === 'processing' || st === 'in_progress';
           }
@@ -140,36 +164,104 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     );
   }
 
-
   ngOnDestroy(): void {
     this.sub.unsubscribe();
   }
 
-  openLog() {
-    this.router.navigate(
-      ['/dtd', 'list', 'output', this.id],
-      { queryParams: { file: '__LOG__' } }
-    );
+  // ------- navigace -------
+
+  backToList(): void {
+    this.router.navigate(['/dtd/list']);
+  }
+
+  // ------- přepínání záložek -------
+
+  selectTab(tabId: string, updateUrl: boolean = true): void {
+    if (updateUrl) {
+      const queryParams = tabId === this.INFO_TAB
+        ? { file: null }
+        : { file: tabId };
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams,
+        queryParamsHandling: 'merge'
+      });
+    }
+
+    if (tabId === this.INFO_TAB) {
+      this.currentTab = this.INFO_TAB;
+      this.currentFile = undefined;
+      this.currentMime = null;
+      this.clearViewer();
+      return;
+    }
+
+    const sel = this.outputs.find(o => o.file === tabId);
+    if (!sel) return;
+
+    this.currentTab = tabId;
+    this.currentFile = sel.file;
+    this.currentMime = sel.mime || null;
+
+    if (sel.kind === 'log') {
+      this.loadLogOnDemand();
+      return;
+    }
+
+    if (!sel.exists) {
+      this.clearViewer();
+      this.resultKind = 'unsupported';
+      return;
+    }
+
+    this.loadCurrent();
   }
 
 
-  getFriendlyType(mimeOrFile?: string | null): string {
-    if (mimeOrFile === '__LOG__') return 'Log';
-    const mime = (mimeOrFile || '').toLowerCase();
-    if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) return 'JSON';
-    if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) return 'CSV';
-    if (mime.includes('xml') || this.endsWith('.xml', mimeOrFile)) return 'XML';
-    if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) return 'Text';
-    return mime || 'Soubor';
+  get selected() {
+    return this.outputs.find(o => o.file === this.currentFile);
   }
 
 
-  private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
-    if (!mimeOrFile) return false;
-    return mimeOrFile.toLowerCase().endsWith(suffix);
+  // ------- Info sekce (parametry atd.) -------
+
+  get inputPairs(): Array<{ label: string, value: string }> {
+    const data = this.dtd?.input_data || {};
+    const entries = Object.entries(data) as [string, any][];
+    return entries.map(([k, v]) => ({
+      label: k,
+      value: this.valueToString(v)
+    }));
   }
 
-  downloadOutput(o: { file: string }) {
+  private valueToString(v: any): string {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'boolean') return v ? 'ano' : 'ne';
+    if (Array.isArray(v)) return v.join(', ');
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+
+  // ------- práce s výstupy -------
+
+  downloadCurrent(): void {
+    const file = this.currentFile;
+    if (!file) return;
+
+    this.dtdService.getOutputFileBuffer(this.id, file).subscribe({
+      next: res => {
+        const buf = res.body;
+        if (!buf) { console.error('Download: empty body'); return; }
+        const ct = res.headers.get('Content-Type') || 'application/octet-stream';
+        const blob = new Blob([buf], { type: ct });
+        const fn = this.filenameFromContentDisposition(res.headers.get('Content-Disposition')) || file;
+        this.saveBlob(blob, fn);
+      },
+      error: err => console.error('Download failed', err)
+    });
+  }
+
+  downloadOutput(o: { file: string }): void {
     const file = o.file;
     if (!file) return;
 
@@ -182,29 +274,11 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-
-  openOutput(o: { file: string }) {
-    this.router.navigate(['/dtd', 'list', 'output', this.id], { queryParams: { file: o.file } });
+  openOutput(o: { file: string }): void {
+    this.selectTab(o.file);
   }
 
-  onBackToTable(): void {
-    this.router.navigate(['/dtd/list']);
-  }
-
-  download(): void {
-    const file = this.outputFile;
-    if (!file) return;
-
-    this.dtdService.getOutputFileBlob(this.id, file).subscribe({
-      next: res => {
-        const blob = res.body!;
-        const fn = this.filenameFromContentDisposition(res.headers.get('Content-Disposition')) || file;
-        this.saveBlob(blob, fn);
-      }
-    });
-  }
-
-  private saveBlob(blob: Blob, fileName: string) {
+  private saveBlob(blob: Blob, fileName: string): void {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -223,90 +297,124 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     return plain?.[1];
   }
 
+  // ------- načítání obsahu výstupů -------
 
-  viewResult(): void {
-    if (!this.outputFile) return;
-    this.viewing = true;
-    this.loadingResult = true;
+  private loadLogOnDemand(): void {
+    this.loading = true;
+    this.clearViewer();
 
-    this.dtdService.getOutputFileText(this.id, this.outputFile).subscribe({
-      next: res => {
-        const body = res.body ?? '';
-        const ct = (res.headers.get('Content-Type') || this.outputMime || '').toLowerCase();
-
-        if (ct.includes('application/json') || ct.includes('+json') || this.outputFile!.toLowerCase().endsWith('.json')) {
-          this.resultKind = 'json';
-          this.jsonHtml = this.formatJsonHtml(body);
-        } else if (ct.includes('text/csv') || this.outputFile!.toLowerCase().endsWith('.csv')) {
-          this.resultKind = 'csv';
-          this.csvRows = this.parseCsv(body);
-        } else if (ct.startsWith('text/')) {
+    this.sub.add(
+      this.dtdService.getDtdLog(this.id).subscribe({
+        next: txt => {
           this.resultKind = 'text';
-          this.textContent = body;
-        } else {
-          // nemáme textový formát → nenáhled
+          this.textContent = txt || '';
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
           this.resultKind = 'unsupported';
         }
-
-        this.loadingResult = false;
-      },
-      error: () => {
-        this.loadingResult = false;
-        this.resultKind = 'unsupported';
-      }
-    });
-  }
-
-  // ————— pomocné —————
-
-  /** Vykreslení vstupních parametrů: vrátí dvojice [label, hodnotaString] */
-  get inputPairs(): Array<{ label: string, value: string }> {
-    const data = this.dtd?.input_data || {};
-    const entries = Object.entries(data) as [string, any][];
-    return entries.map(([k, v]) => ({
-      label: k,
-      value: this.valueToString(v)
-    }));
-  }
-
-  private valueToString(v: any): string {
-    if (v === null || v === undefined) return '';
-    if (typeof v === 'boolean') return v ? 'ano' : 'ne';
-    if (Array.isArray(v)) return v.join(', ');
-    if (typeof v === 'object') return JSON.stringify(v);
-    return String(v);
-  }
-
-  private formatJsonHtml(raw: string): SafeHtml {
-    let formatted = '';
-    try {
-      const obj = JSON.parse(raw);
-      let pretty = JSON.stringify(obj, null, 2);
-
-      // highlight.js (pokud je k dispozici)
-      const w: any = window as any;
-      if (w.hljs?.highlight) {
-        const html = w.hljs.highlight(pretty, { language: 'json' }).value;
-        formatted = `<pre><code class="hljs">${html}</code></pre>`;
-      } else {
-        // fallback bez hljs
-        formatted = `<pre><code>${this.escapeHtml(pretty)}</code></pre>`;
-      }
-    } catch {
-      // není validní JSON → zobraz jako prostý text
-      formatted = `<pre><code>${this.escapeHtml(raw)}</code></pre>`;
-    }
-
-    return this.sanitizer.bypassSecurityTrustHtml(formatted);
-  }
-
-  private escapeHtml(s: string): string {
-    return s.replace(/[&<>"']/g, ch =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[ch]
+      })
     );
   }
 
-  /** Jednoduchý CSV parser (podpora uvozovek) → pole řádků, každý řádek je pole buněk */
+  private loadCurrent(): void {
+    const file = this.currentFile;
+    const mimeHint = (this.currentMime || '').toLowerCase();
+
+    if (!file) {
+      this.clearViewer();
+      this.resultKind = 'unsupported';
+      return;
+    }
+
+    this.loading = true;
+    this.clearViewer();
+
+    this.sub.add(
+      this.dtdService.getOutputFileText(this.id, file).subscribe({
+        next: res => {
+          const body = res.body ?? '';
+          const ct = (res.headers.get('Content-Type') || mimeHint).toLowerCase();
+          const fileLower = file.toLowerCase();
+
+          if (ct.includes('application/json') || ct.includes('+json') || fileLower.endsWith('.json')) {
+            this.resultKind = 'json';
+            this.jsonHtml = this.formatJson(body);
+          } else if (ct.includes('text/csv') || fileLower.endsWith('.csv')) {
+            this.resultKind = 'csv';
+            this.csvRows = this.parseCsv(body);
+            this.csvDataRows = this.csvRows.length > 1 ? this.csvRows.slice(1) : [];
+            this.applyCsvFilter();
+          } else if (ct.startsWith('text/')) {
+            this.resultKind = 'text';
+            this.textContent = body;
+          } else {
+            this.resultKind = 'unsupported';
+          }
+
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+          this.resultKind = 'unsupported';
+        }
+      })
+    );
+  }
+
+  private clearViewer(): void {
+    this.resultKind = null;
+    this.csvRows = [];
+    this.csvDataRows = [];
+    this.csvFilteredRows = [];
+    this.searchInputTerm = '';
+
+    this.jsonHtml = undefined;
+    this.textContent = undefined;
+  }
+
+
+  // ------- helpery pro zobrazení -------
+
+  checkTextOverflow(element: HTMLElement): boolean {
+    if (!element) return false;
+    return element.scrollWidth > element.clientWidth;
+  }
+
+  getFriendlyType(mimeOrFile?: string | null): string {
+    if (mimeOrFile === this.LOG_FILE) return 'Log';
+    const mime = (mimeOrFile || '').toLowerCase();
+    if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) return 'JSON';
+    if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) return 'CSV';
+    if (mime.includes('xml') || this.endsWith('.xml', mimeOrFile)) return 'XML';
+    if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) return 'Text';
+    return mime || 'Soubor';
+  }
+
+  private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
+    if (!mimeOrFile) return false;
+    return mimeOrFile.toLowerCase().endsWith(suffix);
+  }
+
+  formatJson(raw: string): SafeHtml {
+    let code = raw;
+
+    try {
+      const parsed = JSON.parse(raw);
+      code = JSON.stringify(parsed, null, 2);
+    } catch {
+      code = raw;
+    }
+
+    const highlighted = hljs.highlight(code, { language: 'json' }).value;
+
+    return this.sanitizer.bypassSecurityTrustHtml(
+      `<pre><code class="hljs">${highlighted}</code></pre>`
+    );
+  }
+
+
   private parseCsv(text: string): string[][] {
     const rows: string[][] = [];
     let row: string[] = [];
@@ -321,7 +429,7 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
       if (inQuotes) {
         if (ch === '"') {
           const peek = text[i + 1];
-          if (peek === '"') { cell += '"'; i++; }  // escapované "
+          if (peek === '"') { cell += '"'; i++; }
           else { inQuotes = false; }
         } else {
           cell += ch;
@@ -330,16 +438,13 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
         if (ch === '"') inQuotes = true;
         else if (ch === ',') pushCell();
         else if (ch === '\n') { pushCell(); pushRow(); }
-        else if (ch === '\r') { /* ignore */ }
+        else if (ch === '\r') { }
         else cell += ch;
       }
     }
-    // konec
     pushCell();
     if (row.length > 1 || row[0] !== '') pushRow();
 
     return rows;
   }
 }
-
-export type OutputKind = 'file' | 'log';
