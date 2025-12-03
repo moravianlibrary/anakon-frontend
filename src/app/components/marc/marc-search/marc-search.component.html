@@ -324,11 +324,183 @@
                 </div>
             </div>
             <div class="filters">
+
+                <div *ngIf="quantifierGroup as qGroup" class="group quantifier-group">
+
+                    <div class="group-filters">
+                        <ng-container *ngFor="let field of qGroup.fields">
+                            <div class="field">
+                                <div class="field-dropdown-wrapper">
+                                    <app-structured-dropdown class="field-dropdown" [id]="field.id"
+                                        [placeholder]="'Vyberte pole'" [items]="marcSearchService.structuredDataFields"
+                                        [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
+                                        [displayCode]="false"
+                                        [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                        [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                        [title]="marcTranslateService.getFieldName(field.fieldCode + '.', marcSearchService.showCodes)"
+                                        [showDefaultIcon]="true" [disabled]="allRulesDisabled(field.rules)"
+                                        [isMarcDropdown]="true" [showDeleteIcon]="true"
+                                        (clearSelection)="onClearField(field.id)"
+                                        (selectionChange)="onChangeField($event, field.id)">
+                                    </app-structured-dropdown>
+                                </div>
+                                <div class="rule-rows">
+                                    <div *ngFor="let rule of field.rules" class="rule-row">
+                                        <div class="subfield-dropdown-wrapper" [class.invalid]="hasRuleError(rule.id)">
+                                            <app-structured-dropdown class="subfield-dropdown"
+                                                [id]="rule.id + '-subfield'"
+                                                [placeholder]="determineFieldType(field.fieldCode) === 'cf'? 'Zadejte indexy' : 'Vyberte podpole'"
+                                                [itemPlaceholder]="determineFieldType(field.fieldCode) === 'cf'? 'přidá zadané indexy' : 'přidá zadaný kód'"
+                                                [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
+                                                [groupTitlesClickable]="false" [showIconsLeft]="false"
+                                                [showCodesRight]="true" [displayCode]="false"
+                                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
+                                                [disabled]="rule.disabled" [showDefaultIcon]="true"
+                                                [isMarcDropdown]="true" [isMarcSubfieldDropdown]="true"
+                                                [showDeleteIcon]="true"
+                                                (clearSelection)="onClearSubfield(field.id, rule.id)"
+                                                (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
+                                            </app-structured-dropdown>
+
+                                            <div class="error-msg" *ngIf="hasRuleError(rule.id)">
+                                                Vyberte podpole.
+                                            </div>
+                                        </div>
+
+
+                                        <button [disabled]="rule.disabled"
+                                            class="btn-no-bg-accent btn-slim-m-icon-only btn-equals"
+                                            [class.red]="rule.comparison === 'not-equals'"
+                                            (click)="onChangeComparison(rule.id)">
+                                            <mat-icon
+                                                [svgIcon]="rule.comparison === 'not-equals'? 'not-equals' : 'equals'"></mat-icon>
+                                        </button>
+
+                                        <div class="input-wrapper">
+
+
+                                            <app-marc-autocompleter class="input"
+                                                *ngIf="!rule.subfieldCode.startsWith('ind')"
+                                                [id]="'autocompleter-' + rule.id"
+                                                [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
+                                                [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                [useRegex]="rule.regex"
+                                                (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
+                                            </app-marc-autocompleter>
+
+                                            <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
+                                                [id]="'indicator-' + rule.id" [showDefaultIcon]="true"
+                                                [disabled]="rule.disabled"
+                                                [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
+                                                [listStyleClasses]="['dropdown-list-tertiary']"
+                                                [(inputTerm)]="rule.input" [inputTerm]="rule.input"
+                                                [selectedItem]="rule.input" [showSelectedItem]="true"
+                                                [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
+                                                (selectionChange)="onChangeRuleInput($event, rule.id)">
+                                            </app-input-dropdown>
+                                        </div>
+
+                                        <button class="btn-tertiary btn-m-icon-only"
+                                            (click)="onRemoveOrToggleRule(qGroup.id, field.id, rule.id, $event)">
+                                            <mat-icon *ngIf="!rule.disabled" [svgIcon]="(shiftDown) ? 'eye' : 'trash'">
+                                            </mat-icon>
+                                            <mat-icon *ngIf="rule.disabled" [svgIcon]="'eye-slash'">
+                                            </mat-icon>
+                                        </button>
+
+                                    </div>
+                                    <button class="btn-tertiary btn-m-icon-only" *ngIf="field.rules.length === 0"
+                                        (click)="onRemoveField(qGroup.id, field.id)">
+                                        <mat-icon svgIcon="trash"></mat-icon>
+                                    </button>
+                                </div>
+
+                            </div>
+                            <div class="field"
+                                [class.invisible]=" !field.fieldUserSelected || determineFieldType(field.fieldCode) === 'cf'">
+                                <div class=" field-dropdown-wrapper">
+                                    <div class="field-quatifier">
+
+                                        <div class="field-quatifier-open">
+                                            <div class="quantifier">
+                                                <app-dropdown [id]="'quantifier-' + field.id"
+                                                    [title]="displayQuantifier(field.quantifierType)"
+                                                    [selectedItem]="field.quantifierType"
+                                                    [displayWith]="displayQuantifier" [showSelectedItem]="true"
+                                                    [showDefaultIcon]="true"
+                                                    [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-s']"
+                                                    [listStyleClasses]="['dropdown-list-tertiary']"
+                                                    [items]="quantifierValues"
+                                                    (selectionChange)="onChangeFieldQuantifier($event, field.id)">
+                                                </app-dropdown>
+                                            </div>
+
+                                            <div class="quantifier-value"
+                                                *ngIf="quantifierRequiresValue(field.quantifierType)">
+                                                <input #qVal type="text" inputmode="numeric" pattern="[0-9]*"
+                                                    class="input-quantifier" [value]="field.quantifierValue ?? ''"
+                                                    (input)="onChangeFieldQuantifierValue(field.id, qVal.value)" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="rule-rows">
+                                    <a class="link-black link-s add-rule"
+                                        (click)="onAddRuleToField(qGroup.id, field.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                        <span>
+                                            {{ 'Přidat k "' + marcTranslateService.getFieldName(field.fieldCode
+                                            +
+                                            '.', marcSearchService.showCodes) + '"'}}
+                                        </span>
+                                    </a>
+                                </div>
+
+                            </div>
+
+                        </ng-container>
+
+                        <div class="group-actions">
+                            <a class="link-black link-s" [class.invisible]="qGroup.fields.at(-1)?.rules?.length === 0"
+                                (click)="onAddField(qGroup.id)">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                <span>Další podmínka</span>
+                            </a>
+                            <a class="link-black link-s" *ngIf="!hasQuantifierGroup || qGroup.isQuantifierGroup"
+                                (click)="onChangeToQuantifierGroup(qGroup.id)">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="edit"></mat-icon>
+                                <span>
+                                    {{ qGroup.isQuantifierGroup
+                                    ? 'Zrušit kvantifikátorovou skupinu'
+                                    : 'Upravit na kvantifikátorovou skupinu' }}
+                                </span>
+                            </a>
+
+                            <a class="link-black link-s" (click)="onRemoveGroup(qGroup.id)">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
+                                <span>Smazat skupinu</span>
+                            </a>
+                        </div>
+
+                    </div>
+                    <div *ngIf="qGroup.operator !== undefined" class="group-operator">
+                        <span class="s-small medium">
+                            {{qGroup.operator}}
+                        </span>
+                    </div>
+                </div>
+
                 <div class="query">
 
                     <div class="groups">
 
-                        <div class="group" *ngFor="let group of marcSearchService.query.groups">
+                        <div class="group" *ngFor="let group of normalGroups">
                             <div class="group-filters">
                                 <ng-container *ngFor="let field of group.fields">
                                     <div class="field">
@@ -431,36 +603,7 @@
                                     <div class="field" [class.invisible]=" !field.fieldUserSelected
                                      || determineFieldType(field.fieldCode) === 'cf'">
                                         <div class=" field-dropdown-wrapper">
-                                            <div class="field-quatifier">
-                                                <button *ngIf="!field.quantifierOpen && canShowQuantifier(group, field)"
-                                                    class="btn-tertiary" (click)="onOpenQuantifier(group.id, field.id)">
-                                                    <span>&gt;</span>
-                                                </button>
 
-                                                <div class="field-quatifier-open"
-                                                    *ngIf="field.quantifierOpen && canShowQuantifier(group, field)">
-                                                    <div class="quantifier">
-                                                        <app-dropdown [id]="'quantifier-' + field.id"
-                                                            [title]="displayQuantifier(field.quantifierType)"
-                                                            [selectedItem]="field.quantifierType"
-                                                            [displayWith]="displayQuantifier" [showSelectedItem]="true"
-                                                            [showDefaultIcon]="true"
-                                                            [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-s']"
-                                                            [listStyleClasses]="['dropdown-list-tertiary']"
-                                                            [items]="quantifierValues"
-                                                            (selectionChange)="onChangeFieldQuantifier($event, field.id)">
-                                                        </app-dropdown>
-                                                    </div>
-
-                                                    <div class="quantifier-value"
-                                                        *ngIf="quantifierRequiresValue(field.quantifierType)">
-                                                        <input #qVal type="text" inputmode="numeric" pattern="[0-9]*"
-                                                            class="input-quantifier"
-                                                            [value]="field.quantifierValue ?? ''"
-                                                            (input)="onChangeFieldQuantifierValue(field.id, qVal.value)" />
-                                                    </div>
-                                                </div>
-                                            </div>
                                         </div>
                                         <div class="rule-rows">
                                             <a class="link-black link-s add-rule"
@@ -486,6 +629,16 @@
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
                                         <span>Další podmínka</span>
                                     </a>
+                                    <a class="link-black link-s" *ngIf="!hasQuantifierGroup || group.isQuantifierGroup"
+                                        (click)="onChangeToQuantifierGroup(group.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="edit"></mat-icon>
+                                        <span>
+                                            {{ group.isQuantifierGroup
+                                            ? 'Zrušit kvantifikátorovou skupinu'
+                                            : 'Upravit na kvantifikátorovou skupinu' }}
+                                        </span>
+                                    </a>
+
                                     <a class="link-black link-s" (click)="onRemoveGroup(group.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
                                         <span>Smazat skupinu</span>
@@ -502,8 +655,8 @@
                         </div>
 
                     </div>
-                    <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onChangeQueryOperator()"
-                        class="query-operator">
+                    <div *ngIf="marcSearchService.query.operator !== undefined  && normalGroups.length > 1"
+                        (click)="onChangeQueryOperator()" class="query-operator">
                         <span class="s-small medium">
                             {{marcSearchService.query.operator}}
                         </span>

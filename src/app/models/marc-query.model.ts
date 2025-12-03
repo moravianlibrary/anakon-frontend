@@ -83,16 +83,28 @@ export class MARCGroup {
     id: string;
     fields: MARCField[];
     operator: 'AND' | 'OR' | undefined;
+    isQuantifierGroup?: boolean;
 
-    constructor(id: string, fields: MARCField[], operator: 'AND' | 'OR' | undefined) {
+    constructor(
+        id: string,
+        fields: MARCField[],
+        operator: 'AND' | 'OR' | undefined,
+        isQuantifierGroup: boolean = false
+    ) {
         this.id = id;
         this.fields = fields;
         this.operator = operator;
+        this.isQuantifierGroup = isQuantifierGroup;
     }
 
     static fromJson(json: any): MARCGroup {
         const fields = json.fields ? json.fields.map((field: any) => MARCField.fromJson(field)) : [];
-        return new MARCGroup(json.id, fields, json.operator);
+        return new MARCGroup(
+            json.id,
+            fields,
+            json.operator,
+            json.isQuantifierGroup ?? false
+        );
     }
 
     static fromJsonArray(jsonArray: any[]): MARCGroup[] {
@@ -105,7 +117,6 @@ export class MARCField {
     fieldCode: string;
     fieldUserSelected: boolean;
     rules: MarcRule[];
-    quantifierOpen: boolean = false;
     quantifierType?: MarcQuantifierType;
     quantifierValue?: number | null;
 
@@ -114,7 +125,6 @@ export class MARCField {
         fieldCode: string,
         fieldUserSelected = false,
         rules: MarcRule[] = [],
-        quantifierOpen = false,
         quantifierType?: MarcQuantifierType,
         quantifierValue: number | null = null
     ) {
@@ -122,7 +132,6 @@ export class MARCField {
         this.fieldCode = fieldCode;
         this.fieldUserSelected = fieldUserSelected;
         this.rules = MarcRule.fromJsonArray(rules);
-        this.quantifierOpen = quantifierOpen;
         this.quantifierType = quantifierType;
         this.quantifierValue = quantifierValue;
     }
@@ -133,7 +142,6 @@ export class MARCField {
             json.fieldCode,
             json.fieldUserSelected,
             json.rules,
-            json.quantifierOpen ?? json.quatifierOpen ?? false,
             json.quantifierType,
             json.quantifierValue ?? null
         );

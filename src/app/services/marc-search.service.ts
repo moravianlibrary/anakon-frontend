@@ -253,6 +253,7 @@ export class MarcSearchService {
       this.query.modifiedAfterSearch = false;
     }
 
+
     this.queryForSaving = searchVisibleQuery
       ? this.deepCopyQuery(this.query)
       : this.deepCopyQuery(this.searchedQuery);
@@ -274,12 +275,12 @@ export class MarcSearchService {
               f.fieldCode,
               f.fieldUserSelected,
               f.rules.filter(r => !r.disabled),
-              f.quantifierOpen,
               f.quantifierType,
               f.quantifierValue ?? null
             ))
             .filter(f => f.rules.length > 0),
-          g.operator
+          g.operator,
+          g.isQuantifierGroup ?? false
         );
 
         ng.operator = ng.fields.length > 1 ? g.operator : undefined;
@@ -326,6 +327,9 @@ export class MarcSearchService {
         this.visibleView = 'agg';
       }
     }
+
+    console.log(requestQuery);
+
 
     if (this.visibleView === 'agg') {
       const searchedAggKeys = this.searchedAggKeys;
@@ -378,6 +382,7 @@ export class MarcSearchService {
       if (from + size > maxWindow) {
         size = maxWindow - from;
       }
+
 
       return this.api.search(
         requestQuery,
@@ -450,65 +455,65 @@ export class MarcSearchService {
   }
 
 
-  searchPredefined(searchVisibleQuery = true): Observable<any> {
-    this.visibleView = 'results';
-    this.isLoading = true;
-    this.itemsPerPage = 1000;
+  // searchPredefined(searchVisibleQuery = true): Observable<any> {
+  //   this.visibleView = 'results';
+  //   this.isLoading = true;
+  //   this.itemsPerPage = 1000;
 
-    // return this.api.searchRecordsWithMoreThanNSecondaryAuthors(2, this.itemsPerPage).pipe(
-    //   tap(response => {
-    //     this.isLoading = false;
-    //     this.setResults(response.hits.hits);
-    //     this.resultsCount = response.hits.total.value;
-    //   }),
-    //   catchError(error => this.handleError(error))
-    // );
+  //   // return this.api.searchRecordsWithMoreThanNSecondaryAuthors(2, this.itemsPerPage).pipe(
+  //   //   tap(response => {
+  //   //     this.isLoading = false;
+  //   //     this.setResults(response.hits.hits);
+  //   //     this.resultsCount = response.hits.total.value;
+  //   //   }),
+  //   //   catchError(error => this.handleError(error))
+  //   // );
 
-    // return this.api.searchRecordsWithExactlyTwoSecondaryAuthors(this.itemsPerPage).pipe(
-    //   tap(response => {
-    //     this.isLoading = false;
-    //     this.setResults(response.hits.hits);
-    //     this.resultsCount = response.hits.total.value;
-    //   }),
-    //   catchError(error => this.handleError(error))
-    // );
+  //   // return this.api.searchRecordsWithExactlyTwoSecondaryAuthors(this.itemsPerPage).pipe(
+  //   //   tap(response => {
+  //   //     this.isLoading = false;
+  //   //     this.setResults(response.hits.hits);
+  //   //     this.resultsCount = response.hits.total.value;
+  //   //   }),
+  //   //   catchError(error => this.handleError(error))
+  //   // );
 
-    // return this.api.searchTwoScriptScoreOR('A', this.itemsPerPage).pipe(
-    //   tap(response => {
-    //     this.isLoading = false;
-    //     this.setResults(response.hits.hits);
-    //     this.resultsCount = response.hits.total.value;
-    //   }),
-    //   catchError(error => this.handleError(error))
-    // );
+  //   // return this.api.searchTwoScriptScoreOR('A', this.itemsPerPage).pipe(
+  //   //   tap(response => {
+  //   //     this.isLoading = false;
+  //   //     this.setResults(response.hits.hits);
+  //   //     this.resultsCount = response.hits.total.value;
+  //   //   }),
+  //   //   catchError(error => this.handleError(error))
+  //   // );
 
-    return this.api.searchQuantifiedComplexExample('A', this.itemsPerPage).pipe(
-      tap(response => {
-        this.isLoading = false;
-        this.setResults(response.hits.hits);
-        this.resultsCount = response.hits.total.value;
-      }),
-      catchError(error => this.handleError(error))
-    );
-    // return this.api.searchSourceDebug().pipe(
-    //   tap(response => {
-    //     this.isLoading = false;
-    //     this.setResults(response.hits.hits);
-    //     this.resultsCount = response.hits.total.value;
-    //   }),
-    //   catchError(error => this.handleError(error))
-    // );
+  //   // return this.api.searchQuantifiedComplexExample('A', this.itemsPerPage).pipe(
+  //   //   tap(response => {
+  //   //     this.isLoading = false;
+  //   //     this.setResults(response.hits.hits);
+  //   //     this.resultsCount = response.hits.total.value;
+  //   //   }),
+  //   //   catchError(error => this.handleError(error))
+  //   // );
+  //   // return this.api.searchSourceDebug().pipe(
+  //   //   tap(response => {
+  //   //     this.isLoading = false;
+  //   //     this.setResults(response.hits.hits);
+  //   //     this.resultsCount = response.hits.total.value;
+  //   //   }),
+  //   //   catchError(error => this.handleError(error))
+  //   // );
 
-    // return this.api.searchAllAuthorsStartWithQuery('X', this.itemsPerPage).pipe(
-    //   tap(response => {
-    //     this.isLoading = false;
-    //     this.setResults(response.hits.hits);
-    //     this.resultsCount = response.hits.total.value;
-    //   }),
-    //   catchError(error => this.handleError(error))
-    // );
+  //   // return this.api.searchAllAuthorsStartWithQuery('X', this.itemsPerPage).pipe(
+  //   //   tap(response => {
+  //   //     this.isLoading = false;
+  //   //     this.setResults(response.hits.hits);
+  //   //     this.resultsCount = response.hits.total.value;
+  //   //   }),
+  //   //   catchError(error => this.handleError(error))
+  //   // );
 
-  }
+  // }
 
   setAggOrigin(page: number, size: number) {
     this.originAggPage = page;
@@ -1137,11 +1142,11 @@ export class MarcSearchService {
             rule.matchCase,
             rule.disabled
           )),
-          field.quantifierOpen,
           field.quantifierType,
           field.quantifierValue ?? null
         )),
-        group.operator
+        group.operator,
+        group.isQuantifierGroup ?? false
       )),
       query.operator,
       query.base,

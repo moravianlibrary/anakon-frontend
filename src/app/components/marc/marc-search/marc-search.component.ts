@@ -93,40 +93,21 @@ export class MarcSearchComponent implements OnInit {
   }
 
   canShowQuantifier(group: MARCGroup, field: MARCField): boolean {
-    const groups = this.marcSearchService.query.groups;
-    if (!groups || groups.length === 0) {
-      return false;
-    }
-
-    const firstGroup = groups[0];
-    const firstField = firstGroup.fields?.[0];
-
-    if (groups.length !== 1) return false;
-    if (!firstGroup.fields || firstGroup.fields.length !== 1) return false;
-    if (group !== firstGroup) return false;
-    if (field !== firstField) return false;
+    if (!group.isQuantifierGroup) return false;
 
     return this.determineFieldType(field.fieldCode) === 'df'
       && !!field.fieldUserSelected;
   }
 
-
-  private resetQuantifiersIfNotSimple(): void {
+  private resetQuantifiersOutsideGroup(quantGroup: MARCGroup | null): void {
     const groups = this.marcSearchService.query.groups;
-    if (!groups?.length) return;
 
-    const firstGroup = groups[0];
-    const groupsCount = groups.length;
-    const firstGroupFieldsCount = firstGroup.fields?.length ?? 0;
-
-    const isSimple = (groupsCount === 1 && firstGroupFieldsCount === 1);
-
-    if (!isSimple) {
-      for (const g of groups) {
-        for (const f of g.fields ?? []) {
+    for (const g of groups) {
+      const isQuant = quantGroup && g.id === quantGroup.id;
+      for (const f of g.fields ?? []) {
+        if (!isQuant) {
           f.quantifierType = undefined;
-          f.quantifierValue = undefined;
-          f.quantifierOpen = false;
+          f.quantifierValue = null;
         }
       }
     }
@@ -155,7 +136,6 @@ export class MarcSearchComponent implements OnInit {
     if (this.marcSearchService.query.operator === undefined && this.marcSearchService.query.groups.length > 1) {
       this.marcSearchService.query.operator = 'OR';
     }
-    this.resetQuantifiersIfNotSimple();
 
     this.onAddField(newGroup.id, openDropdown);
   }
@@ -167,6 +147,63 @@ export class MarcSearchComponent implements OnInit {
       this.marcSearchService.query.operator = undefined;
     }
   }
+
+  onChangeToQuantifierGroup(groupId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+
+    const groups = this.marcSearchService.query.groups;
+    const idx = groups.findIndex(g => g.id === groupId);
+    if (idx === -1) return;
+
+    const target = groups[idx];
+
+    if (target.isQuantifierGroup) {
+      target.isQuantifierGroup = false;
+      this.resetQuantifiersOutsideGroup(null);
+      return;
+    }
+
+    if (target.fields.length > 1) {
+      target.operator = 'AND';
+    }
+    groups.forEach(g => g.isQuantifierGroup = false);
+
+    target.isQuantifierGroup = true;
+
+    groups.splice(idx, 1);
+    groups.unshift(target);
+
+    this.ensureQuantifiersForGroup(target);
+
+    this.resetQuantifiersOutsideGroup(target);
+  }
+
+  get quantifierGroup(): MARCGroup | null {
+    return this.marcSearchService.query.groups.find(g => g.isQuantifierGroup) ?? null;
+  }
+
+  get normalGroups(): MARCGroup[] {
+    return this.marcSearchService.query.groups.filter(g => !g.isQuantifierGroup);
+  }
+
+  get hasQuantifierGroup(): boolean {
+    return !!this.quantifierGroup;
+  }
+
+
+  private setDefaultQuantifierOnField(field: MARCField): void {
+    if (!field.quantifierType) {
+      field.quantifierType = 'at-least-one';
+      field.quantifierValue = null;
+    }
+  }
+
+  private ensureQuantifiersForGroup(group: MARCGroup): void {
+    for (const field of group.fields ?? []) {
+      this.setDefaultQuantifierOnField(field);
+    }
+  }
+
 
   onAddField(groupId: string, openDropdown = true) {
     const fieldId = this.marcSearchService.generateFieldUniqueId();
@@ -187,12 +224,15 @@ export class MarcSearchComponent implements OnInit {
       }
     }
 
+    if (group?.isQuantifierGroup) {
+      this.setDefaultQuantifierOnField(newField);
+    }
+
     if (!this.marcSearchService.showCodes && openDropdown) {
       setTimeout(() => {
         this.dropdownService.openDropdown(fieldId);
       }, 0);
     }
-    this.resetQuantifiersIfNotSimple();
   }
 
 
@@ -256,7 +296,6 @@ export class MarcSearchComponent implements OnInit {
       field.fieldUserSelected = false;
       field.fieldCode = '';
       field.rules = [];
-      field.quantifierOpen = false;
       field.quantifierType = undefined;
       field.quantifierValue = null;
     }
@@ -345,7 +384,6 @@ export class MarcSearchComponent implements OnInit {
     const group = this.marcSearchService.query.groups.find(group => group.id === groupId);
     const field = this.findFieldById(fieldId);
     if (group && field) {
-      field.quantifierOpen = true;
 
       if (!field.quantifierType) {
         const hasInput = (field.rules ?? []).some(r => (r.input ?? '').trim().length > 0);
