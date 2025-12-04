@@ -849,12 +849,12 @@ export class KrameriusSearchService {
 
     if (this.doubleAggRowFilter) {
       const r = this.doubleAggRowFilter;
-      extra.push(`${r.filterName}:${r.filterValue}`);
+      extra.push(`${r.filterName}:"${r.filterValue}"`);
     }
 
     if (this.doubleAggColFilter) {
       const c = this.doubleAggColFilter;
-      extra.push(`${c.filterName}:${c.filterValue}`);
+      extra.push(`${c.filterName}:"${c.filterValue}"`);
     }
 
     if (extra.length === 1) {

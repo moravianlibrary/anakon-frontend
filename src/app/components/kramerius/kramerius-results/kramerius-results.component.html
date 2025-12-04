@@ -103,11 +103,9 @@
                                     </button>
 
                                     <button class="btn-secondary btn-s-icon-only" (click)="sortBy(col)">
-                                        <mat-icon [svgIcon]="
-                            krameriusService.recordsTableSortingColumn === col
-                              ? (krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down')
-                              : 'arrow-up'
-                          "></mat-icon>
+                                        <mat-icon
+                                            [svgIcon]="krameriusService.recordsTableSortingColumn === col? (krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'): 'arrow-up'">
+                                        </mat-icon>
                                     </button>
 
                                     <button class="btn-secondary btn-s-icon-only" (click)="removeColumnAt(i)">

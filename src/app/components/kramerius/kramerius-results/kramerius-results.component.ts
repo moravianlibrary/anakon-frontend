@@ -43,7 +43,6 @@ export class KrameriusResultsComponent {
 
 
   checkTextOverflow(element: HTMLElement): boolean {
-    return false;
     if (!element) return false;
     return element.scrollWidth > element.clientWidth;
   }
