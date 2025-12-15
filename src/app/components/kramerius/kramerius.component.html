@@ -5,7 +5,7 @@
         <div class="dialog">
             <div class="dialog-header">
                 <div class="dialog-title">
-                    <div class="title m-small medium">Vyberte kramerie</div>
+                    <div class="title m-small medium">{{ 'kramerius.libraries_dialog.title' | translate }}</div>
                     <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
                         [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
                         [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
@@ -16,8 +16,8 @@
             </div>
 
             <div class="dialog-actions">
-                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput" placeholder="Hledat"
-                    (input)="onLibraryDialogInputChange($event)">
+                <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
+                    [placeholder]="'kramerius.libraries_dialog.search' | translate">
 
                 <button class="link-black link-m" (click)="dialogLibraryToggleAllClicked()">
                     <span class="material-symbols-outlined icon"
@@ -25,8 +25,9 @@
                         {{ krameriusService.allDialogLibrariesSelected ? 'check_box_outline_blank' : 'check_box' }}
                     </span>
                     <span class="regular">
-                        {{ (krameriusService.allDialogLibrariesSelected ? 'odebrat' : 'vybrat') + ' vše' }}
-
+                        {{ (krameriusService.allDialogLibrariesSelected
+                        ? ('kramerius.common.remove_all' | translate)
+                        : ('kramerius.common.select_all' | translate)) }}
                     </span>
                 </button>
 
@@ -46,14 +47,11 @@
 
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                    <span>
-                        Zrušit
-                    </span>
+                    <span>{{ 'common.cancel' | translate }}</span>
                 </button>
+
                 <button class="btn-primary btn-m" (click)="onSaveLibraryDialogSelection()">
-                    <span>
-                        Uložit
-                    </span>
+                    <span>{{ 'common.save' | translate }}</span>
                 </button>
             </div>
         </div>
@@ -63,7 +61,7 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Uložit vyhledávání</div>
+                        <div class="title m-small medium">{{ 'kramerius.save_query.title' | translate }}</div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -72,7 +70,7 @@
             <div class="dialog-content">
                 <div class="dialog-group ">
                     <div class="label s-small medium required-label">
-                        <span>Zadejte název uloženého dotazu</span>
+                        <span>{{ 'kramerius.save_query.name_label' | translate }}</span>
                     </div>
                     <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
                         [(ngModel)]="queryName" (focus)="selectAll($event)">
@@ -81,15 +79,11 @@
             </div>
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                    <span>
-                        Zrušit
-                    </span>
+                    <span>{{ 'common.cancel' | translate }}</span>
                 </button>
 
                 <button class="btn-primary btn-m" (click)="saveQuery()" [disabled]="!queryNameFilled()">
-                    <span>
-                        Uložit dotaz
-                    </span>
+                    <span>{{ 'kramerius.save_query.button' | translate }}</span>
                 </button>
             </div>
         </div>

@@ -7,13 +7,14 @@
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
 
-                <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'" [placeholder]="'-'"
+                <app-title-code-dropdown class="field-dropdown" [id]="'kramerius-library-index'" [placeholder]="'-'"
                     [items]="krameriusService.structuredLibraries" [showIconsLeft]="false" [showCodesRight]="true"
                     [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.recordsLibrary?.code ?? ''" [groupTitlesClickable]="false"
-                    [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event, true)">
-                </app-structured-dropdown>
+                    [title]="krameriusService.recordsLibrary?.code ?? ''"
+                    [code]="krameriusService.recordsLibrary?.code ?? ''" [showDefaultIcon]="true"
+                    (selectionChange)="krameriusService.onChangeIndex($event, true)">
+                </app-title-code-dropdown>
 
                 <app-dropdown *ngIf="krameriusService.doubleAggRowFilter?.filterValue"
                     [id]="'kramerius-rows-values-dropdown'" [items]="krameriusService.rowsFacetValues"
@@ -29,21 +30,24 @@
                     [id]="'kramerius-cols-values-dropdown'" [items]="krameriusService.colsFacetValues"
                     [title]="krameriusService.doubleAggColFilter?.filterValue || ''"
                     [selectedItem]="krameriusService.doubleAggColFilter?.filterValue || ''" [showSelectedItem]="true"
-                    [changeTitle]="true" [btnStyleClasses]="[ 'btn-m','structured-dropdown-trigger-primary', 'white']"
+                    [changeTitle]="true" [btnStyleClasses]="['btn-m','structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                     [title]="krameriusService.doubleAggColFilter?.filterValue || ''" [showDefaultIcon]="true"
                     (selectionChange)="krameriusService.onChangeColsFilter($event, true)">
                 </app-dropdown>
 
                 <div class="add-column-dropdown-wrapper">
-                    <app-structured-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
-                        [items]="krameriusService.ruleKeyAddColumnItems" [placeholder]="'Přidat sloupec'"
-                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                    <app-title-code-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
+                        [items]="krameriusService.ruleKeyAddColumnItems"
+                        [placeholder]="'krameriusResults.add_column' | translate" [showIconsLeft]="true"
+                        [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
-                        [listStyleClasses]="['structured-dropdown-menu-secondary']" [title]="'Přidat sloupec'"
-                        [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
+                        [listStyleClasses]="['structured-dropdown-menu-secondary']"
+                        [title]="'krameriusResults.add_column' | translate"
+                        [code]="'krameriusResults.add_column' | translate" [showDefaultIcon]="false"
+                        [showInputIcon]="true" [inputIcon]="'add-square'"
                         (selectionChangeTitle)="onAddTableField($event)">
-                    </app-structured-dropdown>
+                    </app-title-code-dropdown>
                 </div>
             </div>
 
@@ -52,27 +56,23 @@
                     <button class="switch-btn left" [class.active]="!krameriusService.showGridView"
                         (click)="krameriusService.onViewChange('grid')">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="row-vertical"></mat-icon>
-                        <!-- <span class="text s-small">Název</span> -->
                     </button>
                     <button class="switch-btn right" [class.active]="krameriusService.showGridView"
                         (click)="krameriusService.onViewChange('table')">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="element-3"></mat-icon>
-                        <!-- <span class="text s-small">Kód</span> -->
                     </button>
                 </div>
                 <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
-                    <span>Uložit</span>
+                    <span>{{ 'krameriusResults.button_save' | translate }}</span>
                 </button>
                 <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
-                    <span>Stáhnout CSV</span>
+                    <span>{{ 'krameriusResults.button_download_csv' | translate }}</span>
                 </button>
             </div>
         </div>
     </div>
 
     <div class="tables-container">
-
-
         <ng-container *ngIf="!krameriusService.showGridView; else gridView">
             <div class="table-wrapper">
 
@@ -103,8 +103,9 @@
                                     </button>
 
                                     <button class="btn-secondary btn-s-icon-only" (click)="sortBy(col)">
-                                        <mat-icon
-                                            [svgIcon]="krameriusService.recordsTableSortingColumn === col? (krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'): 'arrow-up'">
+                                        <mat-icon [svgIcon]="krameriusService.recordsTableSortingColumn === col
+                          ? (krameriusService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down')
+                          : 'arrow-up'">
                                         </mat-icon>
                                     </button>
 
@@ -126,15 +127,20 @@
                     <table class="results-table">
 
                         <div class="alert alert-error" *ngIf="krameriusService.tableRecordsError">
-                            <span class="alert-title m-small">Došlo k chybě při načítání výsledků.</span>
+                            <span class="alert-title m-small">
+                                {{ 'krameriusResults.error_loading_title' | translate }}
+                            </span>
                             <span class="alert-message s-small">{{ krameriusService.tableRecordsError }}</span>
                         </div>
 
                         <div class="alert alert-info" *ngIf="!krameriusService.tableRecordsError
-                               && !krameriusService.tableRecordsLoading
-                               && krameriusService.resultsCount === 0">
-                            <span class="alert-title m-small">Nebyly nalezeny žádné výsledky.</span>
+                     && !krameriusService.tableRecordsLoading
+                     && krameriusService.resultsCount === 0">
+                            <span class="alert-title m-small">
+                                {{ 'krameriusResults.no_results_title' | translate }}
+                            </span>
                         </div>
+
                         <tbody>
                             <tr class="table-row"
                                 *cdkVirtualFor="let result of krameriusService.solrDataForTable; let i = index; trackBy: trackByPid"
@@ -148,7 +154,9 @@
                                             [smartTooltipWrap]="'hard'" [href]="krameriusService.getCell(result, col)"
                                             target="_blank">[1]</a>
                                         <span *ngSwitchDefault class="s-small regular cell" #textElement1
-                                            [appSmartTooltip]="checkTextOverflow(textElement1)? krameriusService.getCell(result, col) : null">
+                                            [appSmartTooltip]="checkTextOverflow(textElement1)
+                          ? krameriusService.getCell(result, col)
+                          : null">
                                             {{ krameriusService.getCell(result, col) }}
                                         </span>
                                     </ng-container>
@@ -169,15 +177,15 @@
                         (click)="onOpenKrameriusModal(i, $event)">
 
                         <div class="thumb-wrap">
-                            <img class="thumb" [src]="krameriusService.getThumbnail(result)"
-                                [alt]="krameriusService.getCell(result, 'root.title') || 'Náhled'" loading="lazy"
-                                (error)="onThumbError($event)">
+                            <img class="thumb" [src]="krameriusService.getThumbnail(result)" [alt]="krameriusService.getCell(result, 'root.title')
+                    || krameriusService.getCell(result, 'title.search')
+                    || ('krameriusResults.thumbnail_alt' | translate)" loading="lazy" (error)="onThumbError($event)">
                         </div>
 
                         <div class="card-body">
                             <h3 class="title m-big">
-                                {{ krameriusService.getCell(result, 'root.title') ||
-                                krameriusService.getCell(result, 'title.search') }}
+                                {{ krameriusService.getCell(result, 'root.title')
+                                || krameriusService.getCell(result, 'title.search') }}
                             </h3>
 
                             <p class="subtitle s-small" *ngIf="krameriusService.getCell(result, 'title.search') as ts">
@@ -199,7 +207,6 @@
                 </div>
             </div>
         </ng-template>
-
 
         <div class="down-section">
 
@@ -231,9 +238,7 @@
                 </app-dropdown>
             </div>
 
-
         </div>
-
 
     </div>
 

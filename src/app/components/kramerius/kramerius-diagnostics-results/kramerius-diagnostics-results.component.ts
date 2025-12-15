@@ -24,19 +24,21 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    // teď už dostaneš přímo pole StructuredDropdownItem[]
     this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
     console.log(this.krameriusService.ruleKeyItems);
 
     const keep = (t: string = '') =>
-      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t) && t.trim().toLowerCase() !== 'datum' && t.trim().toLowerCase() !== 'obsahuje souřadnice';
+      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t)
+      && t.trim().toLowerCase() !== 'datum'
+      && t.trim().toLowerCase() !== 'obsahuje souřadnice';
 
-    this.krameriusService.ruleKeyAddColumnItems = (this.krameriusService.ruleKeyItems || [])
-      .map(g => ({
-        ...g,
-        groupItems: (g.groupItems || []).filter(it => keep(it.groupItemTitle || ''))
-      }))
-      .filter(g => (g.groupItems?.length ?? 0) > 0);
+    // ruleKeyAddColumnItems je také StructuredDropdownItem[]
+    this.krameriusService.ruleKeyAddColumnItems =
+      (this.krameriusService.ruleKeyItems || [])
+        .filter(it => keep(it.title || ''));
   }
+
 
   onBack() {
     // zpět do agregací diagnostik
@@ -49,7 +51,7 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
 
   onAddTableField(value: any) {
     const def = this.krTranslate.getDefinition(value.itemTitle);
-    const code = def?.code || def?.title || '';
+    const code = def?.code || '';
     this.krameriusService.addTableColumn(code);
   }
 
@@ -138,8 +140,5 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
     }
     this.krameriusService.startSearchTableRecords();
   }
-}
-function keep(arg0: string): unknown {
-  throw new Error('Function not implemented.');
 }
 

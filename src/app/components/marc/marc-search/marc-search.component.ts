@@ -6,6 +6,7 @@ import { DropdownService } from '../../../services/dropdown.service';
 import { determineFieldType } from '../../../utils/marc-utils';
 import { SavedQueriesFacade, PersistedQuery } from '../../../services/saved-queries-facade.service';
 import { AuthService } from '../../../services/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 
 
 @Component({
@@ -20,20 +21,17 @@ export class MarcSearchComponent implements OnInit {
   savedMarcQueries$ = this.savedQueriesFacade.savedQueries$('marc');
   savedLoaded$ = this.savedQueriesFacade.loaded$;
 
-  quantifierOptions: { value: MarcQuantifierType; label: string }[] = [
-    { value: 'at-least-one', label: 'Alespoň 1' },
-    { value: 'greater-than', label: 'Více než' },
-    { value: 'less-than', label: 'Méně než' },
-    { value: 'exactly', label: 'Právě' },
+  quantifierValues: MarcQuantifierType[] = [
+    'at-least-one',
+    'greater-than',
+    'less-than',
+    'exactly',
   ];
 
-  quantifierValues: MarcQuantifierType[] = this.quantifierOptions.map(o => o.value);
-
   displayQuantifier = (value: MarcQuantifierType | undefined): string => {
-    const opt = this.quantifierOptions.find(o => o.value === value);
-    return opt ? opt.label : '';
+    if (!value) return '';
+    return this.translate.instant(`marcSearch.quantifier.${value}`);
   };
-
 
   displaySavedQuery = (query: MARCQuery) => query.label;
 
@@ -64,7 +62,8 @@ export class MarcSearchComponent implements OnInit {
     public marcTranslateService: MARCTranslateService,
     private dropdownService: DropdownService,
     public savedQueriesFacade: SavedQueriesFacade,
-    public auth: AuthService
+    public auth: AuthService,
+    public translate: TranslateService
   ) { }
 
   ngOnInit(): void {

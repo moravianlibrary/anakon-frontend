@@ -5,7 +5,7 @@
             <div class="left">
                 <button class="btn-secondary btn-m-icon-only" (click)="backToTemplateList()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
-                    <span>Zpět na seznam</span>
+                    <span>{{ 'dtdTemplateRun.back_to_list' | translate }}</span>
                 </button>
             </div>
         </div>
@@ -23,7 +23,9 @@
 
                 <!-- TĚLO -->
                 <div class="content">
-                    <div class="content-title m-small regular" *ngIf="inputs?.length">Zadejte parametry dotazu</div>
+                    <div class="content-title m-small regular" *ngIf="inputs?.length">
+                        {{ 'dtdTemplateRun.params.title' | translate }}
+                    </div>
 
                     <div class="group" *ngFor="let inp of inputs">
                         <span class="label s-small medium">
@@ -43,8 +45,13 @@
                                 {{ values[inp.name] ? 'check_box' : 'check_box_outline_blank' }}
                             </span>
                             <span class="s-small regular bool-label">
-                                {{ values[inp.name] ? 'Zapnuto' : 'Vypnuto' }}
+                                {{
+                                values[inp.name]
+                                ? ('dtdTemplateRun.boolean.on' | translate)
+                                : ('dtdTemplateRun.boolean.off' | translate)
+                                }}
                             </span>
+
                         </div>
 
 
@@ -55,7 +62,7 @@
                         <!-- enum (dropdown) -->
                         <ng-container *ngIf="inp.type === 'enum'">
                             <app-dropdown [id]="getDropdownId(inp.name)"
-                                [title]="values[inp.name] || (inp.example || 'Vyberte možnost')"
+                                [title]="values[inp.name] || (inp.example || ('dtdTemplateRun.inputs.enum_placeholder' | translate))"
                                 [selectedItem]="values[inp.name] || null" [showSelectedItem]="true"
                                 [items]="inp.options || []" [changeTitle]="true" [showDeleteIcon]="!inp.mandatory"
                                 [btnStyleClasses]="['structured-dropdown-trigger-primary', 'btn-m', 'btn-width-fill']"
@@ -63,12 +70,13 @@
                                 (selectionChange)="onEnumSelect(inp.name, $event)"
                                 (clearSelection)="onEnumClear(inp.name)">
                             </app-dropdown>
+
                         </ng-container>
 
 
                         <!-- list[string] (comma-separated) -->
                         <input *ngIf="inp.type === 'list[string]'" type="text"
-                            [attr.placeholder]="(inp.example?.join?.(', ') || inp.example || 'např. a, b, c')"
+                            [attr.placeholder]="(inp.example?.join?.(', ') || inp.example || ('dtdTemplateRun.inputs.list_placeholder' | translate))"
                             [ngModel]="values[inp.name]" (ngModelChange)="values[inp.name]=$event">
 
                         <!-- fallback -->
@@ -79,12 +87,15 @@
                         <div class="hint xs regular" *ngIf="inp.description">{{ inp.description }}</div>
                     </div>
                     <div class="group" *ngIf="outputs?.length">
-                        <div class="label s-small medium">Výstup</div>
+                        <div class="label s-small medium">
+                            {{ 'dtdTemplateRun.outputs.label' | translate }}
+                        </div>
 
                         <ul class="outputs">
                             <li *ngFor="let o of outputs" class="s-small regular">
                                 <span class="mono">{{ o.file }}</span>
-                                <span class="muted"> ({{ o.mime_type || o.mile_type || 'typ neznámý' }})</span>
+                                ({{ o.mime_type || o.mile_type || ('dtdTemplateRun.outputs.unknown_type' | translate)
+                                }})
                             </li>
                         </ul>
                     </div>
@@ -97,7 +108,7 @@
                 <!-- SPODNÍ LIŠTA -->
                 <div class="bottom">
                     <button class="btn-primary btn-m" type="button" (click)="run()">
-                        <span>Spustit</span>
+                        <span>{{ 'dtdTemplateRun.buttons.run' | translate }}</span>
                         <mat-icon svgIcon="play"></mat-icon>
                     </button>
                 </div>
@@ -109,7 +120,9 @@
                     <div class="content">
                         <div class="s-small regular" *ngIf="error; else justLoading">{{ error }}</div>
                         <ng-template #justLoading>
-                            <div class="s-small regular">Načítám…</div>
+                            <div class="s-small regular">
+                                {{ 'dtdTemplateRun.loading' | translate }}
+                            </div>
                         </ng-template>
                     </div>
                 </div>

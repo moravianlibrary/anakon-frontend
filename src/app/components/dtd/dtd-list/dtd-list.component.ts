@@ -3,6 +3,7 @@ import { Dtd, DtdService } from '../../../services/dtd.service';
 import { Router } from '@angular/router';
 import { Observable, Subject, interval, merge } from 'rxjs';
 import { shareReplay, startWith, switchMap, takeUntil } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dtd-list',
@@ -30,7 +31,11 @@ export class DtdListComponent implements OnInit, OnDestroy {
 
   private manualRefresh$ = new Subject<void>();
 
-  constructor(private dtd: DtdService, private router: Router) { }
+  constructor(
+    private dtd: DtdService,
+    private router: Router,
+    private translate: TranslateService
+  ) { }
 
 
   ngOnInit(): void {
@@ -77,13 +82,13 @@ export class DtdListComponent implements OnInit, OnDestroy {
     this.showLoadingDialog = true;
     this.loadingInProgress = true;
     this.loadingIsError = false;
-    this.loadingMessage = 'Odstraňuji proces…';
+    this.loadingMessage = this.translate.instant('dtdList.loading.deleting');
 
     this.dtd.deleteDtd(this.selectedDtd.id).subscribe({
       next: () => {
         this.loadingInProgress = false;
         this.loadingIsError = false;
-        this.loadingMessage = 'Proces byl úspěšně odstraněn.';
+        this.loadingMessage = this.translate.instant('dtdList.loading.delete_success');
 
         this.triggerRefresh();
 
@@ -94,7 +99,7 @@ export class DtdListComponent implements OnInit, OnDestroy {
       error: () => {
         this.loadingInProgress = false;
         this.loadingIsError = true;
-        this.loadingMessage = 'Dotaz se nepodařilo odstranit. Zkuste to prosím znovu.';
+        this.loadingMessage = this.translate.instant('dtdList.loading.delete_error');
 
         this.triggerRefresh();
 
@@ -114,13 +119,13 @@ export class DtdListComponent implements OnInit, OnDestroy {
     this.showLoadingDialog = true;
     this.loadingInProgress = true;
     this.loadingIsError = false;
-    this.loadingMessage = 'Ukončuji proces…';
+    this.loadingMessage = this.translate.instant('dtdList.loading.killing');
 
     this.dtd.killDtd(this.selectedDtd.id).subscribe({
       next: () => {
         this.loadingInProgress = false;
         this.loadingIsError = false;
-        this.loadingMessage = 'Proces byl úspěšně ukončen.';
+        this.loadingMessage = this.translate.instant('dtdList.loading.kill_success');
 
         this.triggerRefresh();
 
@@ -131,7 +136,7 @@ export class DtdListComponent implements OnInit, OnDestroy {
       error: () => {
         this.loadingInProgress = false;
         this.loadingIsError = true;
-        this.loadingMessage = 'Proces se nepodařilo ukončit. Zkuste to prosím znovu.';
+        this.loadingMessage = this.translate.instant('dtdList.loading.kill_error');
 
         this.triggerRefresh();
 

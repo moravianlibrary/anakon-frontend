@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DtdService, DtdDefinition, DtdInputDef, DtdOutputDef } from '../../../services/dtd.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 type Dir = 'asc' | 'desc';
 
@@ -24,7 +25,8 @@ export class DtdTemplateRunComponent implements OnInit {
   constructor(
     private dtd: DtdService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -33,7 +35,10 @@ export class DtdTemplateRunComponent implements OnInit {
         const defs = res.definitions || [];
         const def = defs.find(d => d.type?.toLowerCase() === this.code.toLowerCase());
         if (!def) {
-          this.error = `Šablona "${this.code}" nebyla nalezena.`;
+          this.error = this.translate.instant(
+            'dtdTemplateRun.errors.template_not_found',
+            { code: this.code }
+          );
           this.loading = false;
           return;
         }
@@ -45,7 +50,7 @@ export class DtdTemplateRunComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error = 'Nepodařilo se načíst definice DTD.';
+        this.error = this.translate.instant('dtdTemplateRun.errors.load_definitions_failed');
         this.loading = false;
       }
     });
@@ -118,7 +123,9 @@ export class DtdTemplateRunComponent implements OnInit {
 
       if (inp.mandatory) {
         if (!this.hasValue(inp.type, raw)) {
-          this.errors.push(`Pole "${inp.name}" je povinné.`);
+          this.errors.push(
+            this.translate.instant('dtdTemplateRun.errors.field_required', { name: inp.name })
+          );
           continue;
         }
       }
@@ -127,7 +134,9 @@ export class DtdTemplateRunComponent implements OnInit {
         case 'integer': {
           const n = this.toInt(raw, null);
           if (n === null && inp.mandatory) {
-            this.errors.push(`Pole "${inp.name}" musí být celé číslo.`);
+            this.errors.push(
+              this.translate.instant('dtdTemplateRun.errors.field_integer', { name: inp.name })
+            );
           } else {
             parsed[inp.name] = n;
           }
@@ -142,7 +151,12 @@ export class DtdTemplateRunComponent implements OnInit {
         case 'enum': {
           const v = (raw ?? '').toString();
           if (v && inp.options && inp.options.length && !inp.options.includes(v)) {
-            this.errors.push(`Pole "${inp.name}": hodnota "${v}" není mezi povolenými možnostmi.`);
+            this.errors.push(
+              this.translate.instant('dtdTemplateRun.errors.field_enum_invalid', {
+                name: inp.name,
+                value: v
+              })
+            );
           } else {
             parsed[inp.name] = v;
           }
@@ -155,7 +169,11 @@ export class DtdTemplateRunComponent implements OnInit {
             .map((s: any) => s.trim())
             .filter((s: any) => s.length > 0);
           if (inp.mandatory && arr.length === 0) {
-            this.errors.push(`Pole "${inp.name}" vyžaduje alespoň jednu položku.`);
+            this.errors.push(
+              this.translate.instant('dtdTemplateRun.errors.field_list_required', {
+                name: inp.name
+              })
+            );
           } else {
             parsed[inp.name] = arr;
           }
@@ -175,7 +193,11 @@ export class DtdTemplateRunComponent implements OnInit {
 
     this.dtd.createDtd(body).subscribe({
       next: () => this.router.navigate(['/dtd']),
-      error: () => this.errors = ['Vytvoření DTD se nezdařilo. Zkuste to prosím znovu.']
+      error: () => {
+        this.errors = [
+          this.translate.instant('dtdTemplateRun.errors.create_failed')
+        ];
+      }
     });
   }
 

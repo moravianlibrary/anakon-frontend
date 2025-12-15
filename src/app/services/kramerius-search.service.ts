@@ -8,7 +8,7 @@ import { KrameriusGroup, KrameriusQuery, KrameriusRule, RuleDefinition } from '.
 import { ApiKrameriusService } from './kramerius-api.service';
 import { LocalStorage } from '../utils/local-storage.service';
 import { KrameriusTranslateService } from './kramerius-translate.service';
-import { StructuredDropdownGroup } from '../models/structured-dropdown-group.model';
+import { StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { SaveQueryService } from './save-query.service';
 
 @Injectable({
@@ -83,15 +83,15 @@ export class KrameriusSearchService {
   previousView: 'search' | 'aggs-multi' | 'aggs-double' = 'search';
 
   krameriusIndexesName: string = 'Kramerius';
-  ruleKeyItems: StructuredDropdownGroup[] = [];
-  ruleKeyAddColumnItems: StructuredDropdownGroup[] = [];
-  ruleKeyAggItems: StructuredDropdownGroup[] = [];
-  ruleKeyAggItemsWithoutKramerius: StructuredDropdownGroup[] = [];
-  structuredLibraries: StructuredDropdownGroup[] = [];
+  ruleKeyItems: StructuredDropdownItem[] = [];
+  ruleKeyAddColumnItems: StructuredDropdownItem[] = [];
+  ruleKeyAggItems: StructuredDropdownItem[] = [];
+  ruleKeyAggItemsWithoutKramerius: StructuredDropdownItem[] = [];
+  structuredLibraries: StructuredDropdownItem[] = [];
 
   showGridView: boolean = false;
 
-  private valueOptionsCache = new Map<string, StructuredDropdownGroup[]>();
+  private valueOptionsCache = new Map<string, StructuredDropdownItem[]>();
 
 
   public pendingLibrariesCodes: string[] | null = null;
@@ -330,12 +330,12 @@ export class KrameriusSearchService {
 
         let inputType = def.inputType || r.inputType;
         const code = (def.code ?? '').toString();
-        const title = (def.title ?? '').toString();
 
-        const looksRangeByCode = /\b(start|min|end|max)\b/i.test(code) || code.includes(',');
-        const looksRangeByTitle = /\(\s*OD\s*-\s*DO\s*\)/i.test(title);
+        const looksRangeByCode =
+          /\b(start|min|end|max)\b/i.test(code) ||
+          code.includes(',');
 
-        const defIsRange = !!def.isRange || looksRangeByCode || looksRangeByTitle;
+        const defIsRange = !!def.isRange || looksRangeByCode;
 
         if (r.inputType === 'range:number' || r.inputType === 'range:date') {
           inputType = r.inputType;
@@ -399,7 +399,7 @@ export class KrameriusSearchService {
             });
           }
         } else {
-          r.valueOptions = undefined as any;
+          r.valueOptions = undefined;
         }
       }
     }
@@ -493,27 +493,33 @@ export class KrameriusSearchService {
 
   private toDayEndZ(s: string) { return this.isISODateOnly(s) ? `${s}T23:59:59.999Z` : s; }
 
-
   private mapDisplayToCodeIfPossible(rule: KrameriusRule, definition: any, value: string): string {
-    const defItems = definition?.staticOptions?.flatMap((g: any) => g.groupItems) ?? [];
-    const defHit = defItems.find((i: any) => i?.groupItemTitle === value);
-    if (defHit?.groupItemCode) return defHit.groupItemCode;
+    const options = rule.valueOptions ?? [];
+    const lower = value.toLowerCase();
+    const hit = options.find(i => i?.title?.toLowerCase() === lower);
 
-    const ruleItems = (rule as any)?.valueOptions?.flatMap((g: any) => g.groupItems) ?? [];
-    const ruleHit = ruleItems.find((i: any) => i?.groupItemTitle === value);
-    if (ruleHit?.groupItemCode) return ruleHit.groupItemCode;
+    if (hit?.code) {
+      return hit.code;
+    }
 
     if (definition?.code === 'languages.facet') {
-      const langCode = this.krTranslate.toLanguageCode(value);
-      if (langCode) return langCode;
+      const m = /^krameriusLanguages\.(.+)$/.exec(value);
+      if (m && m[1]) {
+        return m[1];
+      }
     }
+
     return value;
   }
+
+
+
 
   // ======== handler pro rule ========
   private buildFilterForRule(rule: KrameriusRule): string | null {
     const definition = this.krTranslate.getDefinition(rule.key);
-    const fieldRaw = definition ? (definition.code || definition.title || rule.key) : rule.key;
+    const fieldRaw = definition ? (definition.code || rule.key) : rule.key;
+
     if (!fieldRaw) return null;
 
     const fieldCodes = this.splitCodes(fieldRaw);
@@ -1132,7 +1138,8 @@ export class KrameriusSearchService {
     const def = this.krTranslate.getDefinition(title);
     if (!def) { return title; }
 
-    let field = def.code || def.title;
+    let field = def.code || title;
+
     if (field.includes(', ')) {
       const parts = field.split(/,\s*/);
       const facet = parts.find(p => p.includes('.facet'));
@@ -1140,6 +1147,7 @@ export class KrameriusSearchService {
     }
     return field;
   }
+
 
   private buildPublicItemUrl(lib: KrameriusLibrary, pid: string): string {
     const fallback = `https://dk.kramerius.org/${lib.code}/uuid/${pid}`;
@@ -1203,7 +1211,7 @@ export class KrameriusSearchService {
     }
 
     const responseTypeMap: any = {
-      údaje: 'json',
+      data: 'json',
       mods: 'text',
       solr: 'json',
       ocr: 'text',
@@ -1239,7 +1247,7 @@ export class KrameriusSearchService {
         }
         else {
           responseModified = response;
-          if (type === 'solr' || type === 'údaje') {
+          if (type === 'solr' || type === 'data') {
             responseModified = response.response.docs;
           }
         }
@@ -1255,7 +1263,7 @@ export class KrameriusSearchService {
     const baseUrl = this.recordsLibrary.url;
 
     const urlMap: any = {
-      údaje: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
+      data: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
       image: `${baseUrl}/search/api/client/v7.0/items/${pid}/image`,
       mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
       solr: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
@@ -1325,12 +1333,12 @@ export class KrameriusSearchService {
 
     /* ---------- 1) vyber pole ------------------------------------------------ */
     const field = (() => {
-      if (!ruleDef.code || ruleDef.code.trim() === '') {
-        return (ruleDef.title || '').trim();
-      }
-      const parts = ruleDef.code.split(/,\s*/).map(p => p.trim()).filter(Boolean);
+      const raw = (ruleDef.code || '').trim();
+      if (!raw) return '';
+
+      const parts = raw.split(/,\s*/).map(p => p.trim()).filter(Boolean);
       const facetPart = parts.find(p => p.includes('facet'));
-      return (facetPart ?? parts[0]);
+      return facetPart ?? parts[0];
     })();
 
     if (!field) return of([]);

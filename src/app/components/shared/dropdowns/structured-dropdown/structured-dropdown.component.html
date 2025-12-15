@@ -9,8 +9,8 @@
         </button>
 
         <div class="trigger-value" *ngIf="!isOpen">
-            <span class="title-span" *ngIf="title">{{ title }}</span>
-            <span class="code-span" *ngIf="displayCode && code">{{ code }}</span>
+            <span class="title-span" *ngIf="title">{{ title | translate}}</span>
+            <span class="code-span" *ngIf="displayCode && code">{{ code | translate }}</span>
             <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>
         </div>
 
@@ -49,11 +49,10 @@
         <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
 
         <div class="trigger-value" *ngIf="!isOpen">
-            <span class="title-span" *ngIf="title">{{ title }}</span>
-            <span class="code-span" *ngIf="displayCode && code">{{ code }}</span>
+            <span class="title-span" *ngIf="title">{{ title | translate}}</span>
+            <span class="code-span" *ngIf="displayCode && code">{{ code | translate}}</span>
             <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>
         </div>
-
         <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only " disabled
             (click)="onClearSelection($event)">
             <mat-icon class="icon" svgIcon="arrow-down-1">
@@ -61,7 +60,6 @@
         </button>
 
     </div>
-
 
     <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen">
         <ul class="list">
@@ -79,10 +77,10 @@
                     <mat-icon *ngIf="showIconsLeft && group.iconLeft" class="icon-left"
                         [svgIcon]="group.iconLeft"></mat-icon>
                     <span class="group-text m-small medium">
-                        {{ group.groupTitle }}
+                        {{ group.groupTitle || '' | translate }}
                     </span>
-                    <span *ngIf="showCodesRight && group.groupCode" class="code-right m-small medium">
-                        {{ group.groupCode }}
+                    <span *ngIf="showCodesRight && group.groupCode" class="code-right m-small">
+                        {{ group.groupCode | translate }}
                     </span>
                 </li>
 
@@ -92,10 +90,10 @@
                     <mat-icon *ngIf="showIconsLeft && item.iconLeft" class="icon-left"
                         [svgIcon]="item.iconLeft"></mat-icon>
                     <span class="item-title m-big">
-                        {{ item.groupItemTitle }}
+                        {{ item.title || '' | translate }}
                     </span>
-                    <span *ngIf="showCodesRight && item.groupItemCode" class="code-right m-big">
-                        {{ item.groupItemCode }}
+                    <span *ngIf="showCodesRight && item.title" class="code-right m-big">
+                        {{ item.code || '' | translate }}
                     </span>
                 </li>
             </ng-container>

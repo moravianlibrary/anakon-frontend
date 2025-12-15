@@ -14,8 +14,8 @@ export class AppComponent {
   title = 'anakon-frontend';
 
   constructor(private translate: TranslateService, private marcApi: MarcApiService, public auth: AuthService) {
-    let lang = 'cz';
-    this.translate.setDefaultLang('cz');
+    let lang = 'cs';
+    this.translate.setDefaultLang('cs');
     this.translate.use(lang);
 
     // this.marcApi.searchAllAuthorsStartWithQuery('J');

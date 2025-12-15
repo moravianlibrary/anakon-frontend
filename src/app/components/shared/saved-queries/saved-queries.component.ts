@@ -7,6 +7,7 @@ import { MarcSearchService } from '../../../services/marc-search.service';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusQuery } from '../../../models/kramerius-query.model';
 import { MARCQuery } from '../../../models/marc-query.model';
+import { TranslateService } from '@ngx-translate/core';
 
 type AnyQuery = MARCQuery | KrameriusQuery;
 
@@ -51,7 +52,8 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private marcSearchService: MarcSearchService,
-    private krameriusSearchService: KrameriusSearchService
+    private krameriusSearchService: KrameriusSearchService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -204,7 +206,7 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
   copyShareUrl() {
     if (!this.shareUrl) return;
     navigator.clipboard.writeText(this.shareUrl).then(() => {
-      this.snackBarMessage = 'Odkaz zkopírován do schránky';
+      this.snackBarMessage = this.translate.instant('savedQueries.copy_success');
       this.snackBarVisible = true;
       setTimeout(() => this.closeSnackBar(), 2000);
     });
@@ -219,25 +221,46 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
   }
 
   private handleDeleteError(error: any): void {
+    let key = 'savedQueries.delete_error_default';
+
     switch (error?.status) {
-      case 403: alert('Nemáte oprávnění smazat tento dotaz.'); break;
-      case 404: alert('Dotaz nebyl nalezen.'); break;
-      case 500: alert('Nastala interní chyba serveru.'); break;
-      default: alert('Nastala neočekávaná chyba. Kontaktujte podporu.'); break;
+      case 403:
+        key = 'savedQueries.delete_error_403';
+        break;
+      case 404:
+        key = 'savedQueries.delete_error_404';
+        break;
+      case 500:
+        key = 'savedQueries.delete_error_500';
+        break;
     }
+
+    alert(this.translate.instant(key));
     console.error('Delete error:', error);
   }
 
   private handleUpdateError(error: any): void {
+    let key = 'savedQueries.update_error_default';
+
     switch (error?.status) {
-      case 400: alert('Nesprávná data pro aktualizaci.'); break;
-      case 403: alert('Nemáte oprávnění aktualizovat tento dotaz.'); break;
-      case 404: alert('Dotaz nebyl nalezen.'); break;
-      case 500: alert('Nastala interní chyba serveru.'); break;
-      default: alert('Nastala neočekávaná chyba. Kontaktujte podporu.'); break;
+      case 400:
+        key = 'savedQueries.update_error_400';
+        break;
+      case 403:
+        key = 'savedQueries.update_error_403';
+        break;
+      case 404:
+        key = 'savedQueries.update_error_404';
+        break;
+      case 500:
+        key = 'savedQueries.update_error_500';
+        break;
     }
+
+    alert(this.translate.instant(key));
     console.error('Update error:', error);
   }
+
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {

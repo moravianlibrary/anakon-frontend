@@ -5,6 +5,7 @@ import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError, map as rxMap } from 'rxjs/operators';
 import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
 import hljs from 'highlight.js/lib/core';
+import { TranslateService } from '@ngx-translate/core';
 
 export type OutputKind = 'file' | 'log';
 type ResultKind = 'csv' | 'json' | 'text' | 'unsupported' | null;
@@ -55,7 +56,8 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     private dtdService: DtdService,
     private route: ActivatedRoute,
     private router: Router,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private translate: TranslateService
   ) { }
 
   onSearchInputChange(): void {
@@ -236,11 +238,16 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
 
   private valueToString(v: any): string {
     if (v === null || v === undefined) return '';
-    if (typeof v === 'boolean') return v ? 'ano' : 'ne';
+    if (typeof v === 'boolean') {
+      return this.translate.instant(
+        v ? 'dtdDetail.boolean.true' : 'dtdDetail.boolean.false'
+      );
+    }
     if (Array.isArray(v)) return v.join(', ');
     if (typeof v === 'object') return JSON.stringify(v);
     return String(v);
   }
+
 
   // ------- práce s výstupy -------
 
@@ -383,14 +390,31 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
   }
 
   getFriendlyType(mimeOrFile?: string | null): string {
-    if (mimeOrFile === this.LOG_FILE) return 'Log';
+    if (mimeOrFile === this.LOG_FILE) {
+      return this.translate.instant('dtdDetail.friendlyType.log');
+    }
+
     const mime = (mimeOrFile || '').toLowerCase();
-    if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) return 'JSON';
-    if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) return 'CSV';
-    if (mime.includes('xml') || this.endsWith('.xml', mimeOrFile)) return 'XML';
-    if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) return 'Text';
-    return mime || 'Soubor';
+
+    if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) {
+      return this.translate.instant('dtdDetail.friendlyType.json');
+    }
+
+    if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) {
+      return this.translate.instant('dtdDetail.friendlyType.csv');
+    }
+
+    if (mime.includes('xml') || this.endsWith('.xml', mimeOrFile)) {
+      return this.translate.instant('dtdDetail.friendlyType.xml');
+    }
+
+    if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) {
+      return this.translate.instant('dtdDetail.friendlyType.text');
+    }
+
+    return mime || this.translate.instant('dtdDetail.friendlyType.file');
   }
+
 
   private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
     if (!mimeOrFile) return false;

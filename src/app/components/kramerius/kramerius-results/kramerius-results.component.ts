@@ -62,7 +62,7 @@ export class KrameriusResultsComponent {
 
   onAddTableField(value: any) {
     const def = this.krTranslate.getDefinition(value.itemTitle);
-    const code = def?.code || def?.title || '';
+    const code = def?.code || value.itemTitle || '';
     this.krameriusService.addTableColumn(code);
   }
 

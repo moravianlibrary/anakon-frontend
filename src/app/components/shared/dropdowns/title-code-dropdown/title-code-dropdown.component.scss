@@ -1,0 +1,115 @@
+@import './../../../../../variables';
+
+.dropdown {
+    position: relative;
+    width: 100%;
+
+    .dropdown-trigger {
+        padding: 0 $gap-4;
+        height: $gap-40;
+        gap: 0;
+
+        &.disabled .trigger-value {
+            color: $text-btn-tertiary-disable;
+        }
+    }
+
+    .trigger-value {
+        padding: $gap-8;
+        height: unset;
+    }
+
+    input {
+        padding: $gap-8 ;
+
+    }
+
+    &:focus-within .icon-btn.toggle {
+        opacity: 1;
+        display: flex;
+    }
+
+    &.open,
+    &.focus {
+        ul {
+            display: block;
+        }
+    }
+
+
+    .btn-s-icon-only {
+        padding: 10px 6px;
+        min-width: 28px;
+
+        &.toggle {
+            display: none;
+            transition: opacity .2s ease-in-out;
+        }
+
+        &.active {
+            display: flex;
+        }
+
+        &.visible {
+            display: flex;
+
+        }
+    }
+
+    .btn-tertiary {
+        background-color: transparent;
+
+        &:hover {
+            background-color: $bg-main-tertiary-hover;
+
+            mat-icon {
+                color: $icon-tertiary-hover;
+            }
+
+            span {
+                color: $text-btn-tertiary-hover;
+            }
+        }
+
+        &:active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &.active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &:disabled {
+            background-color: transparent;
+
+            mat-icon {
+                color: $icon-tertiary-disable;
+            }
+
+            span {
+                color: $text-btn-tertiary-disable;
+            }
+        }
+    }
+
+}
+
+.dropdown:focus-within .toggle {
+    display: flex;
+}

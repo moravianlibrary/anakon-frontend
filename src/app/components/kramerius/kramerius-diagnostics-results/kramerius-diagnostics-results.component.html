@@ -6,14 +6,18 @@
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
                 <div class="add-column-dropdown-wrapper">
-                    <app-structured-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
-                        [items]="krameriusService.ruleKeyAddColumnItems" [placeholder]="'Přidat sloupec'"
-                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                    <app-title-code-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
+                        [items]="krameriusService.ruleKeyAddColumnItems"
+                        [placeholder]="'krameriusResults.add_column' | translate" [showIconsLeft]="true"
+                        [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
-                        [listStyleClasses]="['structured-dropdown-menu-secondary']" [title]="'Přidat sloupec'"
-                        [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
+                        [listStyleClasses]="['structured-dropdown-menu-secondary']"
+                        [title]="'krameriusResults.add_column' | translate"
+                        [code]="'krameriusResults.add_column' | translate" [showDefaultIcon]="false"
+                        [showInputIcon]="true" [inputIcon]="'add-square'"
                         (selectionChangeTitle)="onAddTableField($event)">
-                    </app-structured-dropdown>
+                    </app-title-code-dropdown>
+
                 </div>
             </div>
 

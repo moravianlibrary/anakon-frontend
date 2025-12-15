@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-kramerius-aggs-double',
@@ -20,11 +21,12 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
   readonly TOTAL_KEY = '__TOTAL__';
-  readonly TOTAL_LABEL = 'Celkem';
 
   constructor(
     public krameriusService: KrameriusSearchService,
-    public dropdownService: DropdownService) { }
+    public dropdownService: DropdownService,
+    public translate: TranslateService
+  ) { }
 
 
   ngAfterViewInit(): void {
@@ -34,8 +36,12 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
   }
 
   labelFor(v: string): string {
-    return v === this.TOTAL_KEY ? this.TOTAL_LABEL : v;
+    if (v === this.TOTAL_KEY) {
+      return this.translate.instant('krameriusAggs.total_label');
+    }
+    return v;
   }
+
 
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
@@ -164,7 +170,7 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
 
     const lines: string[] = [];
 
-    const headerFirst = this.krameriusService.rowsFacetName || '';
+    const headerFirst = this.translate.instant('krameriusAggs.csv_header_value');
     lines.push([headerFirst, ...visibleCols].map(v => this.csvCell(v)).join(','));
 
     for (const r of rows) {
@@ -190,6 +196,7 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
+
 
 
 }

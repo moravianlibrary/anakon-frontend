@@ -2,6 +2,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, On
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../../../../models/structured-dropdown-group.model';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-structured-dropdown',
@@ -90,7 +91,8 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   constructor(
     private dropdownService: DropdownService,
-    private elementRef: ElementRef
+    private elementRef: ElementRef,
+    private translate: TranslateService
   ) { }
 
   ngOnInit() {
@@ -105,20 +107,34 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
           }, 0);
         }
       });
-    this.filteredItems = this.items;
+
+    this.filteredItems = this.items || [];
+    this.rebuildFlatItems();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['resetKey']) {
       this.clearInternalSelection();
     }
+
+    if (changes['items']) {
+      if (!this.inputText) {
+        this.filteredItems = this.items || [];
+      } else {
+        this.filterItems();
+      }
+      this.rebuildFlatItems();
+    }
   }
+
 
   private rebuildFlatItems() {
     this.flatItems = [];
     this.flatIndexMap = {};
 
-    this.filteredItems.forEach((group, groupIndex) => {
+    (this.filteredItems || []).forEach((group, groupIndex) => {
+      const groupItems = group.groupItems || [];
+
       this.flatIndexMap[groupIndex] = {
         items: []
       };
@@ -131,7 +147,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         this.flatIndexMap[groupIndex].groupTitle = this.flatItems.length - 1;
       }
 
-      group.groupItems.forEach((item, itemIndex) => {
+      groupItems.forEach((item, itemIndex) => {
         this.flatItems.push({
           type: 'item',
           groupIndex,
@@ -143,6 +159,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.activeFlatIndex = -1;
   }
+
 
   ngOnDestroy(): void {
     if (this.subscription) {
@@ -156,6 +173,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     if (this.disabled) {
       return;
     }
+
     if (!this.isOpen) {
 
       if (this.deletePreviousInputValue) {
@@ -164,11 +182,13 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       }
       else {
         if (!this.inputText && (this.title || this.code)) {
-          this.inputText = this.displayCode && this.code ? this.code : this.title;
+          const raw = this.displayCode && this.code ? this.code : this.title;
+          const t = this.translate.instant(raw || '');
+          this.inputText = t && t !== raw ? t : (raw || '');
         }
       }
 
-      this.filteredItems = this.items;
+      this.filteredItems = this.items || [];
 
       this.dropdownService.openDropdown(this.id);
       setTimeout(() => {
@@ -177,10 +197,10 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     } else {
       if (this.toggleDropdown) {
         this.closeDropdown(true);
-
       }
     }
   }
+
 
   onClearSelection(event: MouseEvent) {
     event.stopPropagation();
@@ -197,10 +217,11 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.previousSelectedText = '';
 
-    this.filteredItems = this.items;
+    this.filteredItems = this.items || [];
     this.resetActiveIndexes();
     this.inputField?.nativeElement.blur();
   }
+
 
   private parseMarcInput(raw: string): { code: string; rest: string } {
     const txt = (raw || '').trim();
@@ -234,86 +255,52 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   filterItems() {
     if (!this.inputText) {
-      this.filteredItems = this.items;
+      console.log(this.items);
+
+      this.filteredItems = this.items || [];
       this.rebuildFlatItems();
       return;
     }
 
     const search = this.inputText.toLowerCase();
 
-    this.filteredItems = this.items
-      .map((group) => {
+    this.filteredItems = (this.items || [])
+      .map(group => {
         const groupSearchValues: string[] = [];
 
         if (group.groupTitle) {
-          groupSearchValues.push(group.groupTitle.toLowerCase());
+          groupSearchValues.push(this.getSearchableLabel(group.groupTitle, (group as any).translate));
         }
 
         if (this.showCodesRight && group.groupCode) {
           groupSearchValues.push(group.groupCode.toLowerCase());
         }
 
-        const matchesGroup = groupSearchValues.some((val) =>
-          val.includes(search)
-        );
+        const matchesGroup = groupSearchValues.some(val => val.includes(search));
+
+        const groupItems = group.groupItems || [];
+        const filteredItems = groupItems.filter(item => {
+          const itemSearchValues: string[] = [];
+
+          if (item.title) {
+            itemSearchValues.push(this.getSearchableLabel(item.title, item.translate));
+          }
+
+          if (this.showCodesRight && item.code) {
+            itemSearchValues.push(item.code.toLowerCase());
+          }
+
+          return itemSearchValues.some(val => val.includes(search));
+        });
 
         if (matchesGroup) {
-          return {
-            ...group,
-            groupItems: group.groupItems
-          };
-        } else {
-          const filteredItems = group.groupItems.filter((item) => {
-            const itemSearchValues: string[] = [];
+          // když sedí skupina, ukážeme všechny její položky
+          return { ...group, groupItems };
+        }
 
-            if (item.groupItemTitle) {
-              itemSearchValues.push(item.groupItemTitle.toLowerCase());
-            }
-
-            if (this.showCodesRight && item.groupItemCode) {
-              itemSearchValues.push(item.groupItemCode.toLowerCase());
-            }
-
-            return itemSearchValues.some((val) =>
-              val.includes(search)
-            );
-          });
-
-          if (filteredItems.length > 0) {
-            return {
-              ...group,
-              groupItems: filteredItems
-            };
-          } else {
-            if (this.isMarcDropdown && this.showCodesRight && group.groupCode) {
-              const groupCode = group.groupCode;
-              const searchPrefix = search.slice(0, 3);
-
-              if (searchPrefix === groupCode) {
-                const searchRest = search.slice(3);
-
-                const filteredItems = group.groupItems.filter((item) => {
-                  const itemSearchValues: string[] = [];
-
-                  if (item.groupItemCode) {
-                    itemSearchValues.push(item.groupItemCode.toLowerCase());
-                  }
-
-                  return itemSearchValues.some((val) =>
-                    val.includes(searchRest)
-                  );
-                });
-
-                if (filteredItems.length > 0) {
-                  return {
-                    ...group,
-                    groupItems: filteredItems
-                  };
-                }
-
-              }
-            }
-          }
+        if (filteredItems.length > 0) {
+          // jinak jen ty položky, které sedí
+          return { ...group, groupItems: filteredItems };
         }
 
         return null;
@@ -322,6 +309,8 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.rebuildFlatItems();
   }
+
+
 
   onSelectGroup(group: StructuredDropdownGroup, event: Event) {
     event.stopPropagation();
@@ -337,20 +326,20 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     event: Event
   ) {
     event.stopPropagation();
-    this.emitSelection(group.groupCode || '', item.groupItemCode || '', group.groupTitle || '', item.groupItemTitle || '');
+    this.emitSelection(group.groupCode || '', item.code || '', group.groupTitle || '', item.title || '');
     this.setSelected(group, item);
     this.closeDropdown();
   }
 
   private emitSelection(
     groupCode: string,
-    groupItemCode: string,
+    code: string,
     groupTitle: string,
     itemTitle: string) {
 
     this.selectionChange.emit({
       groupCode: groupCode || '',
-      itemCode: groupItemCode || ''
+      itemCode: code || ''
     });
 
     this.selectionChangeTitle.emit({
@@ -362,8 +351,8 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   private setSelected(group?: StructuredDropdownGroup, item?: StructuredDropdownItem) {
     const groupTitle = group?.groupTitle || '';
     const groupCode = group?.groupCode || '';
-    const itemTitle = item?.groupItemTitle || '';
-    const itemCode = item?.groupItemCode || '';
+    const itemTitle = item?.title || '';
+    const itemCode = item?.code || '';
 
     // Pokud není vybrána žádná hodnota, nezasahuj do inputText
     if (!group && !item) {
@@ -389,6 +378,21 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       this.onSelectItem(group, item, event);
     }
   }
+
+  private getSearchableLabel(raw: string | undefined, translateFlag?: boolean): string {
+    if (!raw) return '';
+
+    if (translateFlag) {
+      const t = this.translate.instant(raw);
+      if (t && t !== raw) {
+        return t.toLowerCase();
+      }
+    }
+
+    return raw.toLowerCase();
+  }
+
+
 
   private resetActiveIndexes() {
     this.activeFlatIndex = -1;

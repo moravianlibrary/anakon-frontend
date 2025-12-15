@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { DiagnosticSelection, KrameriusDiagnosticsService } from '../../../services/kramerius-diagnostics.service';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-kramerius-diagnostics-aggregations',
@@ -23,8 +24,8 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
   constructor(
     public diag: KrameriusDiagnosticsService,
     private router: Router,
-    public krameriusService: KrameriusSearchService
-
+    public krameriusService: KrameriusSearchService,
+    public translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -144,8 +145,11 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
     const lines: string[] = [];
     const libs = this.diag.libs;
 
-    lines.push(['Diagnostika', ...libs.map(l => l.code)]
+    const headerTitle = this.translate.instant('krameriusDiagnosticsAggregations.csv_header_title');
+
+    lines.push([headerTitle, ...libs.map(l => l.code)]
       .map(v => this.csvCell(v)).join(','));
+
 
     const grouped = this.groupedRows;
     for (const row of grouped) {

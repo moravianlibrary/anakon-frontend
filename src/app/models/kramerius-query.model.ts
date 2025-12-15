@@ -1,4 +1,4 @@
-import { StructuredDropdownGroup } from "./structured-dropdown-group.model";
+import { StructuredDropdownGroup, StructuredDropdownItem } from "./structured-dropdown-group.model";
 
 export class KrameriusQuery {
     id: string;
@@ -117,7 +117,9 @@ export class KrameriusRule {
     regex: boolean;
     userSelected: boolean;
     disabled: boolean;
-    valueOptions?: StructuredDropdownGroup[];
+    showTranslatedKey: boolean;
+    showTranslatedValue: boolean;
+    valueOptions?: StructuredDropdownItem[];
 
     constructor(
         id: string,
@@ -129,6 +131,8 @@ export class KrameriusRule {
         comparison: 'equals' | 'not-equals',
         regex: boolean = false,
         disabled: boolean = false,
+        showTranslatedKey = false,
+        showTranslatedValue = false,
         userSelected: boolean = false
     ) {
         this.id = id;
@@ -140,6 +144,8 @@ export class KrameriusRule {
         this.comparison = comparison;
         this.regex = regex;
         this.disabled = disabled;
+        this.showTranslatedKey = showTranslatedKey;
+        this.showTranslatedValue = showTranslatedValue;
         this.userSelected = userSelected;
     }
 
@@ -154,6 +160,8 @@ export class KrameriusRule {
             (json?.comparison as ('equals' | 'not-equals')) ?? 'equals',
             (json?.regex === true || json?.regex === 'true') ? true : false,
             (json?.disabled === true || json?.disabled === 'true') ? true : false,
+            (json?.showTranslatedKey === true || json?.showTranslatedKey === 'true') ? true : false,
+            (json?.showTranslatedValue === true || json?.showTranslatedValue === 'true') ? true : false,
             Boolean(json?.userSelected)
         );
     }
@@ -161,8 +169,6 @@ export class KrameriusRule {
 
 
 export interface RuleDefinition {
-    /** Zobrazovaný název (CZ) */
-    title: string;
     /** Typ vstupu, který se má po výběru klíče zobrazit */
     inputType: KrameriusInputType;
     /** Typ uložené hodnoty */
@@ -176,6 +182,8 @@ export interface RuleDefinition {
     isAgg: boolean;
     /** Je pole analyzované (text_*), tedy tokenizované? */
     isAnalyzed?: boolean;
+    /** Zda překládat pole */
+    translate: boolean;
     /** Dovoluje spolehlivě Solr wildcardy (*, ?) bez uvozovek? (typicky string) */
     supportsWildcards?: boolean;
     /**

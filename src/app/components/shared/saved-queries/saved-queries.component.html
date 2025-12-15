@@ -5,7 +5,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Odstranit uložený dotaz</div>
+                        <div class="title m-small medium">
+                            {{ 'savedQueries.delete_dialog_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -15,17 +17,24 @@
                 <div class="dialog-group">
                     <div class="value m-small regular extra-padding">
                         <span>
-                            Opravdu chcete odstranit
-                            <span class="medium">{{ selectedTemplate?.label + '?' }}</span>
+                            {{ 'savedQueries.delete_confirm_prefix' | translate }}
+                            <span class="medium">{{ selectedTemplate?.label }}</span>{{
+                            'savedQueries.delete_confirm_suffix' | translate }}
                         </span>
+
                     </div>
                 </div>
             </div>
 
             <div class="dialog-btns">
-                <button class="btn-secondary btn-m" (click)="closeAnyDialog()"><span>Zavřít</span></button>
-                <button class="btn-accent btn-m" (click)="deleteTemplate()"><span>Odstranit</span></button>
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>{{ 'common.close' | translate }}</span>
+                </button>
+                <button class="btn-accent btn-m" (click)="deleteTemplate()">
+                    <span>{{ 'common.delete' | translate }}</span>
+                </button>
             </div>
+
         </div>
     </div>
 
@@ -34,7 +43,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Upravit název</div>
+                        <div class="title m-small medium">
+                            {{ 'savedQueries.edit_dialog_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -52,8 +63,13 @@
             </div>
 
             <div class="dialog-btns">
-                <button class="btn-secondary btn-m" (click)="closeAnyDialog()"><span>Zavřít</span></button>
-                <button class="btn-primary btn-m" (click)="changeTemplateName()"><span>Uložit</span></button>
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>{{ 'common.close' | translate }}</span>
+                </button>
+                <button class="btn-primary btn-m" (click)="changeTemplateName()">
+                    <span>{{ 'common.save' | translate }}</span>
+                </button>
+
             </div>
         </div>
     </div>
@@ -76,7 +92,9 @@
         <div class="dialog">
             <div class="dialog-header">
                 <div class="dialog-title">
-                    <div class="title m-small medium">Sdílet dotaz</div>
+                    <div class="title m-small medium">
+                        {{ 'savedQueries.share_dialog_title' | translate }}
+                    </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
             </div>
@@ -91,15 +109,21 @@
 
                     </div>
                     <div class="value s-small text-light">
-                        Kdokoli s tímto odkazem si dotaz otevře.
+                        {{ 'savedQueries.share_info' | translate }}
                     </div>
+
                 </div>
             </div>
 
             <div class="dialog-btns">
-                <button class="btn-secondary btn-m" (click)="closeAnyDialog()"><span>Zavřít</span></button>
-                <button class="btn-primary btn-m" (click)="copyShareUrl()"><span>Kopírovat</span></button>
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>{{ 'common.close' | translate }}</span>
+                </button>
+                <button class="btn-primary btn-m" (click)="copyShareUrl()">
+                    <span>{{ 'common.copy' | translate }}</span>
+                </button>
             </div>
+
         </div>
     </div>
 
@@ -110,18 +134,24 @@
                 <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
                 <input class="m-big regular" id="template-name-input" type="text" autocomplete="off"
                     (input)="onTemplateSearchInputChange()" [(ngModel)]="templateSearchInputTerm"
-                    placeholder="Hledat" />
+                    [placeholder]="'savedQueries.search_placeholder' | translate" />
+
             </div>
         </div>
 
         <div class="right">
             <ng-container *ngIf="!loading">
-                <span *ngIf="templates.length === sortedTemplates.length" class="info-count s-small regular">
-                    {{ "Celkem " + templates.length }}
+                <span *ngIf="!loading && templates.length === sortedTemplates.length"
+                    class="info-count s-small regular">
+                    {{ 'savedQueries.info_total' | translate:{ count: templates.length } }}
                 </span>
-                <span *ngIf="templates.length !== sortedTemplates.length" class="info-count s-small regular">
-                    {{ "Zobrazeno " + sortedTemplates.length + " z " + templates.length }}
+
+                <span *ngIf="!loading && templates.length !== sortedTemplates.length"
+                    class="info-count s-small regular">
+                    {{ 'savedQueries.info_shown' | translate:{ shown: sortedTemplates.length, total: templates.length }
+                    }}
                 </span>
+
             </ng-container>
         </div>
     </div>
@@ -134,7 +164,9 @@
                     <tr>
                         <th (click)="changeSorting('name')" class="sortable first">
                             <div class="main-header">
-                                <span class="header-text s-small medium">Název</span>
+                                <span class="header-text s-small medium">
+                                    {{ 'savedQueries.col_name' | translate }}
+                                </span>
                                 <mat-icon class="col-icon" *ngIf="sortingColumn === 'name'"
                                     [svgIcon]="sortingDirection === 'asc' ? 'arrow-up' : 'arrow-down'">
                                 </mat-icon>
@@ -142,7 +174,9 @@
                         </th>
                         <th (click)="changeSorting('created')" class="sortable">
                             <div class="main-header">
-                                <span class="header-text s-small medium">Vytvořeno</span>
+                                <span class="header-text s-small medium">
+                                    {{ 'savedQueries.col_created' | translate }}
+                                </span>
                                 <mat-icon class="col-icon" *ngIf="sortingColumn === 'created'"
                                     [svgIcon]="sortingDirection === 'asc' ? 'arrow-up' : 'arrow-down'">
                                 </mat-icon>
@@ -150,7 +184,9 @@
                         </th>
                         <th (click)="changeSorting('lastModified')" class="sortable">
                             <div class="main-header">
-                                <span class="header-text s-small medium">Naposledy změněno</span>
+                                <span class="header-text s-small medium">
+                                    {{ 'savedQueries.col_lastModified' | translate }}
+                                </span>
                                 <mat-icon class="col-icon" *ngIf="sortingColumn === 'lastModified'"
                                     [svgIcon]="sortingDirection === 'asc' ? 'arrow-up' : 'arrow-down'">
                                 </mat-icon>
@@ -179,14 +215,18 @@
                         <tr *ngIf="!loading && sortedTemplates.length === 0 && !templateSearchInputTerm"
                             class="table-row">
                             <td [attr.colspan]="6">
-                                <span class="s-small regular cell">Nemáte žádné uložené dotazy.</span>
+                                <span class="s-small regular cell">
+                                    {{ 'savedQueries.empty_no_queries' | translate }}
+                                </span>
                             </td>
                         </tr>
 
                         <tr *ngIf="!loading && sortedTemplates.length === 0 && templateSearchInputTerm"
                             class="table-row">
                             <td [attr.colspan]="6">
-                                <span class="s-small regular cell">Žádná položka neodpovídá filtru.</span>
+                                <span class="s-small regular cell">
+                                    {{ 'savedQueries.empty_no_match' | translate }}
+                                </span>
                             </td>
                         </tr>
 

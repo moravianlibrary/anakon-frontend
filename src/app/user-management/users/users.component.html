@@ -4,7 +4,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Uživatel</div>
+                        <div class="title m-small medium">
+                            {{ 'users.dialog.user_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -13,25 +15,25 @@
             <div class="dialog-content">
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>E-mail</span>
+                        <span>{{ 'users.dialog.email' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{selectedUser.login}}
+                        {{ selectedUser.login }}
                     </div>
                 </div>
 
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>Jméno</span>
+                        <span>{{ 'users.dialog.name' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{selectedUser.name}}
+                        {{ selectedUser.name }}
                     </div>
                 </div>
 
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>Naposledy změněno</span>
+                        <span>{{ 'users.dialog.last_modified' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
                         {{ selectedUser.lastModified | date:'d.M.yyyy HH:mm:ss' }}
@@ -40,36 +42,34 @@
 
                 <div class="dialog-group">
                     <div class="label s-small medium ">
-                        <span>Přístupová práva</span>
+                        <span>{{ 'users.dialog.access_rights' | translate }}</span>
                     </div>
                     <div class="value-list">
                         <div *ngFor="let right of selectedUser.accessRights" class="value m-small regular">
-                            {{right}}
+                            {{ right }}
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="dialog-btns">
-
                 <button class="btn-secondary btn-m" (click)="onResetPasswordClicked()">
                     <span>
-                        Resetovat heslo
+                        {{ 'users.dialog.reset_password' | translate }}
                     </span>
                 </button>
 
                 <button class="btn-secondary btn-m" (click)="onEditUserClicked()">
                     <span>
-                        Upravit
+                        {{ 'users.dialog.edit' | translate }}
                     </span>
                 </button>
 
                 <button class="btn-primary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'users.dialog.close' | translate }}
                     </span>
                 </button>
-
             </div>
         </div>
     </div>
@@ -79,7 +79,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Nový uživatel</div>
+                        <div class="title m-small medium">
+                            {{ 'users.dialog.new_user_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -88,8 +90,8 @@
             <div class="dialog-content">
                 <div class="dialog-group ">
                     <div class="label s-small medium required-label">
-                        <span>E-mail</span>
-                        <span class="required s-small medium">*povinné</span>
+                        <span>{{ 'users.dialog.email' | translate }}</span>
+                        <span class="required s-small medium">{{ 'users.dialog.required' | translate }}</span>
                     </div>
                     <input type="text" id="email" class="text-input m-big regular" [(ngModel)]="newUserEmail"
                         (focus)="selectAll($event)">
@@ -97,17 +99,16 @@
 
                 <div class="dialog-group ">
                     <div class="label s-small medium required-label">
-                        <span>Jméno</span>
-                        <span class="required s-small medium">*povinné</span>
+                        <span>{{ 'users.dialog.name' | translate }}</span>
+                        <span class="required s-small medium">{{ 'users.dialog.required' | translate }}</span>
                     </div>
                     <input type="text" id="name" class="text-input m-big regular" [(ngModel)]="newUserName"
                         (focus)="selectAll($event)">
                 </div>
 
-
                 <div class="dialog-group">
                     <div class="label s-small medium ">
-                        <span>Přístupová práva</span>
+                        <span>{{ 'users.dialog.access_rights' | translate }}</span>
                     </div>
                     <div class="value-list">
                         <div *ngFor="let right of adminRights" class="tag"
@@ -117,7 +118,7 @@
                                 class="icon material-symbols-outlined">check_box</span>
                             <span *ngIf="!hasUserRight(newUserAccessRights, right)"
                                 class="icon material-symbols-outlined">check_box_outline_blank</span>
-                            <span class="text xs regular">{{right}}</span>
+                            <span class="text xs regular">{{ right }}</span>
                         </div>
                     </div>
                 </div>
@@ -126,13 +127,13 @@
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'users.dialog.close' | translate }}
                     </span>
                 </button>
 
                 <button class="btn-primary btn-m" (click)="createUser()" [disabled]="!newUserRequiredFilled()">
                     <span>
-                        Vytvořit uživatele
+                        {{ 'users.dialog.create_user' | translate }}
                     </span>
                 </button>
             </div>
@@ -144,7 +145,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Upravit údaje</div>
+                        <div class="title m-small medium">
+                            {{ 'users.dialog.edit_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -154,25 +157,25 @@
 
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>E-mail</span>
+                        <span>{{ 'users.dialog.email' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{selectedUser.login}}
+                        {{ selectedUser.login }}
                     </div>
                 </div>
 
                 <div class="dialog-group ">
                     <div class="label s-small medium">
-                        <span>Jméno</span>
+                        <span>{{ 'users.dialog.name' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{selectedUser.name}}
+                        {{ selectedUser.name }}
                     </div>
                 </div>
 
                 <div class="dialog-group">
                     <div class="label s-small medium ">
-                        <span>Přístupová práva</span>
+                        <span>{{ 'users.dialog.access_rights' | translate }}</span>
                     </div>
                     <div class="value-list">
                         <div *ngFor="let right of adminRights" class="tag"
@@ -182,7 +185,7 @@
                                 class="icon material-symbols-outlined">check_box</span>
                             <span *ngIf="!hasUserRight(newUserAccessRights, right)"
                                 class="icon material-symbols-outlined">check_box_outline_blank</span>
-                            <span class="text xs regular">{{right}}</span>
+                            <span class="text xs regular">{{ right }}</span>
                         </div>
                     </div>
                 </div>
@@ -191,13 +194,13 @@
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'users.dialog.close' | translate }}
                     </span>
                 </button>
 
                 <button class="btn-primary btn-m" (click)="editUser()" [disabled]="!editUserRequiredFilled()">
                     <span>
-                        Uložit změny
+                        {{ 'users.dialog.save_changes' | translate }}
                     </span>
                 </button>
             </div>
@@ -209,7 +212,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Uživatel byl vytvořen</div>
+                        <div class="title m-small medium">
+                            {{ 'users.dialog.user_created_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -218,19 +223,19 @@
             <div class="dialog-content">
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>Login</span>
+                        <span>{{ 'users.dialog.login' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{passwordUser.login}}
+                        {{ passwordUser.login }}
                     </div>
                 </div>
 
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>Heslo</span>
+                        <span>{{ 'users.dialog.password' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{passwordUser.password}}
+                        {{ passwordUser.password }}
                     </div>
                 </div>
 
@@ -239,7 +244,7 @@
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'users.dialog.close' | translate }}
                     </span>
                 </button>
             </div>
@@ -251,7 +256,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Vyskytla se chyba</div>
+                        <div class="title m-small medium">
+                            {{ 'users.dialog.error_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -260,7 +267,7 @@
             <div class="dialog-content">
                 <div class="dialog-group">
                     <div class="value m-small regular error extra-padding">
-                        {{dialogErrorMessage}}
+                        {{ dialogErrorMessage }}
                     </div>
                 </div>
             </div>
@@ -268,7 +275,7 @@
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'users.dialog.close' | translate }}
                     </span>
                 </button>
             </div>
@@ -280,7 +287,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Resetovat heslo</div>
+                        <div class="title m-small medium">
+                            {{ 'users.dialog.password_reset_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -289,7 +298,8 @@
             <div class="dialog-content">
                 <div class="dialog-group">
                     <div class="value m-small regular extra-padding">
-                        <span> {{"Opravdu chcete resetovat heslo pro uživatele " + selectedUser.login + "?"}}
+                        <span>
+                            {{ 'users.dialog.password_reset_confirm' | translate:{ login: selectedUser.login } }}
                         </span>
                     </div>
                 </div>
@@ -299,34 +309,15 @@
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'users.dialog.close' | translate }}
                     </span>
                 </button>
                 <button class="btn-primary btn-m" (click)="resetPassword()">
                     <span>
-                        Resetovat heslo
+                        {{ 'users.dialog.reset_password' | translate }}
                     </span>
                 </button>
             </div>
-        </div>
-    </div>
-
-    <div *ngIf="showLoadingDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <div class="dialog-title">
-                    <div class="dialog-title">
-                    </div>
-                </div>
-                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
-            </div>
-
-            <div class="dialog-content">
-                <div class="loader-wrapper">
-                    <app-loader class="loader"></app-loader>
-                </div>
-            </div>
-
         </div>
     </div>
 
@@ -335,7 +326,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">Heslo resetováno</div>
+                        <div class="title m-small medium">
+                            {{ 'users.dialog.password_reset_done_title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -344,19 +337,19 @@
             <div class="dialog-content">
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>Login</span>
+                        <span>{{ 'users.dialog.login' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{passwordUser.login}}
+                        {{ passwordUser.login }}
                     </div>
                 </div>
 
                 <div class="dialog-group">
                     <div class="label s-small medium">
-                        <span>Heslo</span>
+                        <span>{{ 'users.dialog.password' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
-                        {{passwordUser.password}}
+                        {{ passwordUser.password }}
                     </div>
                 </div>
 
@@ -365,13 +358,14 @@
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'users.dialog.close' | translate }}
                     </span>
                 </button>
             </div>
         </div>
     </div>
 
+    <!-- info bar nahoře -->
     <div class="info-container">
         <div class="left">
             <div class="search">
@@ -380,27 +374,23 @@
                 </label>
 
                 <input class="m-big regular" id="user-login-input" type="text" autocomplete="off"
-                    (input)="onUserInputChange()" [(ngModel)]="userInputTerm" placeholder="Hledat uživatele">
+                    (input)="onUserInputChange()" [(ngModel)]="userInputTerm"
+                    [placeholder]="'users.list.search_placeholder' | translate">
             </div>
             <button class="btn-secondary btn-m" (click)="onAddUserClicked()">
                 <mat-icon class="icon" svgIcon="add"></mat-icon>
                 <span>
-                    Přidat uživatele
+                    {{ 'users.list.add_user' | translate }}
                 </span>
             </button>
-            <!-- <div class="archived-menu">
-                <app-dropdown [id]="'activity-btn'" [styleClass]="'secondary-color'" [title]="filterArchived"
-                    [items]="filterArchivedOptions" [alignRight]="true"></app-dropdown>
-            </div> -->
         </div>
 
         <div class="right">
-
             <span *ngIf="users.length === sortedUsers.length" class="info-count s-small regular">
-                {{ "Celkem " + users.length + " uživatelů" }}
+                {{ 'users.list.total' | translate:{ count: users.length } }}
             </span>
             <span *ngIf="users.length !== sortedUsers.length" class="info-count s-small regular">
-                {{ "Zobrazeno " + sortedUsers.length + " z " + users.length}}
+                {{ 'users.list.shown' | translate:{ shown: sortedUsers.length, total: users.length } }}
             </span>
         </div>
     </div>
@@ -412,7 +402,9 @@
                     <tr>
                         <th (click)="changeSorting('email')" class="clickable first">
                             <div class="main-header">
-                                <span class="header-text  s-small medium">E-mail</span>
+                                <span class="header-text  s-small medium">
+                                    {{ 'users.dialog.email' | translate }}
+                                </span>
                                 <mat-icon class="col-icon" *ngIf="sortingColumn === 'email'"
                                     [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
                                 </mat-icon>
@@ -421,7 +413,9 @@
 
                         <th (click)="changeSorting('name')" class="clickable">
                             <div class="main-header">
-                                <span class="header-text  s-small medium">Jméno</span>
+                                <span class="header-text  s-small medium">
+                                    {{ 'users.dialog.name' | translate }}
+                                </span>
                                 <mat-icon class="col-icon" *ngIf="sortingColumn === 'name'"
                                     [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
                                 </mat-icon>
@@ -430,13 +424,17 @@
 
                         <th>
                             <div class="main-header">
-                                <span class="header-text  s-small medium">Přístupová práva</span>
+                                <span class="header-text  s-small medium">
+                                    {{ 'users.dialog.access_rights' | translate }}
+                                </span>
                             </div>
                         </th>
 
                         <th (click)="changeSorting('lastModified')" class="clickable">
                             <div class="main-header">
-                                <span class="header-text  s-small medium">Naposledy změněno</span>
+                                <span class="header-text  s-small medium">
+                                    {{ 'users.dialog.last_modified' | translate }}
+                                </span>
                                 <mat-icon class="col-icon" *ngIf="sortingColumn === 'lastModified'"
                                     [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
                                 </mat-icon>
@@ -445,11 +443,9 @@
                         <th class="small last">
                             <span></span>
                         </th>
-                        <!-- <th *ngIf="authService.canAdminWrite()">
-                        <span></span>
-                    </th> -->
                     </tr>
                 </thead>
+
                 <tbody class="table-body">
                     <tr *ngFor="let user of sortedUsers" class="table-row">
                         <td>

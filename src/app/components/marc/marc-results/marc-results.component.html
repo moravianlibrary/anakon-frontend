@@ -5,7 +5,9 @@
         <div class="dialog-header">
             <div class="dialog-title">
                 <div class="dialog-title">
-                    <div class="title m-small medium">Uložit vyhledávání</div>
+                    <div class="title m-small medium">
+                        {{ 'marcResults.dialog.title' | translate }}
+                    </div>
                 </div>
             </div>
             <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -14,7 +16,9 @@
         <div class="dialog-content">
             <div class="dialog-group ">
                 <div class="label s-small medium required-label">
-                    <span>Zadejte název uloženého dotazu</span>
+                    <span>
+                        {{ 'marcResults.dialog.label' | translate }}
+                    </span>
                 </div>
                 <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
                     [(ngModel)]="queryName" (focus)="selectAll($event)">
@@ -24,19 +28,18 @@
         <div class="dialog-btns">
             <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
                 <span>
-                    Zrušit
+                    {{ 'common.cancel' | translate }}
                 </span>
             </button>
 
             <button class="btn-primary btn-m" (click)="saveQuery()" [disabled]="!queryNameFilled()">
                 <span>
-                    Uložit dotaz
+                    {{ 'marcResults.dialog.button_save' | translate }}
                 </span>
             </button>
         </div>
     </div>
 </div>
-
 
 <div class="results">
 
@@ -48,17 +51,16 @@
                 </button>
                 <div *ngIf="marcSearchService.visibleView === 'results'" class="add-column-dropdown-wrapper">
                     <app-structured-dropdown class="field-dropdown" [id]="'add-marc-table-column-dropdown'"
-                        [placeholder]="'Přidat sloupec'" [items]="marcSearchService.structuredAllFields"
+                        [placeholder]="'table.add_column' | translate" [items]="marcSearchService.structuredAllFields"
                         [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
                         [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
-                        [title]="'Přidat sloupec'" [listStyleClasses]="['structured-dropdown-menu-secondary']"
-                        [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
-                        [isMarcDropdown]="true" (selectionChange)="onAddTableField($event)">
+                        [title]="'table.add_column' | translate"
+                        [listStyleClasses]="['structured-dropdown-menu-secondary']" [showDefaultIcon]="false"
+                        [showInputIcon]="true" [inputIcon]="'add-square'" [isMarcDropdown]="true"
+                        (selectionChange)="onAddTableField($event)">
                     </app-structured-dropdown>
                 </div>
-
             </div>
-
 
             <div class="agg">
                 <ng-container
@@ -78,7 +80,6 @@
                         (selectionChange)="onChangeAggResult($event)">
                     </app-dropdown>
 
-
                     <button class="btn-secondary btn-m-icon-only" (click)="onClickNextAggResult()"
                         [class.active]="marcSearchService.canGoNextInAggOrigin()"
                         [disabled]="!marcSearchService.canGoNextInAggOrigin()">
@@ -90,10 +91,10 @@
 
             <div class="right">
                 <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
-                    <span>Uložit</span>
+                    <span>{{ 'marcResults.buttons.save' | translate }}</span>
                 </button>
                 <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
-                    <span>Stáhnout CSV</span>
+                    <span>{{ 'marcResults.buttons.download_csv' | translate }}</span>
                 </button>
             </div>
 
@@ -116,9 +117,10 @@
                                 (click)="onSortAgg(aggKey)">
                                 <div class="main-header">
                                     <span class="header-text s-small medium">
-                                        {{marcTranslateService.getCombinedName(marcTranslateService.deleteFieldTypePrefix(aggKey),
-                                        marcSearchService.showCodes) }}
+                                        {{ marcTranslateService.getHeaderLabel(aggKey, marcSearchService.showCodes) }}
                                     </span>
+
+
                                     <mat-icon class="col-icon" *ngIf="marcSearchService.sortAggField === aggKey"
                                         [svgIcon]="marcSearchService.sortAggOrder === 'asc'? 'arrow-up' : 'arrow-down'"></mat-icon>
                                 </div>
@@ -139,14 +141,20 @@
                 </table>
                 <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
                     <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
-                        <span class="alert-title m-small">Došlo k chybě při načítání výsledků.</span>
-                        <span class="alert-message s-small">{{ marcSearchService.tableRecordsError }}</span>
+                        <span class="alert-title m-small">
+                            {{ 'marcResults.alerts.load_error' | translate }}
+                        </span>
+                        <span class="alert-message s-small">
+                            {{ marcSearchService.tableRecordsError }}
+                        </span>
                     </div>
 
                     <div class="alert alert-info" *ngIf="!marcSearchService.tableRecordsError
                                   && !marcSearchService.isLoading
                                   && marcSearchService.aggResults.length === 0">
-                        <span class="alert-title m-small">Nebyly nalezeny žádné výsledky.</span>
+                        <span class="alert-title m-small">
+                            {{ 'marcResults.alerts.no_results' | translate }}
+                        </span>
                     </div>
                     <table class="results-table">
 
@@ -191,10 +199,9 @@
                                 (click)="toggleTools(i, $event)" [class.open]="openHeaderIndex === i">
                                 <div class="main-header">
                                     <span class="header-text s-small medium">
-                                        {{
-                                        marcTranslateService.getCombinedName(marcTranslateService.deleteFieldTypePrefix(field),
-                                        marcSearchService.showCodes) }}
+                                        {{ marcTranslateService.getHeaderLabel(field, marcSearchService.showCodes) }}
                                     </span>
+
                                     <mat-icon class="col-icon"
                                         *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
                                         svgIcon="split">
@@ -213,26 +220,28 @@
                                     (click)="$event.stopPropagation()">
                                     <div *ngIf="editingField === field" class="regex-edit-container">
                                         <input [id]="'marc-input-col-' + field" type="text"
-                                            class="text-input s-big regular" placeholder="Upravit obsah"
+                                            class="text-input s-big regular"
+                                            placeholder="'marcResults.input_edit_placeholder' | translate"
                                             [(ngModel)]="writingRegex" (click)="$event.stopPropagation()" />
                                         <button class="btn-primary btn-s-icon-only"
                                             (click)="confirmRegexChange(field);$event.stopPropagation()"
-                                            appSmartTooltip="Potvrdit změnu filtru" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
+                                            [appSmartTooltip]="'marcResults.tooltip.confirm_filter' | translate"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="check"></mat-icon>
                                         </button>
                                     </div>
                                     <ng-container *ngIf="editingField !== field">
                                         <button class="btn-secondary btn-s-icon-only"
                                             (click)="onMoveFieldLeft(i);$event.stopPropagation()"
-                                            [class.disabled]="i === 0" appSmartTooltip="Posunout sloupec doleva"
+                                            [class.disabled]="i === 0"
+                                            [appSmartTooltip]="'marcResults.tooltip.move_left' | translate"
                                             smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="arrow-left-1"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
                                             (click)="onToggleEditField(field);$event.stopPropagation()"
-                                            appSmartTooltip="Filtrovat obsah sloupce regulárním výrazem"
+                                            [appSmartTooltip]="'marcResults.tooltip.filter_regex' | translate"
                                             smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="filter-edit"></mat-icon>
                                         </button>
@@ -240,55 +249,56 @@
                                         <button *ngIf="marcSearchService.splitByFullCode === field"
                                             class="btn-secondary btn-s-icon-only"
                                             (click)="onMergeValues();$event.stopPropagation()"
-                                            appSmartTooltip="Sloučit hodnoty do jednoho řádku" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
+                                            [appSmartTooltip]="'marcResults.tooltip.merge' | translate"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="merge"></mat-icon>
                                         </button>
 
                                         <button *ngIf="marcSearchService.splitByFullCode !== field"
                                             class="btn-secondary btn-s-icon-only"
                                             (click)="onSplitValues(i, field);$event.stopPropagation()"
-                                            appSmartTooltip="Rozdělit hodnoty do více řádků" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
+                                            [appSmartTooltip]="'marcResults.tooltip.split' | translate"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="split"></mat-icon>
                                         </button>
 
                                         <button *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
                                             class="btn-secondary btn-s-icon-only"
                                             (click)="onToggleShowFullUrl(true);$event.stopPropagation()"
-                                            appSmartTooltip="Zobrazit plnou URL adresu" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
+                                            [appSmartTooltip]="'marcResults.tooltip.show_full_url' | translate"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="text"></mat-icon>
                                         </button>
 
                                         <button *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
                                             class="btn-secondary btn-s-icon-only"
                                             (click)="onToggleShowFullUrl(false);$event.stopPropagation()"
-                                            appSmartTooltip="Zkrátit zobrazení URL adresy" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
+                                            [appSmartTooltip]="'marcResults.tooltip.shorten_url' | translate"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="text"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onSort(field);$event.stopPropagation()"
-                                            [appSmartTooltip]="marcSearchService.sortOrder === 'asc'? 'Řadit sestupně' : 'Řadit vzestupně'"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
+                                            (click)="onSort(field);$event.stopPropagation()" [appSmartTooltip]="marcSearchService.sortOrder === 'asc'
+                                            ? ('marcResults.tooltip.sort_desc' | translate)
+                                            : ('marcResults.tooltip.sort_asc' | translate)" smartTooltipWrap="auto"
+                                            [smartTooltipMinWidth]="200">
                                             <mat-icon
                                                 [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
                                             (click)="onRemoveTableField(field);$event.stopPropagation()"
-                                            appSmartTooltip="Odebrat sloupec z tabulky" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
+                                            [appSmartTooltip]="'marcResults.tooltip.remove_column' | translate"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="trash"></mat-icon>
                                         </button>
 
                                         <button class="btn-secondary btn-s-icon-only"
                                             (click)="onMoveFieldRight(i);$event.stopPropagation()"
                                             [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1"
-                                            appSmartTooltip="Posunout sloupec doprava" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
+                                            [appSmartTooltip]="'marcResults.tooltip.move_right' | translate"
+                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
                                             <mat-icon svgIcon="arrow-right-1"></mat-icon>
                                         </button>
 
@@ -303,14 +313,20 @@
                 <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
                     <table class="results-table">
                         <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
-                            <span class="alert-title m-small">Došlo k chybě při načítání výsledků.</span>
-                            <span class="alert-message s-small">{{ marcSearchService.tableRecordsError }}</span>
+                            <span class="alert-title m-small">
+                                {{ 'marcResults.alerts.load_error' | translate }}
+                            </span>
+                            <span class="alert-message s-small">
+                                {{ marcSearchService.tableRecordsError }}
+                            </span>
                         </div>
 
                         <div class="alert alert-info" *ngIf="!marcSearchService.tableRecordsError
                                       && !marcSearchService.isLoading
                                       && marcSearchService.resultsCount === 0">
-                            <span class="alert-title m-small">Nebyly nalezeny žádné výsledky.</span>
+                            <span class="alert-title m-small">
+                                {{ 'marcResults.alerts.no_results' | translate }}
+                            </span>
                         </div>
 
                         <tbody *ngIf="!marcSearchService.tableRecordsError && marcSearchService.resultsCount > 0">
@@ -381,7 +397,13 @@
 
                 <div *ngIf="marcSearchService.results.length && marcSearchService.visibleView === 'results' && marcSearchService.splitByFullCode !== ''"
                     class="results-info xs regular">
-                    <span>{{ marcSearchService.filteredResults.length + " řádků" }}</span>
+                    <span>
+                        <span>
+                            {{
+                            'marcResults.rows_count' | translate:{ count: marcSearchService.filteredResults.length }
+                            }}
+                        </span>
+                    </span>
                 </div>
             </div>
 

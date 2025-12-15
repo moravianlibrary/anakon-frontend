@@ -8,14 +8,14 @@
 
         <button type="button" class="btn-tertiary btn-s-icon-only toggle" [disabled]="disabled"
             [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
-            (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
-            <span>
-                .*
-            </span>
+            (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+            [title]="'textInput.regex_tooltip' | translate">
+            <span>.*</span>
         </button>
 
         <button [disabled]="disabled" [class.visible]="inputTerm.length > 0" type="button"
-            class="btn-tertiary btn-s-icon-only toggle" title="Smazat" (click)="onCleanInput()">
+            class="btn-tertiary btn-s-icon-only toggle" [title]="'textInput.clear' | translate"
+            (click)="onCleanInput()">
             <mat-icon svgIcon="x"></mat-icon>
         </button>
     </div>

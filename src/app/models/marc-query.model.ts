@@ -242,8 +242,8 @@ export class MarcAggregation {
 export interface BaseOption { code: string; label: string; }
 
 export interface IndicatorOption {
-    value: string; // "0".."9"
-    label: string; // "0     Vytvoření/vznik"
+    value: string;
+    label: string;
 }
 
 

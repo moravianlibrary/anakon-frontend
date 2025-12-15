@@ -9,14 +9,16 @@
 
             <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
                 [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
-                (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
+                (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                [title]="'krAutocompleter.tooltip_regex' | translate">
                 <span>
                     .*
                 </span>
             </button>
 
             <button [disabled]="disabled" [class.visible]="inputTerm.length > 0" type="button"
-                class="btn-tertiary btn-s-icon-only toggle" title="Smazat" (click)="onCleanInput()">
+                class="btn-tertiary btn-s-icon-only toggle" [title]="'krAutocompleter.tooltip_clear' | translate"
+                (click)="onCleanInput()">
                 <mat-icon svgIcon="x"></mat-icon>
             </button>
         </div>
@@ -32,7 +34,7 @@
                     </ng-container>
                 </li>
                 <li class="placeholder" *ngIf="items.length === 0">
-                    Žádné výsledky
+                    {{ 'krAutocompleter.no_results' | translate }}
                 </li>
             </ng-container>
             <div *ngIf="loading" class="loader-row">

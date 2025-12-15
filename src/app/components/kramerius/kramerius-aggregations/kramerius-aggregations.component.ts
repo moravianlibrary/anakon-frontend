@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild }
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
-import { LocalStorage } from '../../../utils/local-storage.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-kramerius-aggregations',
@@ -28,7 +28,9 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
   constructor(
     public krameriusService: KrameriusSearchService,
-    public dropdownService: DropdownService) { }
+    public dropdownService: DropdownService,
+    public translate: TranslateService
+  ) { }
 
   ngOnInit(): void {
     this.krameriusService.aggLibraryLoaded$.subscribe(() => {
@@ -140,15 +142,19 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     const lines: string[] = [];
     const ts = new Date().toISOString().replace(/[:.]/g, '-');
 
+    const csvLibrary = this.translate.instant('krameriusAggs.csv_header_library');
+    const csvTotal = this.translate.instant('krameriusAggs.csv_header_total');
+    const csvValue = this.translate.instant('krameriusAggs.csv_header_value');
+
     if (!this.krameriusService.libsInColumns) {
-      // KNIHOVNY v řádcích 
+      // KNIHOVNY v řádcích
       const colsFacetName = this.krameriusService.colsFacetName;
       const visibleCols = (this.krameriusService.colsFacetValues || [])
         .filter(c => !this.isColumnHidden(c));
 
       // hlavička
       lines.push(
-        ['Knihovna', 'Celkem', ...visibleCols]
+        [csvLibrary, csvTotal, ...visibleCols]
           .map(v => this.csvCell(v))
           .join(',')
       );
@@ -171,19 +177,19 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
       // hlavička
       lines.push(
-        ['Hodnota', ...libs.map(l => l.code)]
+        [csvValue, ...libs.map(l => l.code)]
           .map(v => this.csvCell(v))
           .join(',')
       );
 
       // řádek "Celkem"
       lines.push(
-        ['Celkem', ...libs.map(l => Number(l.pageCount ?? 0))]
+        [csvTotal, ...libs.map(l => Number(l.pageCount ?? 0))]
           .map(v => this.csvCell(v))
           .join(',')
       );
 
-      // ostatní řádky 
+      // ostatní řádky
       for (const rv of rowsVals) {
         const vals = libs.map(lib =>
           lib.code === rv

@@ -2,6 +2,7 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { User } from '../user.model';
 import { UserApiService } from '../user-api.service';
 import { AuthService } from '../../services/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-users',
@@ -51,7 +52,8 @@ export class UsersComponent implements OnInit {
 
   constructor(
     private userApi: UserApiService,
-    public authService: AuthService
+    public authService: AuthService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -166,7 +168,8 @@ export class UsersComponent implements OnInit {
         .catch(error => {
           this.showLoadingDialog = false;
           this.showErrorDialog = true;
-          this.dialogErrorMessage = error.error?.error || 'An error occurred while saving the changes. Please try again.';
+          this.dialogErrorMessage =
+            error.error?.error || this.translate.instant('users.errors.save_changes');
         });
     } else {
       this.showUserDialog = true;
@@ -363,7 +366,8 @@ export class UsersComponent implements OnInit {
       (error) => {
         this.showLoadingDialog = false;
         this.showErrorDialog = true;
-        this.dialogErrorMessage = error.error.error || 'An error occurred while creating the user. Please try again.';
+        this.dialogErrorMessage =
+          error.error?.error || this.translate.instant('users.errors.create_user');
         console.error(error);
       }
     );

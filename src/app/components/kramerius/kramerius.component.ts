@@ -8,6 +8,7 @@ import { KrameriusTranslateService } from '../../services/kramerius-translate.se
 import { StructuredDropdownGroup } from '../../models/structured-dropdown-group.model';
 import { KrameriusQuery } from '../../models/kramerius-query.model';
 import { SavedQueriesFacade } from '../../services/saved-queries-facade.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-kramerius',
@@ -39,16 +40,14 @@ export class KrameriusComponent implements OnInit {
 
   trackLib = (_: number, lib: KrameriusLibrary) => lib.code;
 
-
-
-
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
     public apiKramerius: ApiKrameriusService,
     public krTranslate: KrameriusTranslateService,
     private route: ActivatedRoute,
-    private savedQueriesFacade: SavedQueriesFacade
+    private savedQueriesFacade: SavedQueriesFacade,
+    public translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -62,20 +61,28 @@ export class KrameriusComponent implements OnInit {
       this.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
 
     this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
+
     this.krameriusService.ruleKeyAggItems = [
-      { groupItems: [{ groupItemTitle: this.krameriusService.krameriusIndexesName, groupItemCode: '', iconLeft: '' }] },
+      {
+        title: this.krameriusService.krameriusIndexesName,
+        code: this.krameriusService.krameriusIndexesName,
+        iconLeft: '',
+        translate: false
+      },
       ...this.krTranslate.getRuleKeyDropdownItemsAgg()
     ];
+
     this.krameriusService.ruleKeyAggItemsWithoutKramerius =
       this.krTranslate.getRuleKeyDropdownItemsAgg();
 
     const keep = (t: string = '') =>
-      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t) && t.trim().toLowerCase() !== 'datum' && t.trim().toLowerCase() !== 'obsahuje souřadnice';
+      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t)
+      && t.trim().toLowerCase() !== 'datum'
+      && t.trim().toLowerCase() !== 'obsahuje souřadnice';
 
     this.krameriusService.ruleKeyAddColumnItems =
       (this.krameriusService.ruleKeyItems || [])
-        .map(g => ({ ...g, groupItems: (g.groupItems || []).filter(it => keep(it.groupItemTitle || '')) }))
-        .filter(g => (g.groupItems?.length ?? 0) > 0);
+        .filter(it => keep(it.title || ''));
 
     this.route.url.subscribe(segments => {
       const path = segments.map(s => s.path).join('/');
@@ -91,6 +98,7 @@ export class KrameriusComponent implements OnInit {
       this.krameriusService.allLibrariesLoadedSubject.next();
     });
   }
+
 
   selectAll(event: Event) {
     (event.target as HTMLInputElement).select();
@@ -109,9 +117,11 @@ export class KrameriusComponent implements OnInit {
     const label = this.queryName.trim();
     this.queryName = '';
     if (!label) {
-      alert('Prosím, zadejte název dotazu.');
+      this.snackBarMessage = this.translate.instant('kramerius.save_query.error_no_name');
+      this.snackBarVisible = true;
       return;
     }
+
 
     const copy = this.krameriusService.deepCopyQuery(this.krameriusService.queryForSaving);
 
@@ -119,12 +129,12 @@ export class KrameriusComponent implements OnInit {
       next: () => {
         this.krameriusService.showSaveQueryDialog = false;
         this.snackBarVisible = true;
-        this.snackBarMessage = 'Uloženo jako: ' + label;
+        this.snackBarMessage = this.translate.instant('kramerius.save_query.saved_as', { label });
         setTimeout(() => this.closeSnackBar(), 2000);
       },
       error: err => {
         console.error('Chyba při ukládání dotazu', err);
-        alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
+        alert(this.translate.instant('kramerius.save_query.save_failed'));
       }
     });
   }
@@ -132,8 +142,8 @@ export class KrameriusComponent implements OnInit {
   convertLibrariesToDropdownGroups(libraries: KrameriusLibrary[]): StructuredDropdownGroup[] {
     return [{
       groupItems: libraries.map(lib => ({
-        groupItemTitle: lib.name,
-        groupItemCode: lib.code
+        title: lib.name,
+        code: lib.code
       }))
     }];
   }

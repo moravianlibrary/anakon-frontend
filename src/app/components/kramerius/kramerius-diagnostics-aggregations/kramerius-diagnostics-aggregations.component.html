@@ -10,7 +10,7 @@
 
                 <div class="right">
                     <button class="btn-secondary btn-m" (click)="downloadCSV()">
-                        <span>Stáhnout CSV</span>
+                        <span>{{ 'krameriusDiagnosticsAggregations.button_download_csv' | translate }}</span>
                     </button>
                 </div>
             </div>
@@ -82,8 +82,9 @@
                     </table>
 
                     <div class="note s-small regular" *ngIf="(diag.ready$ | async) && diag.rows.length === 0">
-                        Není vybrána žádná diagnostika.
+                        {{ 'krameriusDiagnosticsAggregations.no_diagnostics_selected' | translate }}
                     </div>
+
                 </div>
             </div>
         </div>

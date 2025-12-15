@@ -345,17 +345,28 @@ export class KrameriusSearchComponent implements OnInit {
 
   onRuleKeySelected(value: any, ruleId: string): void {
     const rule = this.findRuleById(ruleId);
-    const def = this.krTranslate.getDefinition(value.itemTitle);
+    if (!rule) return;
 
-    if (!rule || !def) { return; }
+    const def = this.krTranslate.getDefinition(value.itemTitle);
+    if (!def) {
+      rule.key = value.itemTitle || '';
+      rule.showTranslatedKey = false;
+      return;
+    }
 
     const prevDef = this.krTranslate.getDefinition(rule.key);
 
-    rule.key = value.itemTitle;
+    rule.key = def.code;
     rule.inputType = def.inputType;
     rule.isRange = def.isRange;
     rule.comparison = 'equals';
     rule.userSelected = true;
+
+    const selectedItem = this.krameriusService.ruleKeyItems.find(i =>
+      i.code === def.code && i.title === value.itemTitle
+    );
+
+    rule.showTranslatedKey = !!selectedItem?.translate;
 
     if (prevDef?.valueType !== def.valueType) {
       rule.value = null;
@@ -368,7 +379,7 @@ export class KrameriusSearchComponent implements OnInit {
 
     if (def.valueSource === 'static') {
       this.krTranslate
-        .loadValueOptions(def.code || def.title)
+        .loadValueOptions(def.code)
         .subscribe(opts => rule.valueOptions = opts || []);
     }
 
@@ -379,6 +390,53 @@ export class KrameriusSearchComponent implements OnInit {
       this.focusRuleValueControl(rule.id, def.inputType);
     }
   }
+
+
+  getRuleValueTitle(rule: KrameriusRule): string {
+    if (!rule.showTranslatedValue) return '';
+    if (!rule.valueOptions || !rule.value) return '';
+
+    const item = rule.valueOptions.find(i => i.code === rule.value);
+    return item?.title || '';
+  }
+
+  /** výběr položky z dropdownu – do value jde vždy kód */
+  onRuleValueSelected(
+    ev: { groupCode: string; itemCode?: string },
+    ruleId: string
+  ): void {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    const code = ev.itemCode || ev.groupCode || '';
+
+    rule.value = code;
+  }
+
+  onRuleValueTitleSelected(
+    ev: { groupTitle: string; itemTitle?: string },
+    ruleId: string
+  ): void {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    const title = ev.itemTitle || '';
+
+    const opts = rule.valueOptions || [];
+    const matched = opts.find(i => i.title === title);
+    rule.showTranslatedValue = !!matched && !!matched.translate;
+  }
+
+
+
+  /** smazání hodnoty */
+  onClearRuleValue(ruleId: string): void {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+    rule.value = '';
+    rule.showTranslatedValue = false;
+  }
+
 
   onOpenHelpDialog() {
     this.showHelpDialog = true;

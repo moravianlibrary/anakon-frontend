@@ -1,6 +1,8 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
+import { LocalStorage } from '../../../../utils/local-storage.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-user-dropdown',
@@ -21,15 +23,36 @@ export class UserDropdownComponent implements OnInit, OnDestroy {
   activeIndex: number = -1;
   initials: string = '';
 
+  currentLang: 'cs' | 'en' = 'cs';
+
+
   constructor(
     private dropdownService: DropdownService,
-    private elementRef: ElementRef) { }
+    private elementRef: ElementRef,
+    private translate: TranslateService
+  ) { }
 
   ngOnInit() {
     this.initials = this.getInitials(this.name);
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
     });
+
+    const stored = LocalStorage.getStringProperty('lang');
+
+    const initial: 'cs' | 'en' =
+      stored === 'en' ? 'en' : 'cs';
+
+    this.currentLang = initial;
+    this.translate.use(initial);
+  }
+
+  setLang(lang: 'cs' | 'en'): void {
+    if (this.currentLang === lang) return;
+
+    this.currentLang = lang;
+    this.translate.use(lang);
+    LocalStorage.setStringProperty('lang', lang);
   }
 
   private getInitials(name: string): string {

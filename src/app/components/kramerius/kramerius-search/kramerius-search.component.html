@@ -4,7 +4,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title l medium">Nápověda k vyhledávání</div>
+                        <div class="title l medium">
+                            {{ 'krameriusSearch.help.title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -13,139 +15,160 @@
             <div class="dialog-content">
                 <div class="dialog-group">
                     <div class="subtitle ">
-                        <span class="m-big medium">Kramerius</span>
+                        <span class="m-big medium">
+                            {{ 'krameriusSearch.help.sections.kramerius.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-small regular">
-                            Vyberte, pokud chcete vyhledávat pouze v jednom indexu.
+                            {{ 'krameriusSearch.help.sections.kramerius.text' | translate }}
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
                     <div class="subtitle ">
-                        <span class="m-big medium">Četnosti</span>
+                        <span class="m-big medium">
+                            {{ 'krameriusSearch.help.sections.aggs.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-small regular">
-                            Vybrané hodnoty se zobrazí v tabulce četností.
-                            Pokud je zvolen jeden kramerius nahoře, do sloupců i řádků lze zvolit libovolné hodnoty.
+                            {{ 'krameriusSearch.help.sections.aggs.text' | translate }}
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
                     <div class="subtitle ">
-                        <span class="m-big medium">Filtry</span>
+                        <span class="m-big medium">
+                            {{ 'krameriusSearch.help.sections.filters.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-small regular">
-                            Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete
-                            seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět
-                            pomocí logického AND nebo OR.
+                            {{ 'krameriusSearch.help.sections.filters.text_1' | translate }}
                         </p>
                         <p class="paragraph s-small regular">
-                            V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
-                            znaků.
+                            {{ 'krameriusSearch.help.sections.filters.text_2' | translate }}
                         </p>
                     </div>
                 </div>
             </div>
 
             <div class="dialog-btns">
-
                 <button class="btn-primary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'krameriusSearch.help.buttons.close' | translate }}
                     </span>
                 </button>
-
             </div>
+
         </div>
     </div>
     <div class="search-window">
         <div class="search-window__header">
             <div class="title">
                 <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
-                <h3 class="title-text medium l">Hledání</h3>
+                <h3 class="title-text medium l">
+                    {{ 'krameriusSearch.title' | translate }}
+                </h3>
             </div>
             <div class="selection-container">
 
                 <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
                     <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
-                    <span>Nápověda k vyhledávání</span>
+                    <span>{{ 'krameriusSearch.help_button' | translate }}</span>
                 </button>
+
                 <div class="saved-queries">
-                    <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']" [alignRight]="true"
-                        [listStyleClasses]="['dropdown-list-secondary']" [items]="(savedKramQueries$ | async) ?? []"
-                        [displayWith]="displaySavedQuery" [loading]="!(savedQueriesFacade.loaded$ | async)"
+                    <app-dropdown [id]="'marc-saved-queries'" [title]="'krameriusSearch.saved_queries' | translate"
+                        [showDefaultIcon]="true" [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
+                        [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                        [items]="(savedKramQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
+                        [loading]="!(savedQueriesFacade.loaded$ | async)"
                         (selectionChange)="onChooseSavedQuery($event)">
                     </app-dropdown>
-
                 </div>
             </div>
         </div>
+
         <div class="search-window__query">
             <div class="properties">
                 <div class="library">
-                    <h5 class="medium m-small">Kramerius</h5>
+                    <h5 class="medium m-small">
+                        {{ 'krameriusSearch.library' | translate }}
+                    </h5>
                     <div class="dropdowns">
-
-                        <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
-                            [placeholder]="'-'" [items]="krameriusService.structuredLibraries"
-                            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
-                            [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [showDeleteIcon]="true" [listStyleClasses]="['structured-dropdown-menu-primary']"
-                            [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
-                            [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event)"
+                        <app-title-code-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
+                            [placeholder]="'-'" [items]="krameriusService.structuredLibraries" [showIconsLeft]="false"
+                            [showCodesRight]="true" [displayCode]="false"
+                            [btnStyleClasses]="['structured-dropdown-trigger-primary']" [showDeleteIcon]="true"
+                            [listStyleClasses]="['structured-dropdown-menu-primary']"
+                            [title]="krameriusService.query.libraryCode || ''"
+                            [code]="krameriusService.query.libraryCode || ''" [showDefaultIcon]="true"
+                            (selectionChange)="krameriusService.onChangeIndex($event)"
                             (clearSelection)="krameriusService.onClearIndex()">
-                        </app-structured-dropdown>
-
+                        </app-title-code-dropdown>
                     </div>
                 </div>
 
                 <div class="aggs">
-                    <h5 class="medium m-small">Četnosti</h5>
+                    <h5 class="medium m-small">
+                        {{ 'krameriusSearch.aggs' | translate }}
+                    </h5>
                     <div class="aggs-list">
 
-                        <span class="label xs regular">řádky</span>
-                        <app-structured-dropdown [id]="'kramerius-rows-dropdown'"
-                            [items]="krameriusService.query.libraryCode !== ''? krameriusService.ruleKeyAggItemsWithoutKramerius : krameriusService.ruleKeyAggItems"
-                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                        <span class="label xs regular">
+                            {{ 'krameriusSearch.aggs_rows_label' | translate }}
+                        </span>
+
+                        <app-title-code-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
+                                       ? krameriusService.ruleKeyAggItemsWithoutKramerius 
+                                       : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                            [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
+                            [title]="krTranslate.getFieldLabel(krameriusService.query.rows || '')"
+                            [code]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
                             (selectionChangeTitle)="krameriusService.onChangeRows($event)"
                             (clearSelection)="krameriusService.onClearRows()">
-                        </app-structured-dropdown>
+                        </app-title-code-dropdown>
 
                         <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
                             class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                            <span class="text regular">Vybrané</span>
+                            <span class="text regular">
+                                {{ 'krameriusSearch.aggs_indexes_button_selected' | translate }}
+                            </span>
                             <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                                vše
+                                {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
                             </span>
                             <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
                                 {{krameriusService.selectedLibrariesData.length}}
                             </span>
                         </button>
 
-                        <span class="label xs regular">sloupce</span>
+                        <span class="label xs regular">
+                            {{ 'krameriusSearch.aggs_columns_label' | translate }}
+                        </span>
 
-                        <app-structured-dropdown [id]="'kramerius-cols-dropdown'"
-                            [items]="krameriusService.query.libraryCode !== ''? krameriusService.ruleKeyAggItemsWithoutKramerius : krameriusService.ruleKeyAggItems"
-                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                        <app-title-code-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
+                                       ? krameriusService.ruleKeyAggItemsWithoutKramerius 
+                                       : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                            [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
+                            [title]="krTranslate.getFieldLabel(krameriusService.query.columns || '')"
+                            [code]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
                             (selectionChangeTitle)="krameriusService.onChangeCols($event)"
                             (clearSelection)="krameriusService.onClearCols()">
-                        </app-structured-dropdown>
+                        </app-title-code-dropdown>
 
                         <button *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName"
                             class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                            <span class="text regular">Vybrané indexy</span>
+                            <span class="text regular">
+                                {{ 'krameriusSearch.aggs_indexes_button_selected_indexes' | translate }}
+                            </span>
                             <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                                vše
+                                {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
                             </span>
                             <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
                                 {{krameriusService.selectedLibrariesData.length}}
@@ -155,6 +178,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="filters">
                 <div class="query">
 
@@ -169,18 +193,21 @@
                                         <div class="rule-row-wrapper">
 
                                             <div class="field-dropdown-wrapper">
-                                                <app-structured-dropdown [id]="'kramerius-rule-key-' + rule.id"
-                                                    [attr.id]="'kramerius-rule-key-' + rule.id"
+                                                <app-title-code-dropdown [id]="'kramerius-rule-key-' + rule.id"
                                                     [items]="krameriusService.ruleKeyItems"
-                                                    [placeholder]="'Vyberte pole'" [showIconsLeft]="true"
-                                                    [showCodesRight]="true" [displayCode]="false"
+                                                    [placeholder]="'krameriusSearch.field_placeholder' | translate"
+                                                    [showIconsLeft]="true" [showCodesRight]="true"
+                                                    [displayCode]="!rule.showTranslatedKey"
                                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                                    [title]="rule.key" [showDefaultIcon]="true"
-                                                    [disabled]="rule.disabled"
+                                                    [title]="rule.showTranslatedKey ? krTranslate.getFieldLabel(rule.key) : ''"
+                                                    [code]="!rule.showTranslatedKey ? (rule.key || '') : ''"
+                                                    [showDefaultIcon]="true" [disabled]="rule.disabled"
                                                     (selectionChangeTitle)="onRuleKeySelected($event, rule.id)">
-                                                </app-structured-dropdown>
+                                                </app-title-code-dropdown>
+
                                             </div>
+
 
                                             <button class="btn-no-bg-accent btn-slim-m-icon-only"
                                                 [disabled]="rule.disabled"
@@ -222,7 +249,7 @@
                                                     (ngModelChange)="rule.value = $event"
                                                     [attr.id]="'rv-'+rule.id+'-date'" />
 
-                                                <!-- range:number – fokusneme první (from) -->
+                                                <!-- range:number  -->
                                                 <div *ngSwitchCase="'range:number'" class="range">
                                                     <input class="input m-big regular" [disabled]="rule.disabled"
                                                         type="number" [ngModel]="rule.value?.from"
@@ -234,7 +261,7 @@
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
-                                                <!-- range:date – fokusneme první (from) -->
+                                                <!-- range:date  -->
                                                 <div *ngSwitchCase="'range:date'" class="range">
                                                     <input class="input m-big regular" [disabled]="rule.disabled"
                                                         type="date" [ngModel]="rule.value?.from"
@@ -247,21 +274,26 @@
                                                 </div>
 
                                                 <!-- dropdown -->
-                                                <app-structured-dropdown *ngSwitchCase="'dropdown'"
+                                                <app-title-code-dropdown *ngSwitchCase="'dropdown'"
                                                     [id]="'rule-value-dropdown-' + rule.id"
-                                                    [items]="rule.valueOptions || []" [placeholder]="'Vyberte hodnotu'"
-                                                    [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="true"
+                                                    [items]="rule.valueOptions || []"
+                                                    [placeholder]="'krameriusSearch.value_placeholder' | translate"
+                                                    [showIconsLeft]="true" [showCodesRight]="true"
+                                                    [displayCode]="!rule.showTranslatedValue"
                                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                     [showDeleteIcon]="true" [showSelectedItem]="true"
                                                     [deletePreviousInputValue]="false" [toggleDropdown]="false"
-                                                    [title]="rule.value" [showDefaultIcon]="true"
-                                                    [disabled]="rule.disabled" [showRegexIcon]="true"
-                                                    [useRegex]="rule.regex"
+                                                    [title]="rule.showTranslatedValue ? getRuleValueTitle(rule) : ''"
+                                                    [code]="!rule.showTranslatedValue ? (rule.value || '') : ''"
+                                                    [showDefaultIcon]="true" [disabled]="rule.disabled"
+                                                    [showRegexIcon]="true" [useRegex]="rule.regex"
                                                     (useRegexChange)="onChangeRegex($event, rule.id)"
-                                                    (selectionChangeTitle)="rule.value = $event.itemTitle"
-                                                    (clearSelection)="rule.value = ''" [attr.tabindex]="0">
-                                                </app-structured-dropdown>
+                                                    (selectionChange)="onRuleValueSelected($event, rule.id)"
+                                                    (selectionChangeTitle)="onRuleValueTitleSelected($event, rule.id)"
+                                                    (clearSelection)="onClearRuleValue(rule.id)" [attr.tabindex]="0">
+                                                </app-title-code-dropdown>
+
 
 
                                                 <!-- autocompleter -------------------------------------------------->
@@ -294,12 +326,12 @@
                                                     (checkedChange)="onToggleRuleRange($event, rule.id)">
                                                 </app-toggle>
                                                 <span class="xs regular">
-                                                    Změnit na rozpětí (od-do)
+                                                    {{ 'krameriusSearch.range_toggle_label' | translate }}
                                                 </span>
                                             </div>
                                             <div></div>
-
                                         </div>
+
                                     </div>
 
                                 </div>
@@ -308,11 +340,15 @@
                                     <a class="link-black link-s" [class.invisible]="group.rules.length === 0"
                                         (click)="onAddRule(group.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                                        <span>Další podmínka</span>
+                                        <span>
+                                            {{ 'krameriusSearch.add_condition' | translate }}
+                                        </span>
                                     </a>
                                     <a class="link-black link-s" (click)="onRemoveGroup(group.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
-                                        <span>Smazat skupinu</span>
+                                        <span>
+                                            {{ 'krameriusSearch.delete_group' | translate }}
+                                        </span>
                                     </a>
                                 </div>
 
@@ -336,24 +372,27 @@
                 <button class="add-group-btn" [class.invisible]="lastGroupHasNoRules" (click)="onAddGroup()">
                     <div class="link-black link-s add-group-btn-text">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-
                         <span>
-                            {{ krameriusService.query.groups.length === 0? 'Přidat podmínku' : 'Přidat skupinu'}}
+                            {{
+                            krameriusService.query.groups.length === 0
+                            ? ('krameriusSearch.add_condition_first' | translate)
+                            : ('krameriusSearch.add_group' | translate)
+                            }}
                         </span>
                     </div>
-
                 </button>
+
             </div>
         </div>
         <div class="search-window__actions">
             <button class="btn-secondary btn-m" (click)="onCancelQuery()">
-                <span>Smazat vše</span>
+                <span>{{ 'krameriusSearch.button_clear_all' | translate }}</span>
             </button>
 
             <button class="btn-primary btn-m" (click)="onSearch()">
-                <span>Hledat</span>
+                <span>{{ 'krameriusSearch.button_search' | translate }}</span>
             </button>
-
         </div>
+
     </div>
 </section>

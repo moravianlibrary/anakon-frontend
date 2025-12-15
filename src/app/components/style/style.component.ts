@@ -25,10 +25,10 @@ export class StyleComponent implements OnInit {
       groupCode: '100',
       iconLeft: 'folder',
       groupItems: [
-        { groupItemTitle: 'Jméno', groupItemCode: 'a', iconLeft: 'folder' },
-        { groupItemTitle: 'datum', groupItemCode: 'd', iconLeft: 'folder' },
-        { groupItemTitle: 'Role', groupItemCode: '4', iconLeft: 'folder' },
-        { groupItemTitle: 'Číslo autority', groupItemCode: '7', iconLeft: 'folder' }
+        { title: 'Jméno', code: 'a', iconLeft: 'folder' },
+        { title: 'datum', code: 'd', iconLeft: 'folder' },
+        { title: 'Role', code: '4', iconLeft: 'folder' },
+        { title: 'Číslo autority', code: '7', iconLeft: 'folder' }
       ]
     },
     {
@@ -36,10 +36,10 @@ export class StyleComponent implements OnInit {
       groupCode: '700',
       iconLeft: 'settings',
       groupItems: [
-        { groupItemTitle: 'jméno', groupItemCode: 'a', iconLeft: 'folder' },
-        { groupItemTitle: 'datum', groupItemCode: 'd', iconLeft: 'folder' },
-        { groupItemTitle: 'role', groupItemCode: '4', iconLeft: 'folder' },
-        { groupItemTitle: 'číslo autority', groupItemCode: '7', iconLeft: 'folder' }
+        { title: 'jméno', code: 'a', iconLeft: 'folder' },
+        { title: 'datum', code: 'd', iconLeft: 'folder' },
+        { title: 'role', code: '4', iconLeft: 'folder' },
+        { title: 'číslo autority', code: '7', iconLeft: 'folder' }
       ]
     }
   ];
@@ -47,10 +47,10 @@ export class StyleComponent implements OnInit {
   testItemsWithoutGroupTitle: StructuredDropdownGroup[] = [
     {
       groupItems: [
-        { groupItemTitle: 'jméno', groupItemCode: 'a', iconLeft: 'folder' },
-        { groupItemTitle: 'datum', groupItemCode: 'd', iconLeft: 'folder' },
-        { groupItemTitle: 'role', groupItemCode: '4', iconLeft: 'folder' },
-        { groupItemTitle: 'číslo autority', groupItemCode: '7', iconLeft: 'folder' }
+        { title: 'jméno', code: 'a', iconLeft: 'folder' },
+        { title: 'datum', code: 'd', iconLeft: 'folder' },
+        { title: 'role', code: '4', iconLeft: 'folder' },
+        { title: 'číslo autority', code: '7', iconLeft: 'folder' }
       ]
     }
   ];

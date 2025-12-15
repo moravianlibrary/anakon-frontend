@@ -15,7 +15,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input() icon: string = '';
   @Input() showIcon: boolean = false;
   @Input() items: any[] = [];
-  @Input() itemsAreEmptyMessage: string = 'Prázdný seznam';
+  @Input() itemsAreEmptyMessage: string = 'dropdown.empty';
   @Input() displayWith?: (item: any) => string;
 
   @Input() loading: boolean = false;

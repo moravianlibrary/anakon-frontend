@@ -4,6 +4,7 @@ import { KrameriusSearchService } from '../../../services/kramerius-search.servi
 import { DiagnosticSelection, KrameriusDiagnosticsService } from '../../../services/kramerius-diagnostics.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocalStorage } from '../../../utils/local-storage.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-kramerius-diagnostics',
@@ -24,32 +25,78 @@ export class KrameriusDiagnosticsComponent implements OnInit {
   diagnosticsGroups: DiagnosticGroup[] = [
     {
       code: 'structural_errors',
-      label: 'Strukturální chyby',
+      label: 'krameriusDiagnostics.groups.structural_errors.label',
       items: [
-        { code: 'model:"page" AND level:0', label: 'Osamocené strany' },
-        { code: 'model:"track" AND level:0', label: 'Osamocené nahrávky' },
-        { code: 'model:"periodicalvolume" AND level:0', label: 'Osamocené ročníky' },
-        { code: 'model:"periodicalitem" AND level:0', label: 'Osamocené výtisky' },
-        { code: 'model:"internalpart" AND level:0', label: 'Osamocené vnitřní části' },
-        { code: 'model:"monographunit" AND level:0', label: 'Osamocené části svazku' },
-        { code: 'model:"periodicalvolume" AND -own_parent.model:periodical', label: 'Špatně připojené ročníky' },
-        { code: 'model:"periodicalitem" AND -own_parent.model:periodicalvolume', label: 'Špatně připojené výtisky' },
-        { code: 'model:"page" AND own_parent.model:periodical', label: 'Strany pod periodikem' },
-        { code: 'model:"monograph" AND -level:0 AND -root.model:convolute', label: 'Špatně připojené knihy' }
+        {
+          code: 'model:"page" AND level:0',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.orphan_pages'
+        },
+        {
+          code: 'model:"track" AND level:0',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.orphan_tracks'
+        },
+        {
+          code: 'model:"periodicalvolume" AND level:0',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.orphan_periodical_volumes'
+        },
+        {
+          code: 'model:"periodicalitem" AND level:0',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.orphan_periodical_items'
+        },
+        {
+          code: 'model:"internalpart" AND level:0',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.orphan_internal_parts'
+        },
+        {
+          code: 'model:"monographunit" AND level:0',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.orphan_monograph_units'
+        },
+        {
+          code: 'model:"periodicalvolume" AND -own_parent.model:periodical',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.mislinked_periodical_volumes'
+        },
+        {
+          code: 'model:"periodicalitem" AND -own_parent.model:periodicalvolume',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.mislinked_periodical_items'
+        },
+        {
+          code: 'model:"page" AND own_parent.model:periodical',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.pages_under_periodical'
+        },
+        {
+          code: 'model:"monograph" AND -level:0 AND -root.model:convolute',
+          label: 'krameriusDiagnostics.diagnostics.structural_errors.mislinked_monographs'
+        }
       ]
     },
     {
       code: 'licences_errors',
-      label: 'Licenční chyby',
+      label: 'krameriusDiagnostics.groups.licences_errors.label',
       items: [
-        { code: '*:* AND -(licenses.facet:[* TO *])', label: 'Objekty bez licence' },
-        { code: 'model:"periodicalvolume" AND date_range_start.year:[0 TO 1914] AND -licenses.facet:"public"', label: 'Periodika do 1914 bez public' },
-        { code: 'model:"periodicalvolume" AND date_range_start.year:[1915 TO 1989] AND -licenses.facet:"dnnto"', label: 'Periodika 1915 - 1989 bez dnnto' },
-        { code: 'model:"periodicalvolume" AND date_range_start.year:[2015 TO 2025] AND licenses.facet:"dnnto"', label: 'Periodika od 2015 s dnnto' },
-        { code: 'model:"monograph" AND date_range_start.year:[2005 TO 2025] AND licenses.facet:"dnnto"', label: 'Knihy od 2005 s dnnto' },
+        {
+          code: '*:* AND -(licenses.facet:[* TO *])',
+          label: 'krameriusDiagnostics.diagnostics.licences_errors.no_license'
+        },
+        {
+          code: 'model:"periodicalvolume" AND date_range_start.year:[0 TO 1914] AND -licenses.facet:"public"',
+          label: 'krameriusDiagnostics.diagnostics.licences_errors.periodicals_before_1914_without_public'
+        },
+        {
+          code: 'model:"periodicalvolume" AND date_range_start.year:[1915 TO 1989] AND -licenses.facet:"dnnto"',
+          label: 'krameriusDiagnostics.diagnostics.licences_errors.periodicals_1915_1989_without_dnnto'
+        },
+        {
+          code: 'model:"periodicalvolume" AND date_range_start.year:[2015 TO 2025] AND licenses.facet:"dnnto"',
+          label: 'krameriusDiagnostics.diagnostics.licences_errors.periodicals_from_2015_with_dnnto'
+        },
+        {
+          code: 'model:"monograph" AND date_range_start.year:[2005 TO 2025] AND licenses.facet:"dnnto"',
+          label: 'krameriusDiagnostics.diagnostics.licences_errors.monographs_from_2005_with_dnnto'
+        }
       ]
     }
   ];
+
 
   selectedDiagnostics = new Set<string>();
   showResults = false;
@@ -58,7 +105,8 @@ export class KrameriusDiagnosticsComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     public diag: KrameriusDiagnosticsService,
-    public krameriusService: KrameriusSearchService
+    public krameriusService: KrameriusSearchService,
+    public translate: TranslateService
   ) { }
 
   ngOnInit() {
@@ -227,9 +275,9 @@ export class KrameriusDiagnosticsComponent implements OnInit {
         if (this.selectedDiagnostics.has(key)) {
           selections.push({
             groupCode: g.code,
-            groupLabel: g.label,
+            groupLabel: this.translate.instant(g.label),
             itemCode: it.code,
-            label: it.label
+            label: this.translate.instant(it.label)
           });
         }
       }
@@ -239,6 +287,7 @@ export class KrameriusDiagnosticsComponent implements OnInit {
     this.diag.runDiagnostics(libs, selections);
     this.router.navigate(['/kramerius', 'diagnostics', 'aggregations'], { relativeTo: this.route });
   }
+
 
   onCancel() {
     this.selectedDiagnostics.clear();

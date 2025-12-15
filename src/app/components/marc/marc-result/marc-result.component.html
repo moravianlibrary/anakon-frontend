@@ -34,17 +34,17 @@
 
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'info'"
                     (click)="switchView('info')">
-                    <span>INFO</span>
+                    <span>{{ 'marcResult.tab_info' | translate }}</span>
                 </button>
 
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'marc'"
                     (click)="switchView('marc')">
-                    <span>MARC</span>
+                    <span>{{ 'marcResult.tab_marc' | translate }}</span>
                 </button>
 
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'json'"
                     (click)="switchView('json')">
-                    <span>JSON</span>
+                    <span>{{ 'marcResult.tab_json' | translate }}</span>
                 </button>
             </div>
         </div>
@@ -90,7 +90,8 @@
                 <div *ngIf="currentView === 'info'" class="info-view">
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Název
+                            {{ 'marcResult.label_title' | translate }}
+
                         </span>
                         <span class="l medium value">
                             <span *ngFor="let title of result?._source?.df_245">{{ title?.a || '-' }}</span>
@@ -99,7 +100,7 @@
 
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Podtitul
+                            {{ 'marcResult.label_subtitle' | translate }}
                         </span>
                         <span class="m-big regular value">
                             <span *ngFor="let subtitle of result?._source?.df_245">{{ subtitle?.b || '-' }}</span>
@@ -108,7 +109,7 @@
 
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Autor
+                            {{ 'marcResult.label_author' | translate }}
                         </span>
                         <span class="m-big regular value">
                             <span *ngFor="let author of result?._source?.df_100">{{ author?.a }}</span>
@@ -117,7 +118,7 @@
 
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Další autoři
+                            {{ 'marcResult.label_other_authors' | translate }}
                         </span>
                         <span class="m-big regular value">
                             <span *ngFor="let other of result?._source?.df_700">{{ other?.b }}</span>
@@ -126,7 +127,7 @@
 
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Nakladatel
+                            {{ 'marcResult.label_publisher' | translate }}
                         </span>
                         <span class="m-big regular value">
                             <span *ngFor="let nakladatel of result?._source?.df_260">{{ nakladatel?.b }}</span>
@@ -135,7 +136,7 @@
 
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Datum vydání
+                            {{ 'marcResult.label_publish_date' | translate }}
                         </span>
                         <span class="m-big regular value">
                             <span *ngFor="let datum of result?._source?.df_260">{{ datum?.c }}</span>
@@ -144,7 +145,7 @@
 
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Sigla
+                            {{ 'marcResult.label_sigla' | translate }}
                         </span>
                         <span class="m-big regular value">
                             <span *ngFor="let sigla of result?._source?.df_910">{{ sigla?.a }}</span>
@@ -153,7 +154,7 @@
 
                     <div class="info-wrapper">
                         <span class="label xs regular">
-                            Signatura
+                            {{ 'marcResult.label_signature' | translate }}
                         </span>
                         <span class="m-big regular value">
                             <span *ngFor="let signatura of result?._source?.df_910">{{ signatura?.b }}</span>
@@ -163,7 +164,7 @@
 
                     <div *ngIf="getVufindLink() || result?._source?.df_856?.length > 0" class="info-wrapper">
                         <span class="label xs regular">
-                            Odkaz
+                            {{ 'marcResult.label_link' | translate }}
                         </span>
 
                         <a *ngFor="let link of result?._source?.df_856" class="m-big regular link-value" [href]="link.u"

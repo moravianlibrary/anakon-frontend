@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { map } from 'rxjs';
 import { DtdService, DtdDefinition } from '../../../services/dtd.service';
 import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dtd-template-list',
@@ -17,7 +18,11 @@ export class DtdTemplateListComponent {
     ))
   );
 
-  constructor(private dtd: DtdService, private router: Router,) { }
+  constructor(
+    private dtd: DtdService,
+    private router: Router,
+    private translate: TranslateService
+  ) { }
 
 
   onBackToTable(): void {
@@ -36,6 +41,10 @@ export class DtdTemplateListComponent {
 
   paramsList(d: DtdDefinition): string {
     const names = (d.inputs ?? []).map(i => i.name).filter(Boolean);
-    return names.length ? names.join(', ') : 'bez parametrů';
+    if (names.length) {
+      return names.join(', ');
+    }
+    return this.translate.instant('dtdTemplateList.params.none');
   }
+
 }

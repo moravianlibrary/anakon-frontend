@@ -1,0 +1,917 @@
+{
+    "marc": {
+        "001": {
+            "field": "ID"
+        },
+        "008": {
+            "field": "008",
+            "0-5": "File date",
+            "6": "Type of date",
+            "7-10": "Date 1",
+            "11-14": "Date 2",
+            "15-17": "Place",
+            "18-34": "Document specification",
+            "35-37": "Language",
+            "38": "Modified record",
+            "39": "Cataloging source"
+        },
+        "015": {
+            "field": "National bibliography number",
+            "a": "Valid NBN",
+            "z": "Invalid NBN"
+        },
+        "020": {
+            "field": "ISBN",
+            "a": "Valid ISBN",
+            "z": "Invalid ISBN"
+        },
+        "100": {
+            "field": "Main author",
+            "a": "name",
+            "d": "dates",
+            "4": "role",
+            "7": "authority ID",
+            "ind_1": "indicator 1",
+            "ind_2": "indicator 2"
+        },
+        "245": {
+            "field": "Title",
+            "a": "title",
+            "b": "subtitle",
+            "n": "part number",
+            "p": "part title",
+            "ind_1": "indicator 1",
+            "ind_2": "indicator 2"
+        },
+        "260": {
+            "field": "Publication data (AACR2)",
+            "a": "place of publication",
+            "b": "publisher",
+            "c": "publication date",
+            "ind_1": "indicator 1",
+            "ind_2": "indicator 2"
+        },
+        "264": {
+            "field": "Publication data (RDA)",
+            "a": "place of publication",
+            "b": "publisher",
+            "c": "publication date",
+            "ind_1": "indicator 1",
+            "ind_2": "indicator 2"
+        },
+        "600": {
+            "field": "Personal name",
+            "a": "Personal name"
+        },
+        "610": {
+            "field": "Corporate name",
+            "a": "Corporate name"
+        },
+        "648": {
+            "field": "Chronological term",
+            "a": "Chronological term"
+        },
+        "650": {
+            "field": "Subject",
+            "a": "Subject"
+        },
+        "651": {
+            "field": "Geographic name",
+            "a": "Geographic name"
+        },
+        "655": {
+            "field": "Genre/form",
+            "a": "Genre/form"
+        },
+        "700": {
+            "field": "Added author",
+            "a": "name",
+            "d": "dates",
+            "4": "role",
+            "7": "authority ID",
+            "ind_1": "indicator 1",
+            "ind_2": "indicator 2"
+        },
+        "Z30": {
+            "field": "Item",
+            "6": "Barcode"
+        },
+        "856": {
+            "field": "Electronic location",
+            "u": "URL",
+            "y": "link label",
+            "z": "note",
+            "ind_1": "indicator 1",
+            "ind_2": "indicator 2"
+        },
+        "910": {
+            "field": "Location data",
+            "a": "siglum",
+            "b": "shelfmark",
+            "ind_1": "indicator 1",
+            "ind_2": "indicator 2"
+        }
+    },
+    "marcSearch": {
+        "title": "Search",
+        "help_button": "Search help",
+        "switch_name": "Name",
+        "switch_code": "Code",
+        "saved_queries": "Saved queries",
+        "saved_queries_empty": "No saved queries",
+        "library": "Library",
+        "aggs": "Aggregations",
+        "agg_column_label": "{{index}}. column",
+        "agg_placeholder": "Select a field",
+        "field_placeholder": "Select a field",
+        "subfield_placeholder_df": "Select a subfield",
+        "subfield_placeholder_cf": "Enter indexes",
+        "subfield_item_placeholder_df": "adds selected code",
+        "subfield_item_placeholder_cf": "adds entered indexes",
+        "error_subfield_required": "Select a subfield.",
+        "add_condition": "Another condition",
+        "add_group": "Add group",
+        "add_condition_first": "Add condition",
+        "add_to_field": "Add to \"{{field}}\"",
+        "delete_group": "Delete group",
+        "quantifier_group_enable": "Convert to quantifier group",
+        "quantifier_group_disable": "Disable quantifier group",
+        "button_clear_all": "Clear all",
+        "button_search": "Search",
+        "query_operator_and": "AND",
+        "query_operator_or": "OR",
+        "quantifier": {
+            "at_least_one": "At least 1",
+            "greater_than": "More than",
+            "less_than": "Less than",
+            "exactly": "Exactly"
+        },
+        "help": {
+            "title": "Search help",
+            "sections": {
+                "library": {
+                    "title": "Library",
+                    "text": "Select the library to search in. If the library has multiple bases, you can choose a base or search in all bases."
+                },
+                "aggs": {
+                    "title": "Frequencies",
+                    "text": "You can choose up to 3 columns for the frequency table. The table shows the number of records containing a given combination of field values."
+                },
+                "filters": {
+                    "title": "Filters",
+                    "conditions_title": "Conditions",
+                    "conditions_text_1": "Here you can filter the results. You can filter using individual conditions which you can <span class=\"bold\">group</span> with logical <span class=\"bold\">AND</span> or <span class=\"bold\">OR</span>. These groups can be further <span class=\"bold\">combined</span> again using <span class=\"bold\">AND</span> or <span class=\"bold\">OR</span>.",
+                    "conditions_text_2": "You can also add <span class=\"bold\">nested conditions</span> to a selected field and choose subfields that refer to the <span class=\"bold\">same object in the record</span>.",
+                    "existence_title": "Existence / non-existence of fields and subfields",
+                    "existence_text_1": "Existence is specified as a condition where the <span class=\"bold\">input text is empty</span> and the operator is <span class=\"bold\">“equals”</span>. For non-existence, the operator is <span class=\"bold\">“not equals”</span>.",
+                    "existence_700_eq": "Condition 700= means: <span class=\"bold\">field 700 exists</span>.",
+                    "existence_700a_eq": "Condition 700.a= means: <span class=\"bold\">field 700 exists AND subfield a exists within it</span>.",
+                    "existence_700_neq": "Condition 700≠ means: <span class=\"bold\">field 700 does not exist</span>.",
+                    "existence_700a_neq": "Condition 700.a≠ means: <span class=\"bold\">field 700 does not exist OR (field 700 exists but subfield a does not)</span>.",
+                    "case_title": "Case sensitivity switch",
+                    "case_text": "By <span class=\"bold\">default</span>, searching is case insensitive (a=A), but only for basic Latin letters. It does not work for diacritics (č≠Č). <span class=\"bold\">Enabling the switch</span> activates case sensitive search.",
+                    "regex_title": "Regular expression switch",
+                    "regex_intro": "You can enable the regular expression switch, and the entered text will be interpreted as a regex. Here are some tips:",
+                    "regex_basic": "Basic operators: . (any char), ? (0–1×), * (0+×), + (1+×), {n}, {n,}, {n,m}.",
+                    "regex_classes": "Character classes: [abc], [a-z], negation [^...].",
+                    "regex_anchors": "Anchors ^ and $ are not supported.",
+                    "regex_example_contains_a": "Contains a: <span class=\"bold\">.*a.*</span>",
+                    "regex_example_starts_ab": "Starts with AB: <span class=\"bold\">AB.*</span>",
+                    "regex_example_ends_pdf": "Ends with .pdf: <span class=\"bold\">.*\\.pdf</span>",
+                    "regex_example_star": "Contains asterisk *: <span class=\"bold\">.*\\*.*</span>",
+                    "regex_example_extensions": "Ends with one of jpg|png|gif: <span class=\"bold\">.*\\.(jpg|png|gif)</span>",
+                    "multi_value_title": "Multi-value input switch",
+                    "multi_value_text": "You can enter multiple values for one field by expanding the input using the switch, <span class=\"bold\">separate values by pressing Enter</span>. Values separated by Enter use logical <span class=\"bold\">OR</span>.",
+                    "special_title": "Special symbols",
+                    "special_text_1": "You can use <span class=\"bold\">*</span> which matches <span class=\"bold\">any number of characters</span> (including zero). By default, if no asterisk is used, one is automatically added at the beginning and end (contains). If you include *, only your explicit characters are applied.",
+                    "special_text_2": "You can use <span class=\"bold\">quotes \"\"</span> for an <span class=\"bold\">exact match</span>. The entire input must be wrapped in quotes.",
+                    "special_text_3": "Examples: <span class=\"bold\">Karel</span> (contains), <span class=\"bold\">\"Karel\"</span> (equals), <span class=\"bold\">Karel*</span> (starts with), <span class=\"bold\">*Karel</span> (ends with).",
+                    "special_text_4": "To search for special characters like * or quotes, use regular expressions."
+                }
+            },
+            "buttons": {
+                "close": "Close"
+            }
+        }
+    },
+    "marcResults": {
+        "dialog": {
+            "title": "Save search",
+            "label": "Enter a name for the saved query",
+            "button_save": "Save query"
+        },
+        "buttons": {
+            "save": "Save",
+            "download_csv": "Download CSV"
+        },
+        "alerts": {
+            "load_error": "An error occurred while loading results.",
+            "no_results": "No results found."
+        },
+        "rows_count": "{{count}} rows",
+        "input_edit_placeholder": "Edit content",
+        "tooltip": {
+            "confirm_filter": "Confirm filter change",
+            "move_left": "Move column left",
+            "filter_regex": "Filter column using a regular expression",
+            "merge": "Merge values into one row",
+            "split": "Split values into multiple rows",
+            "show_full_url": "Show full URL address",
+            "shorten_url": "Shorten displayed URL address",
+            "sort_asc": "Sort ascending",
+            "sort_desc": "Sort descending",
+            "remove_column": "Remove column from table",
+            "move_right": "Move column right"
+        },
+        "save": {
+            "snackbar_success": "Saved as: {{label}}",
+            "error_required": "Please enter a query name.",
+            "error_generic": "The query could not be saved. Please try again."
+        }
+    },
+    "marcResult": {
+        "tab_info": "INFO",
+        "tab_marc": "MARC",
+        "tab_json": "JSON",
+        "label_title": "Title",
+        "label_subtitle": "Subtitle",
+        "label_author": "Author",
+        "label_other_authors": "Other authors",
+        "label_publisher": "Publisher",
+        "label_publish_date": "Publication date",
+        "label_sigla": "Library code",
+        "label_signature": "Signature",
+        "label_link": "Link",
+        "snackbar_copied": "Copied: {{id}}",
+        "snackbar_failed": "Failed: {{error}}"
+    },
+    "marcAutocompleter": {
+        "case_sensitive": "Case sensitive",
+        "regex": "Regular expression",
+        "singleline": "Switch back to single-line input",
+        "multiline": "Switch to multi-line input",
+        "clear": "Clear",
+        "no_results": "No results"
+    },
+    "nav": {
+        "catalog": {
+            "title": "Catalog",
+            "search": "Search",
+            "saved_queries": "Saved queries"
+        },
+        "kramerius": {
+            "title": "Kramerius",
+            "search": "Search",
+            "saved_queries": "Saved queries",
+            "diagnostics": "Diagnostics"
+        },
+        "processes": {
+            "title": "Processes",
+            "long_running": "Long-running queries"
+        },
+        "admin": {
+            "title": "Administration",
+            "users": "User management"
+        }
+    },
+    "dtdDetail": {
+        "buttons": {
+            "download": "Download"
+        },
+        "tabs": {
+            "info": "Info",
+            "log": "Log"
+        },
+        "search": {
+            "placeholder": "Search in table"
+        },
+        "info": {
+            "params": "Entered parameters",
+            "status": "Status",
+            "created": "Created",
+            "started": "Started",
+            "finished": "Finished",
+            "outputs": "Outputs",
+            "no_outputs": "— No outputs defined —"
+        },
+        "note": {
+            "no_output_available": "No output is currently available."
+        },
+        "alerts": {
+            "no_results": "No results found."
+        },
+        "unsupported": {
+            "text": "This file type cannot be displayed. Please use “Download”."
+        },
+        "friendlyType": {
+            "log": "Log",
+            "json": "JSON",
+            "csv": "CSV",
+            "xml": "XML",
+            "text": "Text",
+            "file": "File"
+        },
+        "boolean": {
+            "true": "yes",
+            "false": "no"
+        }
+    },
+    "dtdList": {
+        "loading": {
+            "title": "Processing request",
+            "deleting": "Deleting process…",
+            "delete_success": "Process was successfully deleted.",
+            "delete_error": "The process could not be deleted. Please try again.",
+            "killing": "Stopping process…",
+            "kill_success": "Process was successfully stopped.",
+            "kill_error": "The process could not be stopped. Please try again."
+        },
+        "deleteDialog": {
+            "title": "Delete process",
+            "text_prefix": "Do you really want to delete",
+            "confirm": "Delete",
+            "confirm_in_progress": "Deleting…"
+        },
+        "killDialog": {
+            "title": "Terminate process execution",
+            "text_prefix": "Do you really want to terminate execution of process",
+            "confirm": "Terminate process",
+            "confirm_in_progress": "Terminating..."
+        },
+        "buttons": {
+            "close": "Close",
+            "new_query": "Start new query"
+        },
+        "search": {
+            "placeholder": "Search"
+        },
+        "table": {
+            "header_name": "Name",
+            "header_created": "Created",
+            "header_finished": "Finished",
+            "header_status": "Status",
+            "tooltip_delete": "Delete process",
+            "tooltip_kill": "Terminate process execution"
+        }
+    },
+    "dtdTemplateList": {
+        "title": "Select the query you want to run",
+        "search": {
+            "placeholder": "Search"
+        },
+        "buttons": {
+            "open": "Open"
+        },
+        "loading": "Loading templates…",
+        "empty": "No templates match the filter.",
+        "params": {
+            "none": "no parameters"
+        }
+    },
+    "dtdTemplateRun": {
+        "back_to_list": "Back to list",
+        "params": {
+            "title": "Enter query parameters"
+        },
+        "boolean": {
+            "on": "Enabled",
+            "off": "Disabled"
+        },
+        "inputs": {
+            "enum_placeholder": "Select an option",
+            "list_placeholder": "e.g. a, b, c"
+        },
+        "outputs": {
+            "label": "Output",
+            "unknown_type": "unknown type"
+        },
+        "buttons": {
+            "run": "Run"
+        },
+        "loading": "Loading…",
+        "errors": {
+            "template_not_found": "Template \"{{code}}\" not found.",
+            "load_definitions_failed": "Failed to load DTD definitions.",
+            "field_required": "Field \"{{name}}\" is required.",
+            "field_integer": "Field \"{{name}}\" must be an integer.",
+            "field_enum_invalid": "Field \"{{name}}\": value \"{{value}}\" is not among allowed options.",
+            "field_list_required": "Field \"{{name}}\" requires at least one item.",
+            "create_failed": "Failed to create DTD. Please try again."
+        }
+    },
+    "krameriusData": {
+        "accessibility": "Accessibility",
+        "public": "Public",
+        "private": "Private",
+        "authors.search": "Author",
+        "coords.bbox.center, coords.bbox.corner_ne, coords.bbox.corner_sw": "Contains coordinates",
+        "page.number": "Page number",
+        "count_page": "Page count",
+        "date_range_end.day, date_range_start.day": "Day (FROM – TO)",
+        "date_range_end.month, date_range_start.month": "Month (FROM – TO)",
+        "date_range_end.year, date_range_start.year": "Year (FROM – TO)",
+        "date.max, date.min": "Date",
+        "donator": "Donator",
+        "ds.img_full.mime": "File format",
+        "genres.search": "Genre",
+        "geographic_names.search": "Geographic name",
+        "id_barcode": "Barcode",
+        "id_ccnb": "CCNB",
+        "id_isbn": "ISBN",
+        "id_ismn": "ISMN",
+        "id_issn": "ISSN",
+        "id_oclc": "OCLC",
+        "id_sysno": "System number",
+        "id_urnnbn": "URN:NBN",
+        "id_uuid": "UUID",
+        "issue.type.code": "Issue type",
+        "keywords.search": "Keyword",
+        "languages.facet": "Language",
+        "licenses.facet": "License",
+        "model": "Model",
+        "archive": "Archive",
+        "article": "Article",
+        "collection": "Collection",
+        "convolute": "Convolute",
+        "graphic": "Graphic",
+        "chapter": "Chapter",
+        "internalpart": "Internal part",
+        "manuscript": "Manuscript",
+        "map": "Map",
+        "monograph": "Monograph",
+        "monographunit": "Monograph unit",
+        "page": "Page",
+        "periodical": "Periodical",
+        "periodicalitem": "Issue",
+        "periodicalvolume": "Volume",
+        "picture": "Picture",
+        "sheetmusic": "Sheet music",
+        "soundrecording": "Sound recording",
+        "soundunit": "Sound unit",
+        "supplement": "Supplement",
+        "track": "Track",
+        "page.placement": "Page placement",
+        "left": "Left",
+        "right": "Right",
+        "single": "Single",
+        "page.type": "Page type",
+        "part.name": "Part name",
+        "part.number.str": "Part number",
+        "physical_locations.facet": "Location",
+        "publication_places.search": "Place of publication",
+        "publishers.search": "Publisher",
+        "root.model": "Root model",
+        "root.title": "Title",
+        "shelf_locators": "Shelf locators",
+        "title.search": "Title"
+    },
+    "krameriusLanguages": {
+        "abk": "Abkhazian",
+        "aym": "Aymara",
+        "akk": "Akkadian",
+        "alb": "Albanian",
+        "amh": "Amharic",
+        "eng": "English",
+        "ara": "Arabic",
+        "arc": "Aramaic",
+        "arm": "Armenian",
+        "ava": "Avaric",
+        "ave": "Avestan",
+        "aze": "Azerbaijani",
+        "baq": "Basque",
+        "bel": "Belarusian",
+        "ben": "Bengali",
+        "nob": "Norwegian Bokmål",
+        "bos": "Bosnian",
+        "bre": "Breton",
+        "bul": "Bulgarian",
+        "che": "Chechen",
+        "cze": "Czech",
+        "ces": "Czech",
+        "chi": "Chinese",
+        "chv": "Chuvash",
+        "dan": "Danish",
+        "egy": "Egyptian",
+        "epo": "Esperanto",
+        "est": "Estonian",
+        "ewe": "Ewe",
+        "fin": "Finnish",
+        "fre": "French",
+        "fra": "French",
+        "geo": "Georgian",
+        "hau": "Hausa",
+        "haw": "Hawaiian",
+        "heb": "Hebrew",
+        "her": "Herero",
+        "hin": "Hindi",
+        "hit": "Hittite",
+        "scr": "Croatian",
+        "hrv": "Croatian",
+        "ido": "Ido",
+        "inc": "Indic languages",
+        "ine": "Indo-European languages",
+        "ind": "Indonesian",
+        "ina": "Interlingua",
+        "ira": "Iranian languages",
+        "gle": "Irish",
+        "ice": "Icelandic",
+        "isl": "Icelandic",
+        "ita": "Italian",
+        "jpn": "Japanese",
+        "mis": "Uncoded languages",
+        "yid": "Yiddish",
+        "csb": "Kashubian",
+        "cat": "Catalan",
+        "kaz": "Kazakh",
+        "khm": "Khmer",
+        "run": "Kirundi",
+        "cop": "Coptic",
+        "kor": "Korean",
+        "kir": "Kyrgyz",
+        "lao": "Lao",
+        "lat": "Latin",
+        "lit": "Lithuanian",
+        "lav": "Latvian",
+        "ven": "Venda",
+        "wen": "Sorbian languages",
+        "hun": "Hungarian",
+        "mac": "Macedonian",
+        "mal": "Malayalam",
+        "may": "Malay",
+        "mao": "Maori",
+        "mar": "Marathi",
+        "mol": "Moldavian",
+        "mon": "Mongolian",
+        "ger": "German",
+        "deu": "German",
+        "und": "Undetermined",
+        "dut": "Dutch",
+        "nor": "Norwegian",
+        "nno": "Norwegian Nynorsk",
+        "oci": "Occitan",
+        "oss": "Ossetian",
+        "pli": "Pali",
+        "pan": "Punjabi",
+        "pus": "Pashto",
+        "per": "Persian",
+        "pol": "Polish",
+        "por": "Portuguese",
+        "roh": "Romansh",
+        "rom": "Romani",
+        "rum": "Romanian",
+        "rus": "Russian",
+        "gre": "Greek",
+        "san": "Sanskrit",
+        "nde": "North Ndebele",
+        "gla": "Scottish Gaelic",
+        "sla": "Slavic languages",
+        "slo": "Slovak",
+        "slk": "Slovak",
+        "slv": "Slovenian",
+        "sl": "Slovenian",
+        "mul": "Multiple languages",
+        "srp": "Serbian",
+        "scc": "Serbian",
+        "fro": "Old French",
+        "grc": "Ancient Greek",
+        "chu": "Old Church Slavonic",
+        "frm": "Middle French",
+        "dum": "Middle Dutch",
+        "sux": "Sumerian",
+        "swa": "Swahili",
+        "syr": "Syriac",
+        "spa": "Spanish",
+        "swe": "Swedish",
+        "tgk": "Tajik",
+        "tam": "Tamil",
+        "tat": "Tatar",
+        "tel": "Telugu",
+        "tai": "Tai languages",
+        "tha": "Thai",
+        "tib": "Tibetan",
+        "tir": "Tigrinya",
+        "tur": "Turkish",
+        "tuk": "Turkmen",
+        "uig": "Uyghur",
+        "ukr": "Ukrainian",
+        "urd": "Urdu",
+        "uzb": "Uzbek",
+        "wel": "Welsh",
+        "vie": "Vietnamese",
+        "zxx": "No linguistic content"
+    },
+    "kramerius": {
+        "libraries_dialog": {
+            "title": "Select Kramerius indexes",
+            "search": "Search"
+        },
+        "common": {
+            "select_all": "Select all",
+            "remove_all": "Remove all"
+        },
+        "save_query": {
+            "title": "Save search",
+            "name_label": "Enter the name of the saved query",
+            "button": "Save query",
+            "error_no_name": "Please enter a query name.",
+            "saved_as": "Saved as: {{label}}",
+            "save_failed": "Failed to save the query. Please try again."
+        }
+    },
+    "krameriusSearch": {
+        "title": "Search",
+        "help": {
+            "title": "Search help",
+            "sections": {
+                "kramerius": {
+                    "title": "Kramerius",
+                    "text": "Select this if you want to search only in a single index."
+                },
+                "aggs": {
+                    "title": "Frequencies",
+                    "text": "Selected values will be displayed in the frequency table. If a single Kramerius is selected above, you can choose any values for both rows and columns."
+                },
+                "filters": {
+                    "title": "Filters",
+                    "text_1": "Here you can filter the results. You can filter using individual conditions, which can be grouped using the logical AND or OR. These groups can then be combined again using logical AND or OR.",
+                    "text_2": "In the input field, you can use the special symbol * which replaces any number of characters (including zero)."
+                }
+            },
+            "buttons": {
+                "close": "Close"
+            }
+        },
+        "help_button": "Search help",
+        "saved_queries": "Saved queries",
+        "library": "Kramerius",
+        "aggs": "Aggregations",
+        "aggs_rows_label": "rows",
+        "aggs_columns_label": "columns",
+        "aggs_indexes_button_selected": "Selected",
+        "aggs_indexes_button_selected_all": "all",
+        "aggs_indexes_button_selected_indexes": "Selected indexes",
+        "field_placeholder": "Select field",
+        "value_placeholder": "Select value",
+        "range_toggle_label": "Change to range (from–to)",
+        "add_condition": "Another condition",
+        "add_condition_first": "Add condition",
+        "add_group": "Add group",
+        "delete_group": "Delete group",
+        "button_clear_all": "Clear all",
+        "button_search": "Search"
+    },
+    "krameriusResults": {
+        "add_column": "Add column",
+        "button_save": "Save",
+        "button_download_csv": "Download CSV",
+        "error_loading_title": "An error occurred while loading the results.",
+        "no_results_title": "No results were found.",
+        "thumbnail_alt": "Thumbnail"
+    },
+    "krameriusResult": {
+        "views": {
+            "data": "Details",
+            "mods": "MODS",
+            "solr": "SOLR",
+            "ocr": "OCR",
+            "alto": "ALTO",
+            "info": "Info",
+            "image": "Image",
+            "potomci": "Children"
+        },
+        "info": {
+            "title": "Title",
+            "author": "Author",
+            "model": "Model",
+            "title_search": "title.search",
+            "date": "Publication date",
+            "link": "Link"
+        },
+        "children": {
+            "empty": "The object has no children.",
+            "head_pid": "PID",
+            "head_title": "Title",
+            "head_title_search": "Title Search",
+            "head_date": "Date",
+            "head_model": "Model",
+            "head_url": "URL"
+        },
+        "error_no_result_selected": "No result is selected.",
+        "error_access_denied": "Access denied.",
+        "error_missing_view": "The {{model}} object does not contain {{view}}.",
+        "copy_success": "PID copied to clipboard.",
+        "copy_error": "Failed to copy PID."
+    },
+    "krameriusAggs": {
+        "rows_placeholder": "Rows",
+        "columns_placeholder": "Columns",
+        "csv_header_library": "Library",
+        "csv_header_total": "Total",
+        "csv_header_value": "Value",
+        "error_loading": "An error occurred while loading aggregations."
+    },
+    "krameriusDiagnostics": {
+        "title": "Diagnostics",
+        "libraries_title": "Select Kramerius instances",
+        "libraries_search_placeholder": "Search",
+        "libraries_button_select_all": "select all",
+        "libraries_button_remove_all": "remove all",
+        "diagnostics_title": "Select which diagnostics to run",
+        "button_cancel": "Clear selection",
+        "button_start": "Run",
+        "groups": {
+            "structural_errors": {
+                "label": "Structural errors"
+            },
+            "licences_errors": {
+                "label": "License errors"
+            }
+        },
+        "diagnostics": {
+            "structural_errors": {
+                "orphan_pages": "Orphan pages",
+                "orphan_tracks": "Orphan tracks",
+                "orphan_periodical_volumes": "Orphan volumes",
+                "orphan_periodical_items": "Orphan issues",
+                "orphan_internal_parts": "Orphan internal parts",
+                "orphan_monograph_units": "Orphan volume parts",
+                "mislinked_periodical_volumes": "Incorrectly linked volumes",
+                "mislinked_periodical_items": "Incorrectly linked issues",
+                "pages_under_periodical": "Pages directly under periodical",
+                "mislinked_monographs": "Incorrectly linked monographs"
+            },
+            "licences_errors": {
+                "no_license": "Objects without a license",
+                "periodicals_before_1914_without_public": "Periodicals up to 1914 without public license",
+                "periodicals_1915_1989_without_dnnto": "Periodicals 1915–1989 without DNNT-O license",
+                "periodicals_from_2015_with_dnnto": "Periodicals from 2015 with DNNT-O license",
+                "monographs_from_2005_with_dnnto": "Monographs from 2005 with DNNT-O license"
+            }
+        }
+    },
+    "krameriusDiagnosticsAggregations": {
+        "button_download_csv": "Download CSV",
+        "no_diagnostics_selected": "No diagnostics selected.",
+        "csv_header_title": "Diagnostics"
+    },
+    "krAutocompleter": {
+        "tooltip_regex": "Regular expression",
+        "tooltip_clear": "Clear",
+        "no_results": "No results"
+    },
+    "userDropdown": {
+        "logout": "Log out"
+    },
+    "savedQueries": {
+        "delete_dialog_title": "Delete saved query",
+        "delete_confirm_prefix": "Do you really want to delete ",
+        "delete_confirm_suffix": "?",
+        "edit_dialog_title": "Edit name",
+        "share_dialog_title": "Share query",
+        "share_info": "Anyone with this link can open the query.",
+        "search_placeholder": "Search",
+        "info_total": "Total {{count}}",
+        "info_shown": "Showing {{shown}} of {{total}}",
+        "col_name": "Name",
+        "col_created": "Created",
+        "col_lastModified": "Last modified",
+        "empty_no_queries": "You don't have any saved queries.",
+        "empty_no_match": "No item matches the filter.",
+        "download_csv": "Download CSV",
+        "copy_success": "Link copied to clipboard",
+        "delete_error_403": "You are not allowed to delete this query.",
+        "delete_error_404": "Query not found.",
+        "delete_error_500": "An internal server error occurred.",
+        "delete_error_default": "An unexpected error occurred. Please contact support.",
+        "update_error_400": "Invalid data for update.",
+        "update_error_403": "You are not allowed to update this query.",
+        "update_error_404": "Query not found.",
+        "update_error_500": "An internal server error occurred.",
+        "update_error_default": "An unexpected error occurred. Please contact support."
+    },
+    "sharedQuery": {
+        "unknown_type": "Query type cannot be recognized.",
+        "not_found": "Shared query was not found (or was removed)."
+    },
+    "textInput": {
+        "regex_tooltip": "Regular expression",
+        "clear": "Clear"
+    },
+    "users": {
+        "dialog": {
+            "user_title": "User",
+            "email": "E-mail",
+            "name": "Name",
+            "last_modified": "Last modified",
+            "access_rights": "Access rights",
+            "reset_password": "Reset password",
+            "edit": "Edit",
+            "close": "Close",
+            "new_user_title": "New user",
+            "required": "*required",
+            "create_user": "Create user",
+            "edit_title": "Edit details",
+            "user_created_title": "User has been created",
+            "login": "Login",
+            "password": "Password",
+            "error_title": "An error occurred",
+            "password_reset_title": "Reset password",
+            "password_reset_confirm": "Are you sure you want to reset the password for user {{login}}?",
+            "password_reset_done_title": "Password reset",
+            "save_changes": "Save changes"
+        },
+        "list": {
+            "search_placeholder": "Search users",
+            "add_user": "Add user",
+            "total": "Total {{count}} users",
+            "shown": "Showing {{shown}} of {{total}}"
+        },
+        "errors": {
+            "save_changes": "An error occurred while saving the changes. Please try again.",
+            "create_user": "An error occurred while creating the user. Please try again."
+        }
+    },
+    "common": {
+        "delete": "Delete",
+        "copy": "Copy",
+        "search": "Search",
+        "search_noun": "Search",
+        "show_all": "Show all",
+        "apply": "Apply",
+        "remove_all": "Remove all",
+        "remove": "Remove",
+        "chosen": "Selected",
+        "page": "page",
+        "create": "Create",
+        "save": "Save",
+        "saved": "Saved",
+        "close": "Close",
+        "cancel": "Cancel",
+        "login": "Login",
+        "login_action": "Log in",
+        "logout": "Log out",
+        "library": "Library",
+        "total": "Total",
+        "link": "Link",
+        "email": "E-mail",
+        "password": "Password",
+        "title": "title",
+        "code": "code",
+        "results": "Results",
+        "lang_cs": "CS",
+        "lang_en": "EN"
+    },
+    "dateDropdown": {
+        "from": "From",
+        "to": "To",
+        "year_placeholder": "Year",
+        "confirm": "Apply"
+    },
+    "login": {
+        "label_email": "E-mail",
+        "label_password": "Password",
+        "placeholder_email": "Enter e-mail",
+        "placeholder_password": "Enter password"
+    },
+    "dropdown": {
+        "user_management": "User management",
+        "search_management": "Saved search management",
+        "logout": "Log out",
+        "custom_value": "Custom value",
+        "loading": "Loading...",
+        "empty": "Empty list"
+    },
+    "table": {
+        "zero_columns": "zero columns",
+        "choose-libraries": "choose libraries",
+        "manage_columns": "manage columns",
+        "manage_rows": "manage rows",
+        "table_aggregations": "Frequency table",
+        "add_column": "Add column",
+        "records_count": "Record count"
+    },
+    "search": {
+        "show_aggregations": "show frequencies"
+    },
+    "sentence": {
+        "delete_template": "Do you really want to delete the template?"
+    },
+    "about": {
+        "title": "Dev Info",
+        "build_info": "Build information",
+        "commit": "Commit:",
+        "tag": "Tag:",
+        "dirty": "Uncommitted changes:",
+        "build_date": "Build date:",
+        "env_config": "Environment configuration",
+        "env_name": "Environment name:",
+        "env_code": "Environment code:",
+        "dev_mode": "Dev mode:",
+        "static_config": "Static configuration:",
+        "anakon_api": "Anakon API:",
+        "bool": {
+            "true": "Yes",
+            "false": "No"
+        }
+    }
+}

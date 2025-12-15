@@ -136,47 +136,13 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const baseDef = this.krTranslate.getDefinition(this.field);
+    const baseDef =
+      this.krTranslate.getDefinitionByCode(this.field) ??
+      this.krTranslate.getDefinition(this.field);
+
     if (!baseDef) return;
 
-    // Preferuj *.facet jen u "pojmenovaných" polí (kdy def.code není prázdné).
-    // Pokud je code prázdné (např. title: 'authors.search', code: ''), ber rovnou *.search.
-    const isUnnamed = !baseDef.code || baseDef.code.trim() === '';
-
-    const pickFacetDef = (def: any) => {
-      const raw = (def.code || def.title || '').trim();
-      if (!raw) return def;
-
-      // první kód (pro jistotu)
-      const first = raw.split(/\s*,\s*/)[0];
-
-      // už je to facet → vrať
-      const m = first.match(/^(.+?)\.(search|facet)$/);
-      if (m) {
-        const base = m[1];
-        const suffix = m[2];
-        if (suffix === 'facet') return def;
-
-        // jinak zkusit facet
-        const facetKey = `${base}.facet`;
-        const facetDef = this.krTranslate.getDefinition(facetKey);
-        return facetDef || def;
-      }
-
-      // fallback heuristika: nahraď poslední segment na '.facet'
-      if (first.includes('.')) {
-        const guess = first.replace(/\.[^.]+$/, '.facet');
-        const facetDef = this.krTranslate.getDefinition(guess);
-        return facetDef || def;
-      }
-
-      return def;
-    };
-
-    // pokud je „nepojmenované“ (code je prázdné), nedělej facet fallback
-    const effectiveDef = isUnnamed
-      ? { ...baseDef, code: (baseDef.title || '').trim() }
-      : pickFacetDef(baseDef);
+    const effectiveDef = baseDef;
 
     this.loading = true;
 
@@ -204,8 +170,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
         .getAutocompleteResults(inputTerm, library, effectiveDef)
         .pipe(catchError(() => of([])))
         .subscribe(results => {
-
-          // uživatel mezitím změnil vstup → tyto výsledky zahodíme
           if (this.inputTerm !== inputTerm) {
             this.loading = false;
             return;
@@ -227,6 +191,7 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
     tryNextLibrary(librariesToTry);
   }
+
 
   getFormattedResult(result: string): SafeHtml {
     if (!this.inputTerm || this.inputTerm.trim() === '') {

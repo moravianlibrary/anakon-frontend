@@ -6,19 +6,24 @@
         <div class="actions">
             <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
                 [class.active]="matchCase" (click)="$event.stopPropagation(); onToggleMatchCase()"
-                (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Rozlišovat velikost písmen">
+                (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                [title]="'marcAutocompleter.case_sensitive' | translate">
                 <span>
                     aA
                 </span>
             </button>
+
             <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
-                title="Zpět na jednořádkový vstup" (click)="toggleExpanded()">
+                (click)="toggleExpanded()" [title]="'marcAutocompleter.singleline' | translate">
                 <mat-icon svgIcon="collapse"></mat-icon>
             </button>
+
             <button [class.visible]="inputTerm.length > 0" [disabled]="disabled" type="button"
-                class="btn-tertiary btn-s-icon-only toggle" title="Smazat" (click)="onCleanInput()">
+                class="btn-tertiary btn-s-icon-only toggle" (click)="onCleanInput()"
+                [title]="'marcAutocompleter.clear' | translate">
                 <mat-icon svgIcon="x"></mat-icon>
             </button>
+
         </div>
     </div>
 
@@ -33,7 +38,8 @@
                 <button *ngIf="!useRegex" type="button" [disabled]="disabled"
                     class="btn-tertiary btn-s-icon-only toggle" [class.active]="matchCase"
                     (click)="$event.stopPropagation(); onToggleMatchCase()"
-                    (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Rozlišovat velikost písmen">
+                    (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                    [title]="'marcAutocompleter.case_sensitive' | translate">
                     <span>
                         aA
                     </span>
@@ -42,21 +48,25 @@
                 <button *ngIf="!matchCase" type="button" [disabled]="disabled"
                     class="btn-tertiary btn-s-icon-only toggle" [class.active]="useRegex"
                     (click)="$event.stopPropagation(); onToggleUseRegex()"
-                    (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
+                    (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                    [title]="'marcAutocompleter.regex' | translate">
                     <span>
                         .*
                     </span>
                 </button>
 
                 <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
-                    title="Přepnout na víceřádkový vstup" [class.active]="expanded" (click)="toggleExpanded()">
+                    [class.active]="expanded" (click)="toggleExpanded()"
+                    [title]="'marcAutocompleter.multiline' | translate">
                     <mat-icon svgIcon="expand"></mat-icon>
                 </button>
 
                 <button [disabled]="disabled" [class.visible]="inputTerm.length > 0" type="button"
-                    class="btn-tertiary btn-s-icon-only toggle" title="Smazat" (click)="onCleanInput()">
+                    class="btn-tertiary btn-s-icon-only toggle" (click)="onCleanInput()"
+                    [title]="'marcAutocompleter.clear' | translate">
                     <mat-icon svgIcon="x"></mat-icon>
                 </button>
+
             </div>
         </div>
 
@@ -72,7 +82,7 @@
                         </ng-container>
                     </li>
                     <li class="placeholder" *ngIf="items.length === 0">
-                        Žádné výsledky
+                        {{ 'marcAutocompleter.no_results' | translate }}
                     </li>
                 </ng-container>
                 <div *ngIf="loading" class="loader-row">

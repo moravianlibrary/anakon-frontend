@@ -27,9 +27,10 @@
                             <div class="actions">
                                 <button class="btn-secondary btn-s" type="button" (click)="downloadCurrent()"
                                     [disabled]="!sel.exists">
-                                    <span>Stáhnout</span>
+                                    <span>{{ 'dtdDetail.buttons.download' | translate }}</span>
                                     <mat-icon svgIcon="download"></mat-icon>
                                 </button>
+
                             </div>
                         </div>
 
@@ -40,15 +41,14 @@
 
                             <button class="btn-tab btn-tab-primary" (click)="selectTab(INFO_TAB)"
                                 [class.current]="currentTab === INFO_TAB">
-                                <span>Info</span>
+                                <span>{{ 'dtdDetail.tabs.info' | translate }}</span>
                             </button>
 
                             <button class="btn-tab btn-tab-primary" *ngFor="let o of outputs"
                                 (click)="selectTab(o.file)" [class.current]="currentTab === o.file"
                                 [disabled]="o.checking || (!o.exists && o.kind !== 'log')">
-                                <span>{{ o.kind === 'log' ? 'Log' : o.file }}</span>
+                                <span>{{ o.kind === 'log' ? ('dtdDetail.tabs.log' | translate) : o.file }}</span>
                             </button>
-
 
                         </div>
 
@@ -60,7 +60,8 @@
                             <input class="s-small regular" id="csv-table-search" type="text" autocomplete="off"
                                 (input)="onSearchInputChange()" [(ngModel)]="searchInputTerm"
                                 (focus)="searchHasFocus = true" (blur)="searchHasFocus = false"
-                                placeholder="Hledat v tabulce">
+                                [placeholder]="'dtdDetail.search.placeholder' | translate">
+
                         </div>
 
                     </div>
@@ -74,7 +75,9 @@
 
                         <!-- Parametry -->
                         <div class="group">
-                            <div class="label m-big medium">Zadané parametry</div>
+                            <div class="label m-big medium">
+                                {{ 'dtdDetail.info.params' | translate }}
+                            </div>
                             <div class="list">
                                 <div class="list-item" *ngFor="let p of inputPairs">
                                     <div class="list-label xs regular">{{ p.label }}</div>
@@ -86,7 +89,9 @@
 
                         <!-- Stav -->
                         <div class="group">
-                            <div class="label m-big medium">Stav</div>
+                            <div class="label m-big medium">
+                                {{ 'dtdDetail.info.status' | translate }}
+                            </div>
                             <div class="value s-big regular">
                                 <div class="type s-small regular">{{ dtd?.status }}</div>
                             </div>
@@ -95,7 +100,9 @@
                         <!-- Časy -->
                         <div class="two-cols">
                             <div class="group">
-                                <span class="label m-big medium">Vytvořeno</span>
+                                <span class="label m-big medium">
+                                    {{ 'dtdDetail.info.created' | translate }}
+                                </span>
                                 <div class="value s-big regular">
                                     <span class="date">{{ dtd?.created | date:'d.M.yyyy' }}</span>
                                     <span class="text-light">{{ dtd?.created | date:'H:mm:ss' }}</span>
@@ -103,7 +110,9 @@
                             </div>
 
                             <div class="group">
-                                <span class="label m-big medium">Spuštěno</span>
+                                <span class="label m-big medium">
+                                    {{ 'dtdDetail.info.started' | translate }}
+                                </span>
                                 <div class="value s-big regular">
                                     <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
                                     <span class="text-light">{{ dtd?.started | date:'H:mm:ss' }}</span>
@@ -112,7 +121,9 @@
 
 
                             <div class="group">
-                                <span class="label m-big medium">Dokončeno</span>
+                                <span class="label m-big medium">
+                                    {{ 'dtdDetail.info.finished' | translate }}
+                                </span>
                                 <div class="value s-big regular">
                                     <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
                                     <span class="text-light">{{ dtd?.finished | date:'H:mm:ss' }}</span>
@@ -123,7 +134,9 @@
 
                         <!-- Seznam výstupů (přes tlačítka se přepne na záložku výstupu) -->
                         <div class="group" *ngIf="def">
-                            <div class="label m-big medium">Výstupy</div>
+                            <div class="label m-big medium">
+                                {{ 'dtdDetail.info.outputs' | translate }}
+                            </div>
 
                             <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
                                 <div class="output-row" *ngFor="let o of outputs"
@@ -141,7 +154,9 @@
                             </div>
 
                             <ng-template #noDefinedOutputs>
-                                <div class="s-big regular empty">— Žádné výstupy nejsou definovány —</div>
+                                <div class="s-big regular empty">
+                                    {{ 'dtdDetail.info.no_outputs' | translate }}
+                                </div>
                             </ng-template>
                         </div>
 
@@ -152,7 +167,7 @@
 
                         <div class="output-content" *ngIf="!loading">
                             <div class="note s-small regular" *ngIf="outputs?.length && !selected">
-                                Žádný výstup není aktuálně k dispozici.
+                                {{ 'dtdDetail.note.no_output_available' | translate }}
                             </div>
 
                             <!-- JSON -->
@@ -195,7 +210,9 @@
                                 </cdk-virtual-scroll-viewport>
                                 <div class="alert alert-info"
                                     *ngIf="resultKind === 'csv' && searchInputTerm && csvFilteredRows.length === 0">
-                                    <span class="alert-title m-small">Nebyly nalezeny žádné výsledky.</span>
+                                    <span class="alert-title m-small">
+                                        {{ 'dtdDetail.alerts.no_results' | translate }}
+                                    </span>
                                 </div>
 
                             </div>
@@ -204,7 +221,7 @@
                             <pre *ngIf="resultKind === 'text'" class="plain s-small regular">{{ textContent }}</pre>
 
                             <div *ngIf="resultKind === 'unsupported'" class="note s-small regular">
-                                Tento typ souboru nelze zobrazit. Použijte prosím „Stáhnout“.
+                                {{ 'dtdDetail.unsupported.text' | translate }}
                             </div>
                         </div>
                     </ng-template>

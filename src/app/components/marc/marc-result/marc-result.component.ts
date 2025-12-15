@@ -4,6 +4,7 @@ import hljs from 'highlight.js/lib/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MARCResultField } from '../../../models/marc-data.model';
 import { LocalStorage } from '../../../utils/local-storage.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-marc-result',
@@ -30,7 +31,11 @@ export class MarcResultComponent implements OnChanges, OnInit {
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<any>();
 
-  constructor(public marcSearchService: MarcSearchService, private sanitizer: DomSanitizer) { }
+  constructor(
+    public marcSearchService: MarcSearchService,
+    private sanitizer: DomSanitizer,
+    private translate: TranslateService
+  ) { }
 
   ngOnInit() {
     const stored = LocalStorage.getStringProperty(this.VIEW_STORAGE_KEY, 'info');
@@ -107,7 +112,7 @@ export class MarcResultComponent implements OnChanges, OnInit {
       navigator.clipboard.writeText(id).then(
         () => {
           this.snackBarVisible = true;
-          this.snackBarMessage = 'Zkopírováno: ' + id;
+          this.snackBarMessage = this.translate.instant('marcResult.snackbar_copied', { id });
           setTimeout(() => {
             this.snackBarVisible = false;
             this.snackBarMessage = '';
@@ -115,11 +120,12 @@ export class MarcResultComponent implements OnChanges, OnInit {
         },
         (err) => {
           this.snackBarVisible = true;
-          this.snackBarMessage = 'Nepodařilo se: ' + err;
+          this.snackBarMessage = this.translate.instant('marcResult.snackbar_failed', { error: err });
         }
       );
     }
   }
+
 
   closeSnackBar() {
     this.snackBarVisible = false;

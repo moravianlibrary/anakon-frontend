@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MarcRule, MARCQuery, MARCField, MARCGroup, MarcAggregation, BaseOption } from '../models/marc-query.model';
+import { MarcRule, MARCQuery, MARCField, MARCGroup, MarcAggregation, BaseOption, MarcQuantifierType } from '../models/marc-query.model';
 import { MarcApiService } from './marc-api.service';
 import { BehaviorSubject, Observable, catchError, of, tap, throwError } from 'rxjs';
 import { MARCTranslateService } from './marc-translate.service';
@@ -8,6 +8,7 @@ import { LocalStorage } from '../utils/local-storage.service';
 import { determineFieldType, } from '../utils/marc-utils';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { FilteredResult } from '../models/marc-data.model';
+import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
   providedIn: 'root'
@@ -142,13 +143,20 @@ export class MarcSearchService {
     "9"
   ];
 
-  quantifierValues: string[] = [
-    'Alespoň jedno',
-    'Všechna',
-    'Více než',
-    'Méně než',
-    'Právě'
+  quantifierOptions: { value: MarcQuantifierType; label: string }[] = [
+    { value: 'at-least-one', label: 'marcSearch.quantifier.at_least_one' },
+    { value: 'greater-than', label: 'marcSearch.quantifier.greater_than' },
+    { value: 'less-than', label: 'marcSearch.quantifier.less_than' },
+    { value: 'exactly', label: 'marcSearch.quantifier.exactly' },
   ];
+
+  quantifierValues: MarcQuantifierType[] = this.quantifierOptions.map(o => o.value);
+
+  displayQuantifier = (value: MarcQuantifierType | undefined): string => {
+    const opt = this.quantifierOptions.find(o => o.value === value);
+    if (!opt) return '';
+    return this.translate.instant(opt.label);
+  };
 
   private dataCodes = [
     { field: '015', subfields: ['a', 'z'] },
@@ -166,7 +174,8 @@ export class MarcSearchService {
     { field: '700', subfields: ['a', 'd', '4', '7'] },
     { field: '730', subfields: ['5'] },
     { field: '856', subfields: ['u', 'y', 'z'] },
-    { field: '910', subfields: ['a', 'b'] }
+    { field: '910', subfields: ['a', 'b'] },
+    { field: 'Z30', subfields: ['6'] }
   ];
 
   private controlCodes = [
@@ -182,7 +191,8 @@ export class MarcSearchService {
 
   constructor(
     private api: MarcApiService,
-    private marcTranslateService: MARCTranslateService
+    private marcTranslateService: MARCTranslateService,
+    private translate: TranslateService
   ) {
     this.generateStructuredDropdownValues();
     this.query.tableFields = this.tableFieldFullCodes;
@@ -842,13 +852,13 @@ export class MarcSearchService {
           groupCode: groupCode,
           groupItems: [
             {
-              groupItemTitle: 'indikátor 1',
-              groupItemCode: 'ind_1',
+              title: 'indikátor 1',
+              code: 'ind_1',
               iconLeft: ''
             },
             {
-              groupItemTitle: 'indikátor 2',
-              groupItemCode: 'ind_2',
+              title: 'indikátor 2',
+              code: 'ind_2',
               iconLeft: ''
             }
           ]
@@ -864,13 +874,13 @@ export class MarcSearchService {
     if (isDataField) {
       extendedGroupItems.push(
         {
-          groupItemTitle: 'indikátor 1',
-          groupItemCode: 'ind_1',
+          title: 'indikátor 1',
+          code: 'ind_1',
           iconLeft: ''
         },
         {
-          groupItemTitle: 'indikátor 2',
-          groupItemCode: 'ind_2',
+          title: 'indikátor 2',
+          code: 'ind_2',
           iconLeft: ''
         }
       );

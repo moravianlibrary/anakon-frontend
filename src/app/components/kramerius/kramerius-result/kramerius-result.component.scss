@@ -158,6 +158,10 @@
 
             }
 
+            .ocr-text {
+                color: $text-secondary;
+            }
+
             pre {
                 white-space: pre-wrap;
                 word-wrap: break-word;

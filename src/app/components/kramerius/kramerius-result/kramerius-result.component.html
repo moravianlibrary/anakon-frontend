@@ -1,3 +1,6 @@
+<app-snack-bar [isVisible]="snackBarVisible" [status]="snackBarType" [message]="snackBarMessage"
+    (close)="closeSnackBar()"></app-snack-bar>
+
 <div class="kramerius-modal" [class.visible]="isVisible">
 
     <div class="kramerius-modal-top">
@@ -22,15 +25,15 @@
                     <mat-icon svgIcon="arrow-left-1"></mat-icon>
                 </button>
 
-                <span class="xs regular page">{{ ((krameriusSearchService.currentRecordIndex + 1) | formatNumber) + " "
-                    }}/{{
-                    " " + (krameriusSearchService.resultsCount | formatNumber) }}</span>
+                <span class="xs regular page">
+                    {{ ((krameriusSearchService.currentRecordIndex + 1) | formatNumber) + " " }}/{{
+                    " " + (krameriusSearchService.resultsCount | formatNumber) }}
+                </span>
 
                 <button class="btn-secondary btn-s-icon-only" (click)="navigateRecord('next')"
                     [class.disabled]="krameriusSearchService.currentRecordIndex < krameriusSearchService.resultsCount">
                     <mat-icon svgIcon="arrow-right-1"></mat-icon>
                 </button>
-
             </div>
 
             <div class="id-title">
@@ -50,16 +53,17 @@
 
             </div>
         </div>
+
         <div class="view-switcher">
             <div class="switch-btns">
                 <button class="btn-tab btn-tab-primary" *ngFor="let view of viewsList" (click)="onSwitchView(view)"
                     (auxclick)="onOpenInNewTab(view)" [class.current]="currentView === view">
                     <span>
-                        {{ view | uppercase }}
+                        {{ ('krameriusResult.views.' + view) | translate | uppercase }}
                     </span>
                 </button>
             </div>
-            <div *ngIf="currentView !== 'údaje'" class="url s-small medium" (click)="onOpenInNewTab(currentView)">
+            <div *ngIf="currentView !== 'data'" class="url s-small medium" (click)="onOpenInNewTab(currentView)">
                 URL
             </div>
         </div>
@@ -72,11 +76,11 @@
             <div class="metadata-error" *ngIf="metadataError">{{ metadataError }}</div>
 
             <ng-container *ngIf="!loading && !metadataError">
-                <ng-container *ngIf="currentView === 'údaje'">
+                <ng-container *ngIf="currentView === 'data'">
                     <div *ngFor="let result of metadata" class="info-view">
                         <div class="info-wrapper">
                             <span class="label xs regular">
-                                Název
+                                {{ 'krameriusResult.info.title' | translate }}
                             </span>
                             <span class="l medium value">
                                 <span>{{ result['root.title'] }}</span>
@@ -85,17 +89,18 @@
 
                         <div class="info-wrapper">
                             <span class="label xs regular">
-                                Autor
+                                {{ 'krameriusResult.info.author' | translate }}
                             </span>
                             <span class="m-big regular value">
-                                <span *ngFor="let author of result['authors.search']">{{
-                                    author }}</span>
+                                <span *ngFor="let author of result['authors.search']">
+                                    {{ author }}
+                                </span>
                             </span>
                         </div>
 
                         <div class="info-wrapper">
                             <span class="label xs regular">
-                                Model
+                                {{ 'krameriusResult.info.model' | translate }}
                             </span>
                             <span class="m-big regular value">
                                 <span>{{ result['model'] }}</span>
@@ -104,7 +109,7 @@
 
                         <div class="info-wrapper">
                             <span class="label xs regular">
-                                title.search
+                                {{ 'krameriusResult.info.title_search' | translate }}
                             </span>
                             <span class="l medium value">
                                 <span>{{ result['title.search'] }}</span>
@@ -113,7 +118,7 @@
 
                         <div class="info-wrapper">
                             <span class="label xs regular">
-                                Datum vydání
+                                {{ 'krameriusResult.info.date' | translate }}
                             </span>
                             <span class="m-big regular value">
                                 <span>{{ result['date.str'] }}</span>
@@ -122,7 +127,7 @@
 
                         <div class="info-wrapper">
                             <span class="label xs regular">
-                                Odkaz
+                                {{ 'krameriusResult.info.link' | translate }}
                             </span>
 
                             <a class="m-big regular link-value"
@@ -134,14 +139,18 @@
                     </div>
                 </ng-container>
 
-                <div *ngIf="currentView === 'ocr'"> {{ metadata }}</div>
-                <div *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="metadata"></div>
+                <div class="s-big regular ocr-text" *ngIf="currentView === 'ocr'">
+                    {{ metadata }}
+                </div>
+                <div *ngIf="currentView === 'mods' || currentView === 'alto'" [innerHTML]="metadata">
+                </div>
                 <div *ngIf="currentView === 'solr' || currentView === 'info'" [innerHTML]="metadata"></div>
 
-                <img class="img-view" *ngIf="currentView === 'image'" src="{{metadata}}" alt="">
+                <img class="img-view" *ngIf="currentView === 'image'" [src]="metadata" alt="">
+
                 <div *ngIf="currentView === 'potomci'">
                     <div class="metadata-error" *ngIf="children.length === 0">
-                        Objekt nemá žádné potomky
+                        {{ 'krameriusResult.children.empty' | translate }}
                     </div>
 
                     <div class="children-table-wrapper" *ngIf="children.length !== 0">
@@ -151,7 +160,7 @@
                                     <th class="first" (click)="onSortChildren('pid')">
                                         <div class="main-header">
                                             <span class="header-text s-small medium">
-                                                PID
+                                                {{ 'krameriusResult.children.head_pid' | translate }}
                                             </span>
                                             <mat-icon class="col-icon" *ngIf="childrenSortField === 'pid'"
                                                 [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
@@ -161,7 +170,7 @@
                                     <th (click)="onSortChildren('rootTitle')">
                                         <div class="main-header">
                                             <span class="header-text s-small medium">
-                                                Název
+                                                {{ 'krameriusResult.children.head_title' | translate }}
                                             </span>
                                             <mat-icon class="col-icon" *ngIf="childrenSortField === 'rootTitle'"
                                                 [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
@@ -171,7 +180,7 @@
                                     <th (click)="onSortChildren('titleSearch')">
                                         <div class="main-header">
                                             <span class="header-text s-small medium">
-                                                Title Search
+                                                {{ 'krameriusResult.children.head_title_search' | translate }}
                                             </span>
                                             <mat-icon class="col-icon" *ngIf="childrenSortField === 'titleSearch'"
                                                 [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
@@ -181,7 +190,7 @@
                                     <th (click)="onSortChildren('dateStr')">
                                         <div class="main-header">
                                             <span class="header-text s-small medium">
-                                                Datum
+                                                {{ 'krameriusResult.children.head_date' | translate }}
                                             </span>
                                             <mat-icon class="col-icon" *ngIf="childrenSortField === 'dateStr'"
                                                 [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
@@ -191,7 +200,7 @@
                                     <th (click)="onSortChildren('model')">
                                         <div class="main-header">
                                             <span class="header-text s-small medium">
-                                                Model
+                                                {{ 'krameriusResult.children.head_model' | translate }}
                                             </span>
                                             <mat-icon class="col-icon" *ngIf="childrenSortField === 'model'"
                                                 [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
@@ -201,7 +210,7 @@
                                     <th class="last" (click)="onSortChildren('url')">
                                         <div class="main-header">
                                             <span class="header-text s-small medium">
-                                                URL
+                                                {{ 'krameriusResult.children.head_url' | translate }}
                                             </span>
                                             <mat-icon class="col-icon" *ngIf="childrenSortField === 'url'"
                                                 [svgIcon]="childrenSortDir === 'asc' ? 'arrow-up' : 'arrow-down'">
@@ -258,6 +267,5 @@
 
         </div>
     </div>
-
 
 </div>

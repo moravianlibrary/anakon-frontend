@@ -8,6 +8,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DropdownService } from '../../../services/dropdown.service';
 import { SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
 import { MARCQuery } from '../../../models/marc-query.model';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-marc-results',
@@ -70,8 +71,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     private cdRef: ChangeDetectorRef,
     private savedQueriesFacade: SavedQueriesFacade,
     private sanitizer: DomSanitizer,
-    public dropdownService: DropdownService
-
+    public dropdownService: DropdownService,
+    private translate: TranslateService
   ) { }
 
   ngAfterViewChecked(): void {
@@ -752,7 +753,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   saveQuery() {
     const label = this.queryName.trim();
     if (label === '') {
-      alert('Prosím, zadejte název dotazu.');
+      alert(this.translate.instant('marcResults.save.error_required'));
       return;
     }
 
@@ -762,12 +763,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       next: () => {
         this.showSaveQueryDialog = false;
         this.snackBarVisible = true;
-        this.snackBarMessage = 'Uloženo jako: ' + label;
+        this.snackBarMessage = this.translate.instant('marcResults.save.snackbar_success', { label });
         setTimeout(() => this.closeSnackBar(), 2000);
       },
       error: err => {
         console.error('Chyba při ukládání dotazu', err);
-        alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
+        alert(this.translate.instant('marcResults.save.error_generic'));
       }
     });
   }

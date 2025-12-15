@@ -6,7 +6,9 @@
                 <mat-icon svgIcon="arrow-left"></mat-icon>
 
             </button>
-            <h2 class="m-small medium title">Vyberte dotaz, který chcete spustit</h2>
+            <h2 class="m-small medium title">
+                {{ 'dtdTemplateList.title' | translate }}
+            </h2>
         </div>
 
         <div class="right">
@@ -14,8 +16,8 @@
                 <label class="label" for="dtd-list-input">
                     <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
                 </label>
-                <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input" placeholder="Hledat"
-                    [(ngModel)]="searchInput">
+                <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input"
+                    [placeholder]="'dtdTemplateList.search.placeholder' | translate" [(ngModel)]="searchInput" />
             </div>
         </div>
     </div>
@@ -36,23 +38,29 @@
                     </div>
                 </div>
                 <button class="btn-secondary btn-m" [routerLink]="['/dtd/new', d.type]">
-                    Otevřít
+                    {{ 'dtdTemplateList.buttons.open' | translate }}
                     <mat-icon svgIcon="export-3"></mat-icon>
                 </button>
+
             </li>
         </ul>
     </ng-container>
 
     <ng-template #loading>
         <div class="list">
-            <div class="template-card skeleton">Načítám šablony…</div>
+            <div class="template-card skeleton">
+                {{ 'dtdTemplateList.loading' | translate }}
+            </div>
         </div>
     </ng-template>
 
     <ng-template #empty>
         <div class="list">
-            <div class="template-card">Žádné šablony neodpovídají filtru.</div>
+            <div class="template-card">
+                {{ 'dtdTemplateList.empty' | translate }}
+            </div>
         </div>
     </ng-template>
+
 
 </div>

@@ -6,6 +6,7 @@ import xml from 'highlight.js/lib/languages/xml';
 import json from 'highlight.js/lib/languages/json';
 import { DomSanitizer } from '@angular/platform-browser';
 import { KrameriusViewState } from '../../../models/kramerius-view-state.model';
+import { TranslateService } from '@ngx-translate/core';
 
 hljs.registerLanguage('xml', xml);
 hljs.registerLanguage('json', json);
@@ -26,16 +27,23 @@ export class KrameriusResultComponent {
   childrenSortField: string = '';
   childrenSortDir: 'asc' | 'desc' = 'asc';
 
+  snackBarVisible = false;
+  snackBarMessage = '';
+  snackBarType: 'info' | 'error' = 'info';
+
+
   viewedResultsPidsAndStates: KrameriusViewState[] = [];
 
   @Output() changePageClicked = new EventEmitter<number>();
   @Output() modalClosed = new EventEmitter<void>();
 
-  viewsList: string[] = ['údaje', 'mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci'];
+  viewsList: string[] = ['data', 'mods', 'solr', 'ocr', 'alto', 'info', 'image', 'potomci'];
 
   constructor(
     public krameriusSearchService: KrameriusSearchService,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private translate: TranslateService
+
   ) { }
 
   openModal(): void {
@@ -66,22 +74,16 @@ export class KrameriusResultComponent {
         this.loadMetadata(this.currentView);
       });
   }
-
   onOpenInNewTab(view: string): void {
     this.currentView = view;
     const currentResult = this.krameriusSearchService.getCurrentResult();
     if (!currentResult) {
-      this.metadataError = 'Žádný výsledek není vybrán.';
+      this.metadataError = this.translate.instant('krameriusResult.error_no_result_selected');
       return;
     }
     const pid = currentResult.pid;
     const url = this.krameriusSearchService.getViewUrl(view, pid);
     if (url) window.open(url, '_blank');
-  }
-
-  onSwitchView(view: string): void {
-    this.currentView = view;
-    this.loadMetadata(view);
   }
 
   loadMetadata(type: string, pidInput: string = ''): void {
@@ -90,7 +92,7 @@ export class KrameriusResultComponent {
     if (pidInput === '') {
       const currentResult = this.krameriusSearchService.getCurrentResult();
       if (!currentResult) {
-        this.metadataError = 'Žádný výsledek není vybrán.';
+        this.metadataError = this.translate.instant('krameriusResult.error_no_result_selected');
         return;
       }
       pid = currentResult.pid;
@@ -109,12 +111,14 @@ export class KrameriusResultComponent {
           if (type === 'mods' || type === 'alto') {
             let formattedXml = xmlFormatter(data, { indentation: '  ', collapseContent: true });
             formattedXml = hljs.highlight(formattedXml, { language: 'xml' }).value;
-            formattedData = this.sanitizer.bypassSecurityTrustHtml(`<pre><code class="hljs>${formattedXml}</code></pre>`);
+            formattedData = this.sanitizer
+              .bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedXml}</code></pre>`);
           }
           if (type === 'solr' || type === 'info') {
             let formattedJson = JSON.stringify(data, null, 2);
             formattedJson = hljs.highlight(formattedJson, { language: 'json' }).value;
-            formattedData = this.sanitizer.bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedJson}</code></pre>`);
+            formattedData = this.sanitizer
+              .bypassSecurityTrustHtml(`<pre><code class="hljs">${formattedJson}</code></pre>`);
           }
 
           const resultIndex = this.krameriusSearchService.findResultIndex(pid);
@@ -135,7 +139,12 @@ export class KrameriusResultComponent {
             this.viewedResultsPidsAndStates.push(KrameriusViewState.create(pid, this.currentView));
           }
         } else {
-          this.metadataError = `Objekt ${(this.krameriusSearchService.getCurrentResult()['model']).toUpperCase()} neobsahuje ${type.toUpperCase()}.`;
+          const model = this.krameriusSearchService.getCurrentResult()?.['model'];
+          this.metadataError = this.translate.instant('krameriusResult.error_missing_view', {
+            model: (model || '').toUpperCase(),
+            view: type.toUpperCase()
+          });
+
           if (!this.viewedResultsPidsAndStates.length ||
             this.viewedResultsPidsAndStates[this.viewedResultsPidsAndStates.length - 1].pid !== pid) {
             this.viewedResultsPidsAndStates.push(KrameriusViewState.create(pid, this.currentView));
@@ -144,8 +153,15 @@ export class KrameriusResultComponent {
         this.loading = false;
       },
       error: (error) => {
-        if (error.status === 403) this.metadataError = `Přístup odepřen.`;
-        else this.metadataError = `Objekt ${(this.krameriusSearchService.getCurrentResult()['model']).toUpperCase()} neobsahuje ${type.toUpperCase()}.`;
+        if (error.status === 403) {
+          this.metadataError = this.translate.instant('krameriusResult.error_access_denied');
+        } else {
+          const model = this.krameriusSearchService.getCurrentResult()?.['model'];
+          this.metadataError = this.translate.instant('krameriusResult.error_missing_view', {
+            model: (model || '').toUpperCase(),
+            view: type.toUpperCase()
+          });
+        }
 
         if (!this.viewedResultsPidsAndStates.length ||
           this.viewedResultsPidsAndStates[this.viewedResultsPidsAndStates.length - 1].pid !== pid) {
@@ -154,6 +170,37 @@ export class KrameriusResultComponent {
         this.loading = false;
       }
     });
+  }
+
+
+  private showSnackBar(messageKey: string, type: 'info' | 'error' = 'info') {
+    this.snackBarMessage = this.translate.instant(messageKey);
+    this.snackBarType = type;
+    this.snackBarVisible = true;
+
+    setTimeout(() => {
+      this.snackBarVisible = false;
+      this.snackBarMessage = '';
+    }, 3000);
+  }
+
+  onCopyResultId(id: string): void {
+    if (!id) return;
+
+    navigator.clipboard.writeText(id).then(
+      () => this.showSnackBar('krameriusResult.copy_success', 'info'),
+      () => this.showSnackBar('krameriusResult.copy_error', 'error')
+    );
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
+  }
+
+  onSwitchView(view: string): void {
+    this.currentView = view;
+    this.loadMetadata(view);
   }
 
   onSortChildren(field: string): void {
@@ -216,15 +263,6 @@ export class KrameriusResultComponent {
       }
       this.loadMetadata(this.currentView, result?.pid || '');
     });
-  }
-
-  onCopyResultId(id: string): void {
-    if (id) {
-      navigator.clipboard.writeText(id).then(
-        () => alert('PID zkopírováno do schránky'),
-        () => alert('Nepodařilo se zkopírovat PID')
-      );
-    }
   }
 
   @HostListener('document:keydown', ['$event'])

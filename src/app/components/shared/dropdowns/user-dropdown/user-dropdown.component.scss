@@ -79,17 +79,71 @@
         .email {
             color: $text-tertiary;
             padding: $gap-12 $gap-16;
-            border-bottom: 1px solid $border-light ;
+            margin-bottom: $gap-4;
+            border-bottom: 1px solid $border-bright ;
         }
 
+        .wrap {
+            height: $gap-40;
+            padding: 0 $gap-8;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            border-bottom: 1px solid $border-light ;
+
+            .switch {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                background-color: $bg-main-light;
+                padding: $gap-2;
+                border-radius: $border-radius;
+
+                .switch-btn {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    justify-items: flex-end;
+                    gap: $gap-8;
+                    border-radius: 2px;
+                    padding: $gap-2 $gap-8;
+
+                    .icon {
+                        width: $gap-16;
+                        height: $gap-16;
+                        color: $icon-tertiary-default;
+                    }
+
+                    .text {
+                        color: $text-tertiary;
+                    }
+
+                    &.active {
+                        background-color: $bg-main-base;
+
+                        .icon {
+                            color: $icon-secondary-default;
+                        }
+
+                        .text {
+                            color: $text-btn-secondary-default;
+                        }
+
+                    }
+                }
+            }
+        }
+
+
+
         .list {
-
-
             .item {
                 display: flex;
                 flex-direction: row;
                 align-items: center;
                 justify-content: space-between;
+                height: $gap-40;
 
                 &.selected {
                     background-color: $bg-main-light;
@@ -98,6 +152,8 @@
                         color: $icon-primary-default;
                     }
                 }
+
+
             }
 
             .item:first-child .title-field:first-child {

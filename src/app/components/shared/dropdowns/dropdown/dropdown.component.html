@@ -18,11 +18,11 @@
 
     <div class="dropdown-menu" *ngIf="isOpen">
         <div *ngIf="loading" class="list">
-            <span>Načítám...</span>
+            <span>{{ 'dropdown.loading' | translate }}</span>
         </div>
         <div *ngIf="!loading && items.length === 0" class="list" [ngClass]="listStyleClasses"
             [class.align-right]="alignRight" [class.align-top]="alignTop" [class.text-right]="formatNumbers">
-            <span class="message s-big">{{ itemsAreEmptyMessage }}</span>
+            <span class="message s-big">{{ itemsAreEmptyMessage | translate }}</span>
         </div>
         <ul *ngIf="!loading && items.length > 0" [ngClass]="listStyleClasses" class="list"
             [class.align-right]="alignRight" [class.align-top]="alignTop" [class.text-right]="formatNumbers">
@@ -40,8 +40,6 @@
                     class="icon" svgIcon="check"></mat-icon>
             </li>
         </ul>
-
     </div>
-
 
 </div>
