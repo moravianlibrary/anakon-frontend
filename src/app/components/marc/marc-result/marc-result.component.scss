@@ -134,6 +134,10 @@
                     border-collapse: collapse;
                     color: $text-secondary;
 
+                    .cf-value {
+                        white-space: pre;
+                    }
+
                     td {
                         padding: $gap-12 $gap-4;
                         word-break: break-all;
