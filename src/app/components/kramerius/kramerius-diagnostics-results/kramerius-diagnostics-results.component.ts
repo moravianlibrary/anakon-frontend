@@ -26,7 +26,6 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
   ngOnInit(): void {
     // teď už dostaneš přímo pole StructuredDropdownItem[]
     this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
-    console.log(this.krameriusService.ruleKeyItems);
 
     const keep = (t: string = '') =>
       !/\(\s*OD\s*-\s*DO\s*\)/i.test(t)

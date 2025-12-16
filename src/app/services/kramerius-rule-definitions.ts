@@ -266,7 +266,7 @@ export const RULE_DEFINITIONS: RuleDefinition[] = [
     iconLeft: '',
     valueSource: 'none',
     isRange: true,
-    isAgg: false,
+    isAgg: true,
     translate: true
   },
   {
@@ -276,8 +276,58 @@ export const RULE_DEFINITIONS: RuleDefinition[] = [
     iconLeft: '',
     valueSource: 'none',
     isRange: true,
-    isAgg: false,
-    translate: false
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'number',
+    valueType: 'int',
+    code: 'count_monograph_unit',
+    iconLeft: '',
+    valueSource: 'none',
+    isRange: true,
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'number',
+    valueType: 'int',
+    code: 'count_sound_unit',
+    iconLeft: '',
+    valueSource: 'none',
+    isRange: true,
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'number',
+    valueType: 'int',
+    code: 'count_issue',
+    iconLeft: '',
+    valueSource: 'none',
+    isRange: true,
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'number',
+    valueType: 'int',
+    code: 'count_volume',
+    iconLeft: '',
+    valueSource: 'none',
+    isRange: true,
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'number',
+    valueType: 'int',
+    code: 'count_internal_part',
+    iconLeft: '',
+    valueSource: 'none',
+    isRange: true,
+    isAgg: true,
+    translate: true
   },
   {
     inputType: 'date',
