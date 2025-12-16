@@ -253,35 +253,47 @@
                     <h5 class="medium m-small">
                         {{ 'marcSearch.library' | translate }}
                     </h5>
-                    <div class="dropdowns" *ngIf="auth.isAkm()">
-                        <app-dropdown [id]="'marc-libraries-akm'" [showDefaultIcon]="true"
-                            [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
-                            [title]="(marcSearchService.query.library || '').toUpperCase()" [disabled]="true">
-                        </app-dropdown>
+                    <div class="dropdowns">
+                        <ng-container *ngIf="showLibraryDropdown; else libraryStatic">
+                            <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
+                                [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                                [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                                [title]="(marcSearchService.query.library || '').toUpperCase()"
+                                [selectedItem]="(marcSearchService.query.library || '').toUpperCase()"
+                                [displayWith]="displayLibrary" [showSelectedItem]="true" [items]="visibleLibraries"
+                                (selectionChange)="onChangeLibrary($event)">
+                            </app-dropdown>
+                        </ng-container>
 
-                        <app-dropdown *ngIf="marcSearchService.bases.length > 1" [id]="'marc-bases-akm'"
-                            [title]="getSelectedBase() ? displayBase(getSelectedBase()!) : ''" [showDefaultIcon]="true"
-                            [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']" [disabled]="true">
-                        </app-dropdown>
-                    </div>
-                    <div class="dropdowns" *ngIf="!auth.isAkm()">
-                        <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
-                            [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
-                            [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
-                            [title]="(marcSearchService.query.library || '').toUpperCase()"
-                            [selectedItem]="(marcSearchService.query.library || '').toUpperCase()"
-                            [displayWith]="displayLibrary" [showSelectedItem]="true"
-                            [items]="marcSearchService.libraries" (selectionChange)="onChangeLibrary($event)">
-                        </app-dropdown>
+                        <ng-template #libraryStatic>
+                            <app-dropdown [id]="'marc-libraries-static'" [showDefaultIcon]="true"
+                                [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                                [title]="(marcSearchService.query.library || '').toUpperCase()" [disabled]="true">
+                            </app-dropdown>
+                        </ng-template>
 
-                        <app-dropdown *ngIf="marcSearchService.bases.length > 1" [id]="'marc-bases'"
-                            [title]="getSelectedBase() ? displayBase(getSelectedBase()!) : ''"
-                            [selectedItem]="getSelectedBase()" [displayWith]="displayBase" [showSelectedItem]="true"
-                            [showDefaultIcon]="true"
-                            [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']" [alignRight]="true"
-                            [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.bases"
-                            (selectionChange)="onChangeBase($event)">
-                        </app-dropdown>
+                        <ng-container *ngIf="shouldShowBaseBlock">
+                            <ng-container *ngIf="showBaseDropdown; else baseStaticOrHidden">
+                                <app-dropdown [id]="'marc-bases'"
+                                    [title]="getSelectedBase() ? displayBase(getSelectedBase()!) : ''"
+                                    [selectedItem]="getSelectedBase()" [displayWith]="displayBase"
+                                    [showSelectedItem]="true" [showDefaultIcon]="true"
+                                    [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
+                                    [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                                    [items]="visibleBases" (selectionChange)="onChangeBase($event)">
+                                </app-dropdown>
+                            </ng-container>
+
+                            <ng-template #baseStaticOrHidden>
+                                <ng-container *ngIf="showBaseStatic">
+                                    <app-dropdown [id]="'marc-bases-static'" [showDefaultIcon]="true"
+                                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
+                                        [title]="staticBaseOption ? displayBase(staticBaseOption) : ''"
+                                        [disabled]="true">
+                                    </app-dropdown>
+                                </ng-container>
+                            </ng-template>
+                        </ng-container>
                     </div>
                 </div>
 

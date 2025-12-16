@@ -742,45 +742,6 @@ export class MarcApiService {
     }];
   }
 
-
-  getLibrariesWithBasesViaAggregation(): Observable<{ [library: string]: string[] }> {
-    const headers = this.coreApi.authHeader;
-
-    const body = {
-      size: 0,
-      aggs: {
-        libraries: {
-          terms: {
-            field: 'library.keyword',
-            size: 100
-          },
-          aggs: {
-            bases: {
-              terms: {
-                field: 'base.keyword',
-                size: 100
-              }
-            }
-          }
-        }
-      }
-    };
-
-    return this.http.post<any>(`${this.coreApi.baseUrl}/search`, body, { headers }).pipe(
-      map(response => {
-        const librariesWithBases: { [library: string]: string[] } = {};
-        response.aggregations.libraries.buckets.forEach((libraryBucket: any) => {
-          librariesWithBases[libraryBucket.key] = libraryBucket.bases.buckets.map((baseBucket: any) => baseBucket.key);
-        });
-        return librariesWithBases;
-      }),
-      catchError(error => {
-        console.error('Chyba při načítání knihoven a bází z agregace:', error);
-        return of({});
-      })
-    );
-  }
-
   getAutocompleteResults(
     searchTerm: string,
     library: string,

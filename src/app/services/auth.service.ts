@@ -134,8 +134,33 @@ export class AuthService {
     return this.user?.accessRights.includes("DTD");
   }
 
-  isAkm() {
-    return this.user?.email === "akm@trinera.cz";
+  getMarcAllowedLibraries(): string[] {
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+
+    const libs = Array.from(set)
+      .filter(r => r.startsWith('MARC_') && r.split('_').length === 2)
+      .map(r => r.split('_')[1])
+      .filter(Boolean);
+
+    return Array.from(new Set(libs)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
   }
+
+  getMarcAllowedBasesForLibrary(lib: string): string[] {
+    const L = (lib || '').toUpperCase();
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+
+    const bases = Array.from(set)
+      .filter(r => r.startsWith(`MARC_${L}_`) && r.split('_').length === 3)
+      .map(r => r.split('_')[2])
+      .filter(Boolean);
+
+    return Array.from(new Set(bases)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
+  }
+
+  hasMarcScopedRights(): boolean {
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+    return Array.from(set).some(r => r.startsWith('MARC_'));
+  }
+
 
 }

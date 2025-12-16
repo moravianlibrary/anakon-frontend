@@ -824,7 +824,8 @@
             "password_reset_title": "Resetovat heslo",
             "password_reset_confirm": "Opravdu chcete resetovat heslo pro uživatele {{login}}?",
             "password_reset_done_title": "Heslo resetováno",
-            "save_changes": "Uložit změny"
+            "save_changes": "Uložit změny",
+            "bases_all": "Všechny báze"
         },
         "list": {
             "search_placeholder": "Hledat uživatele",

@@ -9,6 +9,7 @@ import { determineFieldType, } from '../utils/marc-utils';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { FilteredResult } from '../models/marc-data.model';
 import { TranslateService } from '@ngx-translate/core';
+import { MarcLibrariesService } from './marc-libraries.service';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +26,10 @@ export class MarcSearchService {
   librariesWithBases: { [library: string]: string[] } = {};
   libraries: string[] = [];
   bases: BaseOption[] = [];
+
+  private librariesWithBasesLoadedSubject = new BehaviorSubject<boolean>(false);
+  librariesWithBasesLoaded$ = this.librariesWithBasesLoadedSubject.asObservable();
+
 
   private showResultsSubject = new BehaviorSubject<boolean>(false);
   showResults$ = this.showResultsSubject.asObservable();
@@ -192,7 +197,8 @@ export class MarcSearchService {
   constructor(
     private api: MarcApiService,
     private marcTranslateService: MARCTranslateService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private marcLibrariesService: MarcLibrariesService
   ) {
     this.generateStructuredDropdownValues();
     this.query.tableFields = this.tableFieldFullCodes;
@@ -922,30 +928,24 @@ export class MarcSearchService {
   }
 
   loadLibrariesWithBases(): void {
-    this.api.getLibrariesWithBasesViaAggregation().pipe(
+    this.marcLibrariesService.getLibrariesWithBases().pipe(
       tap(libsMap => {
         this.librariesWithBases = libsMap || {};
         this.libraries = Object.keys(this.librariesWithBases)
           .sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
-
         const savedLibrary = LocalStorage.getStringProperty('selectedLibrary');
         const templateLibrary = this.query.library;
         const chosenLibrary =
           (templateLibrary && this.libraries.includes(templateLibrary)) ? templateLibrary :
             (savedLibrary && this.libraries.includes(savedLibrary)) ? savedLibrary :
               (this.libraries[0] ?? 'mzk');
-
         this.query.library = chosenLibrary;
-
         const rawList = (this.librariesWithBases[chosenLibrary] || []) as string[];
         this.bases = this.makeBaseOptions(rawList);
-
         const savedBaseCode = LocalStorage.getStringProperty('selectedBaseCode');
         const templateBaseCode = MARCQuery.normalizeBase(this.query.base);
-
         const hasTemplateBase = !!templateBaseCode && this.bases.some(b => b.code === templateBaseCode);
         const hasSavedBase = !!savedBaseCode && this.bases.some(b => b.code === savedBaseCode);
-
         if (hasTemplateBase) {
           this.query.base = templateBaseCode;
         } else if (hasSavedBase) {
@@ -955,10 +955,15 @@ export class MarcSearchService {
         } else {
           this.query.base = this.bases[0]?.code ?? this.ALL_BASE_CODE;
         }
+        this.librariesWithBasesLoadedSubject.next(true);
       }),
-      catchError(err => { console.error('Chyba při načítání knihoven a bází:', err); return of({}); })
+      catchError(err => {
+        console.error('Chyba při načítání knihoven a bází:', err);
+        return of({});
+      })
     ).subscribe();
   }
+
 
 
   changeLibrary(library: string): void {

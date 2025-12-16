@@ -203,6 +203,71 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+  get visibleLibraries(): string[] {
+    return this.marcSearchService.libraries;
+  }
+
+  get showLibraryDropdown(): boolean {
+    return this.visibleLibraries.length > 1;
+  }
+
+  get totalBasesForSelectedLibrary(): number {
+    const lib = this.marcSearchService.query.library;
+    return (this.marcSearchService.librariesWithBases[lib] || []).length;
+  }
+
+  get visibleBases(): BaseOption[] {
+    return this.marcSearchService.bases;
+  }
+
+  get shouldShowBaseBlock(): boolean {
+    return this.totalBasesForSelectedLibrary > 1;
+  }
+
+  get showBaseDropdown(): boolean {
+    return this.visibleBases.length > 1;
+  }
+
+  get showBaseStatic(): boolean {
+    return this.visibleBases.length === 1 && this.totalBasesForSelectedLibrary > 1;
+  }
+
+  get staticBaseOption(): BaseOption | null {
+    return this.visibleBases.length === 1 ? this.visibleBases[0] : null;
+  }
+
+  private applyMarcRightsForLibrary(library: string): void {
+    this.marcSearchService.query.library = library;
+
+    this.marcSearchService.changeLibrary(library);
+
+    if (!this.auth.hasMarcScopedRights()) {
+      return;
+    }
+
+    const allowedBasesUpper =
+      this.auth.getMarcAllowedBasesForLibrary(library.toUpperCase());
+
+    if (!allowedBasesUpper.length) {
+      return;
+    }
+
+    const allowed = new Set(allowedBasesUpper.map(b => b.toUpperCase()));
+
+    this.marcSearchService.bases = this.marcSearchService.bases.filter(b =>
+      allowed.has(b.code.toUpperCase())
+    );
+
+    const current = this.marcSearchService.query.base.toUpperCase();
+    const valid =
+      this.marcSearchService.bases.find(b => b.code.toUpperCase() === current)
+      ?? this.marcSearchService.bases[0];
+
+    if (valid) {
+      this.marcSearchService.changeBase(valid.code);
+    }
+  }
+
 
   onAddField(groupId: string, openDropdown = true) {
     const fieldId = this.marcSearchService.generateFieldUniqueId();
@@ -652,9 +717,9 @@ export class MarcSearchComponent implements OnInit {
   }
 
 
-  onChangeLibrary(value: string) {
+  onChangeLibrary(lib: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.changeLibrary(value);
+    this.applyMarcRightsForLibrary(lib);
   }
 
   onChangeBase(opt: BaseOption) {

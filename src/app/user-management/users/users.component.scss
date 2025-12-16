@@ -395,35 +395,214 @@
                     flex-direction: column;
                     gap: $gap-8;
 
-                    .tag {
+                    &.rights-tree {
                         display: flex;
-                        flex-direction: row;
-                        align-items: center;
-                        padding: $gap-4 $gap-8 $gap-4 6px;
-                        width: max-content;
+                        flex-direction: column;
                         gap: $gap-4;
+
+                        .value {
+                            white-space: pre-wrap;
+                        }
+                    }
+
+                }
+
+                .read-rights {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-12;
+
+                    .rights-group {
+                        border: 1px solid $border-light;
                         border-radius: $border-radius;
-                        border: 1px solid $border-bright;
-                        cursor: pointer;
+                        background: $bg-main-base;
 
-                        &.checked {
-                            border: 1px solid $border-tetriary-dark-default;
+                        .group-header {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            padding: $gap-4 $gap-12;
+                            background: $bg-table-grey;
+                            cursor: default;
                         }
 
-                        &:hover {
-                            border: 1px solid $border-tetriary-dark-default;
+                        .group-items {
+                            border-top: 1px solid $border-light;
+
+                            .line {
+                                display: flex;
+                                align-items: center;
+                                gap: $gap-8;
+                                padding: $gap-4 $gap-12;
+                                cursor: default;
+
+                                &:hover {
+                                    background: transparent;
+                                }
+                            }
+
+                            .scoped-content {
+                                .section-block {
+
+                                    .items {
+                                        display: flex;
+                                        flex-direction: column;
+
+                                        .item-line {
+                                            border-radius: $border-radius;
+                                            padding-left: $gap-32;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                .rights-groups {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-12;
+
+                    .rights-group {
+                        border: 1px solid $border-light;
+                        border-radius: $border-radius;
+                        background: $bg-main-base;
+
+                        .group-header {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: $gap-8;
+                            padding: $gap-8 $gap-16;
+                            cursor: pointer;
+                            background: $bg-table-grey;
+
+                            &:hover {
+                                background: $bg-table-grey-hover;
+                            }
+
+
+                            .checkbox {
+                                font-size: $gap-20;
+                                width: $gap-20;
+                                height: $gap-20;
+                                color: $border-contrast;
+
+                                &.checked {
+                                    color: $bg-main-primary-default;
+                                }
+                            }
+
+                            .group-title {
+                                color: $text-secondary;
+                                flex: 1 1 auto;
+                            }
                         }
 
-                        .text {
-                            color: $text-base;
-                            user-select: none;
+                        .group-items {
+                            border-top: 1px solid $border-light;
+
+                            .line {
+                                display: flex;
+                                align-items: center;
+                                gap: $gap-8;
+                                padding: $gap-8 $gap-16;
+                                cursor: pointer;
+
+                                &:hover {
+                                    background: $bg-table-base-hover;
+                                }
+
+                                &.scope-summary {
+                                    justify-content: space-between;
+                                    gap: $gap-16;
+                                    padding: 0;
+
+                                    .right {
+                                        display: flex;
+                                        align-items: center;
+                                        gap: $gap-8;
+                                    }
+
+
+                                    .item {
+                                        padding: $gap-8 $gap-16;
+                                    }
+
+                                    .toggle-scope {
+                                        background: transparent;
+                                        border: none;
+                                        padding: $gap-8 $gap-16;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        cursor: pointer;
+
+                                        mat-icon {
+                                            width: $gap-16;
+                                            height: $gap-16;
+                                            color: $icon-secondary-default;
+                                        }
+                                    }
+                                }
+
+                                .item {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: $gap-8;
+                                }
+
+                                .checkbox {
+                                    font-size: $gap-20;
+                                    width: $gap-20;
+                                    height: $gap-20;
+                                    color: $border-contrast;
+
+                                    &.checked {
+                                        color: $bg-main-primary-default;
+                                    }
+                                }
+
+                                .label {
+                                    color: $text-secondary;
+                                    white-space: nowrap;
+                                    overflow: hidden;
+                                    text-overflow: ellipsis;
+                                }
+
+                                .counter {
+                                    color: $text-tertiary;
+                                    white-space: nowrap;
+                                }
+                            }
+
+                            .scoped-content {
+
+                                .section-block {
+
+                                    .section-line {
+                                        padding-left: $gap-40;
+                                    }
+
+                                    .items {
+                                        display: flex;
+                                        flex-direction: column;
+
+                                        .item-line {
+                                            border-radius: $border-radius;
+                                            padding-left: $gap-72;
+
+                                        }
+                                    }
+
+                                }
+                            }
                         }
 
-                        .icon {
-                            color: $bg-main-tetriary-dark-hover;
-                            width: $gap-16;
-                            height: $gap-16;
-                            font-size: $gap-16;
+                        .group-items {
+                            display: flex;
+                            flex-direction: column;
                         }
                     }
                 }

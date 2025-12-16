@@ -44,12 +44,43 @@
                     <div class="label s-small medium ">
                         <span>{{ 'users.dialog.access_rights' | translate }}</span>
                     </div>
-                    <div class="value-list">
-                        <div *ngFor="let right of selectedUser.accessRights" class="value m-small regular">
-                            {{ right }}
+
+                    <div class="read-rights" *ngIf="selectedUser.accessRights?.length; else noRights">
+                        <div class="rights-group"
+                            *ngFor="let g of usersService.getReadOnlyRightsView(selectedUser.accessRights)">
+                            <div class="group-header">
+                                <span class="group-title s-big medium">{{ g.key }}</span>
+                            </div>
+
+                            <div class="group-items" *ngIf="g.sections?.length">
+                                <div class="scoped-content">
+                                    <div class="section-block" *ngFor="let s of g.sections">
+                                        <div class="line section-line">
+                                            <div class="item">
+                                                <span class="label s-big regular">{{ s.label }}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="items" *ngIf="s.items?.length">
+                                            <div class="line item-line" *ngFor="let item of s.items">
+                                                <div class="item">
+                                                    <span class="label s-big regular">{{ item }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
+
+                    <ng-template #noRights>
+                        <div class="value m-small regular">—</div>
+                    </ng-template>
+
                 </div>
+
             </div>
 
             <div class="dialog-btns">
@@ -89,7 +120,7 @@
 
             <div class="dialog-content">
                 <div class="dialog-group ">
-                    <div class="label s-small medium required-label">
+                    <div class="label s-small medium">
                         <span>{{ 'users.dialog.email' | translate }}</span>
                         <span class="required s-small medium">{{ 'users.dialog.required' | translate }}</span>
                     </div>
@@ -98,7 +129,7 @@
                 </div>
 
                 <div class="dialog-group ">
-                    <div class="label s-small medium required-label">
+                    <div class="label s-small medium">
                         <span>{{ 'users.dialog.name' | translate }}</span>
                         <span class="required s-small medium">{{ 'users.dialog.required' | translate }}</span>
                     </div>
@@ -107,20 +138,114 @@
                 </div>
 
                 <div class="dialog-group">
-                    <div class="label s-small medium ">
+                    <div class="label s-small medium">
                         <span>{{ 'users.dialog.access_rights' | translate }}</span>
                     </div>
-                    <div class="value-list">
-                        <div *ngFor="let right of adminRights" class="tag"
-                            [class.checked]="hasUserRight(newUserAccessRights, right)"
-                            (click)="toggleNewUserRight(right)">
-                            <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                class="icon material-symbols-outlined">check_box</span>
-                            <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                class="icon material-symbols-outlined">check_box_outline_blank</span>
-                            <span class="text xs regular">{{ right }}</span>
+
+                    <div class="rights-groups">
+
+                        <div class="rights-group" *ngFor="let group of rightGroups">
+                            <div class="group-header"
+                                (click)="usersService.togglePrimaryRight(newUserAccessRights, group.key)">
+                                <span *ngIf="usersService.hasPrimaryRight(newUserAccessRights, group.key)"
+                                    class="icon material-symbols-outlined checkbox checked">check_box</span>
+                                <span *ngIf="!usersService.hasPrimaryRight(newUserAccessRights, group.key)"
+                                    class="icon material-symbols-outlined checkbox">check_box_outline_blank</span>
+                                <span class="group-title s-big medium">{{ group.label }}</span>
+                            </div>
+
+                            <div class="group-items" *ngIf="group.scoped && group.scoped.optionsCount">
+
+                                <div class="line scope-summary">
+                                    <div class="item"
+                                        (click)="usersService.toggleAllScoped(newUserAccessRights, group)">
+                                        <span class="material-symbols-outlined icon checkbox"
+                                            [class.checked]="usersService.areAllScopedSelected(newUserAccessRights, group)">
+                                            {{
+                                            usersService.areAllScopedSelected(newUserAccessRights, group)
+                                            ? 'check_box'
+                                            : (usersService.isScopedIndeterminate(newUserAccessRights, group)
+                                            ? 'indeterminate_check_box'
+                                            : 'check_box_outline_blank')
+                                            }}
+                                        </span>
+
+                                        <span class="label s-big regular">
+                                            {{ group.scoped.allLabelKey | translate }}
+                                        </span>
+                                        <span class="counter xs regular">
+                                            {{ usersService.countScopedSelected(newUserAccessRights, group) }}/{{
+                                            group.scoped.optionsCount }}
+                                        </span>
+
+                                    </div>
+
+                                    <div class="right">
+                                        <button type="button" class="toggle-scope"
+                                            (click)="toggleGroupOpen(group.key, $event)">
+                                            <mat-icon svgIcon="arrow-up-1" *ngIf="isGroupOpen(group.key)"></mat-icon>
+                                            <mat-icon svgIcon="arrow-down-1" *ngIf="!isGroupOpen(group.key)"></mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="scoped-content" *ngIf="isGroupOpen(group.key)">
+
+                                    <div class="section-block" *ngFor="let section of group.scoped.sections">
+
+                                        <div class="line section-line"
+                                            (click)="usersService.toggleSectionScoped(newUserAccessRights, group, section.id)">
+                                            <div class="item">
+                                                <span class="material-symbols-outlined icon checkbox"
+                                                    [class.checked]="usersService.areAllSectionScopedSelected(newUserAccessRights, group, section.id)">
+                                                    {{
+                                                    usersService.areAllSectionScopedSelected(newUserAccessRights, group,
+                                                    section.id)
+                                                    ? 'check_box'
+                                                    : (usersService.isSectionScopedIndeterminate(newUserAccessRights,
+                                                    group,
+                                                    section.id)
+                                                    ? 'indeterminate_check_box'
+                                                    : 'check_box_outline_blank')
+                                                    }}
+                                                </span>
+
+                                                <span class="label s-big regular">
+                                                    {{ section.label }}
+                                                </span>
+                                            </div>
+
+                                            <span class="counter xs regular">
+                                                {{ usersService.countSectionScopedSelected(newUserAccessRights, group,
+                                                section.id) }}/{{ section.items.length }}
+                                            </span>
+                                        </div>
+
+                                        <div class="items">
+                                            <div class="line item-line" *ngFor="let item of section.items"
+                                                (click)="usersService.toggleScopedItem(newUserAccessRights, group, item); $event.stopPropagation()">
+                                                <div class="item">
+                                                    <span class="material-symbols-outlined icon checkbox"
+                                                        [class.checked]="usersService.hasScopedItem(newUserAccessRights, group, item)">
+                                                        {{ usersService.hasScopedItem(newUserAccessRights, group, item)
+                                                        ?
+                                                        'check_box' : 'check_box_outline_blank' }}
+                                                    </span>
+                                                    <span class="label s-big regular">{{ item }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
                         </div>
+
                     </div>
+
                 </div>
 
             </div>
@@ -174,21 +299,121 @@
                 </div>
 
                 <div class="dialog-group">
-                    <div class="label s-small medium ">
+                    <div class="label s-small medium">
                         <span>{{ 'users.dialog.access_rights' | translate }}</span>
                     </div>
-                    <div class="value-list">
-                        <div *ngFor="let right of adminRights" class="tag"
-                            [class.checked]="hasUserRight(newUserAccessRights, right)"
-                            (click)="toggleNewUserRight(right)">
-                            <span *ngIf="hasUserRight(newUserAccessRights, right)"
-                                class="icon material-symbols-outlined">check_box</span>
-                            <span *ngIf="!hasUserRight(newUserAccessRights, right)"
-                                class="icon material-symbols-outlined">check_box_outline_blank</span>
-                            <span class="text xs regular">{{ right }}</span>
+
+                    <div class="rights-groups">
+
+                        <div class="rights-group" *ngFor="let group of rightGroups">
+
+                            <div class="group-header "
+                                (click)="usersService.togglePrimaryRight(newUserAccessRights, group.key)">
+                                <span *ngIf="usersService.hasPrimaryRight(newUserAccessRights, group.key)"
+                                    class="icon material-symbols-outlined checkbox checked">check_box</span>
+                                <span *ngIf="!usersService.hasPrimaryRight(newUserAccessRights, group.key)"
+                                    class="icon material-symbols-outlined checkbox">check_box_outline_blank</span>
+                                <span class="group-title s-big medium">{{ group.label }}</span>
+                            </div>
+
+                            <div class="group-items" *ngIf="group.scoped && group.scoped.optionsCount">
+
+                                <div class="line scope-summary">
+                                    <div class="item"
+                                        (click)="usersService.toggleAllScoped(newUserAccessRights, group)">
+                                        <span class="material-symbols-outlined icon checkbox"
+                                            [class.checked]="usersService.areAllScopedSelected(newUserAccessRights, group)">
+                                            {{
+                                            usersService.areAllScopedSelected(newUserAccessRights, group)
+                                            ? 'check_box'
+                                            : (usersService.isScopedIndeterminate(newUserAccessRights, group)
+                                            ? 'indeterminate_check_box'
+                                            : 'check_box_outline_blank')
+                                            }}
+                                        </span>
+
+                                        <span class="label s-big regular">
+                                            {{ group.scoped.allLabelKey | translate }}
+                                        </span>
+
+                                        <span class="counter xs regular">
+                                            {{ usersService.countScopedSelected(newUserAccessRights, group) }}/{{
+                                            group.scoped.optionsCount }}
+                                        </span>
+                                    </div>
+
+                                    <div class="right">
+                                        <button type="button" class="toggle-scope"
+                                            (click)="toggleGroupOpen(group.key, $event)">
+                                            <mat-icon svgIcon="arrow-up-1" *ngIf="isGroupOpen(group.key)"></mat-icon>
+                                            <mat-icon svgIcon="arrow-down-1" *ngIf="!isGroupOpen(group.key)"></mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="scoped-content" *ngIf="isGroupOpen(group.key)">
+
+                                    <div class="section-block" *ngFor="let section of group.scoped.sections">
+
+                                        <div class="line section-line"
+                                            (click)="usersService.toggleSectionScoped(newUserAccessRights, group, section.id)">
+                                            <div class="item">
+                                                <span class="material-symbols-outlined icon checkbox"
+                                                    [class.checked]="usersService.areAllSectionScopedSelected(newUserAccessRights, group, section.id)">
+                                                    {{
+                                                    usersService.areAllSectionScopedSelected(newUserAccessRights, group,
+                                                    section.id)
+                                                    ? 'check_box'
+                                                    : (usersService.isSectionScopedIndeterminate(newUserAccessRights,
+                                                    group,
+                                                    section.id)
+                                                    ? 'indeterminate_check_box'
+                                                    : 'check_box_outline_blank')
+                                                    }}
+                                                </span>
+
+                                                <span class="label s-big regular">
+                                                    {{ section.label }}
+                                                </span>
+                                            </div>
+
+                                            <span class="counter xs regular">
+                                                {{ usersService.countSectionScopedSelected(newUserAccessRights, group,
+                                                section.id) }}/{{ section.items.length }}
+                                            </span>
+                                        </div>
+
+                                        <div class="items">
+                                            <div class="line item-line" *ngFor="let item of section.items"
+                                                (click)="usersService.toggleScopedItem(newUserAccessRights, group, item); $event.stopPropagation()">
+                                                <div class="item">
+                                                    <span class="material-symbols-outlined icon checkbox"
+                                                        [class.checked]="usersService.hasScopedItem(newUserAccessRights, group, item)">
+                                                        {{ usersService.hasScopedItem(newUserAccessRights, group, item)
+                                                        ?
+                                                        'check_box' : 'check_box_outline_blank' }}
+                                                    </span>
+                                                    <span class="label s-big regular">{{ item }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
                         </div>
+
                     </div>
+
                 </div>
+
+
+
+
+
             </div>
 
             <div class="dialog-btns">
@@ -462,10 +687,9 @@
                         </td>
                         <td>
                             <div class="s-small regular cell tags">
-                                <div class="tag" *ngFor="let right of getVisibleRights(user.accessRights)"
+                                <div class="tag" *ngFor="let right of usersService.getMainRights(user.accessRights)"
                                     [innerHTML]="right | highlight:userInputTerm">
                                 </div>
-                                <div *ngIf="user.accessRights.length > 5" class="tag more-tags">...</div>
                             </div>
                         </td>
                         <td>
@@ -477,8 +701,7 @@
                         </td>
                         <td class="small clickable" (click)="onUserClick(user)">
                             <div class="icon-wrapper">
-                                <mat-icon class="icon" *ngIf="sortingColumn === 'lastModified'"
-                                    svgIcon="more-horizontal">
+                                <mat-icon class="icon" svgIcon="more-horizontal">
                                 </mat-icon>
                             </div>
                         </td>

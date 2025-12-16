@@ -818,7 +818,8 @@
             "password_reset_title": "Reset password",
             "password_reset_confirm": "Are you sure you want to reset the password for user {{login}}?",
             "password_reset_done_title": "Password reset",
-            "save_changes": "Save changes"
+            "save_changes": "Save changes",
+            "bases_all": "All bases"
         },
         "list": {
             "search_placeholder": "Search users",
