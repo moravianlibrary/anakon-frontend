@@ -45,13 +45,9 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
   @Input() useRegex = false;
 
   @Output() selectionChange = new EventEmitter<{
-    groupCode: string;
-    itemCode?: string;
-  }>();
-
-  @Output() selectionChangeTitle = new EventEmitter<{
-    groupTitle: string;
-    itemTitle?: string;
+    code: string;
+    title: string;
+    translate: boolean;
   }>();
 
   @Output() clearSelection = new EventEmitter<void>();
@@ -197,7 +193,12 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
 
   onSelectItem(item: StructuredDropdownItem, event: Event): void {
     event.stopPropagation();
-    this.emitSelection('', item.code || '', '', item.title || '');
+
+    this.selectionChange.emit({
+      code: item.code || '',
+      title: item.title || '',
+      translate: Boolean(item.translate)
+    });
 
     if (this.showSelectedItem) {
       this.inputText = '';
@@ -206,27 +207,16 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     this.closeDropdown();
   }
 
-  private emitSelection(
-    groupCode: string,
-    itemCode: string,
-    groupTitle: string,
-    itemTitle: string
-  ): void {
-    this.selectionChange.emit({
-      groupCode: groupCode || '',
-      itemCode: itemCode || ''
-    });
-
-    this.selectionChangeTitle.emit({
-      groupTitle: groupTitle || '',
-      itemTitle: itemTitle || ''
-    });
-  }
-
   private selectActiveOrCustom(event: Event): void {
     if (this.activeIndex === -1 && this.inputText.trim() !== '') {
       const custom = this.inputText.trim();
-      this.emitSelection('', custom, '', custom);
+
+      this.selectionChange.emit({
+        code: custom,
+        title: custom,
+        translate: false
+      });
+
       this.closeDropdown();
       return;
     }
@@ -236,6 +226,7 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
       this.onSelectItem(item, event);
     }
   }
+
 
   private getSearchableLabel(raw: string | undefined, translateFlag?: boolean): string {
     if (!raw) return '';

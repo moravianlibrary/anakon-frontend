@@ -5,6 +5,7 @@ import { Observable, map, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { RULE_DEFINITIONS } from './kramerius-rule-definitions';
 import { TranslateService } from '@ngx-translate/core';
+import { KrameriusLibrary } from '../models/kramerius-library.model';
 
 @Injectable({
   providedIn: 'root'
@@ -77,6 +78,25 @@ export class KrameriusTranslateService {
     }
 
     return def.code || keyOrCode;
+  }
+
+  convertLibrariesToDropdownGroups(libraries: KrameriusLibrary[]): StructuredDropdownItem[] {
+    const lang = (this.translate.currentLang || 'cs').toLowerCase();
+
+    const items: StructuredDropdownItem[] = [];
+
+    (libraries || []).map(lib => (
+      items.push({
+        title: (lang.startsWith('en') ? (lib.nameEn || lib.name) : (lib.name || lib.nameEn)) || lib.code,
+        code: lib.code,
+        iconLeft: '',
+        translate: false
+      })
+    ));
+
+    items.sort((a, b) => (a.title || '').localeCompare((b.title || ''), lang.startsWith('en') ? 'en' : 'cs', { sensitivity: 'base' }));
+
+    return items;
   }
 
 

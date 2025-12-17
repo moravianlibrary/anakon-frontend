@@ -343,13 +343,13 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
-  onRuleKeySelected(value: any, ruleId: string): void {
+  onRuleKeySelected(ev: { code: string; title: string; translate: boolean }, ruleId: string): void {
     const rule = this.findRuleById(ruleId);
     if (!rule) return;
 
-    const def = this.krTranslate.getDefinition(value.itemTitle);
+    const def = this.krTranslate.getDefinition(ev.title);
     if (!def) {
-      rule.key = value.itemTitle || '';
+      rule.key = ev.code || ev.title || '';
       rule.showTranslatedKey = false;
       return;
     }
@@ -362,34 +362,23 @@ export class KrameriusSearchComponent implements OnInit {
     rule.comparison = 'equals';
     rule.userSelected = true;
 
-    const selectedItem = this.krameriusService.ruleKeyItems.find(i =>
-      i.code === def.code && i.title === value.itemTitle
-    );
-
-    rule.showTranslatedKey = !!selectedItem?.translate;
+    rule.showTranslatedKey = ev.translate;
 
     if (prevDef?.valueType !== def.valueType) {
       rule.value = null;
       rule.regex = false;
-
-      if (def.valueType === 'boolean') {
-        rule.value = true;
-      }
+      if (def.valueType === 'boolean') rule.value = true;
     }
 
     if (def.valueSource === 'static') {
-      this.krTranslate
-        .loadValueOptions(def.code)
-        .subscribe(opts => rule.valueOptions = opts || []);
+      this.krTranslate.loadValueOptions(def.code).subscribe(opts => rule.valueOptions = opts || []);
     }
 
     const hasValue = this.hasNonEmptyValue(rule.value);
     const sameType = prevDef?.valueType === def.valueType;
-    const shouldFocus = !(sameType && hasValue);
-    if (shouldFocus) {
-      this.focusRuleValueControl(rule.id, def.inputType);
-    }
+    if (!(sameType && hasValue)) this.focusRuleValueControl(rule.id, def.inputType);
   }
+
 
 
   getRuleValueTitle(rule: KrameriusRule): string {
@@ -402,31 +391,16 @@ export class KrameriusSearchComponent implements OnInit {
 
   /** výběr položky z dropdownu – do value jde vždy kód */
   onRuleValueSelected(
-    ev: { groupCode: string; itemCode?: string },
+    ev: { code: string; title?: string; translate: boolean },
     ruleId: string
   ): void {
     const rule = this.findRuleById(ruleId);
     if (!rule) return;
 
-    const code = ev.itemCode || ev.groupCode || '';
+    const code = ev.code || ev.title || '';
 
     rule.value = code;
   }
-
-  onRuleValueTitleSelected(
-    ev: { groupTitle: string; itemTitle?: string },
-    ruleId: string
-  ): void {
-    const rule = this.findRuleById(ruleId);
-    if (!rule) return;
-
-    const title = ev.itemTitle || '';
-
-    const opts = rule.valueOptions || [];
-    const matched = opts.find(i => i.title === title);
-    rule.showTranslatedValue = !!matched && !!matched.translate;
-  }
-
 
 
   /** smazání hodnoty */

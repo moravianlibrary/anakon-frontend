@@ -1020,24 +1020,35 @@ export class KrameriusSearchService {
     }
   }
 
-  onChangeIndex(value: any, search: boolean = false) {
+  onChangeIndex(
+    ev: { code: string; title: string; translate: boolean } | string,
+    search: boolean = false
+  ) {
+    const chosenCode =
+      typeof ev === 'string'
+        ? ev
+        : (ev.code || '');
+
+    if (!chosenCode) return;
+
     if (this.visibleView === 'records') {
-      this.recordsLibrary = this.allLoadedLibraries.find(l => l.code === value.itemCode)!;
+      this.recordsLibrary = this.allLoadedLibraries.find(l => l.code === chosenCode)!;
+
       if (this.previousView === 'search') {
         this.searchedQuery.libraryCode = this.recordsLibrary.code;
       }
+
       this.page = 1;
       this.startSearchTableRecords();
       return;
     }
 
     this.query.modifiedAfterSearch = true;
-
-    const chosenCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
     this.query.libraryCode = chosenCode;
 
-    if (value.itemCode) {
-      LocalStorage.setStringProperty(this.SELECTED_LIBRARY_CODE_LS_KEY, value.itemCode);
+    // persist jen když je to reálný výběr (ne ruční Enter)
+    if (typeof ev !== 'string' && ev.code) {
+      LocalStorage.setStringProperty(this.SELECTED_LIBRARY_CODE_LS_KEY, ev.code);
       LocalStorage.setStringProperty(this.LAST_PICK_MODE_LS_KEY, 'single');
     }
 
@@ -1052,6 +1063,7 @@ export class KrameriusSearchService {
       this.searchQuery();
     }
   }
+
 
 
   onClearIndex(search: boolean = false) {

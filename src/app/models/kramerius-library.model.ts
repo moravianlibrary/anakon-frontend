@@ -3,6 +3,7 @@ export class KrameriusLibrary {
     logo: string;
     code: string
     name: string;
+    nameEn: string;
     clientUrl: string;
     url: string;
     sigla: string;
@@ -20,6 +21,7 @@ export class KrameriusLibrary {
         item.logo = library['logo'];
         item.code = library['code'];
         item.name = library['name'];
+        item.nameEn = library['name_en'];
         item.clientUrl = library['new_client_url'];
         item.url = library['url'];
         item.sigla = library['sigla'];

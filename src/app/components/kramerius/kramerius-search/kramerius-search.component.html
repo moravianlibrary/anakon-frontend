@@ -129,7 +129,7 @@
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                             [title]="krTranslate.getFieldLabel(krameriusService.query.rows || '')"
                             [code]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
-                            (selectionChangeTitle)="krameriusService.onChangeRows($event)"
+                            (selectionChange)="krameriusService.onChangeRows($event)"
                             (clearSelection)="krameriusService.onClearRows()">
                         </app-title-code-dropdown>
 
@@ -158,7 +158,7 @@
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
                             [title]="krTranslate.getFieldLabel(krameriusService.query.columns || '')"
                             [code]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
-                            (selectionChangeTitle)="krameriusService.onChangeCols($event)"
+                            (selectionChange)="krameriusService.onChangeCols($event)"
                             (clearSelection)="krameriusService.onClearCols()">
                         </app-title-code-dropdown>
 
@@ -203,11 +203,9 @@
                                                     [title]="rule.showTranslatedKey ? krTranslate.getFieldLabel(rule.key) : ''"
                                                     [code]="!rule.showTranslatedKey ? (rule.key || '') : ''"
                                                     [showDefaultIcon]="true" [disabled]="rule.disabled"
-                                                    (selectionChangeTitle)="onRuleKeySelected($event, rule.id)">
+                                                    (selectionChange)="onRuleKeySelected($event, rule.id)">
                                                 </app-title-code-dropdown>
-
                                             </div>
-
 
                                             <button class="btn-no-bg-accent btn-slim-m-icon-only"
                                                 [disabled]="rule.disabled"
@@ -290,11 +288,8 @@
                                                     [showRegexIcon]="true" [useRegex]="rule.regex"
                                                     (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     (selectionChange)="onRuleValueSelected($event, rule.id)"
-                                                    (selectionChangeTitle)="onRuleValueTitleSelected($event, rule.id)"
                                                     (clearSelection)="onClearRuleValue(rule.id)" [attr.tabindex]="0">
                                                 </app-title-code-dropdown>
-
-
 
                                                 <!-- autocompleter -------------------------------------------------->
                                                 <app-kr-autocompleter *ngSwitchCase="'autocompleter'"

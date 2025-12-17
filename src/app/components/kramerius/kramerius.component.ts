@@ -53,12 +53,17 @@ export class KrameriusComponent implements OnInit {
   ngOnInit(): void {
     this.krameriusService.allLibrariesLoaded$.subscribe(() => {
       this.krameriusService.structuredLibraries =
-        this.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
+        this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
       this.krameriusService.initSelectedLibrariesFallback();
     });
 
+    this.translate.onLangChange.subscribe(() => {
+      this.krameriusService.structuredLibraries =
+        this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
+    });
+
     this.krameriusService.structuredLibraries =
-      this.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
+      this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
 
     this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
 
@@ -139,14 +144,7 @@ export class KrameriusComponent implements OnInit {
     });
   }
 
-  convertLibrariesToDropdownGroups(libraries: KrameriusLibrary[]): StructuredDropdownGroup[] {
-    return [{
-      groupItems: libraries.map(lib => ({
-        title: lib.name,
-        code: lib.code
-      }))
-    }];
-  }
+
 
   isSelectedLibrary(library: KrameriusLibrary) {
     return this.libraryDialogSelectedLibrariesCopy.some(l => library.code === l.code);
