@@ -57,7 +57,14 @@
             "b": "nakladatel",
             "c": "datum vydání",
             "ind_1": "indikátor 1",
-            "ind_2": "indikátor 2"
+            "ind_2": "indikátor 2",
+            "ind_2_values": {
+                "0": "Vytvoření/vznik",
+                "1": "Nakladatel",
+                "2": "Distributor",
+                "3": "Výrobce",
+                "4": "Údaje o autorských právech"
+            }
         },
         "600": {
             "field": "Osobní jméno",
@@ -110,6 +117,10 @@
             "b": "signatura",
             "ind_1": "indikátor 1",
             "ind_2": "indikátor 2"
+        },
+        "indicators": {
+            "ind_1": "Indikátor 1",
+            "ind_2": "Indikátor 2"
         }
     },
     "marcSearch": {

@@ -57,7 +57,14 @@
             "b": "publisher",
             "c": "publication date",
             "ind_1": "indicator 1",
-            "ind_2": "indicator 2"
+            "ind_2": "indicator 2",
+            "ind_2_values": {
+                "0": "Production",
+                "1": "Publisher",
+                "2": "Distributor",
+                "3": "Manufacturer",
+                "4": "Copyright notice"
+            }
         },
         "600": {
             "field": "Personal name",
@@ -110,6 +117,10 @@
             "b": "shelfmark",
             "ind_1": "indicator 1",
             "ind_2": "indicator 2"
+        },
+        "indicators": {
+            "ind_1": "Indicator 1",
+            "ind_2": "Indicator 2"
         }
     },
     "marcSearch": {

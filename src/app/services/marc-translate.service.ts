@@ -2,147 +2,10 @@ import { Injectable } from '@angular/core';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
 import { TranslateService } from '@ngx-translate/core';
 
-interface MARCDefinition {
-  [key: string]: {
-    field: string;
-    [subfield: string]: string;
-  };
-}
-
 @Injectable({
   providedIn: 'root'
 })
 export class MARCTranslateService {
-  public marcData: MARCDefinition = {
-    "001": {
-      "field": "ID"
-    },
-    "008": {
-      "field": "008",
-      "0-5": "Datum souboru",
-      '6': 'Typ data',
-      '7-10': 'Datum 1',
-      '11-14': 'Datum 2',
-      '15-17': 'Místo',
-      '18-34': 'Specifikace dokumentu',
-      '35-37': 'Jazyk',
-      '38': 'Změněný záznam',
-      '39': 'Zdroj katalogizace'
-    },
-    "015": {
-      "field": "čČNB",
-      "a": "Platné čČNB",
-      'z': 'Neplatné čČNB'
-    },
-    "020": {
-      "field": "ISBN",
-      "a": "Platné ISBN",
-      'z': 'Neplatné ISBN'
-    },
-    "100": {
-      "field": "Autor",
-      "a": "jméno",
-      "d": "datum",
-      "4": "role",
-      "7": "číslo autority",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "245": {
-      "field": "Titul",
-      "a": "název",
-      "b": "vedlejší název",
-      "n": "číslo části",
-      "p": "název části",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "260": {
-      "field": "Nakladatelské údaje (AACR2)",
-      "a": "místo vydání",
-      "b": "nakladatel",
-      "c": "datum vydání",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "264": {
-      "field": "Nakladatelské údaje (RDA)",
-      "a": "místo vydání",
-      "b": "nakladatel",
-      "c": "datum vydání",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "600": {
-      "field": "Osobní jméno",
-      "a": "Osobní jméno"
-    },
-    "610": {
-      "field": "Jméno korporace",
-      "a": "Jméno korporace"
-    },
-    "648": {
-      "field": "Chronologický termín",
-      "a": "Chronologický termín"
-    },
-    "650": {
-      "field": "Věcné téma",
-      "a": "Věcné téma"
-    },
-    "651": {
-      "field": "Geografické jméno",
-      "a": "Geografické jméno"
-    },
-    "655": {
-      "field": "Žánr/forma",
-      "a": "Žánr/forma"
-    },
-    "700": {
-      "field": "Vedlejší autor",
-      "a": "jméno",
-      "d": "datum",
-      "4": "role",
-      "7": "číslo autority",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "Z30": {
-      "field": "Jednotka",
-      "6": "Čárový kód"
-    },
-    "856": {
-      "field": "Elektronická lokace",
-      "u": "URL",
-      "y": "popisek odkazu",
-      "z": "poznámka",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "910": {
-      "field": "Lokační údaje",
-      "a": "sigla",
-      "b": "signatura",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    }
-  };
-
-  private indicatorMap: {
-    [fieldCode: string]: {
-      [subfield in 'ind_1' | 'ind_2']?: { [value: string]: string };
-    };
-  } = {
-      '264': {
-        ind_2: {
-          '0': 'Vytvoření/vznik',
-          '1': 'Nakladatel',
-          '2': 'Distributor',
-          '3': 'Výrobce',
-          '4': 'Údaje o autorských právech'
-        }
-      }
-    };
-
   constructor(private translate: TranslateService) { }
 
   parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
@@ -185,10 +48,13 @@ export class MARCTranslateService {
     }
 
     if (sub.startsWith('ind')) {
-      const fromData = this.marcData[field]?.[sub];
-      if (fromData) {
-        return fromData;
-      }
+      const keyField = `marc.${field}.${sub}`;
+      const tField = this.translate.instant(keyField);
+      if (tField && tField !== keyField) return tField;
+
+      const keyGlobal = `marc.indicators.${sub}`;
+      const tGlobal = this.translate.instant(keyGlobal);
+      if (tGlobal && tGlobal !== keyGlobal) return tGlobal;
 
       const num = sub.replace('ind_', '');
       return `indikátor ${num}`;
@@ -248,18 +114,21 @@ export class MARCTranslateService {
   }
 
   getIndicatorOptions(fieldCode: string, subfieldCode: string): string[] {
-    const map = this.indicatorMap[fieldCode]?.[subfieldCode as 'ind_1' | 'ind_2'] ?? {};
+    const field = (fieldCode || '').trim().toUpperCase();
+    const sub = (subfieldCode || '').trim();
 
     const options: string[] = [];
 
     for (let i = 0; i <= 9; i++) {
-      const value = String(i);
-      const name = map[value];
+      const v = String(i);
 
-      if (name) {
-        options.push(`${value}     ${name}`);
+      const key = `marc.${field}.${sub}_values.${v}`;
+      const t = this.translate.instant(key);
+
+      if (t && t !== key) {
+        options.push(`${v}     ${t}`);
       } else {
-        options.push(value);
+        options.push(v);
       }
     }
 
