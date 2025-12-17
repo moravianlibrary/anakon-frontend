@@ -290,17 +290,26 @@ export class MarcApiService {
     if (!quantFields.length) return null;
 
     // 1) nested clauses pro kvantifikátory
+    const allClauses: any[] = [];
     const quantClauses: any[] = [];
     const types: string[] = [];
     const thresholds: number[] = [];
 
     quantFields.forEach((f, idx) => {
+      const t = f.quantifierType as string;
+
+      if (t === 'all') {
+        const allClause = this.buildAllQuantifierClause(f);
+        console.log(allClause);
+
+        if (allClause) allClauses.push(allClause);
+        return;
+      }
+
       const clause = this.buildQuantifierNestedClause(f, idx);
       if (!clause) return;
 
       quantClauses.push(clause);
-
-      const t = f.quantifierType as string;
       types.push(t);
 
       if (t === 'greater-than' || t === 'less-than' || t === 'exactly') {
@@ -310,7 +319,8 @@ export class MarcApiService {
       }
     });
 
-    if (!quantClauses.length) return null;
+
+    if (!quantClauses.length && !allClauses.length) return null;
 
     // 2) filter: knihovna + báze + normální groups
     const filters: any[] = [
@@ -353,6 +363,25 @@ export class MarcApiService {
     const sort = this.buildSort(sortField, sortOrder, searchAgg);
     const size = searchAgg ? 0 : limit;
 
+    if (quantClauses.length === 0 && allClauses.length > 0) {
+      return {
+        size,
+        from,
+        track_total_hits: true,
+        query: {
+          bool: {
+            filter: [
+              ...filters,
+              ...allClauses
+            ]
+          }
+        },
+        ...(aggs ? { aggs } : {}),
+        ...(sort ? { sort } : {})
+      };
+    }
+
+
     return {
       size,
       from,
@@ -362,7 +391,11 @@ export class MarcApiService {
         script_score: {
           query: {
             bool: {
-              filter: filters,
+              filter: [
+                ...filters,
+                ...allClauses
+              ],
+
               must: quantClauses
             }
           },
@@ -371,15 +404,15 @@ export class MarcApiService {
               int total = (int)_score;
               int countQ = (int)params.count;
           
-              def types = params.types;          // ArrayList
-              def thresholds = params.thresholds; // ArrayList
+              def types = params.types;          
+              def thresholds = params.thresholds; 
           
               for (int i = 0; i < countQ; i++) {
                 int c = total % 100;
                 total = total / 100;
           
-                String t = (String)types[i];                       // nebo types.get(i)
-                int thr = ((Number)thresholds[i]).intValue();      // nebo thresholds.get(i)
+                String t = (String)types[i];                      
+                int thr = ((Number)thresholds[i]).intValue();     
           
                 boolean ok;
                 if (t == 'exists' || t == 'at-least-one') {
@@ -412,6 +445,40 @@ export class MarcApiService {
       },
       ...(aggs ? { aggs } : {}),
       ...(sort ? { sort } : {})
+    };
+  }
+
+  private buildAllQuantifierClause(field: MARCField): any | null {
+    const fieldType = determineFieldType(field.fieldCode);
+    if (fieldType !== 'df') return null;
+
+    const nestedPath = `df_${field.fieldCode}`;
+
+    const perRuleConds: any[] = [];
+    for (const rule of (field.rules || [])) {
+      if (rule.disabled) continue;
+
+      const cond = this.createDfCondition(rule, field.fieldCode);
+      if (cond) perRuleConds.push(cond);
+    }
+
+    if (!perRuleConds.length) return null;
+
+    const inner = { bool: { must: perRuleConds } };
+
+    const existsAny = { nested: { path: nestedPath, query: { match_all: {} } } };
+    const violating = {
+      nested: {
+        path: nestedPath,
+        query: { bool: { must_not: [inner] } }
+      }
+    };
+
+    return {
+      bool: {
+        must: [existsAny],
+        must_not: [violating]
+      }
     };
   }
 

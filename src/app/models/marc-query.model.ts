@@ -153,7 +153,8 @@ export type MarcQuantifierType =
     | 'at-least-one'
     | 'greater-than'
     | 'less-than'
-    | 'exactly';
+    | 'exactly'
+    | 'all';
 
 
 export class MarcRule {

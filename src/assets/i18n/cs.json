@@ -144,7 +144,8 @@
             "at-least-one": "Alespoň 1",
             "greater-than": "Více než",
             "less-than": "Méně než",
-            "exactly": "Právě"
+            "exactly": "Právě",
+            "all": "Pro všechny"
         },
         "help": {
             "title": "Nápověda k vyhledávání",

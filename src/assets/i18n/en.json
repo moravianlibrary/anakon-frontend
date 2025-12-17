@@ -141,10 +141,11 @@
         "query_operator_and": "AND",
         "query_operator_or": "OR",
         "quantifier": {
-            "at_least_one": "At least 1",
-            "greater_than": "More than",
-            "less_than": "Less than",
-            "exactly": "Exactly"
+            "at-least-one": "At least 1",
+            "greater-than": "More than",
+            "less-than": "Less than",
+            "exactly": "Exactly",
+            "all": "For all"
         },
         "help": {
             "title": "Search help",

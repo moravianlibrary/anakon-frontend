@@ -255,8 +255,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   filterItems() {
     if (!this.inputText) {
-      console.log(this.items);
-
       this.filteredItems = this.items || [];
       this.rebuildFlatItems();
       return;

@@ -26,6 +26,7 @@ export class MarcSearchComponent implements OnInit {
     'greater-than',
     'less-than',
     'exactly',
+    'all'
   ];
 
   displayQuantifier = (value: MarcQuantifierType | undefined): string => {

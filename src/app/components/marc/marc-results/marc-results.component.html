@@ -221,7 +221,7 @@
                                     <div *ngIf="editingField === field" class="regex-edit-container">
                                         <input [id]="'marc-input-col-' + field" type="text"
                                             class="text-input s-big regular"
-                                            placeholder="'marcResults.input_edit_placeholder' | translate"
+                                            [placeholder]="'marcResults.input_edit_placeholder' | translate"
                                             [(ngModel)]="writingRegex" (click)="$event.stopPropagation()" />
                                         <button class="btn-primary btn-s-icon-only"
                                             (click)="confirmRegexChange(field);$event.stopPropagation()"

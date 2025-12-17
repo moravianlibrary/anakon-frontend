@@ -154,7 +154,7 @@ export class MARCTranslateService {
   }
 
   getFieldName(fullCode: string, showCodes: boolean): string {
-    const fieldCode = (fullCode || '').replace(/\D+$/g, '').trim();
+    const fieldCode = (fullCode || '').split('.')[0].trim();
 
     if (!fieldCode) return '';
 
@@ -174,7 +174,7 @@ export class MARCTranslateService {
 
 
   getSubfieldName(fullCode: string, showCodes: boolean): string {
-    const m = (fullCode || '').match(/^(\d{3})\.(.+)$/);
+    const m = (fullCode || '').match(/^([A-Za-z0-9]{3})\.(.+)$/);
     if (!m) return '';
 
     const field = m[1];
@@ -242,8 +242,6 @@ export class MARCTranslateService {
       .filter(Boolean)
       .join(' ');
   }
-
-
 
   deleteFieldTypePrefix(fullCode: string): string {
     return fullCode.replace(/^(df_|cf_)/, '');
