@@ -177,10 +177,9 @@ export class MarcSearchService {
     { field: '651', subfields: ['a'] },
     { field: '655', subfields: ['a'] },
     { field: '700', subfields: ['a', 'd', '4', '7'] },
-    { field: '730', subfields: ['5'] },
+    { field: 'Z30', subfields: ['d'] },
     { field: '856', subfields: ['u', 'y', 'z'] },
-    { field: '910', subfields: ['a', 'b'] },
-    { field: 'Z30', subfields: ['6'] }
+    { field: '910', subfields: ['a', 'b'] }
   ];
 
   private controlCodes = [
