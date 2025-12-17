@@ -469,6 +469,9 @@
         "root.model": "Root model",
         "root.title": "Title",
         "shelf_locators": "Shelf locators",
+        "subject_names_personal.facet": "Personal name",
+        "subject_names_corporate.facet": "Corporate name",
+        "subject_temporals.facet": "Temporals",
         "title.search": "Title"
     },
     "krameriusLanguages": {

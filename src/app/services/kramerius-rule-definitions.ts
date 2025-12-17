@@ -3885,6 +3885,66 @@ export const RULE_DEFINITIONS: RuleDefinition[] = [
   {
     inputType: 'autocompleter',
     valueType: 'string',
+    code: 'subject_names_personal.search',
+    iconLeft: '',
+    valueSource: 'dynamic',
+    isRange: false,
+    isAgg: true,
+    translate: false
+  },
+  {
+    inputType: 'autocompleter',
+    valueType: 'string',
+    code: 'subject_names_personal.facet',
+    iconLeft: '',
+    valueSource: 'dynamic',
+    isRange: false,
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'autocompleter',
+    valueType: 'string',
+    code: 'subject_names_corporate.search',
+    iconLeft: '',
+    valueSource: 'dynamic',
+    isRange: false,
+    isAgg: true,
+    translate: false
+  },
+  {
+    inputType: 'autocompleter',
+    valueType: 'string',
+    code: 'subject_names_corporate.facet',
+    iconLeft: '',
+    valueSource: 'dynamic',
+    isRange: false,
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'autocompleter',
+    valueType: 'string',
+    code: 'subject_temporals.search',
+    iconLeft: '',
+    valueSource: 'dynamic',
+    isRange: false,
+    isAgg: true,
+    translate: false
+  },
+  {
+    inputType: 'autocompleter',
+    valueType: 'string',
+    code: 'subject_temporals.facet',
+    iconLeft: '',
+    valueSource: 'dynamic',
+    isRange: false,
+    isAgg: true,
+    translate: true
+  },
+  {
+    inputType: 'autocompleter',
+    valueType: 'string',
     code: 'title.search',
     iconLeft: '',
     valueSource: 'dynamic',

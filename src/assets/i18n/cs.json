@@ -469,6 +469,9 @@
         "root.model": "Root model",
         "root.title": "Titul",
         "shelf_locators": "Signatura",
+        "subject_names_personal.facet": "Osobní jméno",
+        "subject_names_corporate.facet": "Jméno korporace",
+        "subject_temporals.facet": "Chronologický termín",
         "title.search": "Název"
     },
     "krameriusLanguages": {
