@@ -1,7 +1,7 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
-import { StructuredDropdownItem } from '../../../../models/structured-dropdown-group.model';
+import { TranslateDropdownItem } from '../../../../models/structured-dropdown-group.model';
 import { TranslateService } from '@ngx-translate/core';
 
 @Component({
@@ -16,10 +16,10 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
   @Input() itemPlaceholder: string = 'přidá zadaný kód';
 
   @Input() inputText: string = '';
-  @Input() items: StructuredDropdownItem[] = [];
+  @Input() items: TranslateDropdownItem[] = [];
 
   @Input() title: string = '';
-  @Input() code: string = '';
+  @Input() selectedLabel = '';
 
   @Input() showIconsLeft: boolean = false;
   @Input() showCodesRight: boolean = false;
@@ -44,9 +44,11 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
 
   @Input() useRegex = false;
 
+  @Input() translateSelected = false;
+  @Input() translationPrefix = 'krameriusData.';
+
   @Output() selectionChange = new EventEmitter<{
     code: string;
-    title: string;
     translate: boolean;
   }>();
 
@@ -58,7 +60,7 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
 
   isOpen = false;
 
-  filteredItems: StructuredDropdownItem[] = [];
+  filteredItems: TranslateDropdownItem[] = [];
 
   activeIndex: number = -1;
 
@@ -118,8 +120,8 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
         this.previousSelectedText = this.inputText;
         this.inputText = '';
       } else {
-        if (!this.inputText && (this.title || this.code)) {
-          const raw = this.displayCode && this.code ? this.code : this.title;
+        if (!this.inputText && this.title) {
+          const raw = this.title;
 
           const t = this.translate.instant(raw || '');
           this.inputText = t && t !== raw ? t : (raw || '');
@@ -177,8 +179,8 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     this.filteredItems = (this.items ?? []).filter(item => {
       const values: string[] = [];
 
-      if (item.title) {
-        values.push(this.getSearchableLabel(item.title, item.translate));
+      if (item.code) {
+        values.push(this.getSearchableLabel(item.code, item.translate));
       }
 
       if (this.showCodesRight && item.code) {
@@ -191,12 +193,11 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     this.resetActiveIndex();
   }
 
-  onSelectItem(item: StructuredDropdownItem, event: Event): void {
+  onSelectItem(item: TranslateDropdownItem, event: Event): void {
     event.stopPropagation();
 
     this.selectionChange.emit({
       code: item.code || '',
-      title: item.title || '',
       translate: Boolean(item.translate)
     });
 
@@ -213,7 +214,6 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
 
       this.selectionChange.emit({
         code: custom,
-        title: custom,
         translate: false
       });
 

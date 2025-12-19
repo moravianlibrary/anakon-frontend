@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
 import { TranslateService } from '@ngx-translate/core';
+import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 
 @Component({
   selector: 'app-kramerius-aggs-double',
@@ -25,7 +26,8 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
-    public translate: TranslateService
+    public translate: TranslateService,
+    public krTranslate: KrameriusTranslateService
   ) { }
 
 
@@ -48,23 +50,6 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
     this.krameriusService.query = this.krameriusService.searchedQuery;
     this.krameriusService.resetResults();
   }
-
-
-  onChangeColumns(filterName: string): void {
-    if (filterName === this.krameriusService.colsFacetName) {
-      filterName = '';
-    }
-    this.krameriusService.changeColumns(filterName);
-  }
-
-  onRemoveColumn(column: string): void {
-    const index = this.krameriusService.colsFacetValues.indexOf(column);
-
-    if (index > -1) {
-      this.krameriusService.colsFacetValues.splice(index, 1);
-    }
-  }
-
 
   openRecordsDouble(colKey: string, rowKey: string): void {
     const totalKey = '__TOTAL__';
@@ -92,42 +77,6 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
     this.krameriusService.startSearchTableRecords();
-  }
-
-
-
-
-  onChangeRows(filterName: string): void {
-    if (filterName === this.krameriusService.rowsFacetName) {
-      filterName = '';
-    }
-    this.krameriusService.changeRows(filterName);
-  }
-
-  onToggleZeroColumns(): void {
-    this.hideZeroColumns = !this.hideZeroColumns;
-    if (!this.hideZeroColumns) {
-      this.hiddenColumns = [];
-    }
-
-    else {
-      const columnsToHide: string[] = [];
-
-      this.krameriusService.colsFacetValues.forEach((column) => {
-        const isAllZero = this.krameriusService.selectedLibrariesData.every(
-          (library) => (library.aggregations?.[this.krameriusService.colsFacetName]?.[column] || 0) === 0
-        );
-        if (isAllZero) {
-          columnsToHide.push(column);
-        }
-      });
-
-      this.hiddenColumns = columnsToHide;
-    }
-  }
-
-  isColumnHidden(column: string): boolean {
-    return this.hiddenColumns.includes(column);
   }
 
   sort(col: string) {
@@ -164,17 +113,16 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
 
   onDownloadTableAsCSV(): void {
     const colsAll = this.krameriusService.colsFacetValues ?? [];
-    const visibleCols = colsAll.filter(c => !this.isColumnHidden(c));
     const rows = this.krameriusService.rowsFacetValues ?? [];
     const data = this.krameriusService.doubleAggsData ?? {};
 
     const lines: string[] = [];
 
     const headerFirst = this.translate.instant('krameriusAggs.csv_header_value');
-    lines.push([headerFirst, ...visibleCols].map(v => this.csvCell(v)).join(','));
+    lines.push([headerFirst, ...colsAll].map(v => this.csvCell(v)).join(','));
 
     for (const r of rows) {
-      const vals = visibleCols.map(c => Number(data?.[r]?.[c] ?? 0));
+      const vals = colsAll.map(c => Number(data?.[r]?.[c] ?? 0));
       lines.push([r, ...vals].map(v => this.csvCell(v)).join(','));
     }
 
@@ -196,7 +144,5 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
-
-
 
 }

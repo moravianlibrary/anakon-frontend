@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { RuleDefinition } from '../models/kramerius-query.model';
-import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
+import { StructuredDropdownGroup, StructuredDropdownItem, TranslateDropdownItem } from '../models/structured-dropdown-group.model';
 import { Observable, map, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { RULE_DEFINITIONS } from './kramerius-rule-definitions';
@@ -12,14 +12,14 @@ import { KrameriusLibrary } from '../models/kramerius-library.model';
 })
 export class KrameriusTranslateService {
 
-  private languageCache: StructuredDropdownItem[] | null = null;
+  private languageCache: TranslateDropdownItem[] | null = null;
 
   constructor(
     private http: HttpClient,
     private translate: TranslateService
   ) { }
 
-  loadStaticLanguages(): Observable<StructuredDropdownItem[]> {
+  loadStaticLanguages(): Observable<TranslateDropdownItem[]> {
     if (this.languageCache) {
       return of(this.languageCache);
     }
@@ -30,10 +30,9 @@ export class KrameriusTranslateService {
           .filter(code => !!code && code.trim() !== '')
           .sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }))
           .map(code => ({
-            title: `krameriusLanguages.${code}`,
             code: code,
             translate: true
-          } as StructuredDropdownItem))
+          } as TranslateDropdownItem))
       ),
       tap(items => this.languageCache = items)
     );
@@ -80,35 +79,34 @@ export class KrameriusTranslateService {
     return def.code || keyOrCode;
   }
 
-  convertLibrariesToDropdownGroups(libraries: KrameriusLibrary[]): StructuredDropdownItem[] {
+  convertLibrariesToDropdownGroups(libraries: KrameriusLibrary[]): TranslateDropdownItem[] {
     const lang = (this.translate.currentLang || 'cs').toLowerCase();
 
-    const items: StructuredDropdownItem[] = [];
+    const items: TranslateDropdownItem[] = [];
 
     (libraries || []).map(lib => (
       items.push({
-        title: (lang.startsWith('en') ? (lib.nameEn || lib.name) : (lib.name || lib.nameEn)) || lib.code,
+        translatedLabel: (lang.startsWith('en') ? (lib.nameEn || lib.name) : (lib.name || lib.nameEn)) || lib.code,
         code: lib.code,
         iconLeft: '',
-        translate: false
+        translate: true
       })
     ));
 
-    items.sort((a, b) => (a.title || '').localeCompare((b.title || ''), lang.startsWith('en') ? 'en' : 'cs', { sensitivity: 'base' }));
+    items.sort((a, b) => (a.translatedLabel || '').localeCompare((b.translatedLabel || ''), lang.startsWith('en') ? 'en' : 'cs', { sensitivity: 'base' }));
 
     return items;
   }
 
 
   /** Dropdown pro výběr pole (klíče) – přeložené nahoře, kódy pod nimi */
-  getRuleKeyDropdownItems(): StructuredDropdownItem[] {
+  getRuleKeyDropdownItems(): TranslateDropdownItem[] {
     const { translated, all } = this.splitAndSortRuleDefinitions(RULE_DEFINITIONS);
 
-    const items: StructuredDropdownItem[] = [];
+    const items: TranslateDropdownItem[] = [];
 
     translated.forEach(def => {
       items.push({
-        title: `krameriusData.${def.code}`,
         code: def.code,
         iconLeft: def.iconLeft,
         translate: true
@@ -117,8 +115,7 @@ export class KrameriusTranslateService {
 
     all.forEach(def => {
       items.push({
-        title: def.code,
-        code: '',
+        code: def.code,
         iconLeft: def.iconLeft,
         translate: false
       });
@@ -128,15 +125,14 @@ export class KrameriusTranslateService {
   }
 
   /**  Vrátí definice pro aggregační dropdown */
-  getRuleKeyDropdownItemsAgg(): StructuredDropdownItem[] {
+  getRuleKeyDropdownItemsAgg(): TranslateDropdownItem[] {
     const aggDefs = RULE_DEFINITIONS.filter(def => def.isAgg);
     const { translated, all } = this.splitAndSortRuleDefinitions(aggDefs);
 
-    const items: StructuredDropdownItem[] = [];
+    const items: TranslateDropdownItem[] = [];
 
     translated.forEach(def => {
       items.push({
-        title: `krameriusData.${def.code}`,
         code: def.code,
         iconLeft: def.iconLeft,
         translate: true
@@ -145,8 +141,7 @@ export class KrameriusTranslateService {
 
     all.forEach(def => {
       items.push({
-        title: def.code,
-        code: '',
+        code: def.code,
         iconLeft: def.iconLeft,
         translate: false
       });
@@ -187,19 +182,16 @@ export class KrameriusTranslateService {
   }
 
   private normalizeStaticOptions(
-    groups: StructuredDropdownGroup[]
-  ): StructuredDropdownItem[] {
-    const items: StructuredDropdownItem[] = [];
+    staticItems: TranslateDropdownItem[]
+  ): TranslateDropdownItem[] {
+    const items: TranslateDropdownItem[] = [];
 
-    (groups || []).forEach(g => {
-      (g.groupItems || []).forEach(item => {
-        const code = item.code || '';
-        items.push({
-          code: item.translate ? code : '',
-          title: item.translate ? `krameriusData.${code}` : code,
-          translate: item.translate,
-          iconLeft: item.iconLeft
-        });
+    (staticItems || []).forEach(item => {
+      const code = item.code || '';
+      items.push({
+        code: code || '',
+        translate: Boolean(item.translate),
+        iconLeft: item.iconLeft
       });
     });
 
@@ -208,7 +200,7 @@ export class KrameriusTranslateService {
 
 
   /** Vrátí (příp. načte) hodnoty pro daný klíč – pro dropdown/autocompleter */
-  loadValueOptions(codeOrTitle: string): Observable<StructuredDropdownItem[] | null> {
+  loadValueOptions(codeOrTitle: string): Observable<TranslateDropdownItem[] | null> {
     const def =
       this.getDefinitionByCode(codeOrTitle) ??
       this.getDefinition(codeOrTitle);

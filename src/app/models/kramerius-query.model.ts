@@ -1,4 +1,4 @@
-import { StructuredDropdownGroup, StructuredDropdownItem } from "./structured-dropdown-group.model";
+import { StructuredDropdownGroup, TranslateDropdownItem } from "./structured-dropdown-group.model";
 
 export class KrameriusQuery {
     id: string;
@@ -13,6 +13,8 @@ export class KrameriusQuery {
     columns: string;
     tableFields: string[];
     modifiedAfterSearch: boolean;
+    showTranslatedColumns: boolean;
+    showTranslatedRows: boolean;
 
     constructor(
         id: string,
@@ -26,7 +28,9 @@ export class KrameriusQuery {
         librariesCodes: string[],
         columns: string,
         tableFields: string[],
-        modifiedAfterSearch: boolean = false
+        modifiedAfterSearch: boolean = false,
+        showTranslatedColumns: boolean = false,
+        showTranslatedRows: boolean = false
     ) {
         this.id = id;
         this.created = created;
@@ -40,6 +44,8 @@ export class KrameriusQuery {
         this.columns = columns;
         this.tableFields = tableFields;
         this.modifiedAfterSearch = modifiedAfterSearch;
+        this.showTranslatedColumns = showTranslatedColumns;
+        this.showTranslatedRows = showTranslatedRows;
     }
 
     static fromJson(json: any): KrameriusQuery {
@@ -70,7 +76,9 @@ export class KrameriusQuery {
             librariesCodes,
             parsed.columns ?? '',
             tableFields,
-            Boolean(parsed.modifiedAfterSearch)
+            Boolean(parsed.modifiedAfterSearch),
+            Boolean(parsed.showTranslatedColumns),
+            Boolean(parsed.showTranslatedRows)
         );
     }
 
@@ -119,7 +127,7 @@ export class KrameriusRule {
     disabled: boolean;
     showTranslatedKey: boolean;
     showTranslatedValue: boolean;
-    valueOptions?: StructuredDropdownItem[];
+    valueOptions?: TranslateDropdownItem[];
 
     constructor(
         id: string,
@@ -193,8 +201,8 @@ export interface RuleDefinition {
      *  - 'none'    … klíč nevyžaduje seznam (např. free‑text)
      */
     valueSource: 'static' | 'dynamic' | 'none';
-    /** (volitelné) Statické položky pro dropdown – stejné schema jako StructuredDropdownGroup */
-    staticOptions?: StructuredDropdownGroup[];
+    /** (volitelné) Statické položky pro dropdown – stejné schema jako TranslateDropdownItem */
+    staticOptions?: TranslateDropdownItem[];
 }
 
 

@@ -5,7 +5,6 @@ import { DropdownService } from '../../services/dropdown.service';
 import { ApiKrameriusService } from '../../services/kramerius-api.service';
 import { ActivatedRoute } from '@angular/router';
 import { KrameriusTranslateService } from '../../services/kramerius-translate.service';
-import { StructuredDropdownGroup } from '../../models/structured-dropdown-group.model';
 import { KrameriusQuery } from '../../models/kramerius-query.model';
 import { SavedQueriesFacade } from '../../services/saved-queries-facade.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -69,7 +68,6 @@ export class KrameriusComponent implements OnInit {
 
     this.krameriusService.ruleKeyAggItems = [
       {
-        title: this.krameriusService.krameriusIndexesName,
         code: this.krameriusService.krameriusIndexesName,
         iconLeft: '',
         translate: false
@@ -87,7 +85,7 @@ export class KrameriusComponent implements OnInit {
 
     this.krameriusService.ruleKeyAddColumnItems =
       (this.krameriusService.ruleKeyItems || [])
-        .filter(it => keep(it.title || ''));
+        .filter(it => keep(it.code || ''));
 
     this.route.url.subscribe(segments => {
       const path = segments.map(s => s.path).join('/');

@@ -3,6 +3,7 @@ import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
 import { TranslateService } from '@ngx-translate/core';
+import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 
 @Component({
   selector: 'app-kramerius-aggregations',
@@ -29,7 +30,8 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
-    public translate: TranslateService
+    public translate: TranslateService,
+    public krTranslate: KrameriusTranslateService
   ) { }
 
   ngOnInit(): void {
@@ -70,28 +72,6 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     this.krameriusService.setVisibleView('search');
     this.krameriusService.query = this.krameriusService.searchedQuery;
     this.krameriusService.resetResults();
-  }
-
-  onChangeColumns(filterName: string): void {
-    if (filterName === this.krameriusService.colsFacetName) {
-      filterName = '';
-    }
-    this.krameriusService.changeColumns(filterName);
-  }
-
-  onRemoveColumn(column: string): void {
-    const index = this.krameriusService.colsFacetValues.indexOf(column);
-
-    if (index > -1) {
-      this.krameriusService.colsFacetValues.splice(index, 1);
-    }
-  }
-
-  onChangeRows(filterName: string): void {
-    if (filterName === this.krameriusService.rowsFacetName) {
-      filterName = '';
-    }
-    this.krameriusService.changeRows(filterName);
   }
 
   onSortByColumn(column: string, columnKey: string): void {
@@ -332,8 +312,6 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   }
 
 
-
-
   @HostListener('window:resize')
   onResize(): void {
     this.recalcFirstColWidth();
@@ -367,6 +345,5 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
       });
     }
   }
-
 
 }

@@ -41,7 +41,6 @@ export class KrameriusResultsComponent {
     img.src = '';
   }
 
-
   checkTextOverflow(element: HTMLElement): boolean {
     if (!element) return false;
     return element.scrollWidth > element.clientWidth;
@@ -64,10 +63,6 @@ export class KrameriusResultsComponent {
     const def = this.krTranslate.getDefinition(value.itemTitle);
     const code = def?.code || value.itemTitle || '';
     this.krameriusService.addTableColumn(code);
-  }
-
-  removeColumn(code: string) {
-    this.krameriusService.removeTableColumn(code);
   }
 
   onOpenKrameriusModal(index: number, event: any): void {
@@ -153,7 +148,7 @@ export class KrameriusResultsComponent {
     if (idx <= 0) return;
     const cols = this.krameriusService.recordsTableColumns;
     this.krameriusService.moveTableColumn(idx, idx - 1);
-    this.openHeaderIndex = idx - 1; // držet otevřené na novém místě
+    this.openHeaderIndex = idx - 1;
   }
 
   /** posun vpravo podle indexu */

@@ -8,7 +8,7 @@ import { KrameriusGroup, KrameriusQuery, KrameriusRule, RuleDefinition } from '.
 import { ApiKrameriusService } from './kramerius-api.service';
 import { LocalStorage } from '../utils/local-storage.service';
 import { KrameriusTranslateService } from './kramerius-translate.service';
-import { StructuredDropdownItem } from '../models/structured-dropdown-group.model';
+import { TranslateDropdownItem } from '../models/structured-dropdown-group.model';
 import { SaveQueryService } from './save-query.service';
 
 @Injectable({
@@ -83,15 +83,15 @@ export class KrameriusSearchService {
   previousView: 'search' | 'aggs-multi' | 'aggs-double' = 'search';
 
   krameriusIndexesName: string = 'Kramerius';
-  ruleKeyItems: StructuredDropdownItem[] = [];
-  ruleKeyAddColumnItems: StructuredDropdownItem[] = [];
-  ruleKeyAggItems: StructuredDropdownItem[] = [];
-  ruleKeyAggItemsWithoutKramerius: StructuredDropdownItem[] = [];
-  structuredLibraries: StructuredDropdownItem[] = [];
+  ruleKeyItems: TranslateDropdownItem[] = [];
+  ruleKeyAddColumnItems: TranslateDropdownItem[] = [];
+  ruleKeyAggItems: TranslateDropdownItem[] = [];
+  ruleKeyAggItemsWithoutKramerius: TranslateDropdownItem[] = [];
+  structuredLibraries: TranslateDropdownItem[] = [];
 
   showGridView: boolean = false;
 
-  private valueOptionsCache = new Map<string, StructuredDropdownItem[]>();
+  private valueOptionsCache = new Map<string, TranslateDropdownItem[]>();
 
 
   public pendingLibrariesCodes: string[] | null = null;
@@ -122,7 +122,9 @@ export class KrameriusSearchService {
     librariesCodes: [],
     columns: '',
     tableFields: [...this.DEFAULT_TABLE_COLUMNS],
-    modifiedAfterSearch: false
+    modifiedAfterSearch: false,
+    showTranslatedColumns: false,
+    showTranslatedRows: false
   };
 
   searchedQuery: KrameriusQuery = {
@@ -137,7 +139,9 @@ export class KrameriusSearchService {
     librariesCodes: [],
     columns: '',
     tableFields: [...this.DEFAULT_TABLE_COLUMNS],
-    modifiedAfterSearch: false
+    modifiedAfterSearch: false,
+    showTranslatedColumns: false,
+    showTranslatedRows: false
   };
 
   queryForSaving: KrameriusQuery = {
@@ -152,7 +156,9 @@ export class KrameriusSearchService {
     librariesCodes: [],
     columns: '',
     tableFields: [...this.DEFAULT_TABLE_COLUMNS],
-    modifiedAfterSearch: false
+    modifiedAfterSearch: false,
+    showTranslatedColumns: false,
+    showTranslatedRows: false
   };
 
 
@@ -496,7 +502,7 @@ export class KrameriusSearchService {
   private mapDisplayToCodeIfPossible(rule: KrameriusRule, definition: any, value: string): string {
     const options = rule.valueOptions ?? [];
     const lower = value.toLowerCase();
-    const hit = options.find(i => i?.title?.toLowerCase() === lower);
+    const hit = options.find(i => i?.code?.toLowerCase() === lower);
 
     if (hit?.code) {
       return hit.code;
@@ -736,6 +742,8 @@ export class KrameriusSearchService {
 
     this.libsInColumns = this.query.columns === this.krameriusIndexesName;
 
+    console.log(this.query);
+
 
     /* 3. Scénář  A  – více knihoven (rows = Indexy krameriů) */
     if (!this.query.libraryCode) {
@@ -933,6 +941,8 @@ export class KrameriusSearchService {
           r.comparison,
           r.regex,
           r.disabled,
+          r.showTranslatedKey,
+          r.showTranslatedValue,
           r.userSelected
         )),
         g.operator
@@ -943,14 +953,15 @@ export class KrameriusSearchService {
       [...(query.librariesCodes ?? [])],
       query.columns,
       [...(query.tableFields ?? [])],
-      false
+      false,
+      query.showTranslatedColumns,
+      query.showTranslatedRows
     );
   }
 
 
   checkIfAllLibrariesDataLoaded() {
     this.aggLibraryLoadedSubject.next();
-
 
     const allLoaded = this.selectedLibrariesData.every((library) => !library.loadingAggs);
 
@@ -961,7 +972,8 @@ export class KrameriusSearchService {
 
   onChangeRows(value: any, search: boolean = false) {
     this.query.modifiedAfterSearch = true;
-    this.query.rows = value.itemTitle;
+    this.query.rows = value.code;
+    this.query.showTranslatedRows = value.translate;
 
     if (this.query.columns === this.krameriusIndexesName && this.query.rows === this.krameriusIndexesName) {
       this.query.columns = '';
@@ -979,6 +991,8 @@ export class KrameriusSearchService {
   onClearRows(search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.rows = '';
+    this.query.showTranslatedRows = false;
+
 
     if (this.query.columns !== this.krameriusIndexesName && this.query.libraryCode === '') {
       this.query.columns = this.krameriusIndexesName;
@@ -991,7 +1005,8 @@ export class KrameriusSearchService {
 
   onChangeCols(value: any, search: boolean = false) {
     this.query.modifiedAfterSearch = true;
-    this.query.columns = value.itemTitle;
+    this.query.columns = value.code;
+    this.query.showTranslatedColumns = value.translate;
 
     if (this.query.columns === this.krameriusIndexesName && this.query.rows === this.krameriusIndexesName) {
       this.query.rows = '';
@@ -1010,6 +1025,7 @@ export class KrameriusSearchService {
   onClearCols(search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.columns = '';
+    this.query.showTranslatedColumns = false;
 
     if (this.query.rows !== this.krameriusIndexesName && this.query.libraryCode === '') {
       this.query.rows = this.krameriusIndexesName;
@@ -1021,7 +1037,7 @@ export class KrameriusSearchService {
   }
 
   onChangeIndex(
-    ev: { code: string; title: string; translate: boolean } | string,
+    ev: { code: string; translate: boolean } | string,
     search: boolean = false
   ) {
     const chosenCode =

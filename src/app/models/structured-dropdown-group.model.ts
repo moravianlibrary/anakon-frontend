@@ -13,3 +13,10 @@ export interface StructuredDropdownItem {
     iconLeft?: string;
     translate?: boolean;
 }
+
+export interface TranslateDropdownItem {
+    code: string;
+    translatedLabel?: string;
+    iconLeft?: string;
+    translate?: boolean;
+}

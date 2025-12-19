@@ -11,7 +11,7 @@
                     [items]="krameriusService.structuredLibraries" [showIconsLeft]="false" [showCodesRight]="true"
                     [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="false"
-                    [title]="krameriusService.query.libraryCode || ''" [code]="krameriusService.query.libraryCode || ''"
+                    [title]="krameriusService.query.libraryCode || ''" [translationPrefix]="'krameriusData.'"
                     [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event, true)">
                 </app-title-code-dropdown>
 
@@ -21,9 +21,11 @@
                     [showCodesRight]="true" [displayCode]="false"
                     [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                    [title]="krameriusService.query.rows || ''" [code]="krameriusService.query.rows || ''"
-                    [showDefaultIcon]="true" (clearSelection)="krameriusService.onClearRows(true)"
-                    (selectionChangeTitle)="krameriusService.onChangeRows($event, true)">
+                    [title]="krameriusService.query.rows || ''"
+                    [translateSelected]="krameriusService.query.showTranslatedRows"
+                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                    (clearSelection)="krameriusService.onClearRows(true)"
+                    (selectionChange)="krameriusService.onChangeRows($event, true)">
                 </app-title-code-dropdown>
 
 
@@ -32,9 +34,11 @@
                     [showCodesRight]="true" [displayCode]="false"
                     [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                    [title]="krameriusService.query.columns || ''" [code]="krameriusService.query.columns || ''"
-                    [showDefaultIcon]="true" (clearSelection)="krameriusService.onClearCols(true)"
-                    (selectionChangeTitle)="krameriusService.onChangeCols($event, true)">
+                    [title]="krameriusService.query.columns || ''"
+                    [translateSelected]="krameriusService.query.showTranslatedColumns"
+                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                    (clearSelection)="krameriusService.onClearCols(true)"
+                    (selectionChange)="krameriusService.onChangeCols($event, true)">
                 </app-title-code-dropdown>
 
             </div>

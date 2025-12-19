@@ -729,7 +729,8 @@
         "csv_header_library": "Knihovna",
         "csv_header_total": "Celkem",
         "csv_header_value": "Hodnota",
-        "error_loading": "Došlo k chybě při načítání agregací."
+        "error_loading": "Došlo k chybě při načítání agregací.",
+        "total_label": "Celkem"
     },
     "krameriusDiagnostics": {
         "title": "Diagnostika",

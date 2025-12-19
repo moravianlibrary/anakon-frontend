@@ -103,8 +103,7 @@
                             [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']" [showDeleteIcon]="true"
                             [listStyleClasses]="['structured-dropdown-menu-primary']"
-                            [title]="krameriusService.query.libraryCode || ''"
-                            [code]="krameriusService.query.libraryCode || ''" [showDefaultIcon]="true"
+                            [title]="krameriusService.query.libraryCode || ''" [showDefaultIcon]="true"
                             (selectionChange)="krameriusService.onChangeIndex($event)"
                             (clearSelection)="krameriusService.onClearIndex()">
                         </app-title-code-dropdown>
@@ -127,8 +126,9 @@
                             [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krTranslate.getFieldLabel(krameriusService.query.rows || '')"
-                            [code]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
+                            [title]="krameriusService.query.rows || ''"
+                            [translateSelected]="krameriusService.query.showTranslatedRows"
+                            [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
                             (selectionChange)="krameriusService.onChangeRows($event)"
                             (clearSelection)="krameriusService.onClearRows()">
                         </app-title-code-dropdown>
@@ -156,8 +156,9 @@
                             [showCodesRight]="true" [displayCode]="false"
                             [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                             [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krTranslate.getFieldLabel(krameriusService.query.columns || '')"
-                            [code]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
+                            [title]="krameriusService.query.columns || ''"
+                            [translateSelected]="krameriusService.query.showTranslatedColumns"
+                            [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
                             (selectionChange)="krameriusService.onChangeCols($event)"
                             (clearSelection)="krameriusService.onClearCols()">
                         </app-title-code-dropdown>
@@ -200,9 +201,10 @@
                                                     [displayCode]="!rule.showTranslatedKey"
                                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                                    [title]="rule.showTranslatedKey ? krTranslate.getFieldLabel(rule.key) : ''"
-                                                    [code]="!rule.showTranslatedKey ? (rule.key || '') : ''"
-                                                    [showDefaultIcon]="true" [disabled]="rule.disabled"
+                                                    [title]="rule.key || ''"
+                                                    [translateSelected]="rule.showTranslatedKey"
+                                                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                                    [disabled]="rule.disabled"
                                                     (selectionChange)="onRuleKeySelected($event, rule.id)">
                                                 </app-title-code-dropdown>
                                             </div>
@@ -282,10 +284,11 @@
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                     [showDeleteIcon]="true" [showSelectedItem]="true"
                                                     [deletePreviousInputValue]="false" [toggleDropdown]="false"
-                                                    [title]="rule.showTranslatedValue ? getRuleValueTitle(rule) : ''"
-                                                    [code]="!rule.showTranslatedValue ? (rule.value || '') : ''"
-                                                    [showDefaultIcon]="true" [disabled]="rule.disabled"
-                                                    [showRegexIcon]="true" [useRegex]="rule.regex"
+                                                    [title]="rule.value || ''"
+                                                    [translateSelected]="rule.showTranslatedValue"
+                                                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                                    [disabled]="rule.disabled" [showRegexIcon]="true"
+                                                    [useRegex]="rule.regex"
                                                     (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     (selectionChange)="onRuleValueSelected($event, rule.id)"
                                                     (clearSelection)="onClearRuleValue(rule.id)" [attr.tabindex]="0">

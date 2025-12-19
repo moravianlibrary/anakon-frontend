@@ -11,8 +11,7 @@
                     [items]="krameriusService.structuredLibraries" [showIconsLeft]="false" [showCodesRight]="true"
                     [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.recordsLibrary?.code ?? ''"
-                    [code]="krameriusService.recordsLibrary?.code ?? ''" [showDefaultIcon]="true"
+                    [title]="krameriusService.recordsLibrary?.code ?? ''" [showDefaultIcon]="true"
                     (selectionChange)="krameriusService.onChangeIndex($event, true)">
                 </app-title-code-dropdown>
 
@@ -43,10 +42,8 @@
                         [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
                         [listStyleClasses]="['structured-dropdown-menu-secondary']"
-                        [title]="'krameriusResults.add_column' | translate"
-                        [code]="'krameriusResults.add_column' | translate" [showDefaultIcon]="false"
-                        [showInputIcon]="true" [inputIcon]="'add-square'"
-                        (selectionChangeTitle)="onAddTableField($event)">
+                        [title]="'krameriusResults.add_column' | translate" [showDefaultIcon]="false"
+                        [showInputIcon]="true" [inputIcon]="'add-square'" (selectionChange)="onAddTableField($event)">
                     </app-title-code-dropdown>
                 </div>
             </div>

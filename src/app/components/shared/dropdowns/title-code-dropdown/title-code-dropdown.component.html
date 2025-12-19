@@ -8,17 +8,23 @@
         </button>
 
         <div class="trigger-value" *ngIf="!isOpen">
-            <span class="title-span" *ngIf="!displayCode && title">
-                {{ title | translate }}
+            <span class="title-span" *ngIf="title || selectedLabel; else ph">
+                <ng-container *ngIf="selectedLabel; else byCode">
+                    {{ selectedLabel | translate}}
+                </ng-container>
+
+                <ng-template #byCode>
+                    <ng-container *ngIf="translateSelected; else rawSelected">
+                        {{ (translationPrefix + title) | translate }}
+                    </ng-container>
+                    <ng-template #rawSelected>{{ title }}</ng-template>
+                </ng-template>
             </span>
 
-            <span class="title-span" *ngIf="displayCode && code">
-                {{ code | translate }}
-            </span>
+            <ng-template #ph>
+                <span class="placeholder-span">{{ placeholder }}</span>
+            </ng-template>
 
-            <span class="placeholder-span" *ngIf="!title && !code">
-                {{ placeholder }}
-            </span>
         </div>
 
 
@@ -51,15 +57,22 @@
         <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
 
         <div class="trigger-value" *ngIf="!isOpen">
-            <span class="title-span" *ngIf="!displayCode && title">
-                {{ title | translate }}
+            <span class="title-span" *ngIf="title || selectedLabel; else ph">
+                <ng-container *ngIf="selectedLabel; else byCode">
+                    {{ selectedLabel | translate}}
+                </ng-container>
+
+                <ng-template #byCode>
+                    <ng-container *ngIf="translateSelected; else rawSelected">
+                        {{ (translationPrefix + title) | translate }}
+                    </ng-container>
+                    <ng-template #rawSelected>{{ title }}</ng-template>
+                </ng-template>
             </span>
-            <span class="code-span" *ngIf="displayCode && code">
-                {{ code }}
-            </span>
-            <span class="placeholder-span" *ngIf="!title && !code">
-                {{ placeholder }}
-            </span>
+
+            <ng-template #ph>
+                <span class="placeholder-span">{{ placeholder }}</span>
+            </ng-template>
         </div>
 
         <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only" disabled
@@ -85,17 +98,25 @@
                 </mat-icon>
 
                 <span class="item-title m-big">
-                    <ng-container *ngIf="item.translate; else rawItemTitle">
-                        {{ (item.title || '') | translate }}
+                    <ng-container *ngIf="item.translatedLabel; else noLabel">
+                        {{ item.translatedLabel }}
                     </ng-container>
-                    <ng-template #rawItemTitle>
-                        {{ item.title || '' }}
+
+                    <ng-template #noLabel>
+                        <ng-container *ngIf="item.translate; else raw">
+                            {{ (translationPrefix + (item.code)) | translate }}
+                        </ng-container>
+                        <ng-template #raw>
+                            {{ item.code }}
+                        </ng-template>
                     </ng-template>
+
                 </span>
 
-                <span *ngIf="showCodesRight && item.code" class="code-right m-big">
-                    {{ item.code | translate }}
+                <span *ngIf="item.translate" class="code-right m-big">
+                    {{ item.code }}
                 </span>
+
             </li>
         </ul>
     </div>

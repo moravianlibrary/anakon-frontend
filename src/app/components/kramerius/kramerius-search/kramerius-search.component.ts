@@ -66,8 +66,6 @@ export class KrameriusSearchComponent implements OnInit {
     return (last?.rules?.length ?? 0) === 0;
   }
 
-
-
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
     // this.krameriusService.dateRangeChanged(event, 'year');
   }
@@ -201,15 +199,6 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
-  onEnterDropdownTerm(inputTerm: string, ruleId: string) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const rule = this.findRuleById(ruleId);
-
-    if (rule) {
-      rule.input = inputTerm;
-    }
-  }
-
   onChangeComparison(ruleId: string) {
     this.krameriusService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
@@ -257,7 +246,9 @@ export class KrameriusSearchComponent implements OnInit {
       librariesCodes: [],
       columns: '',
       tableFields: [],
-      modifiedAfterSearch: false
+      modifiedAfterSearch: false,
+      showTranslatedColumns: false,
+      showTranslatedRows: false
     };
 
     this.krameriusService.searchedQuery = {
@@ -272,7 +263,9 @@ export class KrameriusSearchComponent implements OnInit {
       librariesCodes: [],
       columns: '',
       tableFields: [],
-      modifiedAfterSearch: false
+      modifiedAfterSearch: false,
+      showTranslatedColumns: false,
+      showTranslatedRows: false
     };
   }
 
@@ -343,13 +336,13 @@ export class KrameriusSearchComponent implements OnInit {
     }
   }
 
-  onRuleKeySelected(ev: { code: string; title: string; translate: boolean }, ruleId: string): void {
+  onRuleKeySelected(ev: { code: string; translate: boolean }, ruleId: string): void {
     const rule = this.findRuleById(ruleId);
     if (!rule) return;
 
-    const def = this.krTranslate.getDefinition(ev.title);
+    const def = this.krTranslate.getDefinition(ev.code);
     if (!def) {
-      rule.key = ev.code || ev.title || '';
+      rule.key = ev.code || '';
       rule.showTranslatedKey = false;
       return;
     }
@@ -379,16 +372,6 @@ export class KrameriusSearchComponent implements OnInit {
     if (!(sameType && hasValue)) this.focusRuleValueControl(rule.id, def.inputType);
   }
 
-
-
-  getRuleValueTitle(rule: KrameriusRule): string {
-    if (!rule.showTranslatedValue) return '';
-    if (!rule.valueOptions || !rule.value) return '';
-
-    const item = rule.valueOptions.find(i => i.code === rule.value);
-    return item?.title || '';
-  }
-
   /** výběr položky z dropdownu – do value jde vždy kód */
   onRuleValueSelected(
     ev: { code: string; title?: string; translate: boolean },
@@ -400,6 +383,8 @@ export class KrameriusSearchComponent implements OnInit {
     const code = ev.code || ev.title || '';
 
     rule.value = code;
+
+    rule.showTranslatedValue = ev.translate;
   }
 
 
@@ -410,7 +395,6 @@ export class KrameriusSearchComponent implements OnInit {
     rule.value = '';
     rule.showTranslatedValue = false;
   }
-
 
   onOpenHelpDialog() {
     this.showHelpDialog = true;

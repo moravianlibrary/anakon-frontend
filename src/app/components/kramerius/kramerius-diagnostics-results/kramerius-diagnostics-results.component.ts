@@ -24,7 +24,6 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    // teď už dostaneš přímo pole StructuredDropdownItem[]
     this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
 
     const keep = (t: string = '') =>
@@ -32,15 +31,13 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
       && t.trim().toLowerCase() !== 'datum'
       && t.trim().toLowerCase() !== 'obsahuje souřadnice';
 
-    // ruleKeyAddColumnItems je také StructuredDropdownItem[]
     this.krameriusService.ruleKeyAddColumnItems =
       (this.krameriusService.ruleKeyItems || [])
-        .filter(it => keep(it.title || ''));
+        .filter(it => keep(it.code || ''));
   }
 
 
   onBack() {
-    // zpět do agregací diagnostik
     this.router.navigate(['/kramerius', 'diagnostics', 'aggregations']);
   }
 

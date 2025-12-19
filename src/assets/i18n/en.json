@@ -729,7 +729,8 @@
         "csv_header_library": "Library",
         "csv_header_total": "Total",
         "csv_header_value": "Value",
-        "error_loading": "An error occurred while loading aggregations."
+        "error_loading": "An error occurred while loading aggregations.",
+        "total_label": "Total"
     },
     "krameriusDiagnostics": {
         "title": "Diagnostics",
