@@ -134,9 +134,10 @@ export class AuthService {
     return this.user?.accessRights.includes("DTD");
   }
 
-  hasMarcScopedRights(): boolean {
+  hasMarcLibraryAllRight(lib: string): boolean {
+    const L = (lib || '').toUpperCase();
     const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
-    return Array.from(set).some(r => r === 'MARC_ALL' || r.startsWith('MARC_'));
+    return set.has(`MARC_${L}_ALL`);
   }
 
   hasMarcAllRight(): boolean {
@@ -144,32 +145,36 @@ export class AuthService {
     return set.has('MARC_ALL');
   }
 
-  hasMarcLibraryAllRight(lib: string): boolean {
-    const L = (lib || '').toUpperCase();
+  hasMarcScopedRights(): boolean {
     const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
-    return set.has(`MARC_${L}_ALL`);
+    return Array.from(set).some(r =>
+      r.startsWith('MARC_') && r !== 'MARC_ALL'
+    );
   }
+
 
   getMarcAllowedLibraries(): string[] {
     const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
 
+    if (set.has('MARC_ALL')) return [];
+
     const libs = Array.from(set)
-      .filter(r => r.startsWith('MARC_') && r !== 'MARC_ALL')
+      .filter(r => r.startsWith('MARC_'))
       .map(r => r.split('_'))
-      .filter(parts => parts.length >= 2 && !!parts[1])
-      .map(parts => parts[1]);
+      .filter(parts => parts.length >= 3)
+      .map(parts => parts[1])
+      .filter(Boolean);
 
     return Array.from(new Set(libs)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
   }
 
+
+
   getMarcAllowedBasesForLibrary(lib: string): string[] {
-    const L = (lib || '').toUpperCase();
     const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+    if (set.has('MARC_ALL')) return [];
 
-    if (set.has('MARC_ALL') || set.has(`MARC_${L}_ALL`)) {
-      return ['ALL'];
-    }
-
+    const L = (lib || '').toUpperCase();
     const bases = Array.from(set)
       .filter(r => r.startsWith(`MARC_${L}_`) && r.split('_').length === 3)
       .map(r => r.split('_')[2])
@@ -177,6 +182,7 @@ export class AuthService {
 
     return Array.from(new Set(bases)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
   }
+
 
 
 

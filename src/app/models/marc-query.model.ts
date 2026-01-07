@@ -43,10 +43,13 @@ export class MARCQuery {
         this.modifiedAfterSearch = modifiedAfterSearch;
     }
     static normalizeBase(raw: any): string {
-        const s = (raw ?? '').toString().trim().toLowerCase();
+        const s = (raw ?? '').toString().trim();
         if (!s) return 'ALL';
-        if (['všechny báze', 'vše', 'vse', 'all', '*'].includes(s)) return 'ALL';
-        return (raw ?? '').toString();
+
+        const low = s.toLowerCase();
+        if (['všechny báze', 'vše', 'vse', 'all', '*'].includes(low)) return 'ALL';
+
+        return s.toUpperCase();
     }
 
     static fromJson(json: any): MARCQuery {

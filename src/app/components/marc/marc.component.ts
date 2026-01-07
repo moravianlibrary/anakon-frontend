@@ -23,58 +23,51 @@ export class MarcComponent implements OnInit, OnDestroy {
   }
 
   private applyMarcRights(): void {
+    if (this.auth.hasMarcAllRight()) {
+      return;
+    }
+
     if (!this.auth.hasMarcScopedRights()) {
       return;
     }
 
-    if (!this.auth.hasMarcAllRight()) {
-      const allowedLibsUpper = this.auth.getMarcAllowedLibraries();
-      const allowedLibs = new Set(allowedLibsUpper.map(x => (x || '').toLowerCase()));
+    const allowedLibsUpper = this.auth.getMarcAllowedLibraries();
+    const allowedSet = new Set(allowedLibsUpper.map(x => (x || '').toUpperCase()));
 
-      this.marcSearchService.libraries = this.marcSearchService.libraries
-        .filter(l => allowedLibs.has((l || '').toLowerCase()));
-    }
+    this.marcSearchService.libraries = this.marcSearchService.libraries
+      .filter(l => allowedSet.has((l || '').toUpperCase()));
 
-    const currentLib = (this.marcSearchService.query.library || '').toLowerCase();
+    const currentLib = (this.marcSearchService.query.library || '').toUpperCase();
     const chosenLib = this.marcSearchService.libraries.includes(currentLib)
       ? currentLib
       : (this.marcSearchService.libraries[0] ?? '');
 
-    if (!chosenLib) {
-      this.marcSearchService.query.library = '';
-      this.marcSearchService.bases = [];
-      this.marcSearchService.query.base = this.marcSearchService.ALL_BASE_CODE;
-      return;
-    }
+    if (!chosenLib) return;
 
     this.marcSearchService.changeLibrary(chosenLib);
 
-    const libUpper = chosenLib.toUpperCase();
-    const allowedBasesUpper = this.auth.getMarcAllowedBasesForLibrary(libUpper);
+    const allowedBasesUpper = this.auth.getMarcAllowedBasesForLibrary(chosenLib);
 
     if (!allowedBasesUpper.length) {
       return;
     }
 
-    const isAllForLibrary =
-      this.auth.hasMarcAllRight()
-      || this.auth.hasMarcLibraryAllRight(libUpper)
-      || (allowedBasesUpper.length === 1 && (allowedBasesUpper[0] || '').toUpperCase() === 'ALL');
-
-    if (!isAllForLibrary) {
-      const allowedSet = new Set(allowedBasesUpper.map(b => (b || '').toUpperCase()));
-      this.marcSearchService.bases = this.marcSearchService.bases
-        .filter(b => allowedSet.has((b.code || '').toUpperCase()));
-    }
+    const allowedBaseSet = new Set(allowedBasesUpper.map(b => (b || '').toUpperCase()));
+    this.marcSearchService.bases = this.marcSearchService.bases.filter(b =>
+      allowedBaseSet.has((b.code || '').toUpperCase())
+    );
 
     const currentBase = (this.marcSearchService.query.base || '').toUpperCase();
-    const valid = this.marcSearchService.bases.find(b => (b.code || '').toUpperCase() === currentBase)
-      ?? this.marcSearchService.bases[0];
+    const base =
+      this.marcSearchService.bases.some(b => (b.code || '').toUpperCase() === currentBase)
+        ? currentBase
+        : (this.marcSearchService.bases[0]?.code ?? '');
 
-    if (valid) {
-      this.marcSearchService.changeBase(valid.code);
+    if (base) {
+      this.marcSearchService.changeBase(base);
     }
   }
+
 
 
   ngOnDestroy(): void {

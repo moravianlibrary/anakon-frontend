@@ -926,34 +926,57 @@ export class MarcSearchService {
     return out;
   }
 
+
+  private normalizeLibrary(lib: string): string {
+    return (lib || '').trim().toUpperCase();
+  }
+
   loadLibrariesWithBases(): void {
     this.marcLibrariesService.getLibrariesWithBases().pipe(
       tap(libsMap => {
-        this.librariesWithBases = libsMap || {};
+        const normalizedMap: Record<string, string[]> = {};
+
+        for (const [k, v] of Object.entries(libsMap || {})) {
+          const key = this.normalizeLibrary(k);
+          if (!key) continue;
+          normalizedMap[key] = (v || []) as string[];
+        }
+
+        this.librariesWithBases = normalizedMap;
+
         this.libraries = Object.keys(this.librariesWithBases)
           .sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
-        const savedLibrary = LocalStorage.getStringProperty('selectedLibrary');
-        const templateLibrary = this.query.library;
+
+        const savedLibrary = this.normalizeLibrary(LocalStorage.getStringProperty('selectedLibrary') || '');
+        const templateLibrary = this.normalizeLibrary(this.query.library || '');
+
         const chosenLibrary =
-          (templateLibrary && this.libraries.includes(templateLibrary)) ? templateLibrary :
-            (savedLibrary && this.libraries.includes(savedLibrary)) ? savedLibrary :
-              (this.libraries[0] ?? 'mzk');
+          (savedLibrary && this.libraries.includes(savedLibrary)) ? savedLibrary :
+            (templateLibrary && this.libraries.includes(templateLibrary)) ? templateLibrary :
+              (this.libraries[0] ?? 'MZK');
+
+
         this.query.library = chosenLibrary;
+        LocalStorage.setStringProperty('selectedLibrary', chosenLibrary);
+
         const rawList = (this.librariesWithBases[chosenLibrary] || []) as string[];
         this.bases = this.makeBaseOptions(rawList);
-        const savedBaseCode = LocalStorage.getStringProperty('selectedBaseCode');
+
+        const savedBaseCode = MARCQuery.normalizeBase(LocalStorage.getStringProperty('selectedBaseCode') || '');
         const templateBaseCode = MARCQuery.normalizeBase(this.query.base);
+
         const hasTemplateBase = !!templateBaseCode && this.bases.some(b => b.code === templateBaseCode);
         const hasSavedBase = !!savedBaseCode && this.bases.some(b => b.code === savedBaseCode);
-        if (hasTemplateBase) {
+        if (hasSavedBase) {
+          this.query.base = savedBaseCode;
+        } else if (hasTemplateBase) {
           this.query.base = templateBaseCode;
-        } else if (hasSavedBase) {
-          this.query.base = savedBaseCode!;
         } else if (this.bases.some(b => b.code === this.ALL_BASE_CODE)) {
           this.query.base = this.ALL_BASE_CODE;
         } else {
           this.query.base = this.bases[0]?.code ?? this.ALL_BASE_CODE;
         }
+
         this.librariesWithBasesLoadedSubject.next(true);
       }),
       catchError(err => {
@@ -963,30 +986,30 @@ export class MarcSearchService {
     ).subscribe();
   }
 
-
-
   changeLibrary(library: string): void {
-    this.query.library = library;
-    const raw = (this.librariesWithBases[library] || []) as string[];
+    const lib = this.normalizeLibrary(library);
+    this.query.library = lib;
+
+    const raw = (this.librariesWithBases[lib] || []) as string[];
     this.bases = this.makeBaseOptions(raw);
 
-    LocalStorage.setStringProperty('selectedLibrary', library);
+    LocalStorage.setStringProperty('selectedLibrary', lib);
 
     const keep = this.bases.some(b => b.code === this.query.base);
     if (!keep) {
-      if (this.bases.some(b => b.code === this.ALL_BASE_CODE)) {
-        this.query.base = this.ALL_BASE_CODE;
-      } else {
-        this.query.base = this.bases[0]?.code ?? this.ALL_BASE_CODE;
-      }
+      this.query.base = this.bases.some(b => b.code === this.ALL_BASE_CODE)
+        ? this.ALL_BASE_CODE
+        : (this.bases[0]?.code ?? this.ALL_BASE_CODE);
     }
   }
+
 
   changeBase(code: string): void {
     this.query.modifiedAfterSearch = true;
     this.query.base = MARCQuery.normalizeBase(code);
     LocalStorage.setStringProperty('selectedBaseCode', this.query.base);
   }
+
 
   private generateStructuredDropdownValues(): void {
     const dataGroups = this.marcTranslateService.generateStructuredGroups(this.dataCodes);

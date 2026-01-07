@@ -32,6 +32,8 @@ export class UsersService {
     return sections.find(s => this.norm(s.id) === target) || null;
   }
 
+
+
   buildRightGroupsFromLibrariesMap(map: Record<string, string[]>): ScopedGroupConfig[] {
     const libsRaw = Object.keys(map || {}).sort((a, b) =>
       a.localeCompare(b, 'cs', { sensitivity: 'base' })
@@ -55,7 +57,6 @@ export class UsersService {
           key,
           label: key,
           scoped: {
-            prefix: '',
             sections,
             optionsCount: basesCount
           }
@@ -196,6 +197,7 @@ export class UsersService {
       else set.add(libAll);
 
       this.compressToGlobalAllIfPossible(set, group);
+      this.cleanupPrimaryIfNoScoped(set, group);
       this.writeBack(rights, set);
       return;
     }
@@ -209,8 +211,22 @@ export class UsersService {
     }
 
     this.compressToGlobalAllIfPossible(set, group);
+    this.cleanupPrimaryIfNoScoped(set, group);
+
     this.writeBack(rights, set);
   }
+
+  private cleanupPrimaryIfNoScoped(set: Set<string>, group: ScopedGroupConfig) {
+    const g = this.norm(group.key);
+    if (g !== 'MARC') return;
+
+    const hasAnyScoped = Array.from(set).some(r => this.norm(r).startsWith('MARC_'));
+
+    if (!hasAnyScoped) {
+      set.delete('MARC');
+    }
+  }
+
 
   toggleScopedItem(rights: string[], group: ScopedGroupConfig, sectionId: string, base: string) {
     const scoped = group.scoped;
@@ -257,6 +273,8 @@ export class UsersService {
     }
 
     this.compressToGlobalAllIfPossible(set, group);
+    this.cleanupPrimaryIfNoScoped(set, group);
+
     this.writeBack(rights, set);
   }
 
