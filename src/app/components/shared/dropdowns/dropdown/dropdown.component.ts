@@ -20,6 +20,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
   @Input() loading: boolean = false;
   @Input() disabled: boolean = false;
+  @Input() noHover: boolean = false;
 
   @Input() showDefaultIcon: boolean = false;
   @Input() showDeleteIcon: boolean = false;

@@ -27,47 +27,54 @@ export class MarcComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const allowedLibsUpper = this.auth.getMarcAllowedLibraries();
-    const allowedLibs = allowedLibsUpper.map(x => x.toLowerCase());
+    if (!this.auth.hasMarcAllRight()) {
+      const allowedLibsUpper = this.auth.getMarcAllowedLibraries();
+      const allowedLibs = new Set(allowedLibsUpper.map(x => (x || '').toLowerCase()));
 
-    this.marcSearchService.libraries = this.marcSearchService.libraries
-      .filter(l => allowedLibs.includes((l || '').toLowerCase()));
+      this.marcSearchService.libraries = this.marcSearchService.libraries
+        .filter(l => allowedLibs.has((l || '').toLowerCase()));
+    }
 
     const currentLib = (this.marcSearchService.query.library || '').toLowerCase();
     const chosenLib = this.marcSearchService.libraries.includes(currentLib)
       ? currentLib
       : (this.marcSearchService.libraries[0] ?? '');
 
-    if (chosenLib) {
-      this.marcSearchService.query.library = chosenLib;
-    }
-
-    const libUpper = (chosenLib || '').toUpperCase();
-    const allowedBasesUpper = this.auth.getMarcAllowedBasesForLibrary(libUpper); // např. ["MZK01"]
-
-    if (!allowedBasesUpper.length) {
-      this.marcSearchService.changeLibrary(chosenLib);
+    if (!chosenLib) {
+      this.marcSearchService.query.library = '';
+      this.marcSearchService.bases = [];
+      this.marcSearchService.query.base = this.marcSearchService.ALL_BASE_CODE;
       return;
     }
 
     this.marcSearchService.changeLibrary(chosenLib);
 
-    const allowedSet = new Set(allowedBasesUpper.map(b => (b || '').toUpperCase()));
-    const filtered = this.marcSearchService.bases.filter(b => allowedSet.has((b.code || '').toUpperCase()));
+    const libUpper = chosenLib.toUpperCase();
+    const allowedBasesUpper = this.auth.getMarcAllowedBasesForLibrary(libUpper);
 
-    this.marcSearchService.bases = filtered;
+    if (!allowedBasesUpper.length) {
+      return;
+    }
+
+    const isAllForLibrary =
+      this.auth.hasMarcAllRight()
+      || this.auth.hasMarcLibraryAllRight(libUpper)
+      || (allowedBasesUpper.length === 1 && (allowedBasesUpper[0] || '').toUpperCase() === 'ALL');
+
+    if (!isAllForLibrary) {
+      const allowedSet = new Set(allowedBasesUpper.map(b => (b || '').toUpperCase()));
+      this.marcSearchService.bases = this.marcSearchService.bases
+        .filter(b => allowedSet.has((b.code || '').toUpperCase()));
+    }
 
     const currentBase = (this.marcSearchService.query.base || '').toUpperCase();
-    const base = filtered.some(b => (b.code || '').toUpperCase() === currentBase)
-      ? currentBase
-      : (filtered[0]?.code ?? '');
+    const valid = this.marcSearchService.bases.find(b => (b.code || '').toUpperCase() === currentBase)
+      ?? this.marcSearchService.bases[0];
 
-    if (base) {
-      this.marcSearchService.changeBase(base);
+    if (valid) {
+      this.marcSearchService.changeBase(valid.code);
     }
   }
-
-
 
 
   ngOnDestroy(): void {

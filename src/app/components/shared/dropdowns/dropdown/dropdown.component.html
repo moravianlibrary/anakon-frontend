@@ -1,6 +1,6 @@
 <div class="dropdown">
-    <button *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn" (click)="onToggleDropdown($event)"
-        [class.open]="isOpen">
+    <button *ngIf="!disabled && !noHover" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn"
+        (click)="onToggleDropdown($event)" [class.open]="isOpen">
         <mat-icon *ngIf="showIcon" svgIcon="arrow-down-1"></mat-icon>
         <span *ngIf="!formatNumbers"> {{ title }}</span>
         <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
@@ -15,6 +15,12 @@
         <span *ngIf="!formatNumbers"> {{ title }}</span>
         <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
     </button>
+
+    <button *ngIf="noHover" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn ">
+        <span *ngIf="!formatNumbers"> {{ title }}</span>
+        <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
+    </button>
+
 
     <div class="dropdown-menu" *ngIf="isOpen">
         <div *ngIf="loading" class="list">

@@ -1,28 +1,36 @@
 import { Injectable } from '@angular/core';
+import { ScopedGroupConfig, ScopedSection } from './users-rights.model';
 
-export interface ScopedSection {
-  id: string;
-  label: string;
-  items: string[];
-}
-
-export interface ScopedGroupConfig {
-  key: string;
-  label: string;
-  scoped?: {
-    prefix: string;
-    allLabelKey: string;
-    sections: ScopedSection[];
-    optionsCount: number;
-  };
-}
-
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class UsersService {
 
   readonly adminRightsOrder = ['MARC', 'KRAMERIUS', 'DTD', 'USERS'];
+  private readonly ALL = 'ALL';
+
+  private norm(v: any): string {
+    return (v ?? '').toString().trim().toUpperCase();
+  }
+
+  private scopedKey(groupKey: string, libOrAll: string, baseOrAll?: string): string {
+    const g = this.norm(groupKey);
+    const l = this.norm(libOrAll);
+    if (baseOrAll === undefined) return `${g}_${l}`;
+    const b = this.norm(baseOrAll);
+    return `${g}_${l}_${b}`;
+  }
+
+  private setFromRights(rights: string[]): Set<string> {
+    return new Set((rights || []).map(r => this.norm(r)).filter(Boolean));
+  }
+
+  private writeBack(target: string[], set: Set<string>) {
+    target.splice(0, target.length, ...Array.from(set));
+  }
+
+  private findSection(sections: ScopedSection[], id: string): ScopedSection | null {
+    const target = this.norm(id);
+    return sections.find(s => this.norm(s.id) === target) || null;
+  }
 
   buildRightGroupsFromLibrariesMap(map: Record<string, string[]>): ScopedGroupConfig[] {
     const libsRaw = Object.keys(map || {}).sort((a, b) =>
@@ -30,72 +38,266 @@ export class UsersService {
     );
 
     const sections: ScopedSection[] = libsRaw.map(libRaw => {
-      const lib = this.toLibCode(libRaw);
+      const lib = this.norm(libRaw);
       const basesRaw = (map[libRaw] || []).slice().sort((a, b) =>
         a.localeCompare(b, 'cs', { sensitivity: 'base' })
       );
-      const bases = basesRaw.map(b => this.toBaseCode(b));
-
+      const bases = basesRaw.map(b => this.norm(b));
       return { id: lib, label: lib, items: bases };
     });
 
-    const basesCount = sections.reduce((acc, s) => acc + s.items.length, 0);
+    const basesCount = sections.reduce((acc, s) => acc + (s.items?.length || 0), 0);
 
     return this.adminRightsOrder.map(r => {
-      if (r === 'MARC') {
+      const key = this.norm(r);
+      if (key === 'MARC') {
         return {
-          key: 'MARC',
-          label: 'MARC',
+          key,
+          label: key,
           scoped: {
             prefix: '',
-            allLabelKey: 'users.dialog.bases_all',
             sections,
             optionsCount: basesCount
           }
         };
       }
-      return { key: r, label: r };
+      return { key, label: key };
     });
   }
 
   getMainRights(accessRights: string[]): string[] {
-    const set = new Set((accessRights || []).map(r => (r || '').toUpperCase()));
-    return this.adminRightsOrder.filter(r => set.has(r));
+    const set = this.setFromRights(accessRights);
+    return this.adminRightsOrder.map(r => this.norm(r)).filter(r => set.has(r));
+  }
+
+  hasPrimaryRight(rights: string[], key: string): boolean {
+    const set = this.setFromRights(rights);
+    return set.has(this.norm(key));
+  }
+
+  togglePrimaryRight(rights: string[], key: string) {
+    const k = this.norm(key);
+    const set = this.setFromRights(rights);
+    const had = set.has(k);
+
+    if (!had) {
+      set.add(k);
+      if (k === 'MARC') {
+        this.removeAllScopedFor(set, 'MARC');
+        set.add(this.scopedKey('MARC', this.ALL));
+      }
+      this.writeBack(rights, set);
+      return;
+    }
+
+    set.delete(k);
+    this.removeAllScopedFor(set, k);
+    this.writeBack(rights, set);
+  }
+
+  countSectionSelected(rights: string[], group: ScopedGroupConfig, sectionId: string): number {
+    const scoped = group.scoped;
+    if (!scoped) return 0;
+
+    const section = this.findSection(scoped.sections, sectionId);
+    if (!section) return 0;
+
+    const set = this.setFromRights(rights);
+    const g = this.norm(group.key);
+    const lib = this.norm(section.id);
+
+    if (!section.items?.length) return 0;
+
+    const globalAll = this.scopedKey(g, this.ALL);
+    const libAll = this.scopedKey(g, lib, this.ALL);
+
+    if (set.has(globalAll) || set.has(libAll)) return section.items.length;
+
+    let count = 0;
+    for (const base of section.items) {
+      if (set.has(this.scopedKey(g, lib, base))) count++;
+    }
+    return count;
+  }
+
+  isSectionAllSelected(rights: string[], group: ScopedGroupConfig, sectionId: string): boolean {
+    const scoped = group.scoped;
+    if (!scoped) return false;
+
+    const section = this.findSection(scoped.sections, sectionId);
+    if (!section) return false;
+
+    const set = this.setFromRights(rights);
+    const g = this.norm(group.key);
+    const lib = this.norm(section.id);
+
+    const globalAll = this.scopedKey(g, this.ALL);
+    const libAll = this.scopedKey(g, lib, this.ALL);
+
+    if (!section.items?.length) {
+      return set.has(globalAll) || set.has(libAll);
+    }
+
+    return this.countSectionSelected(rights, group, section.id) === section.items.length;
+  }
+
+  isSectionIndeterminate(rights: string[], group: ScopedGroupConfig, sectionId: string): boolean {
+    const scoped = group.scoped;
+    if (!scoped) return false;
+
+    const section = this.findSection(scoped.sections, sectionId);
+    if (!section) return false;
+
+    if (!section.items?.length) return false;
+
+    const selected = this.countSectionSelected(rights, group, section.id);
+    return selected > 0 && selected < section.items.length;
+  }
+
+  hasScopedItem(rights: string[], group: ScopedGroupConfig, sectionId: string, base: string): boolean {
+    const scoped = group.scoped;
+    if (!scoped) return false;
+
+    const section = this.findSection(scoped.sections, sectionId);
+    if (!section) return false;
+
+    const set = this.setFromRights(rights);
+    const g = this.norm(group.key);
+    const lib = this.norm(section.id);
+    const b = this.norm(base);
+
+    const globalAll = this.scopedKey(g, this.ALL);
+    const libAll = this.scopedKey(g, lib, this.ALL);
+
+    if (set.has(globalAll)) return true;
+    if (set.has(libAll)) return true;
+
+    return set.has(this.scopedKey(g, lib, b));
+  }
+
+  toggleSectionScoped(rights: string[], group: ScopedGroupConfig, sectionId: string) {
+    const scoped = group.scoped;
+    if (!scoped) return;
+
+    const section = this.findSection(scoped.sections, sectionId);
+    if (!section) return;
+
+    const set = this.setFromRights(rights);
+    const g = this.norm(group.key);
+    const lib = this.norm(section.id);
+
+    this.ensurePrimaryRight(set, g);
+    this.expandGlobalAllIfNeeded(set, group);
+
+    const libAll = this.scopedKey(g, lib, this.ALL);
+
+    if (!section.items?.length) {
+      if (set.has(libAll)) set.delete(libAll);
+      else set.add(libAll);
+
+      this.compressToGlobalAllIfPossible(set, group);
+      this.writeBack(rights, set);
+      return;
+    }
+
+    if (set.has(libAll)) {
+      set.delete(libAll);
+      for (const base of section.items) set.delete(this.scopedKey(g, lib, base));
+    } else {
+      set.add(libAll);
+      for (const base of section.items) set.delete(this.scopedKey(g, lib, base));
+    }
+
+    this.compressToGlobalAllIfPossible(set, group);
+    this.writeBack(rights, set);
+  }
+
+  toggleScopedItem(rights: string[], group: ScopedGroupConfig, sectionId: string, base: string) {
+    const scoped = group.scoped;
+    if (!scoped) return;
+
+    const section = this.findSection(scoped.sections, sectionId);
+    if (!section) return;
+
+    if (!section.items?.length) return;
+
+    const set = this.setFromRights(rights);
+    const g = this.norm(group.key);
+    const lib = this.norm(section.id);
+    const b = this.norm(base);
+
+    this.ensurePrimaryRight(set, g);
+    this.expandGlobalAllIfNeeded(set, group);
+
+    const libAll = this.scopedKey(g, lib, this.ALL);
+    const baseRight = this.scopedKey(g, lib, b);
+
+    if (set.has(libAll)) {
+      set.delete(libAll);
+      for (const bb of section.items) set.add(this.scopedKey(g, lib, bb));
+
+      if (set.has(baseRight)) set.delete(baseRight);
+      else set.add(baseRight);
+    } else {
+      if (set.has(baseRight)) set.delete(baseRight);
+      else set.add(baseRight);
+
+      const allSelectedNow = section.items.every(bb => set.has(this.scopedKey(g, lib, bb)));
+      if (allSelectedNow && section.items.length) {
+        for (const bb of section.items) set.delete(this.scopedKey(g, lib, bb));
+        set.add(libAll);
+      }
+    }
+
+    const hasAnyBase = section.items.some(bb => set.has(this.scopedKey(g, lib, bb)));
+    const hasLibAll = set.has(libAll);
+
+    if (!hasAnyBase && !hasLibAll) {
+      for (const bb of section.items) set.delete(this.scopedKey(g, lib, bb));
+    }
+
+    this.compressToGlobalAllIfPossible(set, group);
+    this.writeBack(rights, set);
   }
 
   getReadOnlyRightsView(rights: string[]): { key: string; sections?: { label: string; items: string[] }[] }[] {
-    const set = new Set((rights || []).map(r => (r || '').toUpperCase()));
+    const set = this.setFromRights(rights);
     const out: { key: string; sections?: { label: string; items: string[] }[] }[] = [];
 
     if (set.has('MARC')) {
-      const libMap = new Map<string, string[]>();
+      const globalAll = this.scopedKey('MARC', this.ALL);
 
-      for (const r of set) {
-        if (!r.startsWith('MARC_')) continue;
-        const parts = r.split('_');
+      if (set.has(globalAll)) {
+        out.push({ key: 'MARC', sections: [{ label: '', items: ['Vše'] }] });
+      } else {
+        const libMap = new Map<string, { all: boolean; bases: Set<string> }>();
 
-        if (parts.length === 2) {
-          const lib = parts[1];
-          if (!libMap.has(lib)) libMap.set(lib, []);
-          continue;
+        for (const r of set) {
+          if (!r.startsWith('MARC_')) continue;
+
+          const parts = r.split('_');
+          if (parts.length !== 3) continue;
+
+          const lib = this.norm(parts[1]);
+          const third = this.norm(parts[2]);
+
+          if (!libMap.has(lib)) libMap.set(lib, { all: false, bases: new Set<string>() });
+
+          if (third === this.ALL) libMap.get(lib)!.all = true;
+          else libMap.get(lib)!.bases.add(third);
         }
 
-        if (parts.length === 3) {
-          const lib = parts[1];
-          const base = parts[2];
-          if (!libMap.has(lib)) libMap.set(lib, []);
-          libMap.get(lib)!.push(base);
-        }
+        const sections = Array.from(libMap.entries())
+          .sort(([a], [b]) => a.localeCompare(b, 'cs', { sensitivity: 'base' }))
+          .map(([lib, v]) => ({
+            label: lib,
+            items: v.all
+              ? ['Vše']
+              : Array.from(v.bases).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }))
+          }));
+
+        out.push({ key: 'MARC', sections });
       }
-
-      const sections = Array.from(libMap.entries())
-        .sort(([a], [b]) => a.localeCompare(b, 'cs', { sensitivity: 'base' }))
-        .map(([lib, bases]) => ({
-          label: lib,
-          items: [...new Set(bases)].sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }))
-        }));
-
-      out.push({ key: 'MARC', sections });
     }
 
     for (const key of ['KRAMERIUS', 'DTD', 'USERS']) {
@@ -105,193 +307,67 @@ export class UsersService {
     return out;
   }
 
-  countScopedSelected(rights: string[], group: ScopedGroupConfig): number {
-    const set = this.toUpperSet(rights);
-    const baseRights = this.getAllBaseRights(group);
-    let count = 0;
-    for (const r of baseRights) if (set.has(r)) count++;
-    return count;
-  }
+  private expandGlobalAllIfNeeded(set: Set<string>, group: ScopedGroupConfig) {
+    if (this.norm(group.key) !== 'MARC') return;
 
-  areAllScopedSelected(rights: string[], group: ScopedGroupConfig): boolean {
-    const baseRights = this.getAllBaseRights(group);
-    if (!baseRights.length) return false;
-    return this.countScopedSelected(rights, group) === baseRights.length;
-  }
+    const globalAll = this.scopedKey('MARC', this.ALL);
+    if (!set.has(globalAll)) return;
 
-  isScopedIndeterminate(rights: string[], group: ScopedGroupConfig): boolean {
-    const baseRights = this.getAllBaseRights(group);
-    const selected = this.countScopedSelected(rights, group);
-    return selected > 0 && selected < baseRights.length;
-  }
+    set.delete(globalAll);
 
-  toggleAllScoped(rights: string[], group: ScopedGroupConfig) {
-    if (!group.scoped) return;
+    const scoped = group.scoped;
+    if (!scoped) return;
 
-    const allSelected = this.areAllScopedSelected(rights, group);
-    const set = this.toUpperSet(rights);
-
-    this.ensurePrimaryRight(set, group.key);
-
-    for (const s of group.scoped.sections) {
-      const libR = this.toScopedValue(group.key, s.id);
-      if (allSelected) set.delete(libR); else set.add(libR);
-
-      for (const base of s.items) {
-        const baseR = this.toScopedValue(group.key, s.id, base);
-        if (allSelected) set.delete(baseR); else set.add(baseR);
+    for (const s of scoped.sections) {
+      const lib = this.norm(s.id);
+      set.add(this.scopedKey('MARC', lib, this.ALL));
+      for (const b of (s.items || [])) {
+        set.delete(this.scopedKey('MARC', lib, b));
       }
     }
-
-    this.replaceRightsArray(rights, set);
   }
 
-  countSectionScopedSelected(rights: string[], group: ScopedGroupConfig, sectionId: string): number {
-    const set = this.toUpperSet(rights);
-    const baseRights = this.getSectionBaseRights(group, sectionId);
-    let count = 0;
-    for (const r of baseRights) if (set.has(r)) count++;
-    return count;
-  }
+  private compressToGlobalAllIfPossible(set: Set<string>, group: ScopedGroupConfig) {
+    if (this.norm(group.key) !== 'MARC') return;
 
-  areAllSectionScopedSelected(rights: string[], group: ScopedGroupConfig, sectionId: string): boolean {
-    const baseRights = this.getSectionBaseRights(group, sectionId);
-    if (!baseRights.length) return false;
-    return this.countSectionScopedSelected(rights, group, sectionId) === baseRights.length;
-  }
-
-  isSectionScopedIndeterminate(rights: string[], group: ScopedGroupConfig, sectionId: string): boolean {
-    const baseRights = this.getSectionBaseRights(group, sectionId);
-    const selected = this.countSectionScopedSelected(rights, group, sectionId);
-    return selected > 0 && selected < baseRights.length;
-  }
-
-  toggleSectionScoped(rights: string[], group: ScopedGroupConfig, sectionId: string) {
-    if (!group.scoped) return;
-
-    const section = group.scoped.sections.find(s => this.toLibCode(s.id) === this.toLibCode(sectionId));
-    if (!section) return;
-
-    const set = this.toUpperSet(rights);
-    this.ensurePrimaryRight(set, group.key);
-
-    const allSelected = this.areAllSectionScopedSelected(rights, group, section.id);
-
-    const libR = this.toScopedValue(group.key, section.id);
-
-    if (allSelected) {
-      set.delete(libR);
-      for (const base of section.items) set.delete(this.toScopedValue(group.key, section.id, base));
-    } else {
-      set.add(libR);
-      for (const base of section.items) set.add(this.toScopedValue(group.key, section.id, base));
-    }
-
-    this.replaceRightsArray(rights, set);
-  }
-
-  hasScopedItem(rights: string[], group: ScopedGroupConfig, item: string): boolean {
-    if (!group.scoped) return false;
-    const lib = this.findSectionIdForItem(group, item);
-    if (!lib) return false;
-    const set = this.toUpperSet(rights);
-    return set.has(this.toScopedValue(group.key, lib, item));
-  }
-
-  toggleScopedItem(rights: string[], group: ScopedGroupConfig, item: string) {
-    if (!group.scoped) return;
-
-    const lib = this.findSectionIdForItem(group, item);
-    if (!lib) return;
-
-    const set = this.toUpperSet(rights);
-    this.ensurePrimaryRight(set, group.key);
-
-    set.add(this.toScopedValue(group.key, lib));
-
-    const baseR = this.toScopedValue(group.key, lib, item);
-    if (set.has(baseR)) set.delete(baseR); else set.add(baseR);
-
-    this.replaceRightsArray(rights, set);
-  }
-
-  togglePrimaryRight(rights: string[], key: string) {
-    const upKey = (key || '').toUpperCase();
-    const idx = rights.findIndex(r => (r || '').toUpperCase() === upKey);
-    const adding = idx === -1;
-
-    if (adding) {
-      rights.push(upKey);
-      return;
-    }
-
-    rights.splice(idx, 1);
-
-    for (let i = rights.length - 1; i >= 0; i--) {
-      const r = (rights[i] || '').toUpperCase();
-      if (r.startsWith(`${upKey}_`)) rights.splice(i, 1);
-    }
-  }
-
-  hasPrimaryRight(rights: string[], key: string): boolean {
-    const set = this.toUpperSet(rights);
-    return set.has((key || '').toUpperCase());
-  }
-
-  toScopedValue(groupKey: string, lib: string, base?: string): string {
-    const g = (groupKey || '').trim().toUpperCase();
-    const l = (lib || '').trim().toUpperCase();
-    if (!base) return `${g}_${l}`;
-    const b = (base || '').trim().toUpperCase();
-    return `${g}_${l}_${b}`;
-  }
-
-  private toLibCode(value: string): string {
-    return (value || '').trim().toUpperCase();
-  }
-
-  private toBaseCode(value: string): string {
-    return (value || '').trim().toUpperCase();
-  }
-
-  private getAllBaseRights(group: ScopedGroupConfig): string[] {
     const scoped = group.scoped;
-    if (!scoped) return [];
-    const out: string[] = [];
+    if (!scoped) return;
+
     for (const s of scoped.sections) {
-      for (const base of s.items) out.push(this.toScopedValue(group.key, s.id, base));
+      const lib = this.norm(s.id);
+      const libAll = this.scopedKey('MARC', lib, this.ALL);
+
+      if (!s.items?.length) {
+        if (!set.has(libAll)) return;
+        continue;
+      }
+
+      if (set.has(libAll)) continue;
+
+      const allBasesExplicit = s.items.length > 0 && s.items.every(b =>
+        set.has(this.scopedKey('MARC', lib, b))
+      );
+
+      if (!allBasesExplicit) return;
     }
-    return out;
-  }
 
-  private getSectionBaseRights(group: ScopedGroupConfig, sectionId: string): string[] {
-    const scoped = group.scoped;
-    if (!scoped) return [];
-    const section = scoped.sections.find(s => this.toLibCode(s.id) === this.toLibCode(sectionId));
-    if (!section) return [];
-    return section.items.map(b => this.toScopedValue(group.key, section.id, b));
-  }
-
-  private findSectionIdForItem(group: ScopedGroupConfig, item: string): string | null {
-    const scoped = group.scoped;
-    if (!scoped) return null;
-    const base = this.toBaseCode(item);
     for (const s of scoped.sections) {
-      if (s.items.map(x => this.toBaseCode(x)).includes(base)) return s.id;
+      const lib = this.norm(s.id);
+      set.delete(this.scopedKey('MARC', lib, this.ALL));
+      for (const b of (s.items || [])) set.delete(this.scopedKey('MARC', lib, b));
     }
-    return null;
+    set.add(this.scopedKey('MARC', this.ALL));
   }
 
-  private toUpperSet(rights: string[]): Set<string> {
-    return new Set((rights || []).map(r => (r || '').toUpperCase()));
+  private removeAllScopedFor(set: Set<string>, key: string) {
+    const upKey = this.norm(key);
+    for (const r of Array.from(set)) {
+      if (this.norm(r).startsWith(`${upKey}_`)) set.delete(r);
+    }
   }
 
   private ensurePrimaryRight(set: Set<string>, key: string) {
-    const up = (key || '').toUpperCase();
+    const up = this.norm(key);
     if (!set.has(up)) set.add(up);
-  }
-
-  private replaceRightsArray(target: string[], set: Set<string>) {
-    target.splice(0, target.length, ...Array.from(set));
   }
 }

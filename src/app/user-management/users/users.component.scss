@@ -474,9 +474,9 @@
                             align-items: center;
                             justify-content: space-between;
                             gap: $gap-8;
-                            padding: $gap-8 $gap-16;
                             cursor: pointer;
                             background: $bg-table-grey;
+                            padding-left: $gap-8;
 
                             &:hover {
                                 background: $bg-table-grey-hover;
@@ -497,6 +497,23 @@
                             .group-title {
                                 color: $text-secondary;
                                 flex: 1 1 auto;
+                                padding: $gap-8 0;
+                            }
+
+                            .toggle-scope {
+                                background: transparent;
+                                border: none;
+                                padding: $gap-8 $gap-16;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                cursor: pointer;
+
+                                mat-icon {
+                                    width: $gap-16;
+                                    height: $gap-16;
+                                    color: $icon-secondary-default;
+                                }
                             }
                         }
 
@@ -512,39 +529,6 @@
 
                                 &:hover {
                                     background: $bg-table-base-hover;
-                                }
-
-                                &.scope-summary {
-                                    justify-content: space-between;
-                                    gap: $gap-16;
-                                    padding: 0;
-
-                                    .right {
-                                        display: flex;
-                                        align-items: center;
-                                        gap: $gap-8;
-                                    }
-
-
-                                    .item {
-                                        padding: $gap-8 $gap-16;
-                                    }
-
-                                    .toggle-scope {
-                                        background: transparent;
-                                        border: none;
-                                        padding: $gap-8 $gap-16;
-                                        display: flex;
-                                        align-items: center;
-                                        justify-content: center;
-                                        cursor: pointer;
-
-                                        mat-icon {
-                                            width: $gap-16;
-                                            height: $gap-16;
-                                            color: $icon-secondary-default;
-                                        }
-                                    }
                                 }
 
                                 .item {

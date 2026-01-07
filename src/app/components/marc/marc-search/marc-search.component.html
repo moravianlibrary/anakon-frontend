@@ -266,9 +266,9 @@
                         </ng-container>
 
                         <ng-template #libraryStatic>
-                            <app-dropdown [id]="'marc-libraries-static'" [showDefaultIcon]="true"
-                                [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
-                                [title]="(marcSearchService.query.library || '').toUpperCase()" [disabled]="true">
+                            <app-dropdown [id]="'marc-libraries-static'" [showDefaultIcon]="false"
+                                [btnStyleClasses]="['btn-dropdown-secondary-no-change', 'btn-m', 'btn-width-fill']"
+                                [title]="(marcSearchService.query.library || '').toUpperCase()" [noHover]="true">
                             </app-dropdown>
                         </ng-template>
 
@@ -286,10 +286,10 @@
 
                             <ng-template #baseStaticOrHidden>
                                 <ng-container *ngIf="showBaseStatic">
-                                    <app-dropdown [id]="'marc-bases-static'" [showDefaultIcon]="true"
-                                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
+                                    <app-dropdown [id]="'marc-bases-static'" [showDefaultIcon]="false"
+                                        [btnStyleClasses]="['btn-dropdown-secondary-no-change','btn-m','btn-width-fill']"
                                         [title]="staticBaseOption ? displayBase(staticBaseOption) : ''"
-                                        [disabled]="true">
+                                        [noHover]="true">
                                     </app-dropdown>
                                 </ng-container>
                             </ng-template>

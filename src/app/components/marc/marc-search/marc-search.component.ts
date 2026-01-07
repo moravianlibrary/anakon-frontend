@@ -246,29 +246,34 @@ export class MarcSearchComponent implements OnInit {
       return;
     }
 
-    const allowedBasesUpper =
-      this.auth.getMarcAllowedBasesForLibrary(library.toUpperCase());
+    const libUpper = (library || '').toUpperCase();
+    const allowedBasesUpper = this.auth.getMarcAllowedBasesForLibrary(libUpper);
 
     if (!allowedBasesUpper.length) {
       return;
     }
 
-    const allowed = new Set(allowedBasesUpper.map(b => b.toUpperCase()));
+    const isAllForLibrary =
+      this.auth.hasMarcAllRight()
+      || this.auth.hasMarcLibraryAllRight(libUpper)
+      || allowedBasesUpper.some(b => (b || '').toUpperCase() === 'ALL');
 
-    this.marcSearchService.bases = this.marcSearchService.bases.filter(b =>
-      allowed.has(b.code.toUpperCase())
-    );
+    if (!isAllForLibrary) {
+      const allowed = new Set(allowedBasesUpper.map(b => (b || '').toUpperCase()));
+      this.marcSearchService.bases = this.marcSearchService.bases.filter(b =>
+        allowed.has((b.code || '').toUpperCase())
+      );
+    }
 
-    const current = this.marcSearchService.query.base.toUpperCase();
+    const current = (this.marcSearchService.query.base || '').toUpperCase();
     const valid =
-      this.marcSearchService.bases.find(b => b.code.toUpperCase() === current)
+      this.marcSearchService.bases.find(b => (b.code || '').toUpperCase() === current)
       ?? this.marcSearchService.bases[0];
 
     if (valid) {
       this.marcSearchService.changeBase(valid.code);
     }
   }
-
 
   onAddField(groupId: string, openDropdown = true) {
     const fieldId = this.marcSearchService.generateFieldUniqueId();

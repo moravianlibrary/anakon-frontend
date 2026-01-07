@@ -5,23 +5,7 @@ import { AuthService } from '../../services/auth.service';
 import { TranslateService } from '@ngx-translate/core';
 import { MarcLibrariesService } from '../../services/marc-libraries.service';
 import { UsersService } from '../users.service';
-
-interface ScopedSection {
-  id: string;
-  label: string;
-  items: string[];
-}
-
-interface ScopedGroupConfig {
-  key: string;
-  label: string;
-  scoped?: {
-    prefix: string;
-    allLabelKey: string;
-    sections: ScopedSection[];
-    optionsCount: number;
-  };
-}
+import { ScopedGroupConfig } from '../users-rights.model';
 
 @Component({
   selector: 'app-users',
