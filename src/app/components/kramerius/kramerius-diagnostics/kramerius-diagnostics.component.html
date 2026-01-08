@@ -23,7 +23,7 @@
 
                     <div class="actions">
                         <input #libraryFilterInput type="text" class="m-small" [(ngModel)]="librariesFilterInput"
-                            placeholder="Hledat" (input)="onLibraryInputChange($event)">
+                            placeholder="Hledat" (input)="filterLibrariesInLibrary(librariesFilterInput)">
 
                         <button class="link-black link-s" (click)="libraryToggleAllClicked()">
                             <span class="material-symbols-outlined icon" [class.checked]="!allLibrariesSelected">
@@ -49,7 +49,7 @@
                                     {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
                                 </span>
                                 <img [src]="library.logo" />
-                                <span class="s-big regular name">{{ library.name }}</span>
+                                <span class="s-big regular name">{{ getLibraryDisplayName(library) }}</span>
                             </div>
 
                             <span class="s-big regular code">{{ library.code }}</span>

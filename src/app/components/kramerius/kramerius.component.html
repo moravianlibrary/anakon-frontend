@@ -6,18 +6,15 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="title m-small medium">{{ 'kramerius.libraries_dialog.title' | translate }}</div>
-                    <!-- <app-radio-dropdown [id]="'kr-table-add-rows'" [title]="'table.manage_rows' | translate"
-                        [styleClass]="'white-color-border'" [showDefaultIcon]="true" [items]="additionalRowNamesList"
-                        [chosenItem]="krameriusService.additionalColumnsFilterName" [alignRight]="true"
-                        (selectionChange)="onChangeRows($event)">
-                    </app-radio-dropdown> -->
                 </div>
                 <mat-icon class="close" svgIcon="x" (click)="closeAnyDialog()"></mat-icon>
             </div>
 
             <div class="dialog-actions">
                 <input #libraryFilterInput type="text" [(ngModel)]="librariesDialogFilterInput"
+                    (ngModelChange)="filterLibrariesInLibraryDialog($event)"
                     [placeholder]="'kramerius.libraries_dialog.search' | translate">
+
 
                 <button class="link-black link-m" (click)="dialogLibraryToggleAllClicked()">
                     <span class="material-symbols-outlined icon"
@@ -40,7 +37,7 @@
                         {{ isSelectedLibrary(library) ? 'check_box' : 'check_box_outline_blank' }}
                     </span>
                     <img [src]="library.logo" width="17" height="17">
-                    <span class="s-big regular name">{{ library.name }}</span>
+                    <span class="s-big regular name">{{ getLibraryDisplayName(library) }}</span>
                     <span class="s-big regular code">{{ library.code }}</span>
                 </div>
             </div>

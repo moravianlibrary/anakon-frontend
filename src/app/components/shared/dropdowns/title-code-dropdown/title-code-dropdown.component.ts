@@ -167,6 +167,14 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     this.useRegexChange.emit(this.useRegex);
   }
 
+  private norm(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+
   filterItems(): void {
     if (!this.inputText) {
       this.filteredItems = this.items ?? [];
@@ -174,17 +182,18 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
       return;
     }
 
-    const search = this.inputText.toLowerCase();
+    const search = this.norm(this.inputText);
 
     this.filteredItems = (this.items ?? []).filter(item => {
       const values: string[] = [];
 
-      if (item.code) {
-        values.push(this.getSearchableLabel(item.code, item.translate));
+      if (item.translatedLabel) {
+        values.push(item.translatedLabel.toLowerCase());
       }
 
-      if (this.showCodesRight && item.code) {
-        values.push(item.code.toLowerCase());
+      if (item.code) {
+        values.push(this.norm(this.getSearchableLabel(item.code, item.translate)));
+        values.push(this.norm(item.code.toLowerCase()));
       }
 
       return values.some(v => v.includes(search));
@@ -192,6 +201,7 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
 
     this.resetActiveIndex();
   }
+
 
   onSelectItem(item: TranslateDropdownItem, event: Event): void {
     event.stopPropagation();
@@ -232,14 +242,16 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     if (!raw) return '';
 
     if (translateFlag) {
-      const t = this.translate.instant(raw);
-      if (t && t !== raw) {
+      const key = `${this.translationPrefix}${raw}`;
+      const t = this.translate.instant(key);
+      if (t && t !== key) {
         return t.toLowerCase();
       }
     }
 
     return raw.toLowerCase();
   }
+
 
   private resetActiveIndex(): void {
     this.activeIndex = -1;

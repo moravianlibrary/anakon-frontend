@@ -145,7 +145,8 @@ export class MARCTranslateService {
         return {
           title: itemTitleKey,
           code: subfieldCode,
-          iconLeft: ''
+          iconLeft: '',
+          translate: true
         };
       });
 
@@ -153,7 +154,8 @@ export class MARCTranslateService {
         groupTitle: groupTitleKey,
         groupCode: field,
         iconLeft: '',
-        groupItems
+        groupItems,
+        translate: true
       };
     });
   }

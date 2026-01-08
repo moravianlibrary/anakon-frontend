@@ -252,6 +252,13 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.useRegexChange.emit(this.useRegex);
   }
 
+  private norm(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
 
   filterItems() {
     if (!this.inputText) {
@@ -260,7 +267,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       return;
     }
 
-    const search = this.inputText.toLowerCase();
+    const search = this.norm(this.inputText);
 
     this.filteredItems = (this.items || [])
       .map(group => {
@@ -271,7 +278,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         }
 
         if (this.showCodesRight && group.groupCode) {
-          groupSearchValues.push(group.groupCode.toLowerCase());
+          groupSearchValues.push(this.norm(group.groupCode));
         }
 
         const matchesGroup = groupSearchValues.some(val => val.includes(search));
@@ -285,7 +292,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
           }
 
           if (this.showCodesRight && item.code) {
-            itemSearchValues.push(item.code.toLowerCase());
+            itemSearchValues.push(this.norm(item.code));
           }
 
           return itemSearchValues.some(val => val.includes(search));
@@ -383,14 +390,12 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     if (translateFlag) {
       const t = this.translate.instant(raw);
       if (t && t !== raw) {
-        return t.toLowerCase();
+        return this.norm(t);
       }
     }
 
-    return raw.toLowerCase();
+    return this.norm(raw);
   }
-
-
 
   private resetActiveIndexes() {
     this.activeFlatIndex = -1;

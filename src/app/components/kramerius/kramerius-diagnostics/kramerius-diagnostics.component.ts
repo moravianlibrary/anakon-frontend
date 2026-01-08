@@ -112,11 +112,10 @@ export class KrameriusDiagnosticsComponent implements OnInit {
   ngOnInit() {
     this.krameriusService.allLibrariesLoaded$.subscribe(() => {
       this.librarySelectedLibrariesCopy = [...this.krameriusService.selectedLibrariesData];
-      this.filteredLibraries = ([...this.krameriusService.allLoadedLibraries]).sort((a, b) => {
-        const nameA = a.name?.toLowerCase() || '';
-        const nameB = b.name?.toLowerCase() || '';
-        return nameA.localeCompare(nameB);
-      });
+      this.filteredLibraries = ([...this.krameriusService.allLoadedLibraries]).sort((a, b) =>
+        this.getLibraryDisplayName(a).localeCompare(this.getLibraryDisplayName(b), 'cs', { sensitivity: 'base' })
+      );
+
       this.librariesFilterInput = '';
 
       this.restoreSelectedLibraries();
@@ -124,6 +123,11 @@ export class KrameriusDiagnosticsComponent implements OnInit {
 
       setTimeout(() => this.libraryFilterInputElement?.nativeElement.focus(), 0);
     });
+
+    this.translate.onLangChange.subscribe(() => {
+      this.filterLibrariesInLibrary(this.librariesFilterInput);
+    });
+
 
     this.krameriusService.loadAllLibraries().subscribe(libraries => {
       this.krameriusService.allLoadedLibraries = KrameriusLibrary.fromJsonArray(libraries);
@@ -240,28 +244,50 @@ export class KrameriusDiagnosticsComponent implements OnInit {
     this.persistSelectedLibraries();
   }
 
-  onLibraryInputChange(event: any) {
-    let input = event.target.value;
-    this.filterLibrariesInLibrary(input);
-  }
-
   filterLibrariesInLibrary(input: string) {
-    const lowerInput = input.toLowerCase().trim();
+    const q = this.norm(input);
 
     this.filteredLibraries = this.krameriusService.allLoadedLibraries
-      .filter((library) => {
+      .filter(l => {
+        const display = this.norm(this.getLibraryDisplayName(l));
+        const nameCs = this.norm(l.name);
+        const nameEn = this.norm(l.nameEn);
+        const sigla = this.norm(l.sigla);
+        const code = this.norm(l.code);
+
         return (
-          library.name?.toLowerCase().includes(lowerInput) ||
-          library.sigla?.toLowerCase().includes(lowerInput) ||
-          library.code?.toLowerCase().includes(lowerInput)
+          display.includes(q) ||
+          nameCs.includes(q) ||
+          nameEn.includes(q) ||
+          sigla.includes(q) ||
+          code.includes(q)
         );
       })
-      .sort((a, b) => {
-        const nameA = a.name?.toLowerCase() || '';
-        const nameB = b.name?.toLowerCase() || '';
-        return nameA.localeCompare(nameB);
-      });
+      .sort((a, b) =>
+        this.getLibraryDisplayName(a).localeCompare(this.getLibraryDisplayName(b), 'cs', { sensitivity: 'base' })
+      );
   }
+
+
+  private isEnglishUi(): boolean {
+    const lang = (this.translate.currentLang || '').toLowerCase();
+    return lang.startsWith('en');
+  }
+
+  getLibraryDisplayName(lib: KrameriusLibrary): string {
+    return this.isEnglishUi()
+      ? (lib.nameEn || lib.name || '')
+      : (lib.name || lib.nameEn || '');
+  }
+
+  private norm(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
 
   // ===== Start diagnostik =====
   onStart() {

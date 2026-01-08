@@ -251,19 +251,13 @@ export class KrameriusSearchService {
     }
   }
 
-  /** Sestaví URL na thumbnail pro daný PID */
   private buildThumbUrl(pid: string, lib?: KrameriusLibrary): string {
     const L = lib || this.recordsLibrary;
     if (!L?.url || !pid) return '';
     const base = L.url.replace(/\/+$/, '');
-    // např. https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:....../image/thumb
     return `${base}/search/api/client/v7.0/items/${pid}/image/thumb`;
   }
 
-  /** Vrátí dvojici URL: primary + fallback (root), podle pravidla:
-   *  - pokud je to strana (model === 'page'), primárně zobraz 'pid', fallback je 'root.pid'
-   *  - jinak primární je 'root.pid'
-   */
   getThumbnailPair(result: any): { primary: string; fallback?: string } {
     const model = (result?.model || '').toString().toLowerCase();
     const pid = result?.pid || result?.doc?.pid;
@@ -276,15 +270,12 @@ export class KrameriusSearchService {
       };
     }
 
-    // není strana → primárně root.pid
     return {
       primary: rootPid ? this.buildThumbUrl(rootPid) : this.buildThumbUrl(pid),
-      // (fallback nedává smysl, ale můžeš klidně přidat fallback na pid)
       fallback: pid ? this.buildThumbUrl(pid) : undefined
     };
   }
 
-  /** (Ponecháš si, pokud chceš jednoduché API) – vrátí jen primární thumb */
   getThumbnail(result: any): string {
     return this.getThumbnailPair(result).primary;
   }
@@ -304,24 +295,24 @@ export class KrameriusSearchService {
       raw: any,
       kind: 'number' | 'date'
     ): { from: number | string | null; to: number | string | null } => {
-      // už je to {from,to}?
+
       if (raw && typeof raw === 'object' && ('from' in raw || 'to' in raw)) {
         return kind === 'number'
           ? { from: toNum(raw.from), to: toNum(raw.to) }
           : { from: raw.from ?? null, to: raw.to ?? null };
       }
-      // pole [from,to]
+
       if (Array.isArray(raw)) {
         const [a, b] = raw;
         return kind === 'number'
           ? { from: toNum(a), to: toNum(b) }
           : { from: a ?? null, to: b ?? null };
       }
-      // prázdno
+
       if (raw === null || raw === undefined || raw === '') {
         return { from: null, to: null };
       }
-      // primitivum → přesný den/číslo (from = to)
+
       return kind === 'number'
         ? { from: toNum(raw), to: toNum(raw) }
         : { from: String(raw), to: String(raw) };
@@ -517,8 +508,6 @@ export class KrameriusSearchService {
 
     return value;
   }
-
-
 
 
   // ======== handler pro rule ========

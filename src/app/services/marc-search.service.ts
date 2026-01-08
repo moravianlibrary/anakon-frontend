@@ -724,6 +724,9 @@ export class MarcSearchService {
   }
 
   resetData(): void {
+    const preservedLibrary = MARCQuery.normalizeBase(LocalStorage.getStringProperty('selectedLibrary'));
+    const preservedBase = MARCQuery.normalizeBase(LocalStorage.getStringProperty('selectedBaseCode'));
+
     this.query = {
       id: 'new-query',
       created: '',
@@ -731,8 +734,8 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: this.ALL_BASE_CODE,
-      library: 'MZK',
+      base: preservedBase,
+      library: preservedLibrary,
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
       aggregation3: new MarcAggregation('agg-3', '', '', false),
@@ -747,8 +750,8 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: this.ALL_BASE_CODE,
-      library: 'MZK',
+      base: preservedBase,
+      library: preservedLibrary,
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
       aggregation3: new MarcAggregation('agg-3', '', '', false),

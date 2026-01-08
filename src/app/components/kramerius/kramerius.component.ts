@@ -59,7 +59,12 @@ export class KrameriusComponent implements OnInit {
     this.translate.onLangChange.subscribe(() => {
       this.krameriusService.structuredLibraries =
         this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
+
+      if (this.showLibrariesDialog) {
+        this.filterLibrariesInLibraryDialog(this.librariesDialogFilterInput);
+      }
     });
+
 
     this.krameriusService.structuredLibraries =
       this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
@@ -160,15 +165,50 @@ export class KrameriusComponent implements OnInit {
   }
 
   filterLibrariesInLibraryDialog(input: string) {
-    const lower = input.toLowerCase().trim();
+    const q = this.norm(input);
+
     this.filteredLibraries = this.krameriusService.allLoadedLibraries
-      .filter(l =>
-        (l.name || '').toLowerCase().includes(lower) ||
-        (l.sigla || '').toLowerCase().includes(lower) ||
-        (l.code || '').toLowerCase().includes(lower)
-      )
-      .sort((a, b) => (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase()));
+      .filter(l => {
+        const display = this.norm(this.getLibraryDisplayName(l));
+        const nameCs = this.norm(l.name);
+        const nameEn = this.norm(l.nameEn);
+        const sigla = this.norm(l.sigla);
+        const code = this.norm(l.code);
+
+        return (
+          display.includes(q) ||
+          nameCs.includes(q) ||
+          nameEn.includes(q) ||
+          sigla.includes(q) ||
+          code.includes(q)
+        );
+      })
+      .sort((a, b) =>
+        this.getLibraryDisplayName(a).localeCompare(this.getLibraryDisplayName(b), 'cs', { sensitivity: 'base' })
+      );
   }
+
+
+  private isEnglishUi(): boolean {
+    const lang = (this.translate.currentLang || '').toLowerCase();
+    return lang.startsWith('en');
+  }
+
+  getLibraryDisplayName(lib: KrameriusLibrary): string {
+    return this.isEnglishUi()
+      ? (lib.nameEn || lib.name || '')
+      : (lib.name || lib.nameEn || '');
+  }
+
+  private norm(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+
 
   dialogLibraryToggleAllClicked(): void {
     if (this.krameriusService.allDialogLibrariesSelected) {
