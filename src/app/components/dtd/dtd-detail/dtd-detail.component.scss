@@ -24,6 +24,11 @@
 
             .tools {
                 justify-self: end;
+
+                .warn:hover {
+                    background-color: $color-day-red-50;
+                    box-shadow: none;
+                }
             }
         }
 
@@ -217,83 +222,90 @@
                         height: 100%;
                     }
 
+                    // DŮLEŽITÉ: ve flexech musí mít rodič i děti min-height: 0, jinak se viewport "neudýchá"
+                    .output-content {
+                        min-height: 0;
+                    }
+
                     .table-wrapper {
                         display: flex;
                         flex-direction: column;
                         background-color: $bg-main-base;
                         border-radius: $border-radius;
+                        overflow: hidden;
                         position: relative;
-                        height: calc(100vh - 32px - 98px - 40px - 16px);
 
-                        .scroll-container {
+                        // ať si to vezme dostupnou výšku v output-content
+                        flex: 1 1 auto;
+                        min-height: 0;
+
+                        .csv-header {
+                            flex: 0 0 auto;
+                            overflow: hidden;
+                            border-bottom: 1px solid $border-light;
+                        }
+
+                        // Tohle je teď přímo cdk-virtual-scroll-viewport
+                        cdk-virtual-scroll-viewport.scroll-container {
                             flex: 1 1 auto;
+                            min-height: 0;
+
+                            // CDK si overflow řeší sám, ale horizontální scroll potřebuješ:
                             overflow: auto;
-                            height: auto;
-
-                            .results-table {
-                                tbody {
-                                    .table-row {
-                                        border-bottom: $border-light 1px solid;
-
-                                        td {
-                                            color: $text-secondary;
-                                            position: relative;
-
-                                            .cell {
-                                                display: block;
-                                                white-space: pre;
-                                                overflow: hidden;
-                                                text-overflow: ellipsis;
-                                                padding: $gap-12;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+                            display: block;
                         }
 
                         .results-table {
-                            width: 100%;
                             border-collapse: collapse;
+                            table-layout: fixed;
+                            width: max-content;
+                            min-width: 100%;
+                        }
 
-                            thead,
-                            tbody {
-                                display: table;
-                                width: 100%;
-                                table-layout: fixed;
+                        // sjednocení box modelu (header i body)
+                        thead th {
+                            padding: 0;
+                        }
+
+                        thead th .main-header {
+                            padding: $gap-12;
+                            display: flex;
+                            gap: $gap-4;
+                        }
+
+                        tbody td {
+                            padding: 0;
+                        }
+
+                        tbody td .cell {
+                            display: block;
+                            padding: $gap-12;
+                            white-space: pre;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                        }
+
+                        .main-head th {
+                            background-color: $bg-table-header;
+                            position: sticky;
+                            top: 0;
+                            z-index: 1;
+
+                            .header-text {
+                                color: $text-secondary;
                             }
 
-                            .main-head {
-                                tr {
-                                    th {
-                                        background-color: $bg-table-header;
-                                        position: sticky;
-                                        top: 0;
-                                        z-index: 1;
-                                        border-bottom: $border-light 1px solid;
-                                        padding: $gap-12;
+                            &.first {
+                                border-radius: $border-radius 0 0 0;
+                            }
 
-                                        .main-header {
-                                            display: flex;
-                                            gap: $gap-4;
-
-                                            .header-text {
-                                                color: $text-secondary;
-                                            }
-                                        }
-
-                                        &.first {
-                                            border-radius: $border-radius 0 0 0;
-                                        }
-
-                                        &.last {
-                                            border-radius: 0 $border-radius 0 0;
-                                        }
-                                    }
-                                }
+                            &.last {
+                                border-radius: 0 $border-radius 0 0;
                             }
                         }
                     }
+
+
 
                 }
 
@@ -357,4 +369,132 @@
 
 .note {
     color: #6b7280;
+}
+
+.dialog-background {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: $bg-other-subdued-black500-10;
+    z-index: 1001;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .dialog {
+        background-color: $bg-main-base;
+        position: absolute;
+        border-radius: $border-radius;
+        display: flex;
+        flex-direction: column;
+        min-width: 500px;
+        width: max-content;
+        max-width: 80vh;
+        height: max-content;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+        .dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: $gap-16;
+            border-radius: $border-radius $border-radius 0 0;
+
+            .dialog-title {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+
+                .title {
+                    color: $text-secondary;
+                }
+            }
+
+            .close {
+                cursor: pointer;
+                color: $bg-main-tetriary-dark-default;
+                width: $gap-20;
+                height: $gap-20;
+
+                &:hover {
+                    color: $bg-main-tetriary-dark-hover;
+                }
+            }
+        }
+
+        .dialog-content {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: $gap-8 $gap-16 $gap-16;
+            max-height: calc(80vh - 52px - 80px - 73px);
+            overflow: auto;
+            gap: $gap-16;
+
+            .loader-wrapper {
+                padding-bottom: $gap-32;
+                display: flex;
+                justify-content: center;
+            }
+
+            .dialog-group {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                gap: $gap-8;
+
+                .label {
+                    display: flex;
+                    justify-content: space-between;
+                    color: $text-tertiary;
+                }
+
+                input {
+                    width: 100%;
+                }
+
+                .value {
+                    color: $text-secondary;
+
+                    &.extra-padding {
+                        padding: $gap-16 0;
+                    }
+
+                    &.error {
+                        color: $text-error;
+                    }
+
+                    &.center {
+                        text-align: center;
+                    }
+
+                    .icon {
+                        width: $gap-40;
+                        height: $gap-40;
+                        font-size: $gap-40;
+
+                        &.success {
+                            color: $text-success;
+                        }
+
+                        &.error {
+                            color: $text-error;
+                        }
+                    }
+                }
+            }
+        }
+
+        .dialog-btns {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: $gap-8;
+            padding: $gap-16;
+            border-top: 1px solid $border-light;
+        }
+    }
 }

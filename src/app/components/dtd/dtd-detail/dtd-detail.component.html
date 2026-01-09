@@ -1,8 +1,47 @@
 <div class="container">
+
+    <div *ngIf="showDeleteDtdDialog" class="dialog-background" (click)="closeAnyDialog()">
+        <div class="dialog" (click)="$event.stopPropagation()">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title m-small medium">
+                        {{ 'dtdList.deleteDialog.title' | translate }}
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value m-small regular extra-padding">
+                        <span>
+                            {{ 'dtdList.deleteDialog.text_prefix' | translate }}
+                            <span class="medium">{{ selectedDtd?.type }}</span>?
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>{{ 'dtdList.buttons.close' | translate }}</span>
+                </button>
+
+                <button class="btn-accent btn-m" (click)="confirmDelete()" [disabled]="deleting">
+                    <span *ngIf="!deleting">
+                        {{ 'dtdList.deleteDialog.confirm' | translate }}
+                    </span>
+                    <span *ngIf="deleting">
+                        {{ 'dtdList.deleteDialog.confirm_in_progress' | translate }}
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="content-wrapper">
 
         <!-- horní lišta -->
-
 
         <section class="template-container">
             <div class="template">
@@ -22,10 +61,17 @@
                             <span class="text-light">{{ dtd?.type }}</span>
                         </h2>
 
-                        <div class=" tools"
-                            *ngIf="currentTab !== INFO_TAB &&  currentTab !== LOG_FILE && selected as sel">
+                        <div class="tools">
                             <div class="actions">
-                                <button class="btn-secondary btn-s" type="button" (click)="downloadCurrent()"
+
+                                <button *ngIf="currentTab === INFO_TAB" class="btn-secondary btn-s warn" type="button"
+                                    (click)="openDeleteDialog($event)">
+                                    <span>{{ 'dtdDetail.buttons.delete' | translate }}</span>
+                                    <mat-icon svgIcon="trash"></mat-icon>
+                                </button>
+
+                                <button *ngIf="currentTab !== INFO_TAB && currentTab !== LOG_FILE && selected as sel"
+                                    class="btn-secondary btn-s" type="button" (click)="downloadCurrent()"
                                     [disabled]="!sel.exists">
                                     <span>{{ 'dtdDetail.buttons.download' | translate }}</span>
                                     <mat-icon svgIcon="download"></mat-icon>
@@ -33,6 +79,7 @@
 
                             </div>
                         </div>
+
 
                     </div>
 
@@ -176,25 +223,34 @@
                             <!-- CSV tabulka -->
                             <div *ngIf="resultKind === 'csv'" class="table-wrapper">
 
-                                <table class="results-table">
-                                    <thead class="main-head" *ngIf="csvRows.length > 0">
-                                        <tr>
-                                            <th *ngFor="let h of csvRows[0]; let i = index" [class.first]="i === 0"
-                                                [class.last]="i === (csvRows[0].length - 1)">
-                                                <div class="main-header">
-                                                    <span class="header-text s-small medium">
-                                                        {{ h }}
-                                                    </span>
-                                                </div>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                </table>
+                                <div class="csv-header" #csvHeader>
+                                    <table class="results-table" #csvHeaderTable *ngIf="csvRows.length > 0">
+                                        <colgroup>
+                                            <col *ngFor="let w of csvColWidths" [style.width.px]="w" />
+                                        </colgroup>
 
-                                <cdk-virtual-scroll-viewport
-                                    *ngIf="resultKind === 'csv' && csvFilteredRows.length !== 0" [itemSize]="35"
-                                    class="scroll-container">
-                                    <table class="results-table">
+                                        <thead class="main-head">
+                                            <tr>
+                                                <th *ngFor="let h of csvRows[0]; let i = index" [class.first]="i === 0"
+                                                    [class.last]="i === (csvRows[0].length - 1)">
+                                                    <div class="main-header">
+                                                        <span class="header-text s-small medium">{{ h }}</span>
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+
+                                <cdk-virtual-scroll-viewport #csvScroller *ngIf="csvFilteredRows.length !== 0"
+                                    [itemSize]="40" class="scroll-container"
+                                    (scroll)="onCsvScroll(csvScroller, csvHeader)">
+
+                                    <table class="results-table" #csvBodyTable>
+                                        <colgroup>
+                                            <col *ngFor="let w of csvColWidths" [style.width.px]="w" />
+                                        </colgroup>
+
                                         <tbody>
                                             <tr class="table-row" *cdkVirtualFor="let r of csvFilteredRows">
                                                 <td *ngFor="let c of r">
@@ -207,16 +263,9 @@
                                             </tr>
                                         </tbody>
                                     </table>
+
                                 </cdk-virtual-scroll-viewport>
-                                <div class="alert alert-info"
-                                    *ngIf="resultKind === 'csv' && searchInputTerm && csvFilteredRows.length === 0">
-                                    <span class="alert-title m-small">
-                                        {{ 'dtdDetail.alerts.no_results' | translate }}
-                                    </span>
-                                </div>
-
                             </div>
-
 
                             <pre *ngIf="resultKind === 'text'" class="plain s-small regular">{{ textContent }}</pre>
 

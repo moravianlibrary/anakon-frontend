@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription, forkJoin, of } from 'rxjs';
@@ -6,6 +7,7 @@ import { catchError, map as rxMap } from 'rxjs/operators';
 import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
 import hljs from 'highlight.js/lib/core';
 import { TranslateService } from '@ngx-translate/core';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 export type OutputKind = 'file' | 'log';
 type ResultKind = 'csv' | 'json' | 'text' | 'unsupported' | null;
@@ -15,11 +17,14 @@ type ResultKind = 'csv' | 'json' | 'text' | 'unsupported' | null;
   templateUrl: './dtd-detail.component.html',
   styleUrl: './dtd-detail.component.scss'
 })
-export class DtdDetailComponent implements OnInit, OnDestroy {
+export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewInit {
   readonly INFO_TAB = '__INFO__';
   readonly LOG_FILE = '__LOG__';
 
   id = this.route.snapshot.paramMap.get('id')!;
+
+  showDeleteDtdDialog = false;
+  deleting = false;
 
   dtd?: Dtd;
   def?: DtdDefinition;
@@ -47,10 +52,18 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
   csvDataRows: string[][] = [];
   csvFilteredRows: string[][] = [];
 
+  csvColWidths: number[] = [];
+
   searchInputTerm = '';
   searchHasFocus = false;
 
   private sub = new Subscription();
+  private csvRangeSub?: Subscription;
+
+  @ViewChild('csvScroller') csvScroller?: CdkVirtualScrollViewport;
+  @ViewChild('csvHeader', { read: ElementRef }) csvHeader?: ElementRef<HTMLElement>;
+  @ViewChild('csvHeaderTable', { read: ElementRef }) csvHeaderTable?: ElementRef<HTMLTableElement>;
+  @ViewChild('csvBodyTable', { read: ElementRef }) csvBodyTable?: ElementRef<HTMLTableElement>;
 
   constructor(
     private dtdService: DtdService,
@@ -60,27 +73,7 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     private translate: TranslateService
   ) { }
 
-  onSearchInputChange(): void {
-    this.applyCsvFilter();
-  }
-
-  private applyCsvFilter(): void {
-    if (!this.csvDataRows) {
-      this.csvFilteredRows = [];
-      return;
-    }
-
-    const term = (this.searchInputTerm || '').trim().toLowerCase();
-
-    if (!term) {
-      this.csvFilteredRows = this.csvDataRows.slice();
-      return;
-    }
-
-    this.csvFilteredRows = this.csvDataRows.filter(row =>
-      row.some(cell => (cell ?? '').toLowerCase().includes(term))
-    );
-  }
+  ngAfterViewInit(): void { }
 
   ngOnInit(): void {
     this.sub.add(
@@ -141,7 +134,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
                   } else {
                     this.selectTab(this.INFO_TAB, false);
                   }
-
                 })
               );
             }
@@ -167,16 +159,13 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.csvRangeSub?.unsubscribe();
     this.sub.unsubscribe();
   }
-
-  // ------- navigace -------
 
   backToList(): void {
     this.router.navigate(['/dtd/list']);
   }
-
-  // ------- přepínání záložek -------
 
   selectTab(tabId: string, updateUrl: boolean = true): void {
     if (updateUrl) {
@@ -219,13 +208,129 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     this.loadCurrent();
   }
 
-
   get selected() {
     return this.outputs.find(o => o.file === this.currentFile);
   }
 
 
-  // ------- Info sekce (parametry atd.) -------
+  get selectedDtd(): Dtd | null {
+    return this.dtd ?? null;
+  }
+
+  openDeleteDialog(evt?: Event): void {
+    if (evt) evt.stopPropagation();
+    this.showDeleteDtdDialog = true;
+  }
+
+  closeAnyDialog(): void {
+    this.showDeleteDtdDialog = false;
+    this.deleting = false;
+  }
+
+  confirmDelete(): void {
+    if (!this.dtd?.id) return;
+
+    this.deleting = true;
+
+    this.dtdService.deleteDtd(this.dtd.id).subscribe({
+      next: () => {
+        this.deleting = false;
+        this.showDeleteDtdDialog = false;
+        this.router.navigate(['/dtd/list']);
+      },
+      error: () => {
+        this.deleting = false;
+        this.showDeleteDtdDialog = false;
+      }
+    });
+  }
+
+
+  onSearchInputChange(): void {
+    this.applyCsvFilter();
+  }
+
+  private applyCsvFilter(): void {
+    if (!this.csvDataRows) {
+      this.csvFilteredRows = [];
+      setTimeout(() => this.recalcCsvColWidths(), 0);
+      return;
+    }
+
+    const term = (this.searchInputTerm || '').trim().toLowerCase();
+
+    if (!term) {
+      this.csvFilteredRows = this.csvDataRows.slice();
+    } else {
+      this.csvFilteredRows = this.csvDataRows.filter(row =>
+        row.some(cell => (cell ?? '').toLowerCase().includes(term))
+      );
+    }
+
+    setTimeout(() => this.recalcCsvColWidths(), 0);
+  }
+
+  private initCsvVirtualSync(): void {
+    this.csvRangeSub?.unsubscribe();
+    this.csvRangeSub = undefined;
+
+    const vp = this.csvScroller;
+    if (!vp) return;
+
+    this.csvRangeSub = vp.renderedRangeStream.subscribe(() => {
+      this.recalcCsvColWidths();
+    });
+  }
+
+  private recalcCsvColWidths(): void {
+    requestAnimationFrame(() => {
+      const headerTable = this.csvHeaderTable?.nativeElement;
+      const bodyTable = this.csvBodyTable?.nativeElement;
+      const vp = this.csvScroller;
+      const headerEl = this.csvHeader?.nativeElement;
+
+      if (!headerTable || !bodyTable || !vp || !headerEl) return;
+
+      const headCells = Array.from(headerTable.querySelectorAll('thead th')) as HTMLElement[];
+      if (!headCells.length) return;
+
+      const rows = Array.from(bodyTable.querySelectorAll('tbody tr')).slice(0, 8) as HTMLTableRowElement[];
+      if (!rows.length) return;
+
+      const colCount = headCells.length;
+      const widths = new Array<number>(colCount).fill(0);
+
+      for (let i = 0; i < colCount; i++) {
+        widths[i] = Math.ceil(headCells[i].getBoundingClientRect().width);
+      }
+
+      for (const r of rows) {
+        const cells = Array.from(r.children) as HTMLElement[];
+        for (let i = 0; i < Math.min(colCount, cells.length); i++) {
+          const w = Math.ceil(cells[i].getBoundingClientRect().width);
+          if (w > widths[i]) widths[i] = w;
+        }
+      }
+
+      const changed =
+        this.csvColWidths.length !== colCount ||
+        widths.some((w, i) => Math.abs(w - (this.csvColWidths[i] ?? 0)) > 1);
+
+      if (changed) this.csvColWidths = widths;
+
+      const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
+      const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
+      headerEl.style.paddingRight = sbw > 0 ? `${sbw}px` : '0px';
+      headerEl.scrollLeft = scrollerEl.scrollLeft;
+    });
+  }
+
+  onCsvScroll(viewport: CdkVirtualScrollViewport, headerEl: HTMLElement): void {
+    const scrollerEl = viewport.elementRef.nativeElement as HTMLElement;
+    headerEl.scrollLeft = scrollerEl.scrollLeft;
+    const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
+    headerEl.style.paddingRight = sbw > 0 ? `${sbw}px` : '0px';
+  }
 
   get inputPairs(): Array<{ label: string, value: string }> {
     const data = this.dtd?.input_data || {};
@@ -248,9 +353,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     return String(v);
   }
 
-
-  // ------- práce s výstupy -------
-
   downloadCurrent(): void {
     const file = this.currentFile;
     if (!file) return;
@@ -258,13 +360,12 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     this.dtdService.getOutputFileBuffer(this.id, file).subscribe({
       next: res => {
         const buf = res.body;
-        if (!buf) { console.error('Download: empty body'); return; }
+        if (!buf) return;
         const ct = res.headers.get('Content-Type') || 'application/octet-stream';
         const blob = new Blob([buf], { type: ct });
         const fn = this.filenameFromContentDisposition(res.headers.get('Content-Disposition')) || file;
         this.saveBlob(blob, fn);
-      },
-      error: err => console.error('Download failed', err)
+      }
     });
   }
 
@@ -303,8 +404,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     const plain = /filename\s*=\s*"?([^";]+)"?/i.exec(cd);
     return plain?.[1];
   }
-
-  // ------- načítání obsahu výstupů -------
 
   private loadLogOnDemand(): void {
     this.loading = true;
@@ -353,6 +452,14 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
             this.csvRows = this.parseCsv(body);
             this.csvDataRows = this.csvRows.length > 1 ? this.csvRows.slice(1) : [];
             this.applyCsvFilter();
+
+            const colCount = this.csvRows[0]?.length ?? 0;
+            this.csvColWidths = Array(colCount).fill(160);
+
+            setTimeout(() => {
+              this.initCsvVirtualSync();
+              this.recalcCsvColWidths();
+            }, 0);
           } else if (ct.startsWith('text/')) {
             this.resultKind = 'text';
             this.textContent = body;
@@ -371,18 +478,19 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
   }
 
   private clearViewer(): void {
+    this.csvRangeSub?.unsubscribe();
+    this.csvRangeSub = undefined;
+
     this.resultKind = null;
     this.csvRows = [];
     this.csvDataRows = [];
     this.csvFilteredRows = [];
+    this.csvColWidths = [];
     this.searchInputTerm = '';
 
     this.jsonHtml = undefined;
     this.textContent = undefined;
   }
-
-
-  // ------- helpery pro zobrazení -------
 
   checkTextOverflow(element: HTMLElement): boolean {
     if (!element) return false;
@@ -415,7 +523,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
     return mime || this.translate.instant('dtdDetail.friendlyType.file');
   }
 
-
   private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
     if (!mimeOrFile) return false;
     return mimeOrFile.toLowerCase().endsWith(suffix);
@@ -437,7 +544,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
       `<pre><code class="hljs">${highlighted}</code></pre>`
     );
   }
-
 
   private parseCsv(text: string): string[][] {
     const rows: string[][] = [];
@@ -466,9 +572,11 @@ export class DtdDetailComponent implements OnInit, OnDestroy {
         else cell += ch;
       }
     }
+
     pushCell();
     if (row.length > 1 || row[0] !== '') pushRow();
 
     return rows;
   }
 }
+

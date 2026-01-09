@@ -288,7 +288,8 @@
     },
     "dtdDetail": {
         "buttons": {
-            "download": "Download"
+            "download": "Download",
+            "delete": "Delete process"
         },
         "tabs": {
             "info": "Info",
