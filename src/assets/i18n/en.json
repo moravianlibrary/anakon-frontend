@@ -363,7 +363,8 @@
             "header_finished": "Finished",
             "header_status": "Status",
             "tooltip_delete": "Delete process",
-            "tooltip_kill": "Terminate process execution"
+            "tooltip_kill": "Terminate process execution",
+            "header_params": "Parameters"
         }
     },
     "dtdTemplateList": {

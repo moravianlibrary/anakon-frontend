@@ -51,12 +51,19 @@ export class DtdListComponent implements OnInit, OnDestroy {
 
   filtered(d: Dtd[], term: string) {
     term = term.toLowerCase();
-    return d.filter(x =>
-      x.type.toLowerCase().includes(term) ||
-      (x.created ?? '').toLowerCase().includes(term) ||
-      (x.status ?? '').toLowerCase().includes(term)
-    );
+
+    return d.filter(x => {
+      const params = this.formatParams((x as any).input_data).toLowerCase();
+
+      return (
+        x.type.toLowerCase().includes(term) ||
+        (x.created ?? '').toLowerCase().includes(term) ||
+        (x.status ?? '').toLowerCase().includes(term) ||
+        params.includes(term)
+      );
+    });
   }
+
 
   goNew() { this.router.navigate(['/dtd/new']); }
   open(id: string) { this.router.navigate(['/dtd/list', id]); }
@@ -73,6 +80,38 @@ export class DtdListComponent implements OnInit, OnDestroy {
     this.selectedDtd = d;
     this.showKillDtdDialog = true;
   }
+
+  formatParams(inputData: any): string {
+    if (!inputData || typeof inputData !== 'object') return '-';
+
+    const rawValues = Object.values(inputData)
+      .flatMap((v: any) => {
+        if (v === null || v === undefined) return [];
+        if (Array.isArray(v)) {
+          if (!v.length) return [];
+          return [v.map(x => String(x)).join(', ')];
+        }
+        if (typeof v === 'object') {
+          return [JSON.stringify(v)];
+        }
+        const s = String(v).trim();
+        return s ? [s] : [];
+      });
+
+    const isHttp = (s: string) => s.trim().toLowerCase().startsWith('http');
+
+    const nonHttp = rawValues.filter(v => !isHttp(v));
+    const http = rawValues.filter(v => isHttp(v));
+
+    const result = [...nonHttp, ...http].join('; ');
+    return result || '-';
+  }
+
+  checkTextOverflow(element: HTMLElement): boolean {
+    if (!element) return false;
+    return element.scrollWidth > element.clientWidth;
+  }
+
 
   confirmDelete() {
     if (!this.selectedDtd) return;

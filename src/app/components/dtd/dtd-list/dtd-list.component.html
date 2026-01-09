@@ -157,6 +157,13 @@
                         </th>
                         <th>
                             <div class="main-header">
+                                <span class="header-text s-small medium">
+                                    {{ 'dtdList.table.header_params' | translate }}
+                                </span>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="main-header">
                                 <span class="header-text  s-small medium">
                                     {{ 'dtdList.table.header_created' | translate }}
                                 </span>
@@ -182,10 +189,20 @@
                 <tbody>
                     <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row" (click)="open(d.id)">
                         <td class="data clickable">
-                            <div class="s-small regular cell">
+                            <div [appSmartTooltip]="checkTextOverflow(textElement1) ? d.type : null"
+                                smartTooltipWrap="auto" #textElement1 class="s-small regular cell">
                                 {{ d.type }}
                             </div>
                         </td>
+
+                        <td>
+                            <div class="s-small regular cell"
+                                [appSmartTooltip]="checkTextOverflow(textElement2) ? formatParams(d.input_data) : null"
+                                smartTooltipWrap="auto" #textElement2>
+                                {{ formatParams(d.input_data) }}
+                            </div>
+                        </td>
+
                         <td>
                             <div class="s-small regular cell">
                                 {{ d.created | date:'d.M.yyyy HH:mm' }}

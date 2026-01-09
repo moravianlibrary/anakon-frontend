@@ -363,7 +363,8 @@
             "header_finished": "Dokončeno",
             "header_status": "Stav",
             "tooltip_delete": "Odstranit proces",
-            "tooltip_kill": "Ukončit provádění procesu"
+            "tooltip_kill": "Ukončit provádění procesu",
+            "header_params": "Parametry"
         }
     },
     "dtdTemplateList": {
