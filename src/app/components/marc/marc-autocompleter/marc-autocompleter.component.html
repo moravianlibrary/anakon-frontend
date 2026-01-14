@@ -73,13 +73,18 @@
         <div class="dropdown-menu" *ngIf="isOpen">
             <ul (mouseover)="isAutocompleteHovered = true" (mouseleave)="isAutocompleteHovered = false">
                 <ng-container *ngIf="!loading">
-                    <li class="item" *ngFor="let result of items; let i = index" (click)="onClickSearchTerm(result)"
+                    <li class="item" *ngFor="let opt of items; let i = index"
+                        (mousedown)="$event.preventDefault(); $event.stopPropagation(); onClickSearchTerm(opt)"
                         [class.hovered]="(i === currentHoveredTermIndex) && isAutocompleteHovered"
-                        (mouseover)="currentHoveredTerm = result; currentHoveredTermIndex = i"
-                        (mouseleave)="currentHoveredTerm = ''; currentHoveredTermIndex = -1">
-                        <ng-container *ngIf="highlightMatch(result) as parts">
+                        (mouseover)=" currentHoveredTermIndex = i" (mouseleave)=" currentHoveredTermIndex = -1">
+
+                        <span *ngIf="highlightMatch(getDisplayLabel(opt)) as parts">
                             {{ parts.before }}<b>{{ parts.match }}</b>{{ parts.after }}
-                        </ng-container>
+                        </span>
+
+                        <span *ngIf="shouldShowCodeRight(opt)" class="code-right m-big">
+                            {{ opt.code }}
+                        </span>
                     </li>
                     <li class="placeholder" *ngIf="items.length === 0">
                         {{ 'marcAutocompleter.no_results' | translate }}

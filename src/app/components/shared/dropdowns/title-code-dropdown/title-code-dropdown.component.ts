@@ -13,7 +13,7 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
   @Input() id!: string;
 
   @Input() placeholder: string = '';
-  @Input() itemPlaceholder: string = 'přidá zadaný kód';
+  @Input() itemPlaceholder: string = 'Enter přidá zadaný kód';
 
   @Input() inputText: string = '';
   @Input() items: TranslateDropdownItem[] = [];

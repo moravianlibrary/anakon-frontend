@@ -3,7 +3,7 @@ import { RuleDefinition } from '../models/kramerius-query.model';
 import { StructuredDropdownGroup, StructuredDropdownItem, TranslateDropdownItem } from '../models/structured-dropdown-group.model';
 import { Observable, map, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { RULE_DEFINITIONS } from './kramerius-rule-definitions';
+import { RULE_DEFINITIONS } from '../models/kramerius-rule-definitions';
 import { TranslateService } from '@ngx-translate/core';
 import { KrameriusLibrary } from '../models/kramerius-library.model';
 

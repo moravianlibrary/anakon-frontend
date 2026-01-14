@@ -7,6 +7,7 @@ import { determineFieldType } from '../../../utils/marc-utils';
 import { SavedQueriesFacade, PersistedQuery } from '../../../services/saved-queries-facade.service';
 import { AuthService } from '../../../services/auth.service';
 import { TranslateService } from '@ngx-translate/core';
+import { MARC_VALUE_DEFINITIONS, MarcValueDefinition } from '../../../models/marc-value-definitions.model';
 
 
 @Component({

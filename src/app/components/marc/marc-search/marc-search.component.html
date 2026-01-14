@@ -372,7 +372,6 @@
                                             </div>
                                         </div>
 
-
                                         <button [disabled]="rule.disabled"
                                             class="btn-no-bg-accent btn-slim-m-icon-only btn-equals"
                                             [class.red]="rule.comparison === 'not-equals'"
@@ -382,32 +381,45 @@
                                         </button>
 
                                         <div class="input-wrapper">
+                                            <ng-container *ngIf="!rule.subfieldCode.startsWith('ind')">
+                                                <ng-container
+                                                    *ngIf="marcTranslateService.getMarcStaticValueDefinition(field.fieldCode + '.' + rule.subfieldCode) as def; else dyn">
 
+                                                    <app-marc-autocompleter class="input"
+                                                        [id]="'autocompleter-' + rule.id"
+                                                        [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                        [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                        [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                        [useRegex]="rule.regex"
+                                                        (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                        (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                        (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                        [staticOptions]="marcTranslateService.getMarcStaticValueItems(field.fieldCode + '.' + rule.subfieldCode)"
+                                                        [preferLabels]="true" [showCodesRight]="!!def.showCodesRight">
+                                                    </app-marc-autocompleter>
 
-                                            <app-marc-autocompleter class="input"
-                                                *ngIf="!rule.subfieldCode.startsWith('ind')"
-                                                [id]="'autocompleter-' + rule.id"
-                                                [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
-                                                [(inputTerm)]="rule.input" [expanded]="rule.expanded"
-                                                [disabled]="rule.disabled" [matchCase]="rule.matchCase"
-                                                (matchCaseChange)="onChangeMatchCase($event, rule.id)"
-                                                [useRegex]="rule.regex"
-                                                (useRegexChange)="onChangeRegex($event, rule.id)"
-                                                (expandedChange)="changeRuleExpanded($event, rule.id)"
-                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
-                                            </app-marc-autocompleter>
+                                                </ng-container>
 
-                                            <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
-                                                [id]="'indicator-' + rule.id" [showDefaultIcon]="true"
-                                                [disabled]="rule.disabled"
-                                                [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
-                                                [listStyleClasses]="['dropdown-list-tertiary']"
-                                                [(inputTerm)]="rule.input" [inputTerm]="rule.input"
-                                                [selectedItem]="rule.input" [showSelectedItem]="true"
-                                                [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
-                                                (selectionChange)="onChangeRuleInput($event, rule.id)">
-                                            </app-input-dropdown>
+                                                <ng-template #dyn>
+                                                    <app-marc-autocompleter class="input"
+                                                        [id]="'autocompleter-' + rule.id"
+                                                        [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                        [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                        [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                        [useRegex]="rule.regex"
+                                                        (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                        (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                        (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                        [staticOptions]="null" [preferLabels]="false"
+                                                        [showCodesRight]="false">
+                                                    </app-marc-autocompleter>
+                                                </ng-template>
+                                            </ng-container>
+
                                         </div>
+
 
                                         <button class="btn-tertiary btn-m-icon-only"
                                             (click)="onRemoveOrToggleRule(qGroup.id, field.id, rule.id, $event)">
@@ -566,32 +578,46 @@
                                                 </button>
 
                                                 <div class="input-wrapper">
+                                                    <ng-container *ngIf="!rule.subfieldCode.startsWith('ind')">
+                                                        <ng-container
+                                                            *ngIf="marcTranslateService.getMarcStaticValueDefinition(field.fieldCode + '.' + rule.subfieldCode) as def; else dyn">
 
+                                                            <app-marc-autocompleter class="input"
+                                                                [id]="'autocompleter-' + rule.id"
+                                                                [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                                [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                                [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                                [useRegex]="rule.regex"
+                                                                (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                                (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                                (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                                [staticOptions]="marcTranslateService.getMarcStaticValueItems(field.fieldCode + '.' + rule.subfieldCode)"
+                                                                [preferLabels]="true"
+                                                                [showCodesRight]="!!def.showCodesRight">
+                                                            </app-marc-autocompleter>
 
-                                                    <app-marc-autocompleter class="input"
-                                                        *ngIf="!rule.subfieldCode.startsWith('ind')"
-                                                        [id]="'autocompleter-' + rule.id"
-                                                        [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
-                                                        [(inputTerm)]="rule.input" [expanded]="rule.expanded"
-                                                        [disabled]="rule.disabled" [matchCase]="rule.matchCase"
-                                                        (matchCaseChange)="onChangeMatchCase($event, rule.id)"
-                                                        [useRegex]="rule.regex"
-                                                        (useRegexChange)="onChangeRegex($event, rule.id)"
-                                                        (expandedChange)="changeRuleExpanded($event, rule.id)"
-                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
-                                                    </app-marc-autocompleter>
+                                                        </ng-container>
 
-                                                    <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
-                                                        [id]="'indicator-' + rule.id" [showDefaultIcon]="true"
-                                                        [disabled]="rule.disabled"
-                                                        [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
-                                                        [listStyleClasses]="['dropdown-list-tertiary']"
-                                                        [(inputTerm)]="rule.input" [inputTerm]="rule.input"
-                                                        [selectedItem]="rule.input" [showSelectedItem]="true"
-                                                        [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
-                                                        (selectionChange)="onChangeRuleInput($event, rule.id)">
-                                                    </app-input-dropdown>
+                                                        <ng-template #dyn>
+                                                            <app-marc-autocompleter class="input"
+                                                                [id]="'autocompleter-' + rule.id"
+                                                                [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                                [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                                [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                                [useRegex]="rule.regex"
+                                                                (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                                (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                                (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                                [staticOptions]="null" [preferLabels]="false"
+                                                                [showCodesRight]="false">
+                                                            </app-marc-autocompleter>
+                                                        </ng-template>
+                                                    </ng-container>
+
                                                 </div>
+
 
                                                 <button class="btn-tertiary btn-m-icon-only"
                                                     (click)="onRemoveOrToggleRule(group.id, field.id, rule.id, $event)">

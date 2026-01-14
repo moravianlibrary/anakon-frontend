@@ -1,4 +1,4 @@
-import { RuleDefinition } from "../models/kramerius-query.model";
+import { RuleDefinition } from "./kramerius-query.model";
 
 export const RULE_DEFINITIONS: RuleDefinition[] = [
   {

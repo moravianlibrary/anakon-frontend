@@ -86,7 +86,7 @@
 
                 <li #groupItem class="item" *ngFor="let item of group.groupItems; let itemIdx = index"
                     [class.active]="flatIndexMap[groupIdx].items[itemIdx] === activeFlatIndex"
-                    (click)="onSelectItem(group, item, $event)">
+                    (mousedown)="$event.preventDefault(); $event.stopPropagation(); onSelectItem(group, item, $event)">
                     <mat-icon *ngIf="showIconsLeft && item.iconLeft" class="icon-left"
                         [svgIcon]="item.iconLeft"></mat-icon>
                     <span class="item-title m-big">

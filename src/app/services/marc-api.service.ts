@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { EMPTY, Observable, catchError, expand, map, of, reduce } from 'rxjs';
 import { MARCQuery, MARCGroup, MARCField, MarcRule } from '../models/marc-query.model';
 import { determineFieldType, extractFieldCode, extractSubfieldCode, parseRange } from '../utils/marc-utils';
 import { CoreApiService } from './core-api.service';
@@ -825,7 +825,7 @@ export class MarcApiService {
     const keywordField = `${field === 'leader' ? '' : fieldType + '_'}${field}.keyword`;
 
     // 1) FILTER kontext
-    const filters: any[] = [{ term: { 'library.keyword': library } }];
+    const filters: any[] = [{ term: { 'library.keyword': library.toLowerCase() } }];
 
     // NORMALIZACE BASE: 'ALL' => žádný filtr na base
     const normalizedBase = MARCQuery.normalizeBase(base);

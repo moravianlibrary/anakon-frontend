@@ -237,7 +237,7 @@
         position: absolute;
         top: calc(100% + $gap-4);
         left: 0;
-        width: max-content;
+        // width: max-content;
         min-width: 100%;
         background-color: $bg-main-base;
         border-radius: $border-radius;
@@ -269,6 +269,7 @@
             display: flex;
             flex-direction: row;
             align-items: center;
+            justify-content: space-between;
             background-color: $bg-main-base;
             padding: $gap-8 $gap-12;
             cursor: pointer;

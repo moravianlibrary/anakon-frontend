@@ -1,16 +1,17 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnInit, OnDestroy, HostListener, AfterViewInit } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcApiService } from '../../../services/marc-api.service';
+import { TranslateDropdownItem } from '../../../models/structured-dropdown-group.model';
 
 @Component({
   selector: 'app-marc-autocompleter',
   templateUrl: './marc-autocompleter.component.html',
   styleUrl: './marc-autocompleter.component.scss'
 })
-export class MarcAutocompleterComponent implements OnInit, OnDestroy {
+export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('inputField', { static: false }) inputField!: ElementRef<HTMLInputElement>;
   @ViewChild('textAreaRef') textAreaRef!: ElementRef<HTMLTextAreaElement>;
 
@@ -26,18 +27,22 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
   @Input() matchCase = false;
   @Input() useRegex = false;
 
+  @Input() staticOptions: TranslateDropdownItem[] | null = null;
+  @Input() showCodesRight: boolean = true;
+  @Input() preferLabels: boolean = true;
+
+
   @Output() useRegexChange = new EventEmitter<boolean>();
   @Output() matchCaseChange = new EventEmitter<boolean>();
   @Output() inputTermChange = new EventEmitter<string>();
   @Output() autocompleterTermEntered = new EventEmitter<string>();
   @Output() expandedChange = new EventEmitter<boolean>();
 
-  items: string[] = [];
+  items: TranslateDropdownItem[] = [];
   loading: boolean = false;
 
   isOpen: boolean = false;
   isAutocompleteHovered = false;
-  currentHoveredTerm: string = '';
   currentHoveredTermIndex: number = -1;
 
   hasFocus = false;
@@ -53,19 +58,28 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.subscription = this.dropdownService
-      .registerDropdown(this.id)
-      .subscribe((state) => {
-        this.isOpen = state;
-        if (state) {
-          this.focusInput();
-          this.fetchAutocomplete();
-        }
-      });
-
     if (this.styleClass && this.inputField?.nativeElement) {
       this.inputField.nativeElement.classList.add(this.styleClass);
     }
+  }
+
+  ngAfterViewInit(): void {
+    this.subscription = this.dropdownService
+      .registerDropdown(this.id)
+      .subscribe((state) => {
+        const wasOpen = this.isOpen;
+        this.isOpen = state;
+
+        if (state && !wasOpen) {
+          this.focusInput();
+
+          if ((this.inputTerm?.length ?? 0) >= this.threshold) {
+            this.fetchAutocomplete();
+          } else {
+            this.items = [];
+          }
+        }
+      });
   }
 
   onFocusIn(): void { this.hasFocus = true; }
@@ -98,12 +112,9 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     if (t && t.closest('.actions') && this.isOpen) return;
 
     this.focusInput();
-
     this.dropdownService.openDropdown(this.id);
-    if ((this.inputTerm?.length ?? 0) >= this.threshold) {
-      this.fetchAutocomplete();
-    }
   }
+
 
   onClickTextArea(e?: MouseEvent): void {
     this.dropdownService.closeAllDropdowns();
@@ -129,24 +140,90 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy {
     const inputSearched = this.inputTerm;
     this.loading = true;
 
+    if (this.staticOptions?.length) {
+      this.items = this.filterStaticOptions(this.staticOptions, inputSearched);
+      this.loading = false;
+      return;
+    }
+
     this.api
-      .getAutocompleteResults(inputSearched, this.marcSearchService.query.library, this.marcSearchService.query.base, this.fullCode)
+      .getAutocompleteResults(
+        inputSearched,
+        this.marcSearchService.query.library,
+        this.marcSearchService.query.base,
+        this.fullCode
+      )
       .subscribe((results) => {
         if (this.inputTerm === inputSearched) {
-          this.items = results;
-          this.loading = false;
-        } else {
-          this.loading = false;
+          const vals = (results ?? []).map(v => String(v));
+
+          this.items = vals.map(v => ({
+            code: v,
+            translatedLabel: v,
+            translate: false
+          }));
         }
+        this.loading = false;
       }, () => { this.loading = false; });
+
   }
 
-  onClickSearchTerm(term: string): void {
+  shouldShowCodeRight(opt: TranslateDropdownItem): boolean {
+    if (!this.showCodesRight) return false;
+    if (!opt?.code) return false;
+
+    const label = this.getDisplayLabel(opt);
+    return (label || '') !== (opt.code || '');
+  }
+
+
+  private norm(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  getDisplayLabel(opt: TranslateDropdownItem): string {
+    if (!this.preferLabels) return opt.code;
+    return opt.translatedLabel || opt.code;
+  }
+
+  private filterStaticOptions(options: TranslateDropdownItem[], query: string): TranslateDropdownItem[] {
+    const q = (query ?? '').trim();
+    if (!q) return options;
+
+    if (this.useRegex) {
+      try {
+        let pattern = q;
+        const flags = this.matchCase ? '' : 'i';
+        const re = new RegExp(pattern, flags);
+
+        return options.filter(o => {
+          const code = o.code ?? '';
+          const label = this.getDisplayLabel(o);
+          return re.test(code) || re.test(label);
+        });
+      } catch {
+      }
+    }
+
+    const needle = this.norm(q);
+    return options.filter(o => {
+      const code = this.norm(o.code);
+      const label = this.norm(this.getDisplayLabel(o));
+      return code.includes(needle) || label.includes(needle);
+    });
+  }
+
+  onClickSearchTerm(opt: TranslateDropdownItem): void {
+    const term = opt.code ?? '';
     this.autocompleterTermEntered.emit(term);
     this.inputTerm = term;
     this.inputTermChange.emit(term);
     this.dropdownService.closeDropdown(this.id);
   }
+
 
   toggleExpanded(): void {
     if (this.expanded) {
