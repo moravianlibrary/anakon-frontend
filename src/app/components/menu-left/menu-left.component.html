@@ -34,6 +34,16 @@
                         </span>
                     </a>
                 </li>
+                <li>
+                    <a [routerLink]="['marc/history']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-history"></mat-icon>
+                            <span class="nav-text s-big">
+                                {{ 'nav.catalog.history' | translate }}
+                            </span>
+                        </span>
+                    </a>
+                </li>
             </ul>
         </div>
 
@@ -67,6 +77,16 @@
                     </a>
                 </li>
                 <li>
+                    <a [routerLink]="['kramerius/history']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-history"></mat-icon>
+                            <span class="nav-text s-big">
+                                {{ 'nav.kramerius.history' | translate }}
+                            </span>
+                        </span>
+                    </a>
+                </li>
+                <li>
                     <a [routerLink]="['kramerius/diagnostics']" routerLinkActive="active">
                         <span class="nav">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="radar"></mat-icon>
@@ -91,7 +111,7 @@
                 <li>
                     <a [routerLink]="['dtd']" routerLinkActive="active">
                         <span class="nav">
-                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-history"></mat-icon>
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="clock-1"></mat-icon>
                             <span class="nav-text s-big">
                                 {{ 'nav.processes.long_running' | translate }}
                             </span>

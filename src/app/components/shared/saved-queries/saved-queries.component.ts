@@ -42,9 +42,6 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   shareUrl = '';
 
-
-
-
   private sub?: Subscription;
 
   constructor(
@@ -142,17 +139,34 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   editTemplateNameClicked(tpl: PersistedQuery<AnyQuery>) {
     this.selectedTemplate = tpl;
-    this.editingTemplateName = tpl.label;
+    this.editingTemplateName = this.isHistoryType() ? '' : tpl.label;
     this.showEditDialog = true;
   }
 
   changeTemplateName() {
     if (!this.selectedTemplate) return;
-    const id = this.selectedTemplate.id;
+
     const newLabel = this.editingTemplateName.trim();
     if (!newLabel) return;
 
-    this.savedQueriesFacade.update(id, newLabel, this.type, this.selectedTemplate.query).subscribe({
+    if (this.isHistoryType()) {
+      const targetType = this.baseSavedType();
+      const query = this.selectedTemplate.query;
+
+      this.savedQueriesFacade.save(newLabel, targetType, query as any).subscribe({
+        next: () => {
+          this.closeAnyDialog();
+          this.selectedTemplate = undefined;
+        },
+        error: (error) => this.handleUpdateError(error)
+      });
+
+      return;
+    }
+
+    const id = this.selectedTemplate.id;
+
+    this.savedQueriesFacade.update(id, newLabel, this.type, this.selectedTemplate.query as any).subscribe({
       next: () => {
         this.closeAnyDialog();
         this.selectedTemplate = undefined;
@@ -160,6 +174,7 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
       error: (error) => this.handleUpdateError(error)
     });
   }
+
 
 
   onDeleteTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
@@ -186,16 +201,30 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
     ).subscribe();
   }
 
+  private isMarcType(): boolean {
+    return (this.type || '').startsWith('marc');
+  }
+
+  private isHistoryType(): boolean {
+    return (this.type || '').endsWith('-history');
+  }
+
+  private baseSavedType(): QueryType {
+    return this.isMarcType() ? 'marc' : 'kramerius';
+  }
+
   onOpenTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
-    const route = this.type === 'marc' ? '/marc/search' : '/kramerius/search';
+    const route = this.isMarcType() ? '/marc/search' : '/kramerius/search';
     this.router.navigate([route]).then(() => {
-      if (this.type === 'marc') {
-        (this.marcSearchService as any).setQueryFromTemplate?.(tpl.query) ?? this.marcSearchService.processSelectedQuery(tpl.query as MARCQuery);
+      if (this.isMarcType()) {
+        (this.marcSearchService as any).setQueryFromTemplate?.(tpl.query)
+          ?? this.marcSearchService.processSelectedQuery(tpl.query as MARCQuery);
       } else {
         this.krameriusSearchService.processSelectedQuery(tpl.query as KrameriusQuery);
       }
     });
   }
+
 
   openShareDialog(tpl: PersistedQuery<AnyQuery>) {
     this.selectedTemplate = tpl;

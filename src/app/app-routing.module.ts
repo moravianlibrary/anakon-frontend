@@ -39,7 +39,9 @@ const routes: Routes = [
     { path: 'kramerius/diagnostics/results', component: KrameriusDiagnosticsResultsComponent, canActivate: [KrameriusAuthGuard] },
 
     { path: 'kramerius/saved-queries', component: SavedQueriesComponent, data: { type: 'kramerius' }, canActivate: [KrameriusAuthGuard] },
+    { path: 'kramerius/history', component: SavedQueriesComponent, data: { type: 'kramerius-history' }, canActivate: [KrameriusAuthGuard] },
     { path: 'marc/saved-queries', component: SavedQueriesComponent, data: { type: 'marc' }, canActivate: [MarcAuthGuard] },
+    { path: 'marc/history', component: SavedQueriesComponent, data: { type: 'marc-history' }, canActivate: [MarcAuthGuard] },
 
     { path: 'dtd', redirectTo: '/dtd/list', pathMatch: 'full' },
     { path: 'dtd/list', component: DtdListComponent, canActivate: [DtdAuthGuard] },

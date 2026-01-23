@@ -278,7 +278,7 @@
                                             <mat-icon svgIcon="text"></mat-icon>
                                         </button>
 
-                                        <button class="btn-secondary btn-s-icon-only"
+                                        <button *ngIf="canSort(field)" class="btn-secondary btn-s-icon-only"
                                             (click)="onSort(field);$event.stopPropagation()" [appSmartTooltip]="marcSearchService.sortOrder === 'asc'
                                             ? ('marcResults.tooltip.sort_desc' | translate)
                                             : ('marcResults.tooltip.sort_asc' | translate)" smartTooltipWrap="auto"
@@ -306,6 +306,8 @@
 
                                 </div>
                             </th>
+                            <th class="scrollbar-spacer"></th>
+
                         </tr>
                     </thead>
                 </table>

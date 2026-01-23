@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { StructuredDropdownGroup, StructuredDropdownItem, TranslateDropdownItem } from '../models/structured-dropdown-group.model';
 import { TranslateService } from '@ngx-translate/core';
 import { MARC_VALUE_DEFINITIONS } from '../models/marc-value-definitions.model';
+import { determineFieldType, extractFieldCode, extractSubfieldCode } from '../utils/marc-utils';
 
 @Injectable({
   providedIn: 'root'
@@ -43,37 +44,43 @@ export class MARCTranslateService {
 
 
   getSubfieldName(fullCode: string, showCodes: boolean): string {
-    const m = (fullCode || '').match(/^([A-Za-z0-9]{3})\.(.+)$/);
-    if (!m) return '';
+    const fieldCode = extractFieldCode(fullCode);
+    const subfieldCode = extractSubfieldCode(fullCode);
+    const fieldType = determineFieldType(fieldCode);
+    if (!fieldCode) return '';
 
-    const field = m[1];
-    const sub = m[2];
 
     if (showCodes) {
-      return `$${sub}`;
+      if (fieldType === 'cf') {
+        return `${subfieldCode}`;
+      }
+      return `$${subfieldCode}`;
     }
 
-    if (sub.startsWith('ind')) {
-      const keyField = `marc.${field}.${sub}`;
+    if (subfieldCode.startsWith('ind')) {
+      const keyField = `marc.${fieldCode}.${subfieldCode}`;
       const tField = this.translate.instant(keyField);
       if (tField && tField !== keyField) return tField;
 
-      const keyGlobal = `marc.indicators.${sub}`;
+      const keyGlobal = `marc.indicators.${subfieldCode}`;
       const tGlobal = this.translate.instant(keyGlobal);
       if (tGlobal && tGlobal !== keyGlobal) return tGlobal;
 
-      const num = sub.replace('ind_', '');
+      const num = subfieldCode.replace('ind_', '');
       return `indikátor ${num}`;
     }
 
-    const key = `marc.${field}.${sub}`;
+    const key = `marc.${fieldCode}.${subfieldCode}`;
     const translated = this.translate.instant(key);
 
     if (translated && translated !== key) {
       return translated;
     }
 
-    return `$${sub}`;
+    if (fieldType === 'cf') {
+      return `${subfieldCode}`;
+    }
+    return `$${subfieldCode}`;
   }
 
   getFieldKey(fullCode: string): string {

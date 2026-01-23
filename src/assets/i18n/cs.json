@@ -327,6 +327,7 @@
         "saved_queries": "Uložené dotazy",
         "saved_queries_empty": "Žádné uložené dotazy",
         "library": "Knihovna",
+        "base": "Báze",
         "aggs": "Četnosti",
         "agg_column_label": "{{index}}. sloupec",
         "agg_placeholder": "Vyberte pole",
@@ -465,13 +466,15 @@
         "catalog": {
             "title": "Katalog",
             "search": "Vyhledávání",
-            "saved_queries": "Uložené dotazy"
+            "saved_queries": "Uložené dotazy",
+            "history": "Historie hledání"
         },
         "kramerius": {
             "title": "Kramerius",
             "search": "Vyhledávání",
             "saved_queries": "Uložené dotazy",
-            "diagnostics": "Diagnostika"
+            "diagnostics": "Diagnostika",
+            "history": "Historie hledání"
         },
         "processes": {
             "title": "Procesy",
@@ -990,9 +993,11 @@
     },
     "savedQueries": {
         "delete_dialog_title": "Odstranit uložený dotaz",
+        "delete_dialog_title_history": "Odstranit dotaz z historie",
         "delete_confirm_prefix": "Opravdu chcete odstranit ",
         "delete_confirm_suffix": "?",
         "edit_dialog_title": "Upravit název",
+        "save_from_history_title": "Uložit z historie",
         "share_dialog_title": "Sdílet dotaz",
         "share_info": "Kdokoli s tímto odkazem si dotaz otevře.",
         "search_placeholder": "Hledat",
@@ -1002,6 +1007,7 @@
         "col_created": "Vytvořeno",
         "col_lastModified": "Naposledy změněno",
         "empty_no_queries": "Nemáte žádné uložené dotazy.",
+        "empty_no_queries_history": "Historie je zatím prázdná.",
         "empty_no_match": "Žádná položka neodpovídá filtru.",
         "download_csv": "Stáhnout CSV",
         "copy_success": "Odkaz zkopírován do schránky",

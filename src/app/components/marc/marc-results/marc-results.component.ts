@@ -1,4 +1,4 @@
-import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
@@ -15,7 +15,7 @@ import { TranslateService } from '@ngx-translate/core';
   templateUrl: './marc-results.component.html',
   styleUrl: './marc-results.component.scss'
 })
-export class MarcResultsComponent implements AfterViewChecked, OnInit {
+export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterViewInit {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
   @ViewChild('dialogInput') inputElement!: ElementRef;
 
@@ -75,9 +75,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     private translate: TranslateService
   ) { }
 
-  ngAfterViewChecked(): void {
-    this.cdRef.detectChanges();
-  }
+
 
   ngOnInit(): void {
     this.prepareFilteredResults();
@@ -86,6 +84,18 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         this.prepareFilteredResults();
       }
     })
+  }
+
+  ngAfterViewInit() {
+    const el = document.querySelector('.scroll-container') as HTMLElement;
+    if (!el) return;
+
+    const scrollbarWidth = el.offsetWidth - el.clientWidth;
+    document.documentElement.style.setProperty('--sbw', `${scrollbarWidth}px`);
+  }
+
+  ngAfterViewChecked(): void {
+    this.cdRef.detectChanges();
   }
 
   onOpenSaveQueryDialog() {
@@ -258,6 +268,11 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
 
+  canSort(fieldCode: string) {
+    const fieldType = determineFieldType(extractFieldCode(fieldCode));
+
+    return !(fieldType === 'cf' && (this.marcTranslateService.parseFullCode(fieldCode).subfieldCode));
+  }
 
 
   onSort(sortField: string) {

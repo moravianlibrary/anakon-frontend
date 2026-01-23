@@ -10,6 +10,7 @@ import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/struc
 import { FilteredResult } from '../models/marc-data.model';
 import { TranslateService } from '@ngx-translate/core';
 import { MarcLibrariesService } from './marc-libraries.service';
+import { SaveQueryService } from './save-query.service';
 
 @Injectable({
   providedIn: 'root'
@@ -21,11 +22,18 @@ export class MarcSearchService {
 
   readonly ES_MAX_RESULT_WINDOW = 50000;
 
+  readonly LS_SELECTED_BASE_CODES = 'selectedBaseCodes';
+  readonly LS_BASES_MULTI_ENABLED = 'basesMultiEnabled';
+
+
   private lastRequestId = 0;
 
   librariesWithBases: { [library: string]: string[] } = {};
   libraries: string[] = [];
   bases: BaseOption[] = [];
+
+  librariesWithBasesAll: Record<string, string[]> = {};
+
 
   private librariesWithBasesLoadedSubject = new BehaviorSubject<boolean>(false);
   librariesWithBasesLoaded$ = this.librariesWithBasesLoadedSubject.asObservable();
@@ -86,7 +94,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: this.ALL_BASE_CODE,
+    bases: [],
     library: 'mzk',
     aggregation1: new MarcAggregation('agg-1', '', '', false),
     aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -102,7 +110,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: this.ALL_BASE_CODE,
+    bases: [],
     library: 'mzk',
     aggregation1: new MarcAggregation('agg-1', '', '', false),
     aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -118,7 +126,7 @@ export class MarcSearchService {
     label: '',
     groups: [],
     operator: undefined,
-    base: this.ALL_BASE_CODE,
+    bases: [],
     library: 'mzk',
     aggregation1: new MarcAggregation('agg-1', '', '', false),
     aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -197,7 +205,9 @@ export class MarcSearchService {
     private api: MarcApiService,
     private marcTranslateService: MARCTranslateService,
     private translate: TranslateService,
-    private marcLibrariesService: MarcLibrariesService
+    private marcLibrariesService: MarcLibrariesService,
+    private saveQueryService: SaveQueryService
+
   ) {
     this.generateStructuredDropdownValues();
     this.query.tableFields = this.tableFieldFullCodes;
@@ -332,6 +342,12 @@ export class MarcSearchService {
     this.queryForSaving.tableFields = this.sortTableFields(requestQuery.tableFields);
 
     if (searchVisibleQuery) {
+
+      const label = this.historyLabelNow();
+      this.saveQueryService.saveQuery(label, 'marc-history', this.queryForSaving).pipe(
+        catchError(() => of(null))
+      ).subscribe();
+
       this.searchedQuery = this.deepCopyQuery(requestQuery);
       this.searchedAggKeys = validAggregations.map(agg => 'df_' + agg.fieldCode + '.' + agg.subfieldCode);
       this.previousView = this.visibleView;
@@ -469,6 +485,32 @@ export class MarcSearchService {
     return Math.min(windowCap, theoreticalEnd);
   }
 
+  private loadStoredBaseCodes(): string[] {
+    const raw = LocalStorage.getStringProperty(this.LS_SELECTED_BASE_CODES);
+    if (raw) {
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return MARCQuery.normalizeBases(arr);
+      } catch { }
+    }
+
+    const legacy = MARCQuery.normalizeBase(LocalStorage.getStringProperty('selectedBaseCode'));
+    return legacy ? [legacy] : [];
+  }
+
+  private persistBaseCodes(codes: string[]): void {
+    LocalStorage.setStringProperty(this.LS_SELECTED_BASE_CODES, JSON.stringify(codes || []));
+    LocalStorage.setStringProperty('selectedBaseCode', (codes?.[0] ?? ''));
+  }
+
+  setBasesMultiEnabled(val: boolean): void {
+    LocalStorage.setBoolProperty(this.LS_BASES_MULTI_ENABLED, !!val);
+  }
+
+  getBasesMultiEnabled(): boolean {
+    return !!LocalStorage.getBoolProperty(this.LS_BASES_MULTI_ENABLED);
+  }
+
 
   // searchPredefined(searchVisibleQuery = true): Observable<any> {
   //   this.visibleView = 'results';
@@ -563,6 +605,13 @@ export class MarcSearchService {
   getAggOptionLabel = (row: AggregationTableData): string => {
     return this.searchedAggKeys.map(k => row.keyValuePairs[k] ?? 'NaN').join(' | ');
   };
+
+
+  private historyLabelNow(): string {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
 
   getGlobalIndexForAggRow(row: AggregationTableData): number {
     const idx = this.aggResults.indexOf(row);
@@ -724,8 +773,8 @@ export class MarcSearchService {
   }
 
   resetData(): void {
-    const preservedLibrary = MARCQuery.normalizeBase(LocalStorage.getStringProperty('selectedLibrary'));
-    const preservedBase = MARCQuery.normalizeBase(LocalStorage.getStringProperty('selectedBaseCode'));
+    const preservedLibrary = this.normalizeLibrary(LocalStorage.getStringProperty('selectedLibrary') || 'mzk');
+    const preservedBases = this.loadStoredBaseCodes();
 
     this.query = {
       id: 'new-query',
@@ -734,7 +783,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: preservedBase,
+      bases: preservedBases,
       library: preservedLibrary,
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -750,7 +799,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: preservedBase,
+      bases: preservedBases,
       library: preservedLibrary,
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -758,6 +807,7 @@ export class MarcSearchService {
       tableFields: this.tableFieldFullCodes,
       modifiedAfterSearch: false
     };
+
     this.itemsPerPage = 50;
     this.results = [];
     this.aggResults = [];
@@ -767,6 +817,7 @@ export class MarcSearchService {
     this.page = 1;
   }
 
+
   processSelectedQuery(query: any) {
     this.searchedQuery = {
       id: 'new-query',
@@ -775,7 +826,7 @@ export class MarcSearchService {
       label: '',
       groups: [],
       operator: undefined,
-      base: this.ALL_BASE_CODE,
+      bases: [],
       library: 'mzk',
       aggregation1: new MarcAggregation('agg-1', '', '', false),
       aggregation2: new MarcAggregation('agg-2', '', '', false),
@@ -786,9 +837,9 @@ export class MarcSearchService {
 
     this.itemsPerPage = 50;
 
-    // převzít dotaz + NORMALIZOVAT BASE
     const q = this.deepCopyQuery(query);
-    q.base = MARCQuery.normalizeBase(q.base);
+    const incomingBases = Array.isArray((q as any).bases) ? (q as any).bases : (q as any).base;
+    q.bases = MARCQuery.normalizeBases(incomingBases);
     this.query = q;
 
     this.aggResults = [];
@@ -820,6 +871,7 @@ export class MarcSearchService {
     this.idRuleCounter = maxRuleId + 1;
     this.idFieldCounter = maxFieldId + 1;
   }
+
 
 
   generateFieldUniqueId(): string {
@@ -907,26 +959,15 @@ export class MarcSearchService {
       if (!v) continue;
 
       const norm = MARCQuery.normalizeBase(v);
-      const opt: BaseOption = {
-        code: norm,
-        label: norm === this.ALL_BASE_CODE ? this.ALL_BASE_LABEL : v
-      };
+      if (!norm) continue;
 
-      if (!uniq.has(opt.code)) uniq.set(opt.code, opt);
+      if (!uniq.has(norm)) {
+        uniq.set(norm, { code: norm, label: v });
+      }
     }
 
-    const nonAll = [...uniq.values()]
-      .filter(o => o.code !== this.ALL_BASE_CODE)
+    return [...uniq.values()]
       .sort((a, b) => a.label.localeCompare(b.label, 'cs', { sensitivity: 'base' }));
-
-    const out: BaseOption[] = [];
-
-    if (nonAll.length > 1) {
-      out.push(uniq.get(this.ALL_BASE_CODE) ?? { code: this.ALL_BASE_CODE, label: this.ALL_BASE_LABEL });
-    }
-
-    out.push(...nonAll);
-    return out;
   }
 
 
@@ -945,40 +986,19 @@ export class MarcSearchService {
           normalizedMap[key] = (v || []) as string[];
         }
 
+        this.librariesWithBasesAll = normalizedMap;
+
         this.librariesWithBases = normalizedMap;
 
         this.libraries = Object.keys(this.librariesWithBases)
           .sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
 
-        const savedLibrary = this.normalizeLibrary(LocalStorage.getStringProperty('selectedLibrary') || '');
-        const templateLibrary = this.normalizeLibrary(this.query.library || '');
+        const chosenLibrary = this.pickLibrary([
+          LocalStorage.getStringProperty('selectedLibrary'),
+          this.query.library
+        ]) || 'MZK';
 
-        const chosenLibrary =
-          (savedLibrary && this.libraries.includes(savedLibrary)) ? savedLibrary :
-            (templateLibrary && this.libraries.includes(templateLibrary)) ? templateLibrary :
-              (this.libraries[0] ?? 'MZK');
-
-
-        this.query.library = chosenLibrary;
-        LocalStorage.setStringProperty('selectedLibrary', chosenLibrary);
-
-        const rawList = (this.librariesWithBases[chosenLibrary] || []) as string[];
-        this.bases = this.makeBaseOptions(rawList);
-
-        const savedBaseCode = MARCQuery.normalizeBase(LocalStorage.getStringProperty('selectedBaseCode') || '');
-        const templateBaseCode = MARCQuery.normalizeBase(this.query.base);
-
-        const hasTemplateBase = !!templateBaseCode && this.bases.some(b => b.code === templateBaseCode);
-        const hasSavedBase = !!savedBaseCode && this.bases.some(b => b.code === savedBaseCode);
-        if (hasSavedBase) {
-          this.query.base = savedBaseCode;
-        } else if (hasTemplateBase) {
-          this.query.base = templateBaseCode;
-        } else if (this.bases.some(b => b.code === this.ALL_BASE_CODE)) {
-          this.query.base = this.ALL_BASE_CODE;
-        } else {
-          this.query.base = this.bases[0]?.code ?? this.ALL_BASE_CODE;
-        }
+        this.changeLibrary(chosenLibrary, { persistLibrary: true, persistBase: true });
 
         this.librariesWithBasesLoadedSubject.next(true);
       }),
@@ -989,29 +1009,90 @@ export class MarcSearchService {
     ).subscribe();
   }
 
-  changeLibrary(library: string): void {
+  private pickLibrary(preferred: string[]): string {
+    for (const lib of preferred) {
+      const norm = this.normalizeLibrary(lib || '');
+      if (norm && this.libraries.includes(norm)) return norm;
+    }
+    return this.libraries[0] ?? '';
+  }
+
+
+
+  private pickBaseCode(preferred: string[]): string {
+    const baseCodes = this.bases.map(b => b.code);
+    const has = (code: string) => baseCodes.includes(code);
+
+    for (const c of preferred) {
+      const norm = MARCQuery.normalizeBase(c || '');
+      if (norm && has(norm)) return norm;
+    }
+
+    return this.bases[0]?.code ?? '';
+  }
+
+
+
+  changeLibrary(
+    library: string,
+    opts: { persistLibrary?: boolean; persistBase?: boolean } = { persistLibrary: true, persistBase: true }
+  ): void {
     const lib = this.normalizeLibrary(library);
+    if (!lib) return;
+
     this.query.library = lib;
+    if (opts.persistLibrary) LocalStorage.setStringProperty('selectedLibrary', lib);
 
     const raw = (this.librariesWithBases[lib] || []) as string[];
     this.bases = this.makeBaseOptions(raw);
 
-    LocalStorage.setStringProperty('selectedLibrary', lib);
+    const available = this.bases.map(b => b.code);
 
-    const keep = this.bases.some(b => b.code === this.query.base);
-    if (!keep) {
-      this.query.base = this.bases.some(b => b.code === this.ALL_BASE_CODE)
-        ? this.ALL_BASE_CODE
-        : (this.bases[0]?.code ?? this.ALL_BASE_CODE);
+    const preferredLists = [
+      this.loadStoredBaseCodes(),
+      MARCQuery.normalizeBases(this.query.bases || [])
+    ];
+
+    let chosen = preferredLists
+      .flat()
+      .map(c => MARCQuery.normalizeBase(c))
+      .filter((c): c is string => !!c)
+      .filter(c => available.includes(c));
+
+    chosen = [...new Set(chosen)];
+
+    if (!chosen.length) {
+      const fallback = this.pickBaseCode([
+        ...this.loadStoredBaseCodes(),
+        (this.query.bases?.[0] ?? '')
+      ]);
+      chosen = fallback ? [fallback] : [];
+    }
+
+    this.query.bases = chosen;
+
+    if (opts.persistBase) {
+      this.persistBaseCodes(chosen);
     }
   }
 
 
-  changeBase(code: string): void {
+
+  changeBases(codes: string[]): void {
     this.query.modifiedAfterSearch = true;
-    this.query.base = MARCQuery.normalizeBase(code);
-    LocalStorage.setStringProperty('selectedBaseCode', this.query.base);
+
+    const uniq: string[] = [];
+    for (const c of (codes || [])) {
+      const norm = MARCQuery.normalizeBase(c);
+      if (!norm) continue;
+      if (!uniq.includes(norm)) uniq.push(norm);
+    }
+
+    this.query.bases = uniq;
+
+    this.persistBaseCodes(uniq);
   }
+
 
 
   private generateStructuredDropdownValues(): void {
@@ -1189,30 +1270,16 @@ export class MarcSearchService {
         group.isQuantifierGroup ?? false
       )),
       query.operator,
-      query.base,
+      Array.isArray((query as any).bases) ? [...((query as any).bases || [])] : MARCQuery.normalizeBases((query as any).base),
       query.library,
-      new MarcAggregation(
-        query.aggregation1.id,
-        query.aggregation1.fieldCode,
-        query.aggregation1.subfieldCode,
-        query.aggregation1.userSelected
-      ),
-      new MarcAggregation(
-        query.aggregation2.id,
-        query.aggregation2.fieldCode,
-        query.aggregation2.subfieldCode,
-        query.aggregation2.userSelected
-      ),
-      new MarcAggregation(
-        query.aggregation3.id,
-        query.aggregation3.fieldCode,
-        query.aggregation3.subfieldCode,
-        query.aggregation3.userSelected
-      ),
+      new MarcAggregation(query.aggregation1.id, query.aggregation1.fieldCode, query.aggregation1.subfieldCode, query.aggregation1.userSelected),
+      new MarcAggregation(query.aggregation2.id, query.aggregation2.fieldCode, query.aggregation2.subfieldCode, query.aggregation2.userSelected),
+      new MarcAggregation(query.aggregation3.id, query.aggregation3.fieldCode, query.aggregation3.subfieldCode, query.aggregation3.userSelected),
       [...(query.tableFields || [])],
       false
     );
   }
+
 
 
   searchFrom(): number {

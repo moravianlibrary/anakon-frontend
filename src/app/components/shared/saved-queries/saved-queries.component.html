@@ -6,7 +6,8 @@
                 <div class="dialog-title">
                     <div class="dialog-title">
                         <div class="title m-small medium">
-                            {{ 'savedQueries.delete_dialog_title' | translate }}
+                            {{ (type.endsWith('-history') ? 'savedQueries.delete_dialog_title_history' :
+                            'savedQueries.delete_dialog_title') | translate }}
                         </div>
                     </div>
                 </div>
@@ -44,7 +45,8 @@
                 <div class="dialog-title">
                     <div class="dialog-title">
                         <div class="title m-small medium">
-                            {{ 'savedQueries.edit_dialog_title' | translate }}
+                            {{ (type.endsWith('-history') ? 'savedQueries.save_from_history_title' :
+                            'savedQueries.edit_dialog_title') | translate }}
                         </div>
                     </div>
                 </div>
@@ -216,7 +218,8 @@
                             class="table-row">
                             <td [attr.colspan]="6">
                                 <span class="s-small regular cell">
-                                    {{ 'savedQueries.empty_no_queries' | translate }}
+                                    {{ (type.endsWith('-history') ? 'savedQueries.empty_no_queries_history' :
+                                    'savedQueries.empty_no_queries') | translate }}
                                 </span>
                             </td>
                         </tr>
@@ -257,13 +260,14 @@
 
                             <td class="cell small clickable"
                                 (click)="openShareDialog(template); $event.stopPropagation()">
-                                <mat-icon svgIcon="export-2"></mat-icon>
+                                <mat-icon svgIcon="export-3"></mat-icon>
                             </td>
 
 
                             <td class="cell small clickable"
                                 (click)="editTemplateNameClicked(template); $event.stopPropagation()">
-                                <mat-icon svgIcon="edit-2"></mat-icon>
+                                <mat-icon
+                                    [svgIcon]="type.endsWith('-history') ? 'directbox-receive' : 'edit-2'"></mat-icon>
                             </td>
 
                             <td class="cell small clickable warn"

@@ -30,11 +30,23 @@ export class MarcApiService {
   ): any {
     const mainMust: any[] = [{ term: { 'library.keyword': query.library.toLowerCase() } }];
 
-    const normalizedBase = MARCQuery.normalizeBase(query.base);
-    if (normalizedBase && normalizedBase !== 'ALL') {
-      mainMust.push({ term: { 'base.keyword': query.base } });
-    }
+    const baseCodes = Array.isArray((query as any).bases) ? (query as any).bases : [];
+    const normalizedBases = baseCodes
+      .map((b: any) => MARCQuery.normalizeBase(b))
+      .filter((b: any) => !!b && b !== 'ALL');
 
+    const uniqBases = Array.from(new Set(normalizedBases));
+
+    if (uniqBases.length === 1) {
+      mainMust.push({ term: { 'base.keyword': uniqBases[0] } });
+    } else if (uniqBases.length > 1) {
+      mainMust.push({
+        bool: {
+          should: uniqBases.map(b => ({ term: { 'base.keyword': b } })),
+          minimum_should_match: 1
+        }
+      });
+    }
     const multiQuantQuery = this.buildMultiQuantifierQueryIfPresent(
       query,
       sortField,
@@ -327,11 +339,23 @@ export class MarcApiService {
       { term: { 'library.keyword': query.library.toLowerCase() } }
     ];
 
-    const normalizedBase = MARCQuery.normalizeBase(query.base);
-    if (normalizedBase && normalizedBase !== 'ALL') {
-      filters.push({ term: { 'base.keyword': query.base } });
-    }
+    const baseCodes = Array.isArray((query as any).bases) ? (query as any).bases : [];
+    const normalizedBases = baseCodes
+      .map((b: any) => MARCQuery.normalizeBase(b))
+      .filter((b: any) => !!b && b !== 'ALL');
 
+    const uniqBases = Array.from(new Set(normalizedBases));
+
+    if (uniqBases.length === 1) {
+      filters.push({ term: { 'base.keyword': uniqBases[0] } });
+    } else if (uniqBases.length > 1) {
+      filters.push({
+        bool: {
+          should: uniqBases.map(b => ({ term: { 'base.keyword': b } })),
+          minimum_should_match: 1
+        }
+      });
+    }
     const nonQuantFilter = this.buildNonQuantifierFilterQuery(query);
     if (nonQuantFilter) {
       filters.push(nonQuantFilter);
@@ -812,7 +836,7 @@ export class MarcApiService {
   getAutocompleteResults(
     searchTerm: string,
     library: string,
-    base: string,
+    bases: string[],
     fullCode: string
   ): Observable<string[]> {
     const headers = this.coreApi.authHeader;
@@ -827,10 +851,21 @@ export class MarcApiService {
     // 1) FILTER kontext
     const filters: any[] = [{ term: { 'library.keyword': library.toLowerCase() } }];
 
-    // NORMALIZACE BASE: 'ALL' => žádný filtr na base
-    const normalizedBase = MARCQuery.normalizeBase(base);
-    if (normalizedBase && normalizedBase !== 'ALL') {
-      filters.push({ term: { 'base.keyword': base } });
+    const normalizedBases = (bases || [])
+      .map(b => MARCQuery.normalizeBase(b))
+      .filter(b => !!b && b !== 'ALL');
+
+    const uniqBases = Array.from(new Set(normalizedBases));
+
+    if (uniqBases.length === 1) {
+      filters.push({ term: { 'base.keyword': uniqBases[0] } });
+    } else if (uniqBases.length > 1) {
+      filters.push({
+        bool: {
+          should: uniqBases.map(b => ({ term: { 'base.keyword': b } })),
+          minimum_should_match: 1
+        }
+      });
     }
 
     const query: any = { bool: { filter: filters } };

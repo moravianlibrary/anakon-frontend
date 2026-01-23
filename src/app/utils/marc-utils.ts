@@ -1,5 +1,5 @@
-export function determineFieldType(code: string): 'df' | 'cf' {
-    const raw = (code ?? '').toString().trim();
+export function determineFieldType(fieldCode: string): 'df' | 'cf' {
+    const raw = (fieldCode ?? '').toString().trim();
     if (!raw) return 'df';
 
     const upper = raw.toUpperCase();

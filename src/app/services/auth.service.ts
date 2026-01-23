@@ -168,13 +168,18 @@ export class AuthService {
     return Array.from(new Set(libs)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
   }
 
-
-
   getMarcAllowedBasesForLibrary(lib: string): string[] {
     const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+
     if (set.has('MARC_ALL')) return [];
 
     const L = (lib || '').toUpperCase();
+    if (!L) return [];
+
+    if (set.has(`MARC_${L}_ALL`) || set.has(`${L}_ALL`)) {
+      return [];
+    }
+
     const bases = Array.from(set)
       .filter(r => r.startsWith(`MARC_${L}_`) && r.split('_').length === 3)
       .map(r => r.split('_')[2])
@@ -182,8 +187,4 @@ export class AuthService {
 
     return Array.from(new Set(bases)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
   }
-
-
-
-
 }

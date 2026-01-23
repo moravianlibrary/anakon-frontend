@@ -59,6 +59,8 @@ export class MarcSearchComponent implements OnInit {
   invalidRuleIds = new Set<string>();
   submitted = false;
 
+  basesMultiEnabled = false;
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -72,6 +74,10 @@ export class MarcSearchComponent implements OnInit {
     if (!this.savedLoaded$.value) {
       this.savedQueriesFacade.load().subscribe();
     }
+
+    const stored = this.marcSearchService.getBasesMultiEnabled();
+    const hasMany = (this.marcSearchService.query.bases?.length ?? 0) > 1;
+    this.basesMultiEnabled = stored || hasMany;
   }
 
   private cleanAndValidateBeforeSearch(): boolean {
@@ -113,6 +119,13 @@ export class MarcSearchComponent implements OnInit {
       }
     }
   }
+
+
+  onToggleBasesMulti(val: boolean) {
+    this.basesMultiEnabled = val;
+    this.marcSearchService.setBasesMultiEnabled(val);
+  }
+
 
 
   hasRuleError(ruleId: string): boolean {
@@ -214,16 +227,12 @@ export class MarcSearchComponent implements OnInit {
   }
 
   get totalBasesForSelectedLibrary(): number {
-    const lib = this.marcSearchService.query.library;
-    return (this.marcSearchService.librariesWithBases[lib] || []).length;
+    const lib = (this.marcSearchService.query.library || '').toUpperCase();
+    return (this.marcSearchService.librariesWithBasesAll[lib] || []).length;
   }
 
   get visibleBases(): BaseOption[] {
     return this.marcSearchService.bases;
-  }
-
-  get shouldShowBaseBlock(): boolean {
-    return this.totalBasesForSelectedLibrary > 1;
   }
 
   get showBaseDropdown(): boolean {
@@ -234,46 +243,12 @@ export class MarcSearchComponent implements OnInit {
     return this.visibleBases.length === 1 && this.totalBasesForSelectedLibrary > 1;
   }
 
-  get staticBaseOption(): BaseOption | null {
-    return this.visibleBases.length === 1 ? this.visibleBases[0] : null;
+  get shouldShowBaseBlock(): boolean {
+    return this.totalBasesForSelectedLibrary > 1;
   }
 
-  private applyMarcRightsForLibrary(library: string): void {
-    this.marcSearchService.query.library = library;
-
-    this.marcSearchService.changeLibrary(library);
-
-    if (!this.auth.hasMarcScopedRights()) {
-      return;
-    }
-
-    const libUpper = (library || '').toUpperCase();
-    const allowedBasesUpper = this.auth.getMarcAllowedBasesForLibrary(libUpper);
-
-    if (!allowedBasesUpper.length) {
-      return;
-    }
-
-    const isAllForLibrary =
-      this.auth.hasMarcAllRight()
-      || this.auth.hasMarcLibraryAllRight(libUpper)
-      || allowedBasesUpper.some(b => (b || '').toUpperCase() === 'ALL');
-
-    if (!isAllForLibrary) {
-      const allowed = new Set(allowedBasesUpper.map(b => (b || '').toUpperCase()));
-      this.marcSearchService.bases = this.marcSearchService.bases.filter(b =>
-        allowed.has((b.code || '').toUpperCase())
-      );
-    }
-
-    const current = (this.marcSearchService.query.base || '').toUpperCase();
-    const valid =
-      this.marcSearchService.bases.find(b => (b.code || '').toUpperCase() === current)
-      ?? this.marcSearchService.bases[0];
-
-    if (valid) {
-      this.marcSearchService.changeBase(valid.code);
-    }
+  get staticBaseOption(): BaseOption | null {
+    return this.visibleBases.length === 1 ? this.visibleBases[0] : null;
   }
 
   onAddField(groupId: string, openDropdown = true) {
@@ -726,17 +701,33 @@ export class MarcSearchComponent implements OnInit {
 
   onChangeLibrary(lib: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
-    this.applyMarcRightsForLibrary(lib);
+    this.marcSearchService.changeLibrary(lib);
   }
 
-  onChangeBase(opt: BaseOption) {
-    if (!opt) return;
-    this.marcSearchService.changeBase(opt.code);
+
+  getBasesTitle(): string {
+    const codes = (this.marcSearchService.query.bases ?? []).filter(Boolean);
+    if (!codes.length) return '';
+
+    const firstOpt = this.marcSearchService.bases.find(b => b.code === codes[0]);
+    const first = firstOpt ? this.displayBase(firstOpt) : (codes[0] || '').toUpperCase();
+
+    const extra = codes.length - 1;
+    return extra > 0 ? `${first} +${extra}` : first;
   }
 
-  getSelectedBase(): BaseOption | undefined {
-    const code = this.marcSearchService.query.base;
-    return this.marcSearchService.bases.find(b => b.code === code);
+  get selectedBaseOptions(): BaseOption[] {
+    const codes = this.marcSearchService.query.bases ?? [];
+    return this.marcSearchService.bases.filter(b => codes.includes(b.code));
+  }
+
+  onChangeBases(items: BaseOption[]) {
+    const codes = (items || []).map(i => i.code).filter(Boolean);
+    this.marcSearchService.changeBases(codes);
+  }
+
+  onClearBaseSelection() {
+    this.marcSearchService.changeBases([]);
   }
 
 

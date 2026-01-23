@@ -5,7 +5,7 @@ export class MARCQuery {
     label: string;
     groups: MARCGroup[];
     operator: 'AND' | 'OR' | undefined;
-    base: string;
+    bases: string[];
     library: string;
     aggregation1: MarcAggregation;
     aggregation2: MarcAggregation;
@@ -20,7 +20,7 @@ export class MARCQuery {
         label: string,
         groups: MARCGroup[],
         operator: 'AND' | 'OR' | undefined,
-        base: string,
+        bases: string[],
         library: string,
         aggregation1: MarcAggregation,
         aggregation2: MarcAggregation,
@@ -34,7 +34,7 @@ export class MARCQuery {
         this.label = label;
         this.groups = groups;
         this.operator = operator;
-        this.base = base;
+        this.bases = bases;
         this.library = library;
         this.aggregation1 = aggregation1;
         this.aggregation2 = aggregation2;
@@ -52,6 +52,18 @@ export class MARCQuery {
         return s.toUpperCase();
     }
 
+    static normalizeBases(raw: any): string[] {
+        if (Array.isArray(raw)) {
+            return raw
+                .map(x => MARCQuery.normalizeBase(x))
+                .filter(x => !!x);
+        }
+
+        const one = MARCQuery.normalizeBase(raw);
+        return one ? [one] : [];
+    }
+
+
     static fromJson(json: any): MARCQuery {
         const parsed = typeof json?.query === 'string' ? JSON.parse(json.query) : (json?.query ?? {});
         const q = parsed.query ?? parsed;
@@ -62,6 +74,9 @@ export class MARCQuery {
         const agg2 = MarcAggregation.fromJson(q.aggregation2 ?? { id: 'agg-2', fieldCode: '', subfieldCode: '', userSelected: false });
         const agg3 = MarcAggregation.fromJson(q.aggregation3 ?? { id: 'agg-3', fieldCode: '', subfieldCode: '', userSelected: false });
 
+        const basesRaw = (q.bases !== undefined) ? q.bases : q.base;
+        const bases = MARCQuery.normalizeBases(basesRaw);
+
         return new MARCQuery(
             json.id ?? q.id ?? 'new-query',
             json.created ?? q.created ?? '',
@@ -69,7 +84,7 @@ export class MARCQuery {
             json.label ?? q.label ?? '',
             groups,
             (q.operator as ('AND' | 'OR' | undefined)) ?? undefined,
-            MARCQuery.normalizeBase(q.base),
+            bases,
             q.library ?? 'mzk',
             agg1, agg2, agg3,
             Array.isArray(q.tableFields) ? q.tableFields : [],

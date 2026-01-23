@@ -150,7 +150,7 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
       .getAutocompleteResults(
         inputSearched,
         this.marcSearchService.query.library,
-        this.marcSearchService.query.base,
+        this.marcSearchService.query.bases,
         this.fullCode
       )
       .subscribe((results) => {

@@ -21,11 +21,11 @@ export class SharedQueryRedirectComponent implements OnInit {
     const id = this.route.snapshot.paramMap.get('id')!;
     this.repo.getQueryById(id).subscribe({
       next: (res) => {
-        if (res.type === 'marc') {
+        if (res.type?.startsWith('marc')) {
           this.router.navigate(['/marc/search']).then(() => {
             (this.marc as any).setQueryFromTemplate?.(res.query) ?? this.marc.processSelectedQuery(res.query);
           });
-        } else if (res.type === 'kramerius') {
+        } else if (res.type?.startsWith('kramerius')) {
           this.router.navigate(['/kramerius/search']).then(() => {
             this.kram.processSelectedQuery(res.query);
           });

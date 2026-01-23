@@ -270,6 +270,8 @@
                 flex: 1 1 auto;
                 overflow: auto;
                 height: auto;
+                scrollbar-gutter: stable;
+
 
                 .results-table {
                     tbody {
@@ -393,6 +395,18 @@
                                 background-color: $bg-table-header-hover;
                             }
 
+                            &.scrollbar-spacer {
+                                width: var(--sbw, 15px);
+                                padding: 0;
+                                background-color: $bg-table-header;
+                                border-radius: 0 $border-radius 0 0;
+
+                                &:hover,
+                                &.open {
+                                    background-color: $bg-table-header;
+                                }
+                            }
+
                             .main-header {
                                 display: flex;
                                 gap: $gap-4;
@@ -419,7 +433,6 @@
                             }
 
                             &.last {
-                                border-radius: 0 $border-radius 0 0;
 
                                 .tools {
                                     left: auto;

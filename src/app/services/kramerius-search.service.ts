@@ -169,7 +169,7 @@ export class KrameriusSearchService {
     private http: HttpClient,
     public apiKramerius: ApiKrameriusService,
     private krTranslate: KrameriusTranslateService,
-    public saveQueryService: SaveQueryService) { }
+    private saveQueryService: SaveQueryService) { }
 
 
   loadAllLibraries(): Observable<any[]> {
@@ -283,6 +283,13 @@ export class KrameriusSearchService {
   onShowSaveQueryDialog() {
     this.showSaveQueryDialog = true;
   }
+
+  private historyLabelNow(): string {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
 
   private hydrateRuleUIMetadata(q: KrameriusQuery): void {
     const toNum = (v: any): number | null => {
@@ -717,6 +724,12 @@ export class KrameriusSearchService {
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
 
     this.queryForSaving = JSON.parse(JSON.stringify(this.query));
+
+    const label = this.historyLabelNow();
+    this.saveQueryService.saveQuery(label, 'kramerius-history', this.queryForSaving).pipe(
+      catchError(() => of(null))
+    ).subscribe();
+
 
     this.recordsTableColumns = this.query.tableFields;
 

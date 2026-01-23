@@ -327,6 +327,7 @@
         "saved_queries": "Saved queries",
         "saved_queries_empty": "No saved queries",
         "library": "Library",
+        "base": "Base",
         "aggs": "Aggregations",
         "agg_column_label": "{{index}}. column",
         "agg_placeholder": "Select a field",
@@ -465,13 +466,15 @@
         "catalog": {
             "title": "Catalog",
             "search": "Search",
-            "saved_queries": "Saved queries"
+            "saved_queries": "Saved queries",
+            "history": "Search history"
         },
         "kramerius": {
             "title": "Kramerius",
             "search": "Search",
             "saved_queries": "Saved queries",
-            "diagnostics": "Diagnostics"
+            "diagnostics": "Diagnostics",
+            "history": "Search history"
         },
         "processes": {
             "title": "Processes",
@@ -984,9 +987,11 @@
     },
     "savedQueries": {
         "delete_dialog_title": "Delete saved query",
+        "delete_dialog_title_history": "Remove query from history",
         "delete_confirm_prefix": "Do you really want to delete ",
         "delete_confirm_suffix": "?",
         "edit_dialog_title": "Edit name",
+        "save_from_history_title": "Save from history",
         "share_dialog_title": "Share query",
         "share_info": "Anyone with this link can open the query.",
         "search_placeholder": "Search",
@@ -996,6 +1001,7 @@
         "col_created": "Created",
         "col_lastModified": "Last modified",
         "empty_no_queries": "You don't have any saved queries.",
+        "empty_no_queries_history": "No history yet.",
         "empty_no_match": "No item matches the filter.",
         "download_csv": "Download CSV",
         "copy_success": "Link copied to clipboard",

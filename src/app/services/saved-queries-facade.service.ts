@@ -4,7 +4,7 @@ import { SaveQueryService } from './save-query.service';
 import { MARCQuery } from '../models/marc-query.model';
 import { KrameriusQuery } from '../models/kramerius-query.model';
 
-export type QueryType = 'marc' | 'kramerius';
+export type QueryType = 'marc' | 'kramerius' | 'marc-history' | 'kramerius-history';
 export interface PersistedQuery<T> {
   id: string;
   created: string;

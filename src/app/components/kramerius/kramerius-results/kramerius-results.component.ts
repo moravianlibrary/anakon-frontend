@@ -1,4 +1,4 @@
-import { Component, HostListener, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, HostListener, ViewChild } from '@angular/core';
 import { ActiveFilter } from '../../../models/kramerius-active-filter.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusResultComponent } from '../kramerius-result/kramerius-result.component';
@@ -10,7 +10,7 @@ import { KrameriusTranslateService } from '../../../services/kramerius-translate
   templateUrl: './kramerius-results.component.html',
   styleUrls: ['./kramerius-results.component.scss']
 })
-export class KrameriusResultsComponent {
+export class KrameriusResultsComponent implements AfterViewInit {
 
   @ViewChild('krameriusResultComponent', { static: false }) krameriusResultComponent: KrameriusResultComponent;
 
@@ -35,6 +35,13 @@ export class KrameriusResultsComponent {
 
   constructor(public krameriusService: KrameriusSearchService, public krTranslate: KrameriusTranslateService) { }
 
+  ngAfterViewInit() {
+    const el = document.querySelector('.scroll-container') as HTMLElement;
+    if (!el) return;
+
+    const scrollbarWidth = el.offsetWidth - el.clientWidth;
+    document.documentElement.style.setProperty('--sbw', `${scrollbarWidth}px`);
+  }
 
   onThumbError(ev: Event) {
     const img = ev.target as HTMLImageElement;

@@ -271,31 +271,38 @@
                                 [title]="(marcSearchService.query.library || '').toUpperCase()" [noHover]="true">
                             </app-dropdown>
                         </ng-template>
+                    </div>
+                    <div class="library" *ngIf="shouldShowBaseBlock">
+                        <div class="base-header">
+                            <h5 class="medium m-small" [class.active]="basesMultiEnabled">
+                                {{ 'marcSearch.base' | translate }}
+                            </h5>
 
-                        <ng-container *ngIf="shouldShowBaseBlock">
-                            <ng-container *ngIf="showBaseDropdown; else baseStaticOrHidden">
-                                <app-dropdown [id]="'marc-bases'"
-                                    [title]="getSelectedBase() ? displayBase(getSelectedBase()!) : ''"
-                                    [selectedItem]="getSelectedBase()" [displayWith]="displayBase"
-                                    [showSelectedItem]="true" [showDefaultIcon]="true"
-                                    [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
-                                    [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
-                                    [items]="visibleBases" (selectionChange)="onChangeBase($event)">
+                        </div>
+                        <ng-container *ngIf="showBaseDropdown; else baseStaticOrHidden">
+                            <app-multi-toggle-dropdown [id]="'marc-bases'" [title]="getBasesTitle()"
+                                [items]="visibleBases" [displayWith]="displayBase"
+                                [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
+                                [listStyleClasses]="['dropdown-list-secondary']" [showDefaultIcon]="true"
+                                [showDeleteIcon]="false" [(multiEnabled)]="basesMultiEnabled"
+                                (multiEnabledChange)="onToggleBasesMulti($event)" [selectedItems]="selectedBaseOptions"
+                                (selectionsChange)="onChangeBases($event)" (clearSelection)="onClearBaseSelection()">
+                            </app-multi-toggle-dropdown>
+
+                        </ng-container>
+
+                        <ng-template #baseStaticOrHidden>
+                            <ng-container *ngIf="showBaseStatic">
+                                <app-dropdown [id]="'marc-bases-static'" [showDefaultIcon]="false"
+                                    [btnStyleClasses]="['btn-dropdown-secondary-no-change','btn-m','btn-width-fill']"
+                                    [title]="staticBaseOption ? displayBase(staticBaseOption) : ''" [noHover]="true">
                                 </app-dropdown>
                             </ng-container>
-
-                            <ng-template #baseStaticOrHidden>
-                                <ng-container *ngIf="showBaseStatic">
-                                    <app-dropdown [id]="'marc-bases-static'" [showDefaultIcon]="false"
-                                        [btnStyleClasses]="['btn-dropdown-secondary-no-change','btn-m','btn-width-fill']"
-                                        [title]="staticBaseOption ? displayBase(staticBaseOption) : ''"
-                                        [noHover]="true">
-                                    </app-dropdown>
-                                </ng-container>
-                            </ng-template>
-                        </ng-container>
+                        </ng-template>
                     </div>
                 </div>
+
+
 
                 <div class="aggs">
                     <h5 class="medium m-small">

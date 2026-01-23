@@ -259,6 +259,58 @@
                         width: 100%;
                         gap: $gap-8;
                     }
+
+                    .base-header {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 12px;
+
+                        .base-toggle {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 8px;
+                            border: 1px solid rgba(0, 0, 0, 0.15);
+                            background: transparent;
+                            border-radius: 999px;
+                            padding: 4px 10px;
+                            cursor: pointer;
+                            user-select: none;
+
+                            .dot {
+                                width: 14px;
+                                height: 14px;
+                                border-radius: 999px;
+                                border: 2px solid rgba(0, 0, 0, 0.35);
+                                position: relative;
+                                display: inline-block;
+                            }
+
+                            &.on {
+                                border-color: rgba(0, 0, 0, 0.25);
+
+                                .dot {
+                                    border-color: rgba(0, 0, 0, 0.5);
+
+                                    &::after {
+                                        content: "";
+                                        position: absolute;
+                                        inset: 3px;
+                                        border-radius: 999px;
+                                        background: rgba(0, 0, 0, 0.7);
+                                    }
+                                }
+                            }
+
+                            &:focus-visible {
+                                outline: 2px solid rgba(0, 0, 0, 0.35);
+                                outline-offset: 2px;
+                            }
+                        }
+                    }
+
+
+
                 }
 
                 .aggs {
