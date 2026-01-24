@@ -184,9 +184,10 @@
                             </div>
                         </th>
                         <th class="last small"></th>
+                        <th class="scrollbar-spacer"></th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="table-body">
                     <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row" (click)="open(d.id)">
                         <td class="data clickable">
                             <div [appSmartTooltip]="checkTextOverflow(textElement1) ? d.type : null"

@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Dtd, DtdService } from '../../../services/dtd.service';
 import { Router } from '@angular/router';
 import { Observable, Subject, interval, merge } from 'rxjs';
@@ -10,7 +10,7 @@ import { TranslateService } from '@ngx-translate/core';
   templateUrl: './dtd-list.component.html',
   styleUrl: './dtd-list.component.scss'
 })
-export class DtdListComponent implements OnInit, OnDestroy {
+export class DtdListComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   dtds$!: Observable<Dtd[]>;
   searchInput = '';
@@ -48,6 +48,17 @@ export class DtdListComponent implements OnInit, OnDestroy {
       shareReplay(1)
     );
   }
+
+  ngAfterViewChecked() {
+    const tbody = document.querySelector('.table-body') as HTMLElement;
+    const table = document.querySelector('.table') as HTMLElement;
+    if (!tbody || !table) return;
+
+    const sbw = tbody.offsetWidth - tbody.clientWidth;
+    table.style.setProperty('--sbw', `${sbw || 0}px`);
+  }
+
+
 
   filtered(d: Dtd[], term: string) {
     term = term.toLowerCase();

@@ -1,5 +1,5 @@
 
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription, forkJoin, of } from 'rxjs';
@@ -17,7 +17,7 @@ type ResultKind = 'csv' | 'json' | 'text' | 'unsupported' | null;
   templateUrl: './dtd-detail.component.html',
   styleUrl: './dtd-detail.component.scss'
 })
-export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewInit {
+export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
   readonly INFO_TAB = '__INFO__';
   readonly LOG_FILE = '__LOG__';
 
@@ -73,7 +73,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewInit {
     private translate: TranslateService
   ) { }
 
-  ngAfterViewInit(): void { }
 
   ngOnInit(): void {
     this.sub.add(
@@ -157,6 +156,20 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewInit {
         })
     );
   }
+
+
+  ngAfterViewChecked() {
+    const vp = this.csvScroller;
+    const wrapper = this.csvHeader?.nativeElement?.closest('.table-wrapper') as HTMLElement | null;
+    if (!vp || !wrapper) return;
+
+    const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
+    const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
+
+    wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+  }
+
+
 
   ngOnDestroy(): void {
     this.csvRangeSub?.unsubscribe();
@@ -291,7 +304,9 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewInit {
 
       if (!headerTable || !bodyTable || !vp || !headerEl) return;
 
-      const headCells = Array.from(headerTable.querySelectorAll('thead th')) as HTMLElement[];
+      const headCells = Array.from(
+        headerTable.querySelectorAll('thead th:not(.scrollbar-spacer)')
+      ) as HTMLElement[];
       if (!headCells.length) return;
 
       const rows = Array.from(bodyTable.querySelectorAll('tbody tr')).slice(0, 8) as HTMLTableRowElement[];
@@ -305,7 +320,7 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewInit {
       }
 
       for (const r of rows) {
-        const cells = Array.from(r.children) as HTMLElement[];
+        const cells = Array.from(r.querySelectorAll('td:not(.scrollbar-spacer)')) as HTMLElement[];
         for (let i = 0; i < Math.min(colCount, cells.length); i++) {
           const w = Math.ceil(cells[i].getBoundingClientRect().width);
           if (w > widths[i]) widths[i] = w;
@@ -320,17 +335,25 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewInit {
 
       const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
       const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
-      headerEl.style.paddingRight = sbw > 0 ? `${sbw}px` : '0px';
+
+      const wrapper = headerEl.closest('.table-wrapper') as HTMLElement | null;
+      if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+
       headerEl.scrollLeft = scrollerEl.scrollLeft;
     });
   }
 
+
   onCsvScroll(viewport: CdkVirtualScrollViewport, headerEl: HTMLElement): void {
     const scrollerEl = viewport.elementRef.nativeElement as HTMLElement;
+
     headerEl.scrollLeft = scrollerEl.scrollLeft;
+
     const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
-    headerEl.style.paddingRight = sbw > 0 ? `${sbw}px` : '0px';
+    const wrapper = headerEl.closest('.table-wrapper') as HTMLElement | null;
+    if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
   }
+
 
   get inputPairs(): Array<{ label: string, value: string }> {
     const data = this.dtd?.input_data || {};

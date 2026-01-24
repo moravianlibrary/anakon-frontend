@@ -222,7 +222,6 @@
                         height: 100%;
                     }
 
-                    // DŮLEŽITÉ: ve flexech musí mít rodič i děti min-height: 0, jinak se viewport "neudýchá"
                     .output-content {
                         min-height: 0;
                     }
@@ -234,25 +233,42 @@
                         border-radius: $border-radius;
                         overflow: hidden;
                         position: relative;
-
-                        // ať si to vezme dostupnou výšku v output-content
                         flex: 1 1 auto;
                         min-height: 0;
+
+                        --sbw: 15px;
 
                         .csv-header {
                             flex: 0 0 auto;
                             overflow: hidden;
-                            border-bottom: 1px solid $border-light;
+
+                            .results-table {
+                                width: calc(100% - var(--sbw));
+                            }
+
+                            .main-head {
+                                th {
+                                    &.last {
+                                        border-radius: 0 0 0 0;
+                                    }
+
+                                    &.scrollbar-spacer {
+                                        width: var(--sbw);
+                                        padding: 0;
+                                        background-color: $bg-table-header;
+                                        border-bottom: 1px solid $border-light;
+                                        border-radius: 0 $border-radius 0 0;
+                                    }
+                                }
+                            }
                         }
 
-                        // Tohle je teď přímo cdk-virtual-scroll-viewport
                         cdk-virtual-scroll-viewport.scroll-container {
                             flex: 1 1 auto;
                             min-height: 0;
-
-                            // CDK si overflow řeší sám, ale horizontální scroll potřebuješ:
                             overflow: auto;
                             display: block;
+                            scrollbar-gutter: stable;
                         }
 
                         .results-table {
@@ -262,51 +278,59 @@
                             min-width: 100%;
                         }
 
-                        // sjednocení box modelu (header i body)
                         thead th {
                             padding: 0;
-                        }
 
-                        thead th .main-header {
-                            padding: $gap-12;
-                            display: flex;
-                            gap: $gap-4;
+                            .main-header {
+                                padding: $gap-12;
+                                display: flex;
+                                gap: $gap-4;
+                            }
                         }
 
                         tbody td {
                             padding: 0;
+
+                            .cell {
+                                display: block;
+                                padding: $gap-12;
+                                white-space: pre;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                            }
                         }
 
-                        tbody td .cell {
-                            display: block;
-                            padding: $gap-12;
-                            white-space: pre;
-                            overflow: hidden;
-                            text-overflow: ellipsis;
+                        .table-row {
+                            border-bottom: 1px solid $border-light;
+
+                            &:has(td:not(.small):hover) {
+                                td {
+                                    background-color: $bg-table-grey;
+                                }
+                            }
                         }
 
-                        .main-head th {
-                            background-color: $bg-table-header;
-                            position: sticky;
-                            top: 0;
-                            z-index: 1;
+                        .main-head {
+                            th {
+                                background-color: $bg-table-header;
+                                position: sticky;
+                                top: 0;
+                                z-index: 1;
 
-                            .header-text {
-                                color: $text-secondary;
-                            }
+                                .header-text {
+                                    color: $text-secondary;
+                                }
 
-                            &.first {
-                                border-radius: $border-radius 0 0 0;
-                            }
+                                &.first {
+                                    border-radius: $border-radius 0 0 0;
+                                }
 
-                            &.last {
-                                border-radius: 0 $border-radius 0 0;
+                                &.last {
+                                    border-radius: 0 $border-radius 0 0;
+                                }
                             }
                         }
                     }
-
-
-
                 }
 
                 .bottom {

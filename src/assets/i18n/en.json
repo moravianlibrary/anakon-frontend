@@ -101,7 +101,7 @@
         },
         "Z30": {
             "field": "Item",
-            "d": "Barcode"
+            "6": "Barcode"
         },
         "856": {
             "field": "Electronic location",

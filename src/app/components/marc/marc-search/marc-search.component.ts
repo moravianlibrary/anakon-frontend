@@ -354,6 +354,10 @@ export class MarcSearchComponent implements OnInit {
   allRulesDisabled = (rules: MarcRule[] = []) =>
     rules.length > 0 && rules.every(r => r.disabled);
 
+  isIndicatorSubfield(code: string | undefined | null): boolean {
+    return (code || '').trim().toLowerCase().startsWith('ind');
+  }
+
 
   onChangeSubfield(value: any, fieldId: string, ruleId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
@@ -362,6 +366,8 @@ export class MarcSearchComponent implements OnInit {
 
     if (rule && field) {
       rule.subfieldCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
+      console.log(rule.subfieldCode);
+
       rule.subfieldUserSelected = true;
       rule.expanded = false;
       if (!rule.comparison) {
@@ -387,7 +393,7 @@ export class MarcSearchComponent implements OnInit {
 
   private focusConditionInput(rule: MarcRule): void {
     setTimeout(() => {
-      if (rule.subfieldCode?.startsWith('ind')) {
+      if (this.isIndicatorSubfield(rule.subfieldCode)) {
         this.dropdownService.openDropdown(`indicator-${rule.id}`);
       } else {
         this.dropdownService.openDropdown(`autocompleter-${rule.id}`);

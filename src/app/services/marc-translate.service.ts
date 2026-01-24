@@ -47,7 +47,8 @@ export class MARCTranslateService {
     const fieldCode = extractFieldCode(fullCode);
     const subfieldCode = extractSubfieldCode(fullCode);
     const fieldType = determineFieldType(fieldCode);
-    if (!fieldCode) return '';
+
+    if (!fieldCode || !subfieldCode) return '';
 
 
     if (showCodes) {

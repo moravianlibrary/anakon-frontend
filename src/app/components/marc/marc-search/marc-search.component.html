@@ -388,7 +388,7 @@
                                         </button>
 
                                         <div class="input-wrapper">
-                                            <ng-container *ngIf="!rule.subfieldCode.startsWith('ind')">
+                                            <ng-container *ngIf="!isIndicatorSubfield(rule.subfieldCode); else indTpl">
                                                 <ng-container
                                                     *ngIf="marcTranslateService.getMarcStaticValueDefinition(field.fieldCode + '.' + rule.subfieldCode) as def; else dyn">
 
@@ -425,6 +425,17 @@
                                                 </ng-template>
                                             </ng-container>
 
+                                            <ng-template #indTpl>
+                                                <app-input-dropdown [id]="'indicator-' + rule.id"
+                                                    [showDefaultIcon]="true" [disabled]="rule.disabled"
+                                                    [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
+                                                    [listStyleClasses]="['dropdown-list-tertiary']"
+                                                    [(inputTerm)]="rule.input" [selectedItem]="rule.input"
+                                                    [showSelectedItem]="true"
+                                                    [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
+                                                    (selectionChange)="onChangeRuleInput($event, rule.id)">
+                                                </app-input-dropdown>
+                                            </ng-template>
                                         </div>
 
 
@@ -585,7 +596,8 @@
                                                 </button>
 
                                                 <div class="input-wrapper">
-                                                    <ng-container *ngIf="!rule.subfieldCode.startsWith('ind')">
+                                                    <ng-container
+                                                        *ngIf="!isIndicatorSubfield(rule.subfieldCode); else indTpl">
                                                         <ng-container
                                                             *ngIf="marcTranslateService.getMarcStaticValueDefinition(field.fieldCode + '.' + rule.subfieldCode) as def; else dyn">
 
@@ -623,7 +635,19 @@
                                                         </ng-template>
                                                     </ng-container>
 
+                                                    <ng-template #indTpl>
+                                                        <app-input-dropdown [id]="'indicator-' + rule.id"
+                                                            [showDefaultIcon]="true" [disabled]="rule.disabled"
+                                                            [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
+                                                            [listStyleClasses]="['dropdown-list-tertiary']"
+                                                            [(inputTerm)]="rule.input" [selectedItem]="rule.input"
+                                                            [showSelectedItem]="true"
+                                                            [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
+                                                            (selectionChange)="onChangeRuleInput($event, rule.id)">
+                                                        </app-input-dropdown>
+                                                    </ng-template>
                                                 </div>
+
 
 
                                                 <button class="btn-tertiary btn-m-icon-only"

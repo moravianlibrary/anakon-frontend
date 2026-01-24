@@ -101,7 +101,7 @@
         },
         "Z30": {
             "field": "Jednotka",
-            "d": "Čárový kód"
+            "6": "Čárový kód"
         },
         "856": {
             "field": "Elektronická lokace",

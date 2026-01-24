@@ -321,7 +321,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     event.stopPropagation();
     if (!this.groupTitlesClickable) return;
     this.emitSelection(group.groupCode || '', '', group.groupTitle || '', '');
-    this.setSelected(group, undefined);
     this.closeDropdown();
   }
 
@@ -332,7 +331,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   ) {
     event.stopPropagation();
     this.emitSelection(group.groupCode || '', item.code || '', group.groupTitle || '', item.title || '');
-    this.setSelected(group, item);
     this.closeDropdown();
   }
 
@@ -353,19 +351,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     });
   }
 
-  private setSelected(group?: StructuredDropdownGroup, item?: StructuredDropdownItem) {
-    const groupTitle = group?.groupTitle || '';
-    const groupCode = group?.groupCode || '';
-    const itemTitle = item?.title || '';
-    const itemCode = item?.code || '';
-
-    // Pokud není vybrána žádná hodnota, nezasahuj do inputText
-    if (!group && !item) {
-      this.inputText = '';
-      return;
-    }
-
-  }
 
   private selectActiveItem(event: Event) {
     if (this.activeFlatIndex === -1) return;
@@ -486,8 +471,12 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         this.moveUp();
         event.preventDefault();
       } else if (event.key === 'Enter') {
-        if (this.activeFlatIndex === -1 && this.inputText.trim() !== '') {
+        if (this.activeFlatIndex === -1) {
           const custom = this.inputText.trim();
+
+          if (custom === '') {
+            this.closeDropdown();
+          }
 
           if (this.isMarcDropdown) {
             const { code, rest } = this.parseMarcInput(custom);
