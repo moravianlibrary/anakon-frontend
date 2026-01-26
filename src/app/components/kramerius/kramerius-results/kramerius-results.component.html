@@ -121,23 +121,23 @@
                     </thead>
                 </table>
 
-                <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                <cdk-virtual-scroll-viewport [itemSize]="40" class="scroll-container">
+
+                    <div class="alert alert-error" *ngIf="krameriusService.tableRecordsError">
+                        <span class="alert-title m-small">
+                            {{ 'krameriusResults.error_loading_title' | translate }}
+                        </span>
+                        <span class="alert-message s-small">{{ krameriusService.tableRecordsError }}</span>
+                    </div>
+
+                    <div class="alert alert-info"
+                        *ngIf="!krameriusService.tableRecordsError && !krameriusService.tableRecordsLoading  && krameriusService.resultsCount === 0">
+                        <span class="alert-title m-small">
+                            {{ 'krameriusResults.no_results_title' | translate }}
+                        </span>
+                    </div>
+
                     <table class="results-table">
-
-                        <div class="alert alert-error" *ngIf="krameriusService.tableRecordsError">
-                            <span class="alert-title m-small">
-                                {{ 'krameriusResults.error_loading_title' | translate }}
-                            </span>
-                            <span class="alert-message s-small">{{ krameriusService.tableRecordsError }}</span>
-                        </div>
-
-                        <div class="alert alert-info" *ngIf="!krameriusService.tableRecordsError
-                     && !krameriusService.tableRecordsLoading
-                     && krameriusService.resultsCount === 0">
-                            <span class="alert-title m-small">
-                                {{ 'krameriusResults.no_results_title' | translate }}
-                            </span>
-                        </div>
 
                         <tbody>
                             <tr class="table-row"
@@ -152,15 +152,14 @@
                                             [smartTooltipWrap]="'hard'" [href]="krameriusService.getCell(result, col)"
                                             target="_blank">[1]</a>
                                         <span *ngSwitchDefault class="s-small regular cell" #textElement1
-                                            [appSmartTooltip]="checkTextOverflow(textElement1)
-                          ? krameriusService.getCell(result, col)
-                          : null">
+                                            [appSmartTooltip]="checkTextOverflow(textElement1)? krameriusService.getCell(result, col): null">
                                             {{ krameriusService.getCell(result, col) }}
                                         </span>
                                     </ng-container>
                                 </td>
                             </tr>
                         </tbody>
+
                     </table>
                 </cdk-virtual-scroll-viewport>
             </div>

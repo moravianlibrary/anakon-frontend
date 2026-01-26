@@ -67,9 +67,7 @@ export class KrameriusResultsComponent implements AfterViewInit {
   }
 
   onAddTableField(value: any) {
-    const def = this.krTranslate.getDefinition(value.itemTitle);
-    const code = def?.code || value.itemTitle || '';
-    this.krameriusService.addTableColumn(code);
+    this.krameriusService.addTableColumn(value.code);
   }
 
   onOpenKrameriusModal(index: number, event: any): void {
@@ -99,6 +97,8 @@ export class KrameriusResultsComponent implements AfterViewInit {
     let filters: ActiveFilter[] = [];
 
     this.krameriusService.startSearchTableRecords();
+
+
   }
 
   onSortClick(sortingColumn: string) {
@@ -112,6 +112,8 @@ export class KrameriusResultsComponent implements AfterViewInit {
     }
 
     this.krameriusService.startSearchTableRecords();
+
+
   }
 
   private escapeCSV(value: any): string {
@@ -184,6 +186,7 @@ export class KrameriusResultsComponent implements AfterViewInit {
       this.krameriusService.sortOrder = 'asc';
     }
     this.krameriusService.startSearchTableRecords();
+
   }
 
 

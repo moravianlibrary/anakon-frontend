@@ -685,9 +685,7 @@
         "subject_names_personal.facet": "Osobní jméno",
         "subject_names_corporate.facet": "Jméno korporace",
         "subject_temporals.facet": "Chronologický termín",
-        "title.search": "Název"
-    },
-    "krameriusLanguages": {
+        "title.search": "Název",
         "abk": "abcházština",
         "aym": "ajmarština",
         "akk": "akkadština",

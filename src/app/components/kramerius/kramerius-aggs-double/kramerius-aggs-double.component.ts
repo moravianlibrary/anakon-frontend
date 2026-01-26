@@ -76,7 +76,7 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
-    this.krameriusService.startSearchTableRecords();
+    this.krameriusService.startSearchTableRecords();;
   }
 
   sort(col: string) {

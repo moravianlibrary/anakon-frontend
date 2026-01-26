@@ -778,12 +778,9 @@ export class MarcSearchComponent implements OnInit {
     if (this.showHelpDialog && event.key === 'Escape') {
       this.closeAnyDialog();
     }
+    else if (event.key === 'Shift') this.shiftDown = true;
   }
 
-  @HostListener('document:keydown', ['$event'])
-  onDocKeyDown(e: KeyboardEvent) {
-    if (e.key === 'Shift') this.shiftDown = true;
-  }
 
   @HostListener('document:keyup', ['$event'])
   onDocKeyUp(e: KeyboardEvent) {
@@ -797,4 +794,6 @@ export class MarcSearchComponent implements OnInit {
       this.closeAnyDialog();
     }
   }
+
+
 }

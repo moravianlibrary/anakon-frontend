@@ -219,7 +219,7 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
-    this.krameriusService.startSearchTableRecords();
+    this.krameriusService.startSearchTableRecords();;
   }
 
   sortTableData(): void {

@@ -914,6 +914,7 @@ export class KrameriusSearchService {
           console.error('Chyba při načítání výsledků ', err);
           this.tableRecordsError = this.buildTableErrorMessage(err);
           this.solrResults = [];
+          this.solrDataForTable = [];
           this.resultsCount = 0;
           this.tableRecordsLoading = false;
         }

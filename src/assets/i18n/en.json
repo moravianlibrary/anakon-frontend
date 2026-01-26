@@ -685,9 +685,7 @@
         "subject_names_personal.facet": "Personal name",
         "subject_names_corporate.facet": "Corporate name",
         "subject_temporals.facet": "Temporals",
-        "title.search": "Title"
-    },
-    "krameriusLanguages": {
+        "title.search": "Title",
         "abk": "Abkhazian",
         "aym": "Aymara",
         "akk": "Akkadian",

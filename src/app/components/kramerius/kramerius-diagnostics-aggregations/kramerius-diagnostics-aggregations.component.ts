@@ -50,7 +50,7 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
-    this.krameriusService.startSearchTableRecords();
+    this.krameriusService.startSearchTableRecords();;
     this.router.navigate(['/kramerius', 'diagnostics', 'results']);
   }
 
@@ -65,7 +65,7 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
-    this.krameriusService.startSearchTableRecords();
+    this.krameriusService.startSearchTableRecords();;
     this.router.navigate(['/kramerius', 'diagnostics', 'results']);
   }
 

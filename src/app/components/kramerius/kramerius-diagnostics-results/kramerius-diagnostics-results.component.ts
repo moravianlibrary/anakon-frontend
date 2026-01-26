@@ -68,7 +68,7 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
     this.krameriusService.itemsPerPage = count;
     this.krameriusService.page = 1;
     this.krameriusService.tableRecordsLoading = true;
-    this.krameriusService.startSearchTableRecords();
+    this.krameriusService.startSearchTableRecords();;
   }
 
   onSortClick(sortingColumn: string) {
@@ -78,7 +78,7 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
       this.krameriusService.recordsTableSortingColumn = sortingColumn;
       this.krameriusService.sortOrder = 'desc';
     }
-    this.krameriusService.startSearchTableRecords();
+    this.krameriusService.startSearchTableRecords();;
   }
 
   private escapeCSV(value: any): string {
@@ -134,7 +134,7 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
       this.krameriusService.recordsTableSortingColumn = col;
       this.krameriusService.sortOrder = 'asc';
     }
-    this.krameriusService.startSearchTableRecords();
+    this.krameriusService.startSearchTableRecords();;
   }
 }
 
