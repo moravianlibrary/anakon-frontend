@@ -59,7 +59,6 @@ export class MarcSearchComponent implements OnInit {
   invalidRuleIds = new Set<string>();
   submitted = false;
 
-  basesMultiEnabled = false;
 
   constructor(
     public marcSearchService: MarcSearchService,
@@ -77,7 +76,7 @@ export class MarcSearchComponent implements OnInit {
 
     const stored = this.marcSearchService.getBasesMultiEnabled();
     const hasMany = (this.marcSearchService.query.bases?.length ?? 0) > 1;
-    this.basesMultiEnabled = stored || hasMany;
+    this.marcSearchService.basesMultiEnabled = stored || hasMany;
   }
 
   private cleanAndValidateBeforeSearch(): boolean {
@@ -122,7 +121,7 @@ export class MarcSearchComponent implements OnInit {
 
 
   onToggleBasesMulti(val: boolean) {
-    this.basesMultiEnabled = val;
+    this.marcSearchService.basesMultiEnabled = val;
     this.marcSearchService.setBasesMultiEnabled(val);
   }
 
@@ -715,11 +714,12 @@ export class MarcSearchComponent implements OnInit {
     const codes = (this.marcSearchService.query.bases ?? []).filter(Boolean);
     if (!codes.length) return '';
 
-    const firstOpt = this.marcSearchService.bases.find(b => b.code === codes[0]);
-    const first = firstOpt ? this.displayBase(firstOpt) : (codes[0] || '').toUpperCase();
+    const toLabel = (code: string) => {
+      const opt = this.marcSearchService.bases.find(b => b.code === code);
+      return opt ? this.displayBase(opt) : (code || '').toUpperCase();
+    };
 
-    const extra = codes.length - 1;
-    return extra > 0 ? `${first} +${extra}` : first;
+    return codes.map(toLabel).join(', ');
   }
 
   get selectedBaseOptions(): BaseOption[] {

@@ -274,7 +274,7 @@
                     </div>
                     <div class="library" *ngIf="shouldShowBaseBlock">
                         <div class="base-header">
-                            <h5 class="medium m-small" [class.active]="basesMultiEnabled">
+                            <h5 class="medium m-small" [class.active]="marcSearchService.basesMultiEnabled">
                                 {{ 'marcSearch.base' | translate }}
                             </h5>
 
@@ -284,7 +284,7 @@
                                 [items]="visibleBases" [displayWith]="displayBase"
                                 [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
                                 [listStyleClasses]="['dropdown-list-secondary']" [showDefaultIcon]="true"
-                                [showDeleteIcon]="false" [(multiEnabled)]="basesMultiEnabled"
+                                [showDeleteIcon]="false" [(multiEnabled)]="marcSearchService.basesMultiEnabled"
                                 (multiEnabledChange)="onToggleBasesMulti($event)" [selectedItems]="selectedBaseOptions"
                                 (selectionsChange)="onChangeBases($event)" (clearSelection)="onClearBaseSelection()">
                             </app-multi-toggle-dropdown>

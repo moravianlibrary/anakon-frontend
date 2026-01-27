@@ -433,8 +433,6 @@ export class KrameriusSearchService {
     this.idRuleCounter = maxRuleId + 1;
   }
 
-
-
   private splitCodes(codesOrEmpty: string | undefined | null): string[] {
     return (codesOrEmpty ?? '')
       .split(/\s*,\s*/)
@@ -442,13 +440,14 @@ export class KrameriusSearchService {
       .filter(Boolean);
   }
 
-  private isNumber(v: any) { return typeof v === 'number' && isFinite(v); }
-
   private toNumber(v: any): number | null {
-    if (this.isNumber(v)) return v as number;
-    const n = Number(v);
-    return isFinite(n) ? n : null;
+    if (v === null || v === undefined) return null;
+    const s = String(v).trim();
+    if (s === '') return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
   }
+
 
   private negate(expr: string) { return `*:* AND -(${expr})`; }
 

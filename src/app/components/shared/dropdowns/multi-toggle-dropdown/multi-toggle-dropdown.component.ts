@@ -10,7 +10,7 @@ import {
   Output
 } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { DropdownService } from '../../../services/dropdown.service';
+import { DropdownService } from '../../../../services/dropdown.service';
 
 @Component({
   selector: 'app-multi-toggle-dropdown',
@@ -137,23 +137,27 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
   }
 
 
-  toggleMulti(event: MouseEvent): void {
+  setMulti(value: boolean, event: MouseEvent): void {
     event.stopPropagation();
 
-    const next = !this.multiEnabled;
-    this.multiEnabled = next;
-    this.multiEnabledChange.emit(next);
+    if (this.multiEnabled === value) return;
 
-    if (next) {
+    this.multiEnabled = value;
+    this.multiEnabledChange.emit(value);
+
+    if (value) {
+      // přechod do multi – necháme výběr jak je
       this.selectedItems = this.selectedItems || [];
       this.selectionsChange.emit(this.selectedItems);
       return;
     }
 
+    // přechod do single – necháme jen první položku
     const first = (this.selectedItems || [])[0] ?? null;
     this.selectedItems = first ? [first] : [];
     this.selectionsChange.emit(this.selectedItems);
   }
+
 
   get selectedCount(): number {
     return this.selectedItems?.length ?? 0;
@@ -194,6 +198,9 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
     this.selectionsChange.emit(this.selectedItems);
   }
 
+  closeDropdown(): void {
+    this.dropdownService.closeDropdown(this.id);
+  }
 
 
   /** Klik mimo */

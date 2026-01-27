@@ -1773,6 +1773,45 @@ button {
     }
 }
 
+/* TAG */
+
+.tag {
+    border-radius: 16px;
+    padding: $gap-2 $gap-8;
+    height: max-content;
+    width: max-content;
+
+    &.tag-blue {
+        background-color: $bg-other-subdued-gray500-10;
+        color: $text-secondary;
+    }
+
+    &.tag-grey {
+        background-color: $bg-other-subdued-black500-10;
+        color: $text-secondary;
+    }
+
+    &.tag-green {
+        background-color: $bg-other-subdued-green500-10;
+        color: $text-secondary;
+    }
+
+    &.tag-yellow {
+        background-color: $bg-other-subdued-yellow500-10;
+        color: $text-secondary;
+    }
+
+    &.tag-red {
+        background-color: $bg-other-subdued-red500-10;
+        color: $text-secondary;
+    }
+
+    &.tag-red-accent {
+        background-color: $bg-other-subdued-gray500-10;
+        color: $text-tertiary;
+    }
+}
+
 /* LINK */
 
 a {

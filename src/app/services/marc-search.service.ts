@@ -45,6 +45,8 @@ export class MarcSearchService {
   previousView: MarcVisibleView = 'search';
 
   showCodes: boolean = false;
+  basesMultiEnabled = false;
+
 
   results: any[] = [];
   resultsCount: number = 0;
@@ -838,9 +840,28 @@ export class MarcSearchService {
     this.itemsPerPage = 50;
 
     const q = this.deepCopyQuery(query);
+    this.changeLibrary(q.library, { persistLibrary: true, persistBase: false });
     const incomingBases = Array.isArray((q as any).bases) ? (q as any).bases : (q as any).base;
-    q.bases = MARCQuery.normalizeBases(incomingBases);
+    const normalized = MARCQuery.normalizeBases(incomingBases);
+
+    const available = new Set(this.bases.map(b => b.code));
+    q.bases = normalized.filter(code => available.has(code));
+
+    if (!q.bases.length && this.bases.length) {
+      q.bases = [this.bases[0].code];
+    }
+    const multi = (q.bases?.length ?? 0) > 1;
+
+    this.basesMultiEnabled = multi;
+    this.setBasesMultiEnabled(multi);
+
+    if (!multi && (q.bases?.length ?? 0) > 1) {
+      q.bases = [q.bases[0]];
+    }
+
+
     this.query = q;
+    this.persistBaseCodes(q.bases);
 
     this.aggResults = [];
     this.results = [];

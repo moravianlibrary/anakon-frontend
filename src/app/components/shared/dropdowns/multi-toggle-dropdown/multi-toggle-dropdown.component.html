@@ -1,0 +1,101 @@
+<div class="dropdown">
+    <!-- TRIGGER -->
+    <button *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn" (click)="onToggleDropdown($event)"
+        [class.open]="isOpen">
+
+        <span class="trigger-title">{{ title }}</span>
+
+        <span *ngIf="multiEnabled && selectedCount > 0" class="count-badge xs regular">
+            {{ selectedCount }}
+        </span>
+
+        <mat-icon class="icon" *ngIf="showDeleteIcon && (selectedCount > 0)" svgIcon="x"
+            (click)="onClearSelection($event)"></mat-icon>
+
+        <ng-container *ngIf="showDefaultIcon && !multiEnabled">
+            <mat-icon *ngIf="!isOpen" svgIcon="arrow-down-1"></mat-icon>
+            <mat-icon *ngIf="isOpen" svgIcon="arrow-up-1"></mat-icon>
+        </ng-container>
+    </button>
+
+
+    <button *ngIf="disabled" [ngClass]="btnStyleClasses" disabled class="dropdown-toggle-btn disabled">
+        <span>{{ title }}</span>
+    </button>
+
+    <!-- MENU -->
+    <div class="dropdown-menu" *ngIf="isOpen">
+        <div *ngIf="loading" class="list">
+            <span>{{ 'dropdown.loading' | translate }}</span>
+        </div>
+
+        <div *ngIf="!loading && items.length === 0" class="list" [ngClass]="listStyleClasses"
+            [class.align-right]="alignRight" [class.align-top]="alignTop">
+            <span class="message s-big">{{ itemsAreEmptyMessage | translate }}</span>
+        </div>
+
+        <ul *ngIf="!loading && items.length > 0" [ngClass]="listStyleClasses" class="list"
+            [class.align-right]="alignRight" [class.align-top]="alignTop">
+            <li class="item" *ngFor="let item of items; let i = index" tabindex="0" [class.active]="i === activeIndex"
+                [class.selected]="isSelected(item) && !multiEnabled" (click)="onSelectItem(item, $event)">
+                <div class="field hover-item">
+                    <span>{{ labelOf(item) }}</span>
+                </div>
+
+                <mat-icon *ngIf="isSelected(item) && !multiEnabled" class="icon" svgIcon="check"></mat-icon>
+                <span *ngIf="isSelected(item) && multiEnabled" class="material-symbols-outlined icon checkbox checked">
+                    {{'check_box'}}
+                </span>
+                <span *ngIf="!isSelected(item) && multiEnabled" class="material-symbols-outlined icon checkbox">
+                    {{'check_box_outline_blank'}}
+                </span>
+
+            </li>
+
+            <!-- STICKY FOOTER -->
+            <li class="sticky-footer" (click)="$event.stopPropagation()">
+                <div class="footer-inner">
+
+                    <div class="row">
+                        <div class="multi-toggle-row" (click)="setMulti(!this.multiEnabled, $event)">
+
+                            <div class="switch" [class.on]="multiEnabled" role="group" aria-label="Více">
+                                <button type="button" class="switch-btn left" [class.active]="!multiEnabled"
+                                    [attr.aria-pressed]="!multiEnabled">
+                                </button>
+
+                                <button type="button" class="switch-btn right" [class.active]="multiEnabled"
+                                    [attr.aria-pressed]="multiEnabled">
+                                </button>
+                            </div>
+                            <span class="label xs regular" [class.on]="multiEnabled">Více bází</span>
+
+                        </div>
+
+
+
+                        <!-- <a [class.visible]="multiEnabled" class="link-color link-s" (click)="closeDropdown()">
+                        <span>OK</span>
+                    </a> -->
+
+                        <button type="button" class="multi-toggle" [class.on]="allSelected" (click)="toggleAll($event)"
+                            [attr.aria-pressed]="allSelected">
+
+                            <span class="label xs regular">Všechny</span>
+                            <span class="material-symbols-outlined icon checkbox" [class.checked]="allSelected">
+                                {{ allSelected ? 'check_box' : 'check_box_outline_blank'}}
+                            </span>
+                        </button>
+                    </div>
+
+                    <div class="row row-end" *ngIf="multiEnabled">
+                        <button class="btn-tertiary btn-s check-btn " (click)="closeDropdown()">
+                            <!-- <mat-icon svgIcon="check"></mat-icon> -->
+                            <span>Ok</span>
+                        </button>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>

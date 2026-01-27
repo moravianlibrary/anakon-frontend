@@ -57,8 +57,16 @@
 
 
 
-                        <h2 class="l regular">
+                        <h2 class="l regular title">
                             <span class="text-light">{{ dtd?.type }}</span>
+                            <span class="type s-small regular tag" [class.tag-grey]="dtd?.status === 'CREATED'"
+                                [class.tag-blue]="dtd?.status === 'RUNNING'"
+                                [class.tag-green]="dtd?.status === 'COMPLETED'"
+                                [class.tag-yellow]="dtd?.status === 'CANCELED'"
+                                [class.tag-red]="dtd?.status === 'FAILED'">
+                                {{ dtd?.status }}
+                            </span>
+
                         </h2>
 
                         <div class="tools">
@@ -122,7 +130,7 @@
 
                         <!-- Parametry -->
                         <div class="group">
-                            <div class="label m-big medium">
+                            <div class="label m=m-big medium main-label">
                                 {{ 'dtdDetail.info.params' | translate }}
                             </div>
                             <div class="list">
@@ -134,20 +142,11 @@
                             </div>
                         </div>
 
-                        <!-- Stav -->
-                        <div class="group">
-                            <div class="label m-big medium">
-                                {{ 'dtdDetail.info.status' | translate }}
-                            </div>
-                            <div class="value s-big regular">
-                                <div class="type s-small regular">{{ dtd?.status }}</div>
-                            </div>
-                        </div>
-
                         <!-- Časy -->
                         <div class="two-cols">
-                            <div class="group">
-                                <span class="label m-big medium">
+                            <div class="group group-border">
+                                <span class="label xs medium">
+                                    <mat-icon class="icon" svgIcon="clock-1"></mat-icon>
                                     {{ 'dtdDetail.info.created' | translate }}
                                 </span>
                                 <div class="value s-big regular">
@@ -156,8 +155,10 @@
                                 </div>
                             </div>
 
-                            <div class="group">
-                                <span class="label m-big medium">
+                            <div class="group group-border">
+                                <span class="label xs medium">
+                                    <mat-icon class="icon" svgIcon="play"></mat-icon>
+
                                     {{ 'dtdDetail.info.started' | translate }}
                                 </span>
                                 <div class="value s-big regular">
@@ -167,8 +168,10 @@
                             </div>
 
 
-                            <div class="group">
-                                <span class="label m-big medium">
+                            <div class="group group-border">
+                                <span class="label xs medium">
+                                    <mat-icon class="icon" svgIcon="flag"></mat-icon>
+
                                     {{ 'dtdDetail.info.finished' | translate }}
                                 </span>
                                 <div class="value s-big regular">
@@ -181,19 +184,29 @@
 
                         <!-- Seznam výstupů (přes tlačítka se přepne na záložku výstupu) -->
                         <div class="group" *ngIf="def">
-                            <div class="label m-big medium">
+                            <div class="label m=m-big main-label medium">
                                 {{ 'dtdDetail.info.outputs' | translate }}
                             </div>
 
                             <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
                                 <div class="output-row" *ngFor="let o of outputs"
                                     [ngClass]="{ 'is-log': o.kind === 'log' }">
-                                    <div class="meta">
-                                        <div class="type s-small regular">
-                                            {{ getFriendlyType(o.kind === 'log' ? LOG_FILE : (o.mime || o.file)) }}
+                                    <div class="meta" (click)="selectTab(o.file)">
+
+                                        <div class="meta-title">
+                                            <mat-icon class="icon" [svgIcon]="iconForOutput(o)"></mat-icon>
+
+                                            <div class="file-name s-small medium" *ngIf="o.kind !== 'log'">
+                                                {{ o.file }}
+                                            </div>
+                                            <div class="file-name s-small medium" *ngIf="o.kind === 'log'">
+                                                {{ "Log" }}
+                                            </div>
                                         </div>
-                                        <div class="file-name s-small medium" *ngIf="o.kind !== 'log'">
-                                            {{ o.file }}
+
+
+                                        <div class="type s-small regular tag tag-blue">
+                                            {{ getFriendlyType(o.kind === 'log' ? LOG_FILE : (o.mime || o.file)) }}
                                         </div>
 
                                     </div>

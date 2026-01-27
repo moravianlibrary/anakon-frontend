@@ -239,25 +239,11 @@
                                 color: $text-light;
                             }
 
-
-
-
                             &.tags {
                                 display: flex;
                                 flex-direction: row;
                                 gap: 2px;
-
-                                .tag {
-                                    border-radius: 16px;
-                                    color: $text-tertiary;
-                                    padding: $gap-2 $gap-8;
-                                    background-color: $bg-other-subdued-gray500-10;
-                                    height: max-content;
-                                    width: max-content;
-                                }
                             }
-
-
                         }
 
                         a {

@@ -58,7 +58,7 @@ import { CommonModule } from "@angular/common";
 import { TextInputComponent } from './components/shared/text-input/text-input.component';
 import { AboutComponent } from './components/about/about.component';
 import { TitleCodeDropdownComponent } from './components/shared/dropdowns/title-code-dropdown/title-code-dropdown.component';
-import { MultiToggleDropdownComponent } from "./components/shared/multi-toggle-dropdown/multi-toggle-dropdown.component";
+import { MultiToggleDropdownComponent } from "./components/shared/dropdowns/multi-toggle-dropdown/multi-toggle-dropdown.component";
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {

@@ -22,6 +22,8 @@
             display: flex;
             flex-direction: row;
 
+
+
             .tools {
                 justify-self: end;
 
@@ -51,15 +53,26 @@
                     padding: $gap-16 $gap-16 0 $gap-16;
                     border-bottom: $border-bright 1px solid;
 
-
                     .row {
                         display: grid;
                         grid-template-columns: 1fr auto 1fr;
-                        align-items: center;
+                        align-items: flex-start;
                         justify-content: space-between;
+
+                        .title {
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: center;
+                            align-items: center;
+                            gap: $gap-8;
+                        }
 
                         h2 {
                             color: $text-base;
+
+                            .text-light {
+                                height: $gap-32;
+                            }
                         }
 
 
@@ -128,7 +141,7 @@
                     display: flex;
                     flex-direction: column;
                     padding: $gap-16 $gap-16 $gap-24 $gap-16;
-                    gap: $gap-16;
+                    gap: $gap-20;
                     height: calc(100vh - 98px - 32px);
                     overflow: auto;
 
@@ -146,7 +159,21 @@
                         display: flex;
                         flex-direction: column;
                         gap: $gap-4;
-                        width: max-content;
+                        width: 100%;
+                        // background-color: $bg-table-grey;
+
+                        &.group-border {
+                            background-color: $bg-table-grey;
+                            width: 200px;
+                            border-radius: $border-radius;
+                            padding: $gap-12;
+                            // border: $border-bright 1px solid;
+
+                        }
+
+                        .main-label {
+                            padding-bottom: $gap-8;
+                        }
 
                         .list {
                             display: flex;
@@ -165,7 +192,17 @@
                         }
 
                         .label {
-                            color: $text-secondary;
+                            color: $text-tertiary;
+                            display: flex;
+                            flex-direction: row;
+                            align-items: center;
+                            gap: $gap-4;
+
+                            .icon {
+                                width: $gap-16;
+                                height: $gap-16;
+                                color: $icon-tertiary;
+                            }
                         }
 
                         input {
@@ -188,7 +225,8 @@
                         .outputs-list {
                             display: flex;
                             flex-direction: column;
-                            gap: $gap-4;
+                            gap: $gap-8;
+                            width: max-content;
 
                             .output-row {
                                 display: flex;
@@ -200,8 +238,32 @@
                                     display: flex;
                                     flex-direction: row;
                                     align-items: center;
+                                    justify-content: space-between;
                                     gap: $gap-16;
                                     color: $text-secondary;
+                                    padding: $gap-12;
+                                    border-radius: $border-radius;
+                                    border: $border-bright 1px solid;
+                                    background-color: $bg-main-base;
+                                    width: 100%;
+                                    cursor: pointer;
+
+                                    .meta-title {
+                                        display: flex;
+                                        flex-direction: row;
+                                        align-items: center;
+                                        gap: $gap-8;
+                                    }
+
+                                    &:hover {
+                                        background-color: $bg-main-secondary-hover;
+                                    }
+
+                                    .icon {
+                                        width: $gap-20;
+                                        height: $gap-20;
+                                        color: $icon-tertiary;
+                                    }
 
                                     .status {
                                         color: $text-tertiary;
@@ -235,6 +297,8 @@
                         position: relative;
                         flex: 1 1 auto;
                         min-height: 0;
+                        border: 1px solid $border-light;
+
 
                         --sbw: 15px;
 
@@ -288,15 +352,18 @@
                             }
                         }
 
-                        tbody td {
-                            padding: 0;
+                        tbody {
 
-                            .cell {
-                                display: block;
-                                padding: $gap-12;
-                                white-space: pre;
-                                overflow: hidden;
-                                text-overflow: ellipsis;
+                            td {
+                                padding: 0;
+
+                                .cell {
+                                    display: block;
+                                    padding: $gap-12;
+                                    white-space: pre;
+                                    overflow: hidden;
+                                    text-overflow: ellipsis;
+                                }
                             }
                         }
 
@@ -305,6 +372,7 @@
 
                             &:has(td:not(.small):hover) {
                                 td {
+                                    cursor: pointer;
                                     background-color: $bg-table-grey;
                                 }
                             }
@@ -365,19 +433,8 @@
 
 .two-cols {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 16px;
-}
-
-.log {
-    height: calc(100vh - 32px - 98px - 40px - 16px);
-    overflow: auto;
-    background: $bg-main-base;
-    border: 1px solid $border-light;
-    border-radius: $border-radius;
-    padding: $gap-12;
-    color: $text-secondary;
-    white-space: pre-wrap;
 }
 
 
@@ -389,6 +446,8 @@
     padding: 12px;
     white-space: pre;
     color: $text-secondary;
+    background-color: $bg-table-base-hover;
+
 }
 
 .note {

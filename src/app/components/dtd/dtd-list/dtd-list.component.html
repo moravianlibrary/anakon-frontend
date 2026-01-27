@@ -215,7 +215,9 @@
                             </div>
                         </td>
                         <td [ngClass]="d.status">
-                            <div class="s-small regular cell">
+                            <div class="s-small regular cell tag" [class.tag-grey]="d.status === 'CREATED'"
+                                [class.tag-blue]="d.status === 'RUNNING'" [class.tag-green]="d.status === 'COMPLETED'"
+                                [class.tag-yellow]="d.status === 'CANCELED'" [class.tag-red]="d.status === 'FAILED'">
                                 {{ d.status }}
                             </div>
                         </td>

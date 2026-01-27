@@ -295,6 +295,19 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
+  iconForOutput(o: { file: string; mime?: string | null; kind?: 'file' | 'log' }): string {
+    if (o.kind === 'log' || o.file === this.LOG_FILE) return 'document-text';
+
+    const s = (o.mime || o.file || '').toLowerCase();
+
+    if (s.includes('csv') || s.endsWith('.csv')) return 'grid-6';
+    if (s.includes('json') || s.endsWith('.json')) return 'simcard';
+    if (s.includes('text') || s.endsWith('.txt') || s.endsWith('.log')) return 'document';
+
+    return 'document';
+  }
+
+
   private recalcCsvColWidths(): void {
     requestAnimationFrame(() => {
       const headerTable = this.csvHeaderTable?.nativeElement;

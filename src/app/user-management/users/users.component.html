@@ -656,7 +656,8 @@
                         </td>
                         <td>
                             <div class="s-small regular cell tags">
-                                <div class="tag" *ngFor="let right of usersService.getMainRights(user.accessRights)"
+                                <div class="tag tag-blue"
+                                    *ngFor="let right of usersService.getMainRights(user.accessRights)"
                                     [innerHTML]="right | highlight:userInputTerm">
                                 </div>
                             </div>
