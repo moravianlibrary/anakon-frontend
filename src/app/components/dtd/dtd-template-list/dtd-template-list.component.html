@@ -1,66 +1,70 @@
 <div class="container">
 
-    <div class="actions">
-        <div class="left">
-            <button class="btn-secondary btn-m-icon-only" (click)="onBackToTable()">
-                <mat-icon svgIcon="arrow-left"></mat-icon>
+    <div class="content-wrapper">
+        <div class="actions">
+            <div class="left">
+                <button class="btn-secondary btn-s-icon-only" (click)="onBackToTable()">
+                    <mat-icon svgIcon="arrow-left"></mat-icon>
 
-            </button>
-            <h2 class="m-small medium title">
-                {{ 'dtdTemplateList.title' | translate }}
-            </h2>
-        </div>
-
-        <div class="right">
-            <div class="search">
-                <label class="label" for="dtd-list-input">
-                    <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
-                </label>
-                <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input"
-                    [placeholder]="'dtdTemplateList.search.placeholder' | translate" [(ngModel)]="searchInput" />
-            </div>
-        </div>
-    </div>
-
-    <!-- načtené definice -->
-    <ng-container *ngIf="(definitions$ | async) as defs; else loading">
-        <ul class="list" *ngIf="filtered(defs, searchInput).length; else empty">
-            <li class="template-card" *ngFor="let d of filtered(defs, searchInput)">
-                <div class="body">
-                    <div class="body-title">
-                        <div class="title m-small medium">{{ d.type }}</div>
-                        <div class="subtitle s-small regular" *ngIf="d.description">
-                            {{ d.description }}
-                        </div>
-                    </div>
-                    <div class="subtitle s-small regular">
-                        {{ paramsList(d) }}
-                    </div>
-                </div>
-                <button class="btn-secondary btn-m" [routerLink]="['/dtd/new', d.type]">
-                    {{ 'dtdTemplateList.buttons.open' | translate }}
-                    <mat-icon svgIcon="export-3"></mat-icon>
                 </button>
+                <h2 class="m-small medium title">
+                    {{ 'dtdTemplateList.title' | translate }}
+                </h2>
+            </div>
 
-            </li>
-        </ul>
-    </ng-container>
-
-    <ng-template #loading>
-        <div class="list">
-            <div class="template-card skeleton">
-                {{ 'dtdTemplateList.loading' | translate }}
+            <div class="right">
+                <div class="search">
+                    <label class="label" for="dtd-list-input">
+                        <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                    </label>
+                    <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input"
+                        [placeholder]="'dtdTemplateList.search.placeholder' | translate" [(ngModel)]="searchInput" />
+                </div>
             </div>
         </div>
-    </ng-template>
 
-    <ng-template #empty>
-        <div class="list">
-            <div class="template-card">
-                {{ 'dtdTemplateList.empty' | translate }}
+        <!-- načtené definice -->
+        <ng-container *ngIf="(definitions$ | async) as defs; else loading">
+            <div class="list-wrapper">
+                <div class="list-scroll">
+                    <ul class="list" *ngIf="filtered(defs, searchInput).length; else empty">
+                        <li class="template-card" *ngFor="let d of filtered(defs, searchInput)"
+                            [routerLink]="['/dtd/new', d.type]">
+                            <div class="body">
+                                <div class="body-wrapper">
+                                    <div class="body-title">
+                                        <div class="title m-big medium">{{ d.type }}</div>
+                                        <div class="subtitle s-small regular" *ngIf="d.description">
+                                            {{ d.description }}
+                                        </div>
+                                    </div>
+                                    <button class="btn-secondary btn-m-icon-only">
+                                        <mat-icon svgIcon="arrow-right-1"></mat-icon>
+
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
             </div>
-        </div>
-    </ng-template>
+        </ng-container>
 
+        <ng-template #loading>
+            <div class="list">
+                <div class="template-card skeleton">
+                    {{ 'dtdTemplateList.loading' | translate }}
+                </div>
+            </div>
+        </ng-template>
 
+        <ng-template #empty>
+            <div class="list">
+                <div class="template-card">
+                    {{ 'dtdTemplateList.empty' | translate }}
+                </div>
+            </div>
+        </ng-template>
+
+    </div>
 </div>

@@ -61,7 +61,7 @@
 
                         .title {
                             display: flex;
-                            flex-direction: column;
+                            flex-direction: row;
                             justify-content: center;
                             align-items: center;
                             gap: $gap-8;
@@ -141,7 +141,7 @@
                     display: flex;
                     flex-direction: column;
                     padding: $gap-16 $gap-16 $gap-24 $gap-16;
-                    gap: $gap-20;
+                    gap: $gap-24;
                     height: calc(100vh - 98px - 32px);
                     overflow: auto;
 
@@ -158,27 +158,19 @@
                     .group {
                         display: flex;
                         flex-direction: column;
-                        gap: $gap-4;
                         width: 100%;
-                        // background-color: $bg-table-grey;
 
                         &.group-border {
                             background-color: $bg-table-grey;
                             width: 200px;
                             border-radius: $border-radius;
                             padding: $gap-12;
-                            // border: $border-bright 1px solid;
-
-                        }
-
-                        .main-label {
-                            padding-bottom: $gap-8;
                         }
 
                         .list {
                             display: flex;
                             flex-direction: column;
-                            gap: $gap-8;
+                            gap: $gap-16;
 
                             .list-label {
                                 color: $text-tertiary;
@@ -197,6 +189,12 @@
                             flex-direction: row;
                             align-items: center;
                             gap: $gap-4;
+
+                            &.main-label {
+                                padding-bottom: $gap-16;
+                                color: $text-secondary;
+
+                            }
 
                             .icon {
                                 width: $gap-16;
@@ -262,7 +260,7 @@
                                     .icon {
                                         width: $gap-20;
                                         height: $gap-20;
-                                        color: $icon-tertiary;
+                                        color: $icon-light;
                                     }
 
                                     .status {

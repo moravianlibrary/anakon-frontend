@@ -57,8 +57,8 @@
 
 
 
-                        <h2 class="l regular title">
-                            <span class="text-light">{{ dtd?.type }}</span>
+                        <h2 class="xl regular title">
+                            <span class="text-light medium">{{ dtd?.type }}</span>
                             <span class="type s-small regular tag" [class.tag-grey]="dtd?.status === 'CREATED'"
                                 [class.tag-blue]="dtd?.status === 'RUNNING'"
                                 [class.tag-green]="dtd?.status === 'COMPLETED'"
@@ -130,7 +130,7 @@
 
                         <!-- Parametry -->
                         <div class="group">
-                            <div class="label m=m-big medium main-label">
+                            <div class="label l medium main-label">
                                 {{ 'dtdDetail.info.params' | translate }}
                             </div>
                             <div class="list">
@@ -184,7 +184,7 @@
 
                         <!-- Seznam výstupů (přes tlačítka se přepne na záložku výstupu) -->
                         <div class="group" *ngIf="def">
-                            <div class="label m=m-big main-label medium">
+                            <div class="label l main-label medium">
                                 {{ 'dtdDetail.info.outputs' | translate }}
                             </div>
 

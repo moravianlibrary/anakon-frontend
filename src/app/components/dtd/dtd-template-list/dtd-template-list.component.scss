@@ -5,21 +5,27 @@
     flex-direction: column;
     width: calc(100vw - $left-menu-width);
     height: 100vh;
+    padding: $gap-16;
 
-
+    .content-wrapper {
+        display: flex;
+        flex-direction: column;
+        background-color: $bg-main-base;
+    }
 
     .actions {
         width: 100%;
         display: flex;
         flex-direction: row;
-        align-items: end;
+        align-items: center;
         justify-content: space-between;
         padding: $gap-16;
+        border-bottom: 1px solid $border-light;
 
         .left {
             display: flex;
             flex-direction: row;
-            gap: $gap-24;
+            gap: $gap-16;
             align-items: center;
 
             .title {
@@ -35,7 +41,7 @@
                 height: $gap-40;
                 padding: $gap-8 $gap-12;
                 border-radius: $border-radius;
-                background-color: $bg-main-base;
+                background-color: $bg-main-light;
 
                 input {
                     color: $text-secondary;
@@ -68,57 +74,80 @@
 
     }
 
-    .list {
+    .list-wrapper {
         display: flex;
         flex-direction: column;
         width: 100%;
-        padding: 0 $gap-16 $gap-64 $gap-16;
-        gap: $gap-8;
-        height: calc(100vh - 72px);
-        overflow: auto;
+        padding: $gap-16 $gap-16 $gap-32 $gap-16;
 
-        .template-card {
-            width: 100%;
+        .list-scroll {
             display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            background-color: $bg-main-base;
-            padding: $gap-12 $gap-12 $gap-16 $gap-12;
-            border-radius: $border-radius;
-            // cursor: pointer;
-            // border: 1px solid $bg-main-base;
-            // transition: all 0.2s ease-in-out;
+            flex-direction: column;
+            width: calc(100% - 8px);
+            height: calc(100vh - 73px - 32px - 48px);
+            padding-right: $gap-8;
+            overflow: auto;
 
-
-            // &:hover {
-            //     border: 1px solid $border-bright;
-
-            // }
-
-            .body {
+            .list {
                 display: flex;
                 flex-direction: column;
-                gap: $gap-16;
+                width: 100%;
+                gap: $gap-12;
 
-                .body-title {
+
+                .template-card {
+                    width: 100%;
                     display: flex;
-                    flex-direction: column;
-                    gap: $gap-8;
+                    flex-direction: row;
+                    align-items: flex-start;
+                    background-color: $bg-table-grey;
+                    // padding: $gap-12 $gap-12 $gap-16 $gap-12;
+                    padding: $gap-16 $gap-16 $gap-20 $gap-16;
+                    border-radius: $border-radius;
+                    cursor: pointer;
+                    transition: all 0.2s ease-in-out;
 
 
-                }
+                    &:hover {
+                        background-color: $bg-table-grey-hover;
+                    }
 
-                .title {
-                    color: $text-secondary;
-                }
+                    .body {
+                        display: flex;
+                        flex-direction: row;
+                        align-items: center;
+                        width: 100%;
+                        gap: $gap-20;
 
-                .subtitle {
-                    color: $text-tertiary;
+                        .body-wrapper {
+                            display: flex;
+                            flex-direction: row;
+                            align-items: center;
+                            justify-content: space-between;
+                            width: 100%;
+
+                        }
+
+                        .body-title {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-8;
+                        }
+
+                        .title {
+                            color: $text-secondary;
+                            width: 600px;
+
+                        }
+
+                        .subtitle {
+                            color: $text-tertiary;
+                            width: 600px;
+
+                        }
+                    }
                 }
             }
         }
-
     }
-
 }

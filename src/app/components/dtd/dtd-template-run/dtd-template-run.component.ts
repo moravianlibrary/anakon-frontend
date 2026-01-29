@@ -22,6 +22,10 @@ export class DtdTemplateRunComponent implements OnInit {
 
   outputs: DtdOutputDef[] = [];
 
+  readonly LOG_FILE = '__LOG__';
+
+
+
   constructor(
     private dtd: DtdService,
     private router: Router,
@@ -68,6 +72,47 @@ export class DtdTemplateRunComponent implements OnInit {
     this.values[name] = '';
   }
 
+
+
+  get outputsVm(): Array<{ file: string; mime?: string | null; kind: 'file' | 'log' }> {
+    const defs: Array<{ file: string; mime?: string | null; kind: 'file' | 'log' }> =
+      (this.outputs || []).map(o => ({
+        file: o.file,
+        mime: o.mime_type || o.mile_type || null,
+        kind: 'file'
+      }));
+
+    defs.push({
+      file: this.LOG_FILE,
+      mime: 'text/plain',
+      kind: 'log'
+    });
+
+    return defs;
+  }
+
+  getFriendlyType(mimeOrFile?: string | null): string {
+    if (mimeOrFile === this.LOG_FILE) return 'Log';
+
+    const s = (mimeOrFile || '').toLowerCase();
+    if (s.includes('json') || s.endsWith('.json')) return 'JSON';
+    if (s.includes('csv') || s.endsWith('.csv')) return 'CSV';
+    if (s.includes('text') || s.endsWith('.txt') || s.endsWith('.log')) return 'Text';
+
+    return 'Soubor';
+  }
+
+  iconForOutput(o: { file: string; mime?: string | null; kind?: 'file' | 'log' }): string {
+    if (o.kind === 'log' || o.file === this.LOG_FILE) return 'document-text';
+
+    const s = (o.mime || o.file || '').toLowerCase();
+
+    if (s.includes('csv') || s.endsWith('.csv')) return 'grid-6';
+    if (s.includes('json') || s.endsWith('.json')) return 'simcard';
+    if (s.includes('text') || s.endsWith('.txt') || s.endsWith('.log')) return 'document';
+
+    return 'document';
+  }
 
   private initValues(inputs: DtdInputDef[]) {
     this.values = {};

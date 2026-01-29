@@ -568,7 +568,7 @@
         }
     },
     "dtdTemplateList": {
-        "title": "Select the query you want to run",
+        "title": "Select the process you want to run",
         "search": {
             "placeholder": "Search"
         },
@@ -920,7 +920,8 @@
         "error_access_denied": "Access denied.",
         "error_missing_view": "The {{model}} object does not contain {{view}}.",
         "copy_success": "PID copied to clipboard.",
-        "copy_error": "Failed to copy PID."
+        "copy_error": "Failed to copy PID.",
+        "go_to_parent": "Go to parent"
     },
     "krameriusAggs": {
         "rows_placeholder": "Rows",

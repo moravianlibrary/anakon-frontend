@@ -11,6 +11,11 @@
             }
         }
 
+        .placeholder-span {
+            font-weight: 400;
+            color: $text-tertiary;
+        }
+
         &:disabled span {
             color: $text-tertiary;
         }

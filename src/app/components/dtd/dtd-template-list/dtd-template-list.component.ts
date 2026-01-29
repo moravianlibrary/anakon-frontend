@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { AfterViewChecked, Component } from '@angular/core';
 import { map } from 'rxjs';
 import { DtdService, DtdDefinition } from '../../../services/dtd.service';
 import { Router } from '@angular/router';
@@ -9,7 +9,7 @@ import { TranslateService } from '@ngx-translate/core';
   templateUrl: './dtd-template-list.component.html',
   styleUrl: './dtd-template-list.component.scss'
 })
-export class DtdTemplateListComponent {
+export class DtdTemplateListComponent implements AfterViewChecked {
   searchInput = '';
 
   definitions$ = this.dtd.getDefinitions().pipe(
@@ -24,6 +24,14 @@ export class DtdTemplateListComponent {
     private translate: TranslateService
   ) { }
 
+  ngAfterViewChecked() {
+    const tbody = document.querySelector('.table-body') as HTMLElement;
+    const table = document.querySelector('.table') as HTMLElement;
+    if (!tbody || !table) return;
+
+    const sbw = tbody.offsetWidth - tbody.clientWidth;
+    table.style.setProperty('--sbw', `${sbw || 0}px`);
+  }
 
   onBackToTable(): void {
     this.router.navigate(['/dtd/list']);

@@ -1,107 +1,141 @@
 <div class="container">
 
     <div class="content-wrapper">
-        <div class="row">
+        <!-- <div class="row">
             <div class="left">
                 <button class="btn-secondary btn-m-icon-only" (click)="backToTemplateList()">
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                     <span>{{ 'dtdTemplateRun.back_to_list' | translate }}</span>
                 </button>
             </div>
-        </div>
+        </div> -->
 
         <section class="template-container" *ngIf="!loading">
             <div class="template" *ngIf="definition; else errOrLoading">
 
                 <!-- HLAVIČKA -->
-                <div class="header">
-                    <h2 class="l medium">{{ definition?.type }}</h2>
-                    <div class="s-small regular" *ngIf="definition?.description">
-                        {{ definition?.description }}
+                <div class="row">
+                    <div class="left">
+                        <button class="btn-secondary btn-s-icon-only" (click)="backToTemplateList()">
+                            <mat-icon svgIcon="arrow-left"></mat-icon>
+
+                        </button>
+                    </div>
+                    <div class="header">
+
+                        <h2 class="xl medium">{{ definition.type }}</h2>
+
                     </div>
                 </div>
 
                 <!-- TĚLO -->
-                <div class="content">
-                    <div class="content-title m-small regular" *ngIf="inputs?.length">
-                        {{ 'dtdTemplateRun.params.title' | translate }}
+                <div class="contents">
+                    <div class="content">
+                        <div class="s-small regular desc" *ngIf="definition.description">
+                            {{ definition.description }}
+                        </div>
                     </div>
-
-                    <div class="group" *ngFor="let inp of inputs">
-                        <span class="label s-small medium">
-                            {{ inp.name }}
-                            <span *ngIf="inp.mandatory" class="required">*</span>
-                        </span>
-
-                        <!-- integer -->
-                        <input *ngIf="inp.type === 'integer'" type="number" [attr.placeholder]="inp.example ?? ''"
-                            [ngModel]="values[inp.name]" (ngModelChange)="values[inp.name]=$event">
-
-                        <!-- boolean -->
-                        <div class="bool-control" *ngIf="inp.type === 'boolean'">
-                            <span class="material-symbols-outlined icon" role="checkbox"
-                                [attr.aria-checked]="!!values[inp.name]" tabindex="0" (click)="toggleBool(inp.name)"
-                                (keydown)="onBoolKeydown(inp.name, $event)">
-                                {{ values[inp.name] ? 'check_box' : 'check_box_outline_blank' }}
-                            </span>
-                            <span class="s-small regular bool-label">
-                                {{
-                                values[inp.name]
-                                ? ('dtdTemplateRun.boolean.on' | translate)
-                                : ('dtdTemplateRun.boolean.off' | translate)
-                                }}
-                            </span>
-
+                    <div class="content">
+                        <div class="content-title l medium" *ngIf="inputs.length">
+                            {{ 'dtdTemplateRun.params.title' | translate }}
                         </div>
 
+                        <div class="group" *ngFor="let inp of inputs">
 
-                        <!-- date -->
-                        <input *ngIf="inp.type === 'date'" type="date" [ngModel]="values[inp.name]"
-                            (ngModelChange)="values[inp.name]=$event">
+                            <span class="label s-small medium">
+                                <span *ngIf="inp.mandatory" class="required">*</span>
+                                {{ inp.name }}
+                            </span>
 
-                        <!-- enum (dropdown) -->
-                        <ng-container *ngIf="inp.type === 'enum'">
-                            <app-dropdown [id]="getDropdownId(inp.name)"
-                                [title]="values[inp.name] || (inp.example || ('dtdTemplateRun.inputs.enum_placeholder' | translate))"
-                                [selectedItem]="values[inp.name] || null" [showSelectedItem]="true"
-                                [items]="inp.options || []" [changeTitle]="true" [showDeleteIcon]="!inp.mandatory"
-                                [btnStyleClasses]="['structured-dropdown-trigger-primary', 'btn-m', 'btn-width-fill']"
-                                [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                (selectionChange)="onEnumSelect(inp.name, $event)"
-                                (clearSelection)="onEnumClear(inp.name)">
-                            </app-dropdown>
+                            <!-- integer -->
+                            <input class="s-big" *ngIf="inp.type === 'integer'" type="number"
+                                [attr.placeholder]="inp.example ?? ''" [ngModel]="values[inp.name]"
+                                (ngModelChange)="values[inp.name]=$event">
 
-                        </ng-container>
+                            <!-- boolean -->
+                            <div class="bool-control" *ngIf="inp.type === 'boolean'">
+                                <span class="material-symbols-outlined icon" role="checkbox"
+                                    [attr.aria-checked]="!!values[inp.name]" tabindex="0" (click)="toggleBool(inp.name)"
+                                    (keydown)="onBoolKeydown(inp.name, $event)">
+                                    {{ values[inp.name] ? 'check_box' : 'check_box_outline_blank' }}
+                                </span>
+                                <span class="s-small regular bool-label">
+                                    {{
+                                    values[inp.name]
+                                    ? ('dtdTemplateRun.boolean.on' | translate)
+                                    : ('dtdTemplateRun.boolean.off' | translate)
+                                    }}
+                                </span>
+
+                            </div>
 
 
-                        <!-- list[string] (comma-separated) -->
-                        <input *ngIf="inp.type === 'list[string]'" type="text"
-                            [attr.placeholder]="(inp.example?.join?.(', ') || inp.example || ('dtdTemplateRun.inputs.list_placeholder' | translate))"
-                            [ngModel]="values[inp.name]" (ngModelChange)="values[inp.name]=$event">
+                            <!-- date -->
+                            <input class="s-big" *ngIf="inp.type === 'date'" type="date" [ngModel]="values[inp.name]"
+                                (ngModelChange)="values[inp.name]=$event">
 
-                        <!-- fallback -->
-                        <input *ngIf="['integer','boolean','date','enum','list[string]'].indexOf(inp.type) === -1"
-                            type="text" [attr.placeholder]="inp.example ?? ''" [ngModel]="values[inp.name]"
-                            (ngModelChange)="values[inp.name]=$event">
+                            <!-- enum (dropdown) -->
+                            <div class="dropdown" *ngIf="inp.type === 'enum'">
+                                <app-dropdown [id]="getDropdownId(inp.name)" [title]="values[inp.name]"
+                                    [placeholder]="('dtdTemplateRun.inputs.enum_placeholder' | translate)"
+                                    [selectedItem]="values[inp.name] || null" [showSelectedItem]="true"
+                                    [showDefaultIcon]="true" [items]="inp.options || []" [changeTitle]="true"
+                                    [showDeleteIcon]="!inp.mandatory"
+                                    [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                                    [listStyleClasses]="['dropdown-list-secondary']"
+                                    (selectionChange)="onEnumSelect(inp.name, $event)"
+                                    (clearSelection)="onEnumClear(inp.name)">
+                                </app-dropdown>
 
-                        <div class="hint xs regular" *ngIf="inp.description">{{ inp.description }}</div>
+                            </div>
+
+
+                            <!-- list[string] (comma-separated) -->
+                            <input class="s-big" *ngIf="inp.type === 'list[string]'" type="text"
+                                [attr.placeholder]="(inp.example?.join?.(', ') || inp.example || ('dtdTemplateRun.inputs.list_placeholder' | translate))"
+                                [ngModel]="values[inp.name]" (ngModelChange)="values[inp.name]=$event">
+
+                            <!-- fallback -->
+                            <input class="s-big"
+                                *ngIf="['integer','boolean','date','enum','list[string]'].indexOf(inp.type) === -1"
+                                type="text" [attr.placeholder]="inp.example ?? ''" [ngModel]="values[inp.name]"
+                                (ngModelChange)="values[inp.name]=$event">
+
+                            <div class="hint xs regular" *ngIf="inp.description">{{ inp.description }}</div>
+                        </div>
+
                     </div>
-                    <div class="group" *ngIf="outputs?.length">
-                        <div class="label s-small medium">
+                    <div class="content">
+                        <div *ngIf="outputs.length" class="content-title l medium">
                             {{ 'dtdTemplateRun.outputs.label' | translate }}
                         </div>
+                        <div class="group" *ngIf="outputsVm.length">
+                            <div class="outputs-list">
+                                <div class="output-row" *ngFor="let o of outputsVm"
+                                    [ngClass]="{ 'is-log': o.kind === 'log' }">
+                                    <div class="meta">
+                                        <div class="meta-title">
+                                            <mat-icon class="icon" [svgIcon]="iconForOutput(o)"></mat-icon>
 
-                        <ul class="outputs">
-                            <li *ngFor="let o of outputs" class="s-small regular">
-                                <span class="mono">{{ o.file }}</span>
-                                ({{ o.mime_type || o.mile_type || ('dtdTemplateRun.outputs.unknown_type' | translate)
-                                }})
-                            </li>
-                        </ul>
-                    </div>
+                                            <div class="file-name s-small medium">
+                                                {{ o.kind === 'log' ? 'Log' : o.file }}
+                                            </div>
+                                        </div>
 
-                    <div class="errors" *ngIf="errors.length">
-                        <div class="error s-small regular" *ngFor="let e of errors">{{ e }}</div>
+                                        <div class="type s-small regular tag tag-blue">
+                                            {{ getFriendlyType(o.kind === 'log' ? LOG_FILE : (o.mime || o.file)) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                        <div class="errors" *ngIf="errors.length">
+                            <div class="error s-small regular" *ngFor="let e of errors">{{ e }}</div>
+                        </div>
                     </div>
                 </div>
 

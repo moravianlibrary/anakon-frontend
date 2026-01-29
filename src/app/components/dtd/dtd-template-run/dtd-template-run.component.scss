@@ -12,12 +12,6 @@
         padding: $gap-16;
         gap: $gap-16;
 
-        .row {
-            display: flex;
-            flex-direction: row;
-        }
-
-
         .template-container {
             display: flex;
             flex-direction: column;
@@ -30,72 +24,147 @@
                 background-color: $bg-main-base;
                 border-radius: $border-radius;
 
-                .header {
+                .row {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    gap: $gap-16;
                     padding: $gap-16;
                     border-bottom: 1px solid $border-light;
+                }
+
+                .header {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-4;
 
                     h2 {
                         color: $text-base;
                     }
                 }
 
-                .content {
+                .contents {
                     display: flex;
                     flex-direction: column;
                     padding: $gap-16 $gap-16 $gap-24 $gap-16;
-                    gap: $gap-20;
+                    gap: $gap-24;
+                    max-height: calc(100vh - 32px - 65px - 73px);
+                    overflow-x: auto;
 
-                    .content-title {
-                        color: $text-secondary;
-                    }
-
-                    .group {
+                    .content {
                         display: flex;
                         flex-direction: column;
-                        gap: $gap-8;
-                        width: max-content;
-                        min-width: 200px;
+                        gap: $gap-16;
 
-                        .label {
+                        .desc {
                             color: $text-tertiary;
                         }
 
-                        input {
-                            width: 300px;
-                        }
-
-                        .bool-control {
-                            display: inline-flex;
-                            align-items: center;
-                            gap: 8px;
-
-                            .icon {
-                                cursor: pointer;
-                                user-select: none;
-                                font-size: 20px;
-                                /* nebo co se ti hodí */
-                                line-height: 1;
-                            }
-                        }
-
-                    }
-
-                    .outputs {
-                        display: flex;
-                        flex-direction: column;
-                        gap: $gap-4;
-
-                        .mono {
-                            font-family: monospace;
+                        .content-title {
                             color: $text-secondary;
+                            display: flex;
+                            flex-direction: row;
+                            align-items: center;
+                            gap: $gap-4;
                         }
 
-                        .muted {
-                            color: $text-tertiary;
-                            margin-left: $gap-8;
+                        .group {
+                            display: flex;
+                            flex-direction: column;
+                            width: max-content;
+                            min-width: 200px;
+
+                            .outputs-list {
+                                display: flex;
+                                flex-direction: column;
+                                gap: $gap-8;
+                                width: max-content;
+
+                                .output-row {
+                                    display: flex;
+                                    flex-direction: column;
+                                    justify-content: space-between;
+                                    gap: $gap-8;
+
+                                    .meta {
+                                        display: flex;
+                                        flex-direction: row;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        gap: $gap-16;
+                                        color: $text-secondary;
+                                        padding: $gap-12;
+                                        border-radius: $border-radius;
+                                        border: $border-bright 1px solid;
+                                        background-color: $bg-main-base;
+                                        width: 100%;
+
+                                        cursor: default;
+
+                                        .meta-title {
+                                            display: flex;
+                                            flex-direction: row;
+                                            align-items: center;
+                                            gap: $gap-8;
+                                        }
+
+                                        .icon {
+                                            width: $gap-20;
+                                            height: $gap-20;
+                                            color: $icon-light;
+                                        }
+                                    }
+                                }
+                            }
+
+                            .label {
+                                color: $text-tertiary;
+                                display: flex;
+                                flex-direction: row;
+                                align-items: center;
+                                gap: $gap-4;
+                                padding-bottom: $gap-8;
+                            }
+
+                            input {
+                                min-width: 300px;
+                                color: $text-base;
+
+                                &::placeholder {
+                                    color: $text-light;
+                                }
+                            }
+
+                            .dropdown {
+                                min-width: 300px;
+                            }
+
+                            .hint {
+                                color: $text-tertiary;
+                                padding-top: $gap-4;
+                            }
+
+                            .bool-control {
+                                display: inline-flex;
+                                align-items: center;
+                                gap: 8px;
+
+                                .icon {
+                                    cursor: pointer;
+                                    user-select: none;
+                                    font-size: 20px;
+                                    /* nebo co se ti hodí */
+                                    line-height: 1;
+                                }
+                            }
+
                         }
+
+                        .errors .error {
+                            color: $text-error;
+                        }
+
                     }
-
                 }
 
                 .bottom {

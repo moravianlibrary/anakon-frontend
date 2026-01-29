@@ -10,6 +10,7 @@ import { DropdownService } from '../../../../services/dropdown.service';
 export class DropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
   @Input() title: string = '';
+  @Input() placeholder: string = '';
   @Input() selectedItem: any = null;
   @Input() showSelectedItem: boolean = false;
   @Input() icon: string = '';

@@ -3,7 +3,6 @@
 .side-nav {
     display: flex;
     flex-direction: column;
-    gap: $gap-24;
     width: 100%;
     padding: $gap-24 0;
     height: 100%;
@@ -11,6 +10,8 @@
     border-radius: 0 $border-radius $border-radius 0;
 
     &__header {
+        padding-bottom: $gap-24;
+
         .logo {
             height: $gap-32;
             padding: $gap-4 $gap-16;

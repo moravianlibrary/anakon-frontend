@@ -568,7 +568,7 @@
         }
     },
     "dtdTemplateList": {
-        "title": "Vyberte dotaz, který chcete spustit",
+        "title": "Vyberte proces, který chcete spustit",
         "search": {
             "placeholder": "Hledat"
         },
@@ -595,7 +595,7 @@
             "list_placeholder": "např. a, b, c"
         },
         "outputs": {
-            "label": "Výstup",
+            "label": "Výstupy",
             "unknown_type": "typ neznámý"
         },
         "buttons": {
@@ -920,7 +920,8 @@
         "error_access_denied": "Přístup odepřen.",
         "error_missing_view": "Objekt {{model}} neobsahuje {{view}}.",
         "copy_success": "PID zkopírováno do schránky.",
-        "copy_error": "Nepodařilo se zkopírovat PID."
+        "copy_error": "Nepodařilo se zkopírovat PID.",
+        "go_to_parent": "Přejít na rodiče"
     },
     "krameriusAggs": {
         "rows_placeholder": "Řádky",
