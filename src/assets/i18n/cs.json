@@ -930,7 +930,8 @@
         "csv_header_total": "Celkem",
         "csv_header_value": "Hodnota",
         "error_loading": "Došlo k chybě při načítání agregací.",
-        "total_label": "Celkem"
+        "total_label": "Celkem",
+        "no_results_title": "Nebyly nalezeny žádné výsledky."
     },
     "krameriusDiagnostics": {
         "title": "Diagnostika",

@@ -61,7 +61,8 @@
 
             <div class="scroll-container" #sc (scroll)="onHScroll(sc)">
 
-                <div class="alert alert-error" *ngIf="krameriusService.tableDoubleAggsError">
+                <div class="alert alert-error"
+                    *ngIf="krameriusService.tableDoubleAggsError && !krameriusService.tableDoubleAggsNoResults && !krameriusService.tableDoubleAggsLoading">
                     <span class="alert-title m-small">
                         {{ 'krameriusAggs.error_loading' | translate }}
                     </span>
@@ -70,12 +71,22 @@
                     </span>
                 </div>
 
+                <div class="alert alert-info" *ngIf="!krameriusService.tableDoubleAggsLoading
+    && !krameriusService.tableDoubleAggsError
+    && krameriusService.tableDoubleAggsNoResults">
+                    <span class="alert-title m-small">
+                        {{ 'krameriusAggs.no_results_title' | translate }}
+                    </span>
+                </div>
 
-                <app-loader *ngIf="krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError"
+
+                <app-loader
+                    *ngIf="krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError && !krameriusService.tableDoubleAggsNoResults"
                     class="loader">
                 </app-loader>
 
-                <table *ngIf="!krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError"
+                <table
+                    *ngIf="!krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError && !krameriusService.tableDoubleAggsNoResults"
                     class="results-table">
                     <thead class="main-head">
                         <tr>

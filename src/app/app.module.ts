@@ -68,7 +68,7 @@ export function initializeApp(envService: EnvironmentService, authService: AuthS
 }
 
 export function createTranslateLoader(http: HttpClient) {
-    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v1.1.3');
+    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v1.1.4');
 }
 
 export function initializeIcons(

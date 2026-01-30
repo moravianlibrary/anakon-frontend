@@ -71,12 +71,11 @@
         </div>
 
         <div class="dropdown-menu" *ngIf="isOpen">
-            <ul (mouseover)="isAutocompleteHovered = true" (mouseleave)="isAutocompleteHovered = false">
+            <ul #listRef>
                 <ng-container *ngIf="!loading">
-                    <li class="item" *ngFor="let opt of items; let i = index"
+                    <li #itemRef class="item" *ngFor="let opt of items; let i = index"
                         (mousedown)="$event.preventDefault(); $event.stopPropagation(); onClickSearchTerm(opt)"
-                        [class.hovered]="(i === currentHoveredTermIndex) && isAutocompleteHovered"
-                        (mouseover)=" currentHoveredTermIndex = i" (mouseleave)=" currentHoveredTermIndex = -1">
+                        [class.hovered]="(i === currentHoveredTermIndex)" (mouseover)="currentHoveredTermIndex = i">
 
                         <span *ngIf="highlightMatch(getDisplayLabel(opt)) as parts">
                             {{ parts.before }}<b>{{ parts.match }}</b>{{ parts.after }}

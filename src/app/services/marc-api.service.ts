@@ -652,7 +652,7 @@ export class MarcApiService {
   private createCfCondition(rule: MarcRule, fieldCode: string): any {
     const isLeader = fieldCode.toUpperCase() === 'LDR' || fieldCode.toUpperCase() === 'LEADER';
     const elasticField = isLeader ? 'leader.keyword' : `cf_${fieldCode}.keyword`;
-    const rawInput = (rule.input ?? '').trim();
+    const rawInput = (rule.input ?? '');
 
     const withComparison = (q: any) => {
       if (rule.comparison === 'equals') return q;
@@ -848,7 +848,6 @@ export class MarcApiService {
 
     const keywordField = `${field === 'leader' ? '' : fieldType + '_'}${field}.keyword`;
 
-    // 1) FILTER kontext
     const filters: any[] = [{ term: { 'library.keyword': library.toLowerCase() } }];
 
     const normalizedBases = (bases || [])
@@ -876,8 +875,6 @@ export class MarcApiService {
     if (fieldType === 'cf') {
       const { from, to } = parseRange(subfield);
 
-      // DŮLEŽITÉ: Regexp filtr přidej jen pokud uživatel zadal aspoň 2 znaky
-      // (pro 0–1 znak je levnější nechat to jen na agregaci s include).
       if (!Number.isNaN(from) && searchTerm && searchTerm.trim().length >= 2) {
         const win = Math.max(1, (Number.isNaN(to) ? 1 : (to - from + 1)));
         const safe = searchRegex.substring(0, win);
@@ -885,12 +882,11 @@ export class MarcApiService {
         query.bool.filter.push({ regexp: { [keywordField]: { value: pattern, flags: 'NONE' } } });
       }
 
-      // sampler + terms nad SUBSTRINGEM (Painless) + include jako prefix filtr
       const win = !Number.isNaN(from) ? Math.max(1, (Number.isNaN(to) ? 1 : (to - from + 1))) : undefined;
       const includeRegex = (searchRegex && win) ? `${searchRegex.substring(0, win)}.*` : (searchRegex ? `${searchRegex}.*` : undefined);
 
       const sampleAgg: any = {
-        sampler: { shard_size: 5000 }, // zmenši/zkus 2000–10000 dle dat
+        sampler: { shard_size: 5000 },
         aggs: {}
       };
 
@@ -960,6 +956,7 @@ export class MarcApiService {
     const kw = `df_${fullCode}.keyword`;
 
     const term = (searchTerm || '').trim();
+
     if (term) {
       query.bool.filter.push({
         nested: {
@@ -982,6 +979,28 @@ export class MarcApiService {
       }
     };
 
+    const nestedAggName = `${nestedPath}_nested`;
+
+    const nestedAgg: any = {
+      nested: { path: nestedPath },
+      aggs: {}
+    };
+
+    if (term) {
+      nestedAgg.aggs.only_matching = {
+        filter: {
+          wildcard: {
+            [kw]: { value: `${term}*`, case_insensitive: true }
+          }
+        },
+        aggs: {
+          values: dfTerms
+        }
+      };
+    } else {
+      nestedAgg.aggs.values = dfTerms;
+    }
+
     const body = {
       size: 0,
       query,
@@ -989,22 +1008,20 @@ export class MarcApiService {
         sample: {
           sampler: { shard_size: 5000 },
           aggs: {
-            [nestedPath + '_nested']: {
-              nested: { path: nestedPath },
-              aggs: { ['df_' + fullCode]: dfTerms }
-            }
+            [nestedAggName]: nestedAgg
           }
         }
       }
     };
 
-    return this.http.post<any>(
-      `${this.coreApi.baseUrl}/search`,
-      body,
-      { headers }
-    ).pipe(
+    return this.http.post<any>(`${this.coreApi.baseUrl}/search`, body, { headers }).pipe(
       map(res => {
-        const buckets = res.aggregations?.sample?.[nestedPath + '_nested']?.['df_' + fullCode]?.buckets ?? [];
+        const nested = res.aggregations?.sample?.[nestedAggName];
+
+        const buckets = term
+          ? (nested?.only_matching?.values?.buckets ?? [])
+          : (nested?.values?.buckets ?? []);
+
         return buckets.map((b: any) => String(b.key));
       }),
       catchError(err => {
@@ -1012,7 +1029,6 @@ export class MarcApiService {
         return of([]);
       })
     );
-
   }
 
 }

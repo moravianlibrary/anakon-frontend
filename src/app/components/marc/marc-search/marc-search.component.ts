@@ -273,7 +273,7 @@ export class MarcSearchComponent implements OnInit {
       this.setDefaultQuantifierOnField(newField);
     }
 
-    if (!this.marcSearchService.showCodes && openDropdown) {
+    if (openDropdown) {
       setTimeout(() => {
         this.dropdownService.openDropdown(fieldId);
       }, 0);

@@ -759,7 +759,9 @@ export class ApiKrameriusService {
     const isRowsOnly = !!rowsField && !colsField;
     const isColsOnly = !rowsField && !!colsField;
 
-    const pivot = `${rowsField || ''},${colsField || ''}`;
+    // ✅ jen neprázdné části, bez "field," nebo ",field"
+    const pivotParts = [rowsField, colsField].filter(Boolean);
+    const pivot = pivotParts.join(',');
 
     let p = new HttpParams()
       .set('q', '*:*')
@@ -779,8 +781,7 @@ export class ApiKrameriusService {
           for (const row of pivotData) {
             const rowKey = row?.value ?? '';
             const cnt = Number(row?.count ?? 0);
-            if (!table[rowKey]) table[rowKey] = {};
-            table[rowKey][TOTAL_KEY] = cnt;
+            (table[rowKey] ||= {})[TOTAL_KEY] = cnt;
           }
           return table;
         }
@@ -809,6 +810,7 @@ export class ApiKrameriusService {
       })
     );
   }
+
 
 
   /* ------------------------------------------------------------------ */

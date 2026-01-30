@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnInit, OnDestroy, HostListener, AfterViewInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnInit, OnDestroy, HostListener, AfterViewInit, ViewChildren, QueryList } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../services/dropdown.service';
@@ -14,6 +14,9 @@ import { TranslateDropdownItem } from '../../../models/structured-dropdown-group
 export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('inputField', { static: false }) inputField!: ElementRef<HTMLInputElement>;
   @ViewChild('textAreaRef') textAreaRef!: ElementRef<HTMLTextAreaElement>;
+
+  @ViewChild('listRef') listRef!: ElementRef<HTMLElement>;
+  @ViewChildren('itemRef') itemRefs!: QueryList<ElementRef<HTMLElement>>;
 
   @Input() id!: string;
   @Input() fullCode!: string;
@@ -45,7 +48,6 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
   isAutocompleteHovered = false;
   currentHoveredTermIndex: number = -1;
 
-  hasFocus = false;
 
   private subscription!: Subscription;
 
@@ -64,6 +66,7 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   ngAfterViewInit(): void {
+    this.currentHoveredTermIndex = -1;
     this.subscription = this.dropdownService
       .registerDropdown(this.id)
       .subscribe((state) => {
@@ -80,13 +83,6 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
           }
         }
       });
-  }
-
-  onFocusIn(): void { this.hasFocus = true; }
-  onFocusOut(evt: FocusEvent): void {
-    const next = evt.relatedTarget as Node | null;
-    if (next && this.elementRef.nativeElement.contains(next)) return;
-    this.hasFocus = false;
   }
 
   onChangeInputModel(value: string): void {
@@ -164,6 +160,9 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
           }));
         }
         this.loading = false;
+        this.currentHoveredTermIndex = -1;
+        setTimeout(() => this.listRef?.nativeElement?.scrollTo?.({ top: 0 }), 0);
+
       }, () => { this.loading = false; });
 
   }
@@ -288,6 +287,64 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
     }
   }
 
+  private moveDown(): void {
+    const items = this.items || [];
+    const last = items.length - 1;
+    if (last < 0) {
+      this.currentHoveredTermIndex = -1;
+      return;
+    }
+
+    if (this.currentHoveredTermIndex === -1) {
+      this.currentHoveredTermIndex = 0;
+      this.scrollActiveIntoView();
+      return;
+    }
+
+    if (this.currentHoveredTermIndex >= last) {
+      this.currentHoveredTermIndex = -1;
+      return;
+    }
+
+    this.currentHoveredTermIndex++;
+    this.scrollActiveIntoView();
+  }
+
+  private moveUp(): void {
+    const items = this.items || [];
+    const last = items.length - 1;
+    if (last < 0) {
+      this.currentHoveredTermIndex = -1;
+      return;
+    }
+
+    if (this.currentHoveredTermIndex === -1) {
+      this.currentHoveredTermIndex = last;
+      this.scrollActiveIntoView();
+      return;
+    }
+
+    if (this.currentHoveredTermIndex <= 0) {
+      this.currentHoveredTermIndex = -1;
+      return;
+    }
+
+    this.currentHoveredTermIndex--;
+    this.scrollActiveIntoView();
+  }
+
+
+  private scrollActiveIntoView(): void {
+    if (this.currentHoveredTermIndex < 0) return;
+
+    const itemsArr = this.itemRefs?.toArray?.() ?? [];
+    const el = itemsArr[this.currentHoveredTermIndex]?.nativeElement;
+    if (!el) return;
+
+    el.scrollIntoView({ block: 'nearest' });
+  }
+
+
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event): void {
     const clickedInside = this.elementRef.nativeElement.contains(event.target as Node);
@@ -297,16 +354,53 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent) {
-    if (this.isOpen && event.key === 'Enter') {
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (!this.isOpen) return;
+
+    const key = event.key;
+
+    if (key === 'ArrowDown') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.moveDown();
+      return;
+    }
+
+    if (key === 'ArrowUp') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.moveUp();
+      return;
+    }
+
+    if (key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (this.currentHoveredTermIndex > -1) {
+        const opt = (this.items || [])[this.currentHoveredTermIndex];
+        if (opt) {
+          this.onClickSearchTerm(opt);
+          return;
+        }
+      }
+
       const term = this.inputTerm;
       this.autocompleterTermEntered.emit(term);
       this.inputTermChange.emit(term);
       this.dropdownService.closeDropdown(this.id);
       this.inputField?.nativeElement?.blur();
+      return;
+    }
+
+    if (key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation();
+      this.dropdownService.closeDropdown(this.id);
+      return;
     }
   }
+
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();

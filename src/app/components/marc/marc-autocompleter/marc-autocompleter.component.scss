@@ -289,7 +289,7 @@
                 color: $text-tertiary;
             }
 
-            &:hover {
+            &.hovered {
                 background-color: $bg-table-base-hover;
 
                 mat-icon {

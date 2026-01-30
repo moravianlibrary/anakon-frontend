@@ -104,7 +104,6 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
     event.stopPropagation();
     if (this.disabled) return;
 
-    // SINGLE režim (multiEnabled = false) => vždy nahradí výběr jednou položkou
     if (!this.multiEnabled) {
       this.selectedItems = [item];
       this.selectionsChange.emit(this.selectedItems);
@@ -112,13 +111,15 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // MULTI režim => toggle položky v seznamu
     const isSelectedNow = this.isSelected(item);
     const label = this.normLabel(item);
 
     let next = [...(this.selectedItems || [])];
 
     if (isSelectedNow) {
+      if (next.length <= 1) {
+        return;
+      }
       next = next.filter(x => this.normLabel(x) !== label);
     } else {
       next.push(item);

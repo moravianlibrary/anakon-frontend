@@ -63,6 +63,7 @@ export class KrameriusSearchService {
 
   tableRecordsError: string | null = null;
   tableDoubleAggsError: string | null = null;
+  tableDoubleAggsNoResults = false;
 
   solrDataForTable: any[] = [];
   solrResults: any[] = [];
@@ -797,6 +798,7 @@ export class KrameriusSearchService {
       this.doubleAggsLibrary = this.allLoadedLibraries.find(l => l.code === this.query.libraryCode)!;
       this.tableDoubleAggsLoading = true;
       this.tableDoubleAggsError = null;
+      this.tableDoubleAggsNoResults = false;
 
       const rowsFacet = this.getFacetField(this.query.rows);
       const colsFacet = this.getFacetField(this.query.columns);
@@ -829,6 +831,24 @@ export class KrameriusSearchService {
               this.colsFacetName = colsFacet;
               this.colsFacetValues = Object.keys(res[this.TOTAL_KEY] || {}).sort((a, b) => a.localeCompare(b, 'cs'));
             }
+
+            if (rowsFacet && colsFacet) {
+              this.tableDoubleAggsNoResults =
+                (this.rowsFacetValues?.length ?? 0) === 0 ||
+                (this.colsFacetValues?.length ?? 0) === 0;
+
+            } else if (rowsFacet && !colsFacet) {
+              this.tableDoubleAggsNoResults =
+                (this.rowsFacetValues?.length ?? 0) === 0;
+
+            } else if (!rowsFacet && colsFacet) {
+              const totalRow = res?.[this.TOTAL_KEY] ?? {};
+              this.tableDoubleAggsNoResults =
+                Object.keys(totalRow).length === 0;
+
+            } else {
+              this.tableDoubleAggsNoResults = true;
+            }
             this.tableDoubleAggsLoading = false;
           },
           error: (err) => {
@@ -837,6 +857,7 @@ export class KrameriusSearchService {
             this.doubleAggsData = {};
             this.rowsFacetValues = [];
             this.colsFacetValues = [];
+            this.tableDoubleAggsNoResults = false;
             this.tableDoubleAggsError = this.buildTableErrorMessage(err);
           }
         });
