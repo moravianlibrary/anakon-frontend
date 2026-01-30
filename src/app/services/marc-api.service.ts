@@ -696,16 +696,17 @@ export class MarcApiService {
       return withComparison(termQ);
     }
 
-    // 4) běžné chování
-    // bez indexů => wildcard contains 
     const fromTo = (rule.subfieldCode || '').split('-').map(s => parseInt(s, 10));
     const fromIndex = Number.isFinite(fromTo[0]) ? fromTo[0] : NaN;
 
     if (isNaN(fromIndex)) {
-      const value = rawInput.includes('*') ? rawInput.replace(/\*/g, '.*') : `*${rawInput}*`;
+      const trimmed = rawInput.trim();
+      const value = trimmed.includes('*') ? trimmed : `*${trimmed}*`;
+
       const wcQ = { wildcard: { [elasticField]: { value, case_insensitive: !rule.matchCase } } };
       return withComparison(wcQ);
     }
+
 
     // s indexem => použij regexp
     const userPattern = rawInput.replace(/\*/g, '.*');

@@ -1,5 +1,8 @@
 {
     "marc": {
+        "base": {
+            "field": "Base"
+        },
         "001": {
             "field": "ID"
         },
@@ -452,7 +455,8 @@
         "label_signature": "Signature",
         "label_link": "Link",
         "snackbar_copied": "Copied: {{id}}",
-        "snackbar_failed": "Failed: {{error}}"
+        "snackbar_failed": "Failed: {{error}}",
+        "label_base": "Base"
     },
     "marcAutocompleter": {
         "case_sensitive": "Case sensitive",

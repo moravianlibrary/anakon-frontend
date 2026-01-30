@@ -53,6 +53,61 @@ export class MarcResultComponent implements OnChanges, OnInit {
     }
   }
 
+  get df245(): any[] {
+    return this.result?._source?.df_245 ?? [];
+  }
+
+  get df100(): any[] {
+    return this.result?._source?.df_100 ?? [];
+  }
+
+  get df700(): any[] {
+    return this.result?._source?.df_700 ?? [];
+  }
+
+  get df260(): any[] {
+    return this.result?._source?.df_260 ?? [];
+  }
+
+  get df910(): any[] {
+    return this.result?._source?.df_910 ?? [];
+  }
+
+  hasDf245a(): boolean {
+    return this.df245.some(t => this.hasValue(t?.a));
+  }
+  hasDf245b(): boolean {
+    return this.df245.some(t => this.hasValue(t?.b));
+  }
+
+  hasDf100a(): boolean {
+    return this.df100.some(a => this.hasValue(a?.a));
+  }
+
+  hasDf700b(): boolean {
+    return this.df700.some(o => this.hasValue(o?.b));
+  }
+
+  hasDf260b(): boolean {
+    return this.df260.some(p => this.hasValue(p?.b));
+  }
+  hasDf260c(): boolean {
+    return this.df260.some(p => this.hasValue(p?.c));
+  }
+
+  hasDf910a(): boolean {
+    return this.df910.some(s => this.hasValue(s?.a));
+  }
+  hasDf910b(): boolean {
+    return this.df910.some(s => this.hasValue(s?.b));
+  }
+
+  hasAny856u(): boolean {
+    const arr = this.result?._source?.df_856 ?? [];
+    return Array.isArray(arr) && arr.some((l: any) => this.hasValue(l?.u));
+  }
+
+
   openModal(index: number) {
     this.isVisible = true;
     this.changePageClicked.emit(index);
@@ -80,6 +135,23 @@ export class MarcResultComponent implements OnChanges, OnInit {
     }
   }
 
+  private normStr(v: any): string {
+    return (v ?? '').toString().trim();
+  }
+
+  hasValue(v: any): boolean {
+    if (Array.isArray(v)) {
+      return v.some(x => this.hasValue(x));
+    }
+    return this.normStr(v) !== '' && this.normStr(v) !== '-';
+  }
+
+  isMzk(): boolean {
+    const lib = this.normStr(this.result?._source?.library);
+    return lib.toLowerCase() === 'mzk';
+  }
+
+
   formatJson() {
     let formattedJson = JSON.stringify(this.result, null, 2);
     formattedJson = hljs.highlight(formattedJson, { language: 'json' }).value;
@@ -88,20 +160,23 @@ export class MarcResultComponent implements OnChanges, OnInit {
 
   getVufindLink(): string | null {
     const id = this.result?._source.cf_001
+
+    const base = this.result?._source.base;
+
+    if (!base.toLowerCase().startsWith('mzk')) {
+      return null;
+    }
     if (id) {
       if (id.length > 9) {
         if (id.toLowerCase().startsWith('mzk')) {
           const trimmed = id.slice(5).trim();
-          if (!trimmed) {
-            return null
-          };
-          return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + trimmed;
+          if (!trimmed) { return null };
+          return 'https://vufind.mzk.cz/Record/mzk.' + base + '-' + trimmed;
         }
         return null;
       }
       else {
-        return 'https://vufind.mzk.cz/Record/mzk.' + this.result?._source.base + '-' + this.result?._source.cf_001;
-
+        return 'https://vufind.mzk.cz/Record/mzk.' + base + '-' + this.result?._source.cf_001;
       }
     }
     return null;

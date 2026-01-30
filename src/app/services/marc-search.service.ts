@@ -25,6 +25,7 @@ export class MarcSearchService {
   readonly LS_SELECTED_BASE_CODES = 'selectedBaseCodes';
   readonly LS_BASES_MULTI_ENABLED = 'basesMultiEnabled';
 
+  readonly LS_SELECTED_BASE_CODES_BY_LIBRARY = 'selectedBaseCodesByLibrary';
 
   private lastRequestId = 0;
 
@@ -144,6 +145,7 @@ export class MarcSearchService {
 
   structuredDataFields: StructuredDropdownGroup[] = [];
   structuredAllFields: StructuredDropdownGroup[] = [];
+  structuredAllFieldsWithBase: StructuredDropdownGroup[] = [];
 
   indicatorValues: string[] = [
     "0",
@@ -487,7 +489,12 @@ export class MarcSearchService {
     return Math.min(windowCap, theoreticalEnd);
   }
 
-  private loadStoredBaseCodes(): string[] {
+  private loadStoredBaseCodes(library?: string): string[] {
+    if (library) {
+      const perLib = this.loadStoredBaseCodesForLibrary(library);
+      if (perLib.length) return perLib;
+    }
+
     const raw = LocalStorage.getStringProperty(this.LS_SELECTED_BASE_CODES);
     if (raw) {
       try {
@@ -500,10 +507,54 @@ export class MarcSearchService {
     return legacy ? [legacy] : [];
   }
 
-  private persistBaseCodes(codes: string[]): void {
-    LocalStorage.setStringProperty(this.LS_SELECTED_BASE_CODES, JSON.stringify(codes || []));
-    LocalStorage.setStringProperty('selectedBaseCode', (codes?.[0] ?? ''));
+
+  private loadBasesMap(): Record<string, string[]> {
+    const raw = LocalStorage.getStringProperty(this.LS_SELECTED_BASE_CODES_BY_LIBRARY);
+    if (!raw) return {};
+    try {
+      const obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object') return obj;
+    } catch { }
+    return {};
   }
+
+  private saveBasesMap(map: Record<string, string[]>): void {
+    LocalStorage.setStringProperty(this.LS_SELECTED_BASE_CODES_BY_LIBRARY, JSON.stringify(map || {}));
+  }
+
+  private loadStoredBaseCodesForLibrary(library: string): string[] {
+    const lib = this.normalizeLibrary(library);
+    if (!lib) return [];
+    const map = this.loadBasesMap();
+    const arr = map[lib];
+    return Array.isArray(arr) ? MARCQuery.normalizeBases(arr) : [];
+  }
+
+  private persistBaseCodesForLibrary(library: string, codes: string[]): void {
+    const lib = this.normalizeLibrary(library);
+    if (!lib) return;
+
+    const uniq: string[] = [];
+    for (const c of (codes || [])) {
+      const norm = MARCQuery.normalizeBase(c);
+      if (!norm) continue;
+      if (!uniq.includes(norm)) uniq.push(norm);
+    }
+
+    const map = this.loadBasesMap();
+    map[lib] = uniq;
+    this.saveBasesMap(map);
+  }
+
+  private persistBaseCodes(codes: string[]): void {
+    const arr = codes || [];
+
+    LocalStorage.setStringProperty(this.LS_SELECTED_BASE_CODES, JSON.stringify(arr));
+    LocalStorage.setStringProperty('selectedBaseCode', (arr?.[0] ?? ''));
+
+    this.persistBaseCodesForLibrary(this.query.library, arr);
+  }
+
 
   setBasesMultiEnabled(val: boolean): void {
     LocalStorage.setBoolProperty(this.LS_BASES_MULTI_ENABLED, !!val);
@@ -776,7 +827,7 @@ export class MarcSearchService {
 
   resetData(): void {
     const preservedLibrary = this.normalizeLibrary(LocalStorage.getStringProperty('selectedLibrary') || 'mzk');
-    const preservedBases = this.loadStoredBaseCodes();
+    const preservedBases = this.loadStoredBaseCodes(preservedLibrary);
 
     this.query = {
       id: 'new-query',
@@ -1070,9 +1121,13 @@ export class MarcSearchService {
     const available = this.bases.map(b => b.code);
 
     const preferredLists = [
-      this.loadStoredBaseCodes(),
-      MARCQuery.normalizeBases(this.query.bases || [])
+      this.loadStoredBaseCodes(lib),
+
+      MARCQuery.normalizeBases(this.query.bases || []),
+
+      this.loadStoredBaseCodes()
     ];
+
 
     let chosen = preferredLists
       .flat()
@@ -1122,6 +1177,23 @@ export class MarcSearchService {
 
     this.structuredDataFields = dataGroups;
     this.structuredAllFields = [...dataGroups, ...controlGroups];
+
+    const base = {
+      groupTitle: 'marcSearch.base',
+      groupCode: 'base',
+      iconLeft: '',
+      groupItems: [],
+      translate: true
+    };
+
+    this.structuredAllFieldsWithBase = [base, ...this.structuredAllFields];
+  }
+
+  getAddColumnDropdownItems(): StructuredDropdownGroup[] {
+    if (this.searchedQuery.bases.length > 1) {
+      return this.structuredAllFieldsWithBase;
+    }
+    return this.structuredAllFields;
   }
 
   setResults(results: any[]): void {

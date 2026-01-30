@@ -51,9 +51,10 @@
                 </button>
                 <div *ngIf="marcSearchService.visibleView === 'results'" class="add-column-dropdown-wrapper">
                     <app-structured-dropdown class="field-dropdown" [id]="'add-marc-table-column-dropdown'"
-                        [placeholder]="'table.add_column' | translate" [items]="marcSearchService.structuredAllFields"
-                        [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
-                        [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
+                        [placeholder]="'table.add_column' | translate"
+                        [items]="marcSearchService.getAddColumnDropdownItems()" [groupTitlesClickable]="true"
+                        [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
+                        [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
                         [title]="'table.add_column' | translate"
                         [listStyleClasses]="['structured-dropdown-menu-secondary']" [showDefaultIcon]="false"
                         [showInputIcon]="true" [inputIcon]="'add-square'" [isMarcDropdown]="true"

@@ -9,6 +9,7 @@ import { DropdownService } from '../../../services/dropdown.service';
 import { SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
 import { MARCQuery } from '../../../models/marc-query.model';
 import { TranslateService } from '@ngx-translate/core';
+import { StructuredDropdownGroup } from '../../../models/structured-dropdown-group.model';
 
 @Component({
   selector: 'app-marc-results',
@@ -159,6 +160,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   onCloseMarcModal() {
     this.modalOpen = false;
   }
+
+
 
 
   getFormattedFieldValue(field: string, result: any): string {
@@ -480,8 +483,14 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     ) {
       return `leader${suffix}`;
     }
+
+    if (mainLower === 'base' || mainLower === 'cf_base') {
+      return `base${suffix}`;
+    }
+
     return field;
   }
+
 
   private parseRegex(input: string): RegExp | { test: (value: string) => boolean } {
     if (!input) {
@@ -518,6 +527,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
       const isLeader = !!fc && (fc.toUpperCase() === 'LDR' || fc.toUpperCase() === 'LEADER');
       if (isLeader) {
         return rawSub ? `leader.${rawSub}` : `leader.fullValue`;
+      }
+      const isBase = !!fc && (fc.toUpperCase() === 'BASE');
+      if (isBase) {
+        return `base.fullValue`;
       }
 
       const isCF = determineFieldType(fc) === 'cf';

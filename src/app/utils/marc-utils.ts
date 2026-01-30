@@ -3,7 +3,7 @@ export function determineFieldType(fieldCode: string): 'df' | 'cf' {
     if (!raw) return 'df';
 
     const upper = raw.toUpperCase();
-    if (upper === 'LDR' || upper === 'LEADER') return 'cf';
+    if (upper === 'LDR' || upper === 'LEADER' || upper === 'BASE') return 'cf';
 
     if (/^\d+$/.test(raw)) {
         const n = Number(raw);
