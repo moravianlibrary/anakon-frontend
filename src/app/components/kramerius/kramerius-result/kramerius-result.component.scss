@@ -247,7 +247,6 @@
 
                         td {
                             color: $text-secondary;
-                            padding: $gap-12;
                             position: relative;
 
                             .cell {
@@ -255,6 +254,7 @@
                                 text-overflow: ellipsis;
                                 white-space: nowrap;
                                 overflow: hidden;
+                                padding: $gap-12;
                             }
 
                             a {
@@ -264,6 +264,7 @@
 
                                 &:hover {
                                     color: $text-btn-primary-hover;
+                                    text-decoration: underline;
                                 }
                             }
                         }

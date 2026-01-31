@@ -252,10 +252,12 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <a class="link s-small regular" [href]="child.url" target="_blank">
+                                            <a class="link s-small regular cell" [href]="child.url" target="_blank"
+                                                rel="noopener" (click)="$event.stopPropagation()">
                                                 {{ "common.link" | translate }}
                                             </a>
                                         </td>
+
                                     </tr>
                                 </tbody>
                             </table>
