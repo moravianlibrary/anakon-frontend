@@ -7,6 +7,13 @@ export class UsersService {
   readonly adminRightsOrder = ['MARC', 'KRAMERIUS', 'DTD', 'USERS'];
   private readonly ALL = 'ALL';
 
+  private librariesMap: Record<string, string[]> = {};
+
+  setLibrariesMap(map: Record<string, string[]>) {
+    this.librariesMap = map || {};
+  }
+
+
   private norm(v: any): string {
     return (v ?? '').toString().trim().toUpperCase();
   }
@@ -32,9 +39,9 @@ export class UsersService {
     return sections.find(s => this.norm(s.id) === target) || null;
   }
 
-
-
   buildRightGroupsFromLibrariesMap(map: Record<string, string[]>): ScopedGroupConfig[] {
+    this.setLibrariesMap(map || {});
+
     const libsRaw = Object.keys(map || {}).sort((a, b) =>
       a.localeCompare(b, 'cs', { sensitivity: 'base' })
     );
@@ -50,10 +57,10 @@ export class UsersService {
 
     const basesCount = sections.reduce((acc, s) => acc + (s.items?.length || 0), 0);
 
-    return this.adminRightsOrder.map(r => {
+    const result = this.adminRightsOrder.map(r => {
       const key = this.norm(r);
       if (key === 'MARC') {
-        return {
+        const cfg: ScopedGroupConfig = {
           key,
           label: key,
           scoped: {
@@ -61,9 +68,12 @@ export class UsersService {
             optionsCount: basesCount
           }
         };
+        return cfg;
       }
       return { key, label: key };
     });
+
+    return result;
   }
 
   getMainRights(accessRights: string[]): string[] {
@@ -278,43 +288,89 @@ export class UsersService {
     this.writeBack(rights, set);
   }
 
-  getReadOnlyRightsView(rights: string[]): { key: string; sections?: { label: string; items: string[] }[] }[] {
+  getReadOnlyRightsView(rights: string[]): Array<{
+    key: string;
+    allSelected?: boolean;
+    selectedCount?: number;
+    totalCount?: number;
+    sections?: Array<{
+      label: string;
+      items: string[];
+      allSelected?: boolean;
+      indeterminate?: boolean;
+      selectedCount?: number;
+      totalCount?: number;
+    }>;
+  }> {
     const set = this.setFromRights(rights);
-    const out: { key: string; sections?: { label: string; items: string[] }[] }[] = [];
+    const out: any[] = [];
+
+    const libs = Object.keys(this.librariesMap || {})
+      .map(libRaw => {
+        const lib = this.norm(libRaw);
+        const bases = (this.librariesMap[libRaw] || []).map(b => this.norm(b)).filter(Boolean);
+        const uniqBases = Array.from(new Set(bases)).sort((a, b) =>
+          a.localeCompare(b, 'cs', { sensitivity: 'base' })
+        );
+        return { lib, bases: uniqBases };
+      })
+      .filter(x => x.bases.length > 0)
+      .sort((a, b) => a.lib.localeCompare(b.lib, 'cs', { sensitivity: 'base' }));
 
     if (set.has('MARC')) {
       const globalAll = this.scopedKey('MARC', this.ALL);
 
       if (set.has(globalAll)) {
-        out.push({ key: 'MARC', sections: [{ label: '', items: ['Vše'] }] });
+        out.push({
+          key: 'MARC',
+          allSelected: true,
+          sections: [{ label: '', items: ['Vše'], allSelected: true }]
+        });
       } else {
-        const libMap = new Map<string, { all: boolean; bases: Set<string> }>();
+        const sectionsView = libs
+          .map(({ lib, bases }) => {
+            const totalCount = bases.length;
 
-        for (const r of set) {
-          if (!r.startsWith('MARC_')) continue;
+            const libAll = this.scopedKey('MARC', lib, this.ALL);
+            const hasLibAll = set.has(libAll);
 
-          const parts = r.split('_');
-          if (parts.length !== 3) continue;
+            const selectedBases = hasLibAll
+              ? []
+              : bases.filter(b => set.has(this.scopedKey('MARC', lib, b)));
 
-          const lib = this.norm(parts[1]);
-          const third = this.norm(parts[2]);
+            const selectedCount = hasLibAll ? totalCount : selectedBases.length;
 
-          if (!libMap.has(lib)) libMap.set(lib, { all: false, bases: new Set<string>() });
+            if (selectedCount === 0) return null;
 
-          if (third === this.ALL) libMap.get(lib)!.all = true;
-          else libMap.get(lib)!.bases.add(third);
-        }
+            const allSelected = selectedCount === totalCount;
+            const indeterminate = !allSelected && selectedCount > 0;
 
-        const sections = Array.from(libMap.entries())
-          .sort(([a], [b]) => a.localeCompare(b, 'cs', { sensitivity: 'base' }))
-          .map(([lib, v]) => ({
-            label: lib,
-            items: v.all
-              ? ['Vše']
-              : Array.from(v.bases).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }))
-          }));
+            return {
+              label: lib,
+              totalCount,
+              selectedCount,
+              allSelected,
+              indeterminate,
+              items: allSelected ? ['Vše'] : selectedBases
+            };
+          })
+          .filter(Boolean);
 
-        out.push({ key: 'MARC', sections });
+        const libsTotal = libs.length;
+        const libsSelected = sectionsView.length;
+
+        const allSelected =
+          libsTotal > 0 &&
+          libsSelected === libsTotal &&
+          sectionsView.every((s: any) => s.allSelected === true);
+
+        out.push({
+          key: 'MARC',
+          allSelected,
+          selectedCount: allSelected ? undefined : libsSelected,
+          totalCount: allSelected ? undefined : libsTotal,
+          sections: sectionsView
+        });
       }
     }
 
@@ -324,6 +380,8 @@ export class UsersService {
 
     return out;
   }
+
+
 
   private expandGlobalAllIfNeeded(set: Set<string>, group: ScopedGroupConfig) {
     if (this.norm(group.key) !== 'MARC') return;

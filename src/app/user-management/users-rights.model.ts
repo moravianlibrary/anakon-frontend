@@ -12,3 +12,19 @@ export interface ScopedGroupConfig {
         optionsCount: number;
     };
 }
+
+export interface ReadOnlyRightsSectionView {
+    id: string;
+    label: string;
+    items: string[];
+    selectedCount: number;
+    totalCount: number;
+    allSelected: boolean;
+    indeterminate: boolean;
+}
+
+export interface ReadOnlyRightsGroupView {
+    key: string;
+    sections?: ReadOnlyRightsSectionView[];
+}
+

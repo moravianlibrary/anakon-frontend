@@ -1,128 +1,4 @@
 <div class="container">
-    <div *ngIf="showUserDialog" class="dialog-background">
-        <div class="dialog">
-            <div class="dialog-header">
-                <div class="dialog-title">
-                    <div class="dialog-title">
-                        <div class="title m-small medium">
-                            {{ 'users.dialog.user_title' | translate }}
-                        </div>
-                    </div>
-                </div>
-                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
-            </div>
-
-            <div class="dialog-content">
-                <div class="dialog-group">
-                    <div class="label s-small medium">
-                        <span>{{ 'users.dialog.email' | translate }}</span>
-                    </div>
-                    <div class="value m-small regular">
-                        {{ selectedUser.login }}
-                    </div>
-                </div>
-
-                <div class="dialog-group">
-                    <div class="label s-small medium">
-                        <span>{{ 'users.dialog.name' | translate }}</span>
-                    </div>
-                    <div class="value m-small regular">
-                        {{ selectedUser.name }}
-                    </div>
-                </div>
-
-                <div class="dialog-group">
-                    <div class="label s-small medium">
-                        <span>{{ 'users.dialog.last_modified' | translate }}</span>
-                    </div>
-                    <div class="value m-small regular">
-                        {{ selectedUser.lastModified | date:'d.M.yyyy HH:mm:ss' }}
-                    </div>
-                </div>
-
-                <div class="dialog-group">
-                    <div class="label s-small medium ">
-                        <span>{{ 'users.dialog.access_rights' | translate }}</span>
-                    </div>
-
-                    <div class="read-rights" *ngIf="selectedUser.accessRights?.length; else noRights">
-                        <div class="rights-group"
-                            *ngFor="let g of usersService.getReadOnlyRightsView(selectedUser.accessRights)">
-                            <div class="group-header">
-                                <span class="group-title s-big medium">{{ g.key }}</span>
-                            </div>
-                            <div class="group-items" *ngIf="g.sections?.length">
-                                <div class="scoped-content">
-
-                                    <ng-container
-                                        *ngIf="g.key === 'MARC' && g.sections && g.sections.length === 1 && !g.sections[0].label">
-                                        <div class="items">
-                                            <div class="line item-line">
-                                                <div class="item">
-                                                    <span class="label s-big regular">{{ g.sections[0].items[0]
-                                                        }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </ng-container>
-
-                                    <ng-container
-                                        *ngIf="!(g.key === 'MARC' && g.sections  && g.sections.length === 1 && !g.sections[0].label)">
-                                        <div class="section-block" *ngFor="let s of g.sections">
-
-                                            <div class="line section-line" *ngIf="s.label">
-                                                <div class="item">
-                                                    <span class="label s-big regular">{{ s.label }}</span>
-                                                </div>
-                                            </div>
-
-                                            <div class="items" *ngIf="s.items.length">
-                                                <div class="line item-line" *ngFor="let item of s.items">
-                                                    <div class="item">
-                                                        <span class="label s-big regular">{{ item }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                    </ng-container>
-
-                                </div>
-                            </div>
-
-
-                        </div>
-                    </div>
-
-                    <ng-template #noRights>
-                        <div class="value m-small regular">—</div>
-                    </ng-template>
-
-                </div>
-
-            </div>
-
-            <div class="dialog-btns">
-                <button class="btn-secondary btn-m" (click)="onResetPasswordClicked()">
-                    <span>
-                        {{ 'users.dialog.reset_password' | translate }}
-                    </span>
-                </button>
-
-                <button class="btn-secondary btn-m" (click)="onEditUserClicked()">
-                    <span>
-                        {{ 'users.dialog.edit' | translate }}
-                    </span>
-                </button>
-
-                <button class="btn-primary btn-m" (click)="closeAnyDialog()">
-                    <span>
-                        {{ 'users.dialog.close' | translate }}
-                    </span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <div *ngIf="showCreateUserDialog" class="dialog-background">
         <div class="dialog">
@@ -275,7 +151,7 @@
             <div class="dialog-content">
 
                 <div class="dialog-group">
-                    <div class="label s-small medium">
+                    <div class="label xs regular">
                         <span>{{ 'users.dialog.email' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
@@ -284,7 +160,7 @@
                 </div>
 
                 <div class="dialog-group ">
-                    <div class="label s-small medium">
+                    <div class="label xs regular">
                         <span>{{ 'users.dialog.name' | translate }}</span>
                     </div>
                     <div class="value m-small regular">
@@ -293,7 +169,7 @@
                 </div>
 
                 <div class="dialog-group">
-                    <div class="label s-small medium">
+                    <div class="label xs regular">
                         <span>{{ 'users.dialog.access_rights' | translate }}</span>
                     </div>
 
@@ -633,15 +509,13 @@
                                 </mat-icon>
                             </div>
                         </th>
-                        <th class="small last">
-                            <span></span>
-                        </th>
                         <th class="scrollbar-spacer"></th>
                     </tr>
                 </thead>
 
                 <tbody class="table-body">
-                    <tr *ngFor="let user of sortedUsers" class="table-row">
+                    <tr *ngFor="let user of sortedUsers; let i = index" class="table-row"
+                        [class.active]="selectedUserLogin === user.login" (click)="onRowClick(user, i)">
                         <td>
                             <div class="s-small regular cell">
                                 <span [innerHTML]="user.email | highlight:userInputTerm">
@@ -669,27 +543,15 @@
                             </div>
 
                         </td>
-                        <td class="small clickable" (click)="onUserClick(user)">
-                            <div class="icon-wrapper">
-                                <mat-icon class="icon" svgIcon="more-horizontal">
-                                </mat-icon>
-                            </div>
-                        </td>
-                        <!-- <td *ngIf="authService.canAdminWrite()">
-                        <div *ngIf="!user?.archived" class="editable center warn" (click)="onArchiveUserClicked(user)">
-                            <span class="delete icon visible material-symbols-outlined">
-                                delete
-                            </span>
-                        </div>
-                        <div *ngIf="user?.archived" class="editable center" (click)="onRestoreUserClicked(user)">
-                            <span class="icon visible material-symbols-outlined">
-                                replay
-                            </span>
-                        </div>
-                    </td> -->
                     </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<app-user [visible]="sidePanelOpen" [user]="selectedUser || null" [index]="selectedIndex" [total]="sortedUsers.length"
+    [canPrev]="selectedIndex > 0" [canNext]="selectedIndex < sortedUsers.length - 1" (close)="closeSidePanel()"
+    (edit)="onEditUserFromPanel()" (resetPassword)="onResetPasswordFromPanel()"
+    (prev)="selectByIndex(selectedIndex - 1)" (next)="selectByIndex(selectedIndex + 1)">
+</app-user>

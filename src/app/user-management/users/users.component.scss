@@ -219,6 +219,17 @@
 
                 .table-row {
                     border-bottom: $border-light 1px solid;
+                    cursor: pointer;
+
+                    &:hover {
+                        background-color: $bg-table-base-hover;
+                        font-weight: $font-weight-medium;
+                    }
+
+                    &.active {
+                        background-color: $bg-table-select;
+                        font-weight: $font-weight-medium;
+                    }
 
                     td {
                         color: $text-secondary;
@@ -256,30 +267,7 @@
                             }
                         }
 
-                        &.small {
-                            cursor: pointer;
-                            padding: 0 5px;
-                            border-radius: 0px;
-
-                            mat-icon {
-                                width: $gap-16;
-                                height: $gap-16;
-                                color: $icon-secondary-default;
-                            }
-                        }
-
                     }
-
-                    &:hover {
-                        font-weight: $font-weight-medium;
-                    }
-
-                    &.active {
-                        background-color: $bg-table-select;
-                        font-weight: $font-weight-medium;
-                    }
-
-
                 }
             }
 

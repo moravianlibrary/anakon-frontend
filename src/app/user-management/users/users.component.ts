@@ -21,7 +21,6 @@ export class UsersComponent implements OnInit {
   selectedUser: User;
   passwordUser: User;
 
-  showUserDialog = false;
   showEditUserDialog = false;
   showPasswordResetDialog = false;
   showPasswordChangedDialog = false;
@@ -51,6 +50,11 @@ export class UsersComponent implements OnInit {
   private openGroups = new Set<string>();
 
   rightGroups: ScopedGroupConfig[] = [];
+
+  selectedIndex = -1;
+  selectedUserLogin: string | null = null;
+  sidePanelOpen = false;
+
 
   constructor(
     private userApi: UserApiService,
@@ -125,6 +129,7 @@ export class UsersComponent implements OnInit {
     else {
       this.changeSorting('lastModified');
     }
+    this.restoreSelection();
   }
 
   sortByEmail() {
@@ -151,6 +156,44 @@ export class UsersComponent implements OnInit {
     }
   }
 
+  onRowClick(user: User, index: number) {
+    this.selectedIndex = index;
+    this.selectedUserLogin = user.login;
+    this.selectedUser = structuredClone(user);
+    this.sidePanelOpen = true;
+  }
+
+  selectByIndex(index: number) {
+    if (index < 0 || index >= this.sortedUsers.length) return;
+
+    const user = this.sortedUsers[index];
+    this.selectedIndex = index;
+    this.selectedUserLogin = user.login;
+    this.selectedUser = structuredClone(user);
+    this.sidePanelOpen = true;
+
+    setTimeout(() => {
+      const rows = document.querySelectorAll('.table-body .table-row');
+      const el = rows.item(index) as HTMLElement | null;
+      el?.scrollIntoView({ block: 'nearest' });
+    }, 0);
+  }
+
+  closeSidePanel() {
+    this.sidePanelOpen = false;
+    this.selectedUserLogin = null;
+  }
+
+
+  onEditUserFromPanel() {
+    this.onEditUserClicked();
+  }
+
+  onResetPasswordFromPanel() {
+    this.onResetPasswordClicked();
+  }
+
+
   editUser() {
     let updatePromises = [];
     let changed = false;
@@ -173,7 +216,6 @@ export class UsersComponent implements OnInit {
           this.saveChangedUsersInLists(this.selectedUser);
           this.showLoadingDialog = false;
           this.showEditUserDialog = false;
-          this.showUserDialog = true;
           this.newUserEmail = '';
           this.newUserName = '';
           this.newUserAccessRights = [];
@@ -185,7 +227,6 @@ export class UsersComponent implements OnInit {
             error.error?.error || this.translate.instant('users.errors.save_changes');
         });
     } else {
-      this.showUserDialog = true;
       this.showEditUserDialog = false;
     }
   }
@@ -197,7 +238,6 @@ export class UsersComponent implements OnInit {
   }
 
   closeAnyDialog() {
-    this.showUserDialog = false;
     this.showEditUserDialog = false;
     this.showPasswordResetDialog = false;
     this.showPasswordChangedDialog = false;
@@ -213,21 +253,15 @@ export class UsersComponent implements OnInit {
     this.newUserAccessRights = [];
   }
 
-  closeInformationDialogs() {
-    this.showUserDialog = false;
-  }
-
   selectAll(event: any) {
     event.target.select();
   }
 
   onUserClick(user: User) {
     this.selectedUser = structuredClone(user);
-    this.showUserDialog = true;
   }
 
   onEditUserClicked() {
-    this.showUserDialog = false;
     this.newUserName = this.selectedUser.name;
     this.newUserAccessRights = [...this.selectedUser.accessRights];
     this.showEditUserDialog = true;
@@ -307,8 +341,19 @@ export class UsersComponent implements OnInit {
     }
   }
 
+  private restoreSelection() {
+    if (!this.selectedUserLogin) return;
+    const idx = this.sortedUsers.findIndex(u => u.login === this.selectedUserLogin);
+    if (idx === -1) {
+      this.selectedIndex = -1;
+      this.sidePanelOpen = false;
+      return;
+    }
+    this.selectedIndex = idx;
+  }
+
+
   onResetPasswordClicked() {
-    this.showUserDialog = false;
     this.showPasswordResetDialog = true;
   }
 
@@ -356,21 +401,48 @@ export class UsersComponent implements OnInit {
     );
   }
 
-
-
-
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
     if (clickedElement.classList.contains('dialog-background')) {
-      this.closeInformationDialogs();
+      this.closeAnyDialog();
     }
   }
 
   @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      this.closeAnyDialog();
+  handleKeyboard(event: KeyboardEvent) {
+    const anyDialogOpen =
+      this.showEditUserDialog ||
+      this.showPasswordResetDialog ||
+      this.showPasswordChangedDialog ||
+      this.showCreateUserDialog ||
+      this.showUserCreatedDialog ||
+      this.showLoadingDialog ||
+      this.showErrorDialog;
+
+    if (anyDialogOpen) return;
+
+    const ae = document.activeElement as HTMLElement | null;
+    const isTyping =
+      ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable);
+
+    if (isTyping) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const next = this.selectedIndex === -1 ? 0 : Math.min(this.selectedIndex + 1, this.sortedUsers.length - 1);
+      this.selectByIndex(next);
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const prev = this.selectedIndex === -1 ? 0 : Math.max(this.selectedIndex - 1, 0);
+      this.selectByIndex(prev);
+    }
+
+    if (event.key === 'Escape' && this.sidePanelOpen) {
+      this.sidePanelOpen = false;
     }
   }
+
 }

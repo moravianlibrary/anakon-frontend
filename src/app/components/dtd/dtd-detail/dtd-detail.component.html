@@ -42,23 +42,35 @@
     <div class="content-wrapper">
 
         <!-- horní lišta -->
-
         <section class="template-container">
             <div class="template">
 
                 <div class="header">
                     <div class="row">
                         <div class="left">
-                            <button class="btn-secondary btn-s-icon-only" (click)="backToList()">
+                            <button class="btn-secondary btn-s-icon-only" (click)="onBack()">
                                 <mat-icon svgIcon="arrow-left"></mat-icon>
 
                             </button>
+
+                            <div class="title-wrapper">
+                                <h2 class="xl regular title">
+                                    <span [class.medium]="currentTab === INFO_TAB" class="text-light">
+                                        {{ dtd?.type}}
+                                    </span>
+                                </h2>
+
+                                <span *ngIf="currentTab !== INFO_TAB" class=" xl file-name regular">
+                                    {{"/" }}
+                                </span>
+
+                                <span *ngIf="currentTab !== INFO_TAB" class=" xl file-name medium">
+                                    {{ headerOutputLabel }}
+                                </span>
+                            </div>
                         </div>
 
-
-
-                        <h2 class="xl regular title">
-                            <span class="text-light medium">{{ dtd?.type }}</span>
+                        <div class="center">
                             <span class="type s-small regular tag" [class.tag-grey]="dtd?.status === 'CREATED'"
                                 [class.tag-blue]="dtd?.status === 'RUNNING'"
                                 [class.tag-green]="dtd?.status === 'COMPLETED'"
@@ -66,11 +78,22 @@
                                 [class.tag-red]="dtd?.status === 'FAILED'">
                                 {{ dtd?.status }}
                             </span>
-
-                        </h2>
+                        </div>
 
                         <div class="tools">
                             <div class="actions">
+                                <div class="search" *ngIf="resultKind === 'csv'"
+                                    [ngClass]="{ 'focus': searchHasFocus }">
+                                    <label class="label" for="csv-table-search">
+                                        <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                                    </label>
+
+                                    <input class="s-small regular" id="csv-table-search" type="text" autocomplete="off"
+                                        (input)="onSearchInputChange()" [(ngModel)]="searchInputTerm"
+                                        (focus)="searchHasFocus = true" (blur)="searchHasFocus = false"
+                                        [placeholder]="'dtdDetail.search.placeholder' | translate">
+
+                                </div>
 
                                 <button *ngIf="currentTab === INFO_TAB" class="btn-secondary btn-s warn" type="button"
                                     (click)="openDeleteDialog($event)">
@@ -87,60 +110,13 @@
 
                             </div>
                         </div>
-
-
-                    </div>
-
-                    <div class="row-switcher">
-                        <div class="view-switcher">
-
-                            <button class="btn-tab btn-tab-primary" (click)="selectTab(INFO_TAB)"
-                                [class.current]="currentTab === INFO_TAB">
-                                <span>{{ 'dtdDetail.tabs.info' | translate }}</span>
-                            </button>
-
-                            <button class="btn-tab btn-tab-primary" *ngFor="let o of outputs"
-                                (click)="selectTab(o.file)" [class.current]="currentTab === o.file"
-                                [disabled]="o.checking || (!o.exists && o.kind !== 'log')">
-                                <span>{{ o.kind === 'log' ? ('dtdDetail.tabs.log' | translate) : o.file }}</span>
-                            </button>
-
-                        </div>
-
-                        <div class="search" *ngIf="resultKind === 'csv'" [ngClass]="{ 'focus': searchHasFocus }">
-                            <label class="label" for="csv-table-search">
-                                <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
-                            </label>
-
-                            <input class="s-small regular" id="csv-table-search" type="text" autocomplete="off"
-                                (input)="onSearchInputChange()" [(ngModel)]="searchInputTerm"
-                                (focus)="searchHasFocus = true" (blur)="searchHasFocus = false"
-                                [placeholder]="'dtdDetail.search.placeholder' | translate">
-
-                        </div>
-
                     </div>
                 </div>
-
 
                 <div class="content">
 
                     <!-- INFO ZÁLOŽKA -->
                     <ng-container *ngIf="currentTab === INFO_TAB; else outputView">
-
-                        <!-- Parametry -->
-                        <div class="group">
-                            <div class="label l medium main-label">
-                                {{ 'dtdDetail.info.params' | translate }}
-                            </div>
-                            <div class="list">
-                                <div class="list-item" *ngFor="let p of inputPairs">
-                                    <div class="list-label xs regular">{{ p.label }}</div>
-                                    <div class="value s-big regular">{{ p.value }}</div>
-                                </div>
-                                <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
-                            </div>
-                        </div>
 
                         <!-- Časy -->
                         <div class="two-cols">
@@ -167,7 +143,6 @@
                                 </div>
                             </div>
 
-
                             <div class="group group-border">
                                 <span class="label xs medium">
                                     <mat-icon class="icon" svgIcon="flag"></mat-icon>
@@ -180,7 +155,6 @@
                                 </div>
                             </div>
                         </div>
-
 
                         <!-- Seznam výstupů (přes tlačítka se přepne na záložku výstupu) -->
                         <div class="group" *ngIf="def">
@@ -218,6 +192,20 @@
                                     {{ 'dtdDetail.info.no_outputs' | translate }}
                                 </div>
                             </ng-template>
+                        </div>
+
+                        <!-- Parametry -->
+                        <div class="group">
+                            <div class="label l medium main-label">
+                                {{ 'dtdDetail.info.params' | translate }}
+                            </div>
+                            <div class="list">
+                                <div class="list-item" *ngFor="let p of inputPairs">
+                                    <div class="list-label xs regular">{{ p.label }}</div>
+                                    <div class="value s-big regular">{{ p.value }}</div>
+                                </div>
+                                <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
+                            </div>
                         </div>
 
                     </ng-container>

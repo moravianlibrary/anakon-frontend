@@ -59,6 +59,7 @@ import { TextInputComponent } from './components/shared/text-input/text-input.co
 import { AboutComponent } from './components/about/about.component';
 import { TitleCodeDropdownComponent } from './components/shared/dropdowns/title-code-dropdown/title-code-dropdown.component';
 import { MultiToggleDropdownComponent } from "./components/shared/dropdowns/multi-toggle-dropdown/multi-toggle-dropdown.component";
+import { UserComponent } from './user-management/user/user.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -991,7 +992,8 @@ export function initializeIcons(
         TextInputComponent,
         AboutComponent,
         TitleCodeDropdownComponent,
-        MultiToggleDropdownComponent
+        MultiToggleDropdownComponent,
+        UserComponent
     ],
     imports: [
         BrowserModule,

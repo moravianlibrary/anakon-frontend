@@ -176,9 +176,28 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.sub.unsubscribe();
   }
 
-  backToList(): void {
+  onBack(): void {
+    if (this.currentTab !== this.INFO_TAB) {
+      this.selectTab(this.INFO_TAB);
+      return;
+    }
+
     this.router.navigate(['/dtd/list']);
   }
+
+  get headerOutputLabel(): string {
+    if (this.currentTab === this.INFO_TAB) return '';
+
+    const sel = this.outputs.find(o => o.file === this.currentTab);
+
+    if (!sel) return '';
+
+    if (sel.kind === 'log' || sel.file === this.LOG_FILE) return 'Log';
+
+    return sel.file;
+  }
+
+
 
   selectTab(tabId: string, updateUrl: boolean = true): void {
     if (updateUrl) {

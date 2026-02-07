@@ -7,8 +7,7 @@
         </h1>
     </header>
 
-
-    <ul class="side-nav__menu">
+    <div class="side-nav__menu">
         <div class="menu-list" *ngIf="auth.canMarc()">
             <li class="menu-title s-small bold">
                 {{ 'nav.catalog.title' | translate }}
@@ -142,12 +141,9 @@
                 </li>
             </ul>
         </div>
-    </ul>
-
-
+    </div>
 
     <div class="side-nav__user">
-
         <app-user-dropdown id="user-dropdown" [listStyleClasses]="['dropdown-list-secondary']"
             [email]="auth.user?.email || ''" [name]="auth.user?.name || ''" (logOut)="logout()">
         </app-user-dropdown>

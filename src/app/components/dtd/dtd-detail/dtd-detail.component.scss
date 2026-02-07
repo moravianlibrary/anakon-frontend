@@ -50,45 +50,64 @@
                 .header {
                     display: flex;
                     flex-direction: column;
-                    padding: $gap-16 $gap-16 0 $gap-16;
+                    padding: $gap-16;
                     border-bottom: $border-bright 1px solid;
 
                     .row {
                         display: grid;
                         grid-template-columns: 1fr auto 1fr;
-                        align-items: flex-start;
+                        align-items: center;
                         justify-content: space-between;
 
-                        .title {
+                        .left {
                             display: flex;
                             flex-direction: row;
-                            justify-content: center;
                             align-items: center;
-                            gap: $gap-8;
-                        }
+                            gap: $gap-16;
 
-                        h2 {
-                            color: $text-base;
+                            .title-wrapper {
+                                display: flex;
+                                flex-direction: row;
+                                justify-content: center;
+                                align-items: center;
+                                gap: $gap-4;
 
-                            .text-light {
-                                height: $gap-32;
+                                .title {
+                                    display: flex;
+                                    flex-direction: row;
+                                    justify-content: center;
+                                    align-items: center;
+                                }
+
+                                h2 {
+                                    color: $text-base;
+
+                                    .text-light {
+                                        height: $gap-32;
+                                    }
+                                }
+
+
+                                .file-name {
+                                    color: $text-secondary;
+                                    height: $gap-32;
+                                }
+
                             }
                         }
 
-
                     }
 
-                    .row-switcher {
+                    .actions {
                         display: flex;
                         flex-direction: row;
-                        align-items: center;
-                        justify-content: space-between;
+                        gap: $gap-16;
 
                         .search {
                             display: flex;
                             flex-direction: row;
                             align-items: center;
-                            height: $gap-36;
+                            height: $gap-32;
                             padding: $gap-8 $gap-12;
                             border-radius: $border-radius;
                             background-color: $bg-main-light;
@@ -124,15 +143,8 @@
 
 
                         }
-
                     }
 
-                    .view-switcher {
-                        display: flex;
-                        flex-direction: row;
-                        gap: $gap-8;
-                        width: 100%;
-                    }
 
 
                 }
@@ -254,7 +266,7 @@
                                     }
 
                                     &:hover {
-                                        background-color: $bg-main-secondary-hover;
+                                        background-color: $bg-table-base-hover;
                                     }
 
                                     .icon {
