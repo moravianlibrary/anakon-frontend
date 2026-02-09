@@ -414,7 +414,8 @@
         },
         "buttons": {
             "save": "Save",
-            "download_csv": "Download CSV"
+            "download_csv": "Download CSV",
+            "connect_register": "Register of digitalization"
         },
         "alerts": {
             "load_error": "An error occurred while loading results.",

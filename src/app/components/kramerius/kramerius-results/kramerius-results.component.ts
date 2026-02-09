@@ -3,6 +3,7 @@ import { ActiveFilter } from '../../../models/kramerius-active-filter.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusResultComponent } from '../kramerius-result/kramerius-result.component';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
+import { downloadCsv } from '../../../utils/csv-utils';
 
 
 @Component({
@@ -112,30 +113,19 @@ export class KrameriusResultsComponent implements AfterViewInit {
     }
 
     this.krameriusService.startSearchTableRecords();
-
-
-  }
-
-  private escapeCSV(value: any): string {
-    const str = String(value ?? '');
-    return `"${str.replace(/"/g, '""')}"`;
   }
 
   onDownloadTableAsCSV() {
     const cols = this.krameriusService.recordsTableColumns;
-    const rows: string[] = [cols.join(',')];
+    const lines: any[][] = [];
+
+    lines.push([...cols]);
 
     this.krameriusService.solrDataForTable.forEach(result => {
-      rows.push(cols.map(c => this.escapeCSV(this.krameriusService.getCell(result, c))).join(','));
+      lines.push(cols.map(c => this.krameriusService.getCell(result, c)));
     });
 
-    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'results.csv';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCsv('Kramerius-table.csv', lines, { delimiter: ';', bom: true });
   }
 
   toggleHeaderTools(idx: number, ev: MouseEvent): void {

@@ -91,6 +91,13 @@
 
 
             <div class="right">
+                <!-- <button class="btn-secondary btn-m" (click)="onConnectRegister()" [disabled]="rdczLoading">
+                    <span>
+                        {{ rdczLoading ? ('Načítám… ' + rdczProgressText) : ('marcResults.buttons.connect_register' |
+                        translate) }}
+                    </span>
+                </button> -->
+
                 <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
                     <span>{{ 'marcResults.buttons.save' | translate }}</span>
                 </button>
@@ -307,6 +314,23 @@
 
                                 </div>
                             </th>
+                            <th *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                <div class="main-header">
+                                    <span class="header-text s-small medium">Odkaz do RD</span>
+                                </div>
+                            </th>
+
+                            <th *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                <div class="main-header">
+                                    <span class="header-text s-small medium">RD URL</span>
+                                </div>
+                            </th>
+
+                            <th *ngIf="rdczColumnsVisible" class="rdcz-col last">
+                                <div class="main-header">
+                                    <span class="header-text s-small medium">RD vlastník</span>
+                                </div>
+                            </th>
                             <th class="scrollbar-spacer"></th>
 
                         </tr>
@@ -373,6 +397,44 @@
 
                                     </ng-container>
                                 </td>
+                                <td *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                    <ng-container *ngIf="getRdcz(result.index) as rd">
+                                        <a *ngIf="rd.uiUrl" class="link s-small regular" [href]="sanitizeUrl(rd.uiUrl)"
+                                            target="_blank" [appSmartTooltip]="rd.uiUrl" [smartTooltipWrap]="'hard'"
+                                            [smartTooltipMinWidth]="300">
+                                            registr
+                                        </a>
+                                        <span *ngIf="!rd.uiUrl" class="s-small regular cell">—</span>
+                                    </ng-container>
+
+                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell">
+                                        {{ rdczLookupDone ? '—' : '' }}
+                                    </span>
+                                </td>
+
+                                <td *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                    <ng-container *ngIf="getRdcz(result.index) as rd">
+                                        <a *ngIf="rd.url" class="link s-small regular" [href]="sanitizeUrl(rd.url)"
+                                            target="_blank" [appSmartTooltip]="rd.url" [smartTooltipWrap]="'hard'"
+                                            [smartTooltipMinWidth]="300">
+                                            odkaz
+                                        </a>
+                                        <span *ngIf="!rd.url" class="s-small regular cell">—</span>
+                                    </ng-container>
+                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell">
+                                        {{ rdczLookupDone ? '—' : '' }}
+                                    </span>
+                                </td>
+
+                                <td *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                    <ng-container *ngIf="getRdcz(result.index) as rd">
+                                        <span class="s-small regular cell">{{ rd.owner || '—' }}</span>
+                                    </ng-container>
+                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell">
+                                        {{ rdczLookupDone ? '—' : '' }}
+                                    </span>
+                                </td>
+
                             </tr>
                         </tbody>
                     </table>

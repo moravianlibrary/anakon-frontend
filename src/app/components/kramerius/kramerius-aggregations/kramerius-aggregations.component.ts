@@ -4,6 +4,7 @@ import { KrameriusSearchService } from '../../../services/kramerius-search.servi
 import { DropdownService } from '../../../services/dropdown.service';
 import { TranslateService } from '@ngx-translate/core';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
+import { downloadCsv } from '../../../utils/csv-utils';
 
 @Component({
   selector: 'app-kramerius-aggregations',
@@ -113,13 +114,8 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     return this.hiddenColumns.includes(column);
   }
 
-  private csvCell(v: unknown): string {
-    const s = String(v ?? '');
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-
   onDownloadTableAsCSV(): void {
-    const lines: string[] = [];
+    const lines: any[][] = [];
     const ts = new Date().toISOString().replace(/[:.]/g, '-');
 
     const csvLibrary = this.translate.instant('krameriusAggs.csv_header_library');
@@ -127,73 +123,41 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     const csvValue = this.translate.instant('krameriusAggs.csv_header_value');
 
     if (!this.krameriusService.libsInColumns) {
-      // KNIHOVNY v řádcích
       const colsFacetName = this.krameriusService.colsFacetName;
       const visibleCols = (this.krameriusService.colsFacetValues || [])
         .filter(c => !this.isColumnHidden(c));
 
-      // hlavička
-      lines.push(
-        [csvLibrary, csvTotal, ...visibleCols]
-          .map(v => this.csvCell(v))
-          .join(',')
-      );
+      lines.push([csvLibrary, csvTotal, ...visibleCols]);
 
-      // data
       for (const lib of this.krameriusService.selectedLibrariesData) {
         const row = [
           lib.name ?? '',
           Number(lib.pageCount ?? 0),
           ...visibleCols.map(col => Number(lib.aggregations?.[colsFacetName]?.[col] ?? 0)),
         ];
-        lines.push(row.map(v => this.csvCell(v)).join(','));
+        lines.push(row);
       }
-
     } else {
-      // KNIHOVNY ve sloupcích
       const libs = this.krameriusService.selectedLibrariesData || [];
       const rowsFacetName = this.krameriusService.rowsFacetName;
       const rowsVals = this.krameriusService.rowsFacetValues || [];
 
-      // hlavička
-      lines.push(
-        [csvValue, ...libs.map(l => l.code)]
-          .map(v => this.csvCell(v))
-          .join(',')
-      );
+      lines.push([csvValue, ...libs.map(l => l.code)]);
+      lines.push([csvTotal, ...libs.map(l => Number(l.pageCount ?? 0))]);
 
-      // řádek "Celkem"
-      lines.push(
-        [csvTotal, ...libs.map(l => Number(l.pageCount ?? 0))]
-          .map(v => this.csvCell(v))
-          .join(',')
-      );
-
-      // ostatní řádky
       for (const rv of rowsVals) {
         const vals = libs.map(lib =>
           lib.code === rv
             ? Number(lib.pageCount ?? 0)
             : Number(lib.aggregations?.[rowsFacetName]?.[rv] ?? 0)
         );
-        lines.push([rv, ...vals].map(v => this.csvCell(v)).join(','));
+        lines.push([rv, ...vals]);
       }
     }
 
-    const csv = lines.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const filename = this.krameriusService.libsInColumns
-      ? `kramerius_table_libs-in-columns_${ts}.csv`
-      : `kramerius_table_libs-in-rows_${ts}.csv`;
+    const filename = `Kramerius-table.csv`;
 
-    a.href = url;
-    a.setAttribute('download', filename);
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadCsv(filename, lines, { delimiter: ';', bom: true });
   }
 
 

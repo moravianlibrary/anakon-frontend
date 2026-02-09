@@ -7,7 +7,6 @@
     height: 100%;
     background-color: $bg-main-base;
     border-radius: 0 $border-radius $border-radius 0;
-    overflow: hidden;
 
     &__header {
         padding: $gap-24 0;
@@ -160,6 +159,7 @@
         gap: $gap-8;
         padding: $gap-8 $gap-8 $gap-24 $gap-8;
         background-color: $bg-main-base;
+        z-index: 1001;
 
         .side-nav__admin {
             padding: 0;

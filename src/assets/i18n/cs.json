@@ -414,7 +414,8 @@
         },
         "buttons": {
             "save": "Uložit",
-            "download_csv": "Stáhnout CSV"
+            "download_csv": "Stáhnout CSV",
+            "connect_register": "Registr digitalizace"
         },
         "alerts": {
             "load_error": "Došlo k chybě při načítání výsledků.",

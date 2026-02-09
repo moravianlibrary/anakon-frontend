@@ -80,6 +80,7 @@ export function initializeIcons(
         const icons = [
             'add-square',
             'add',
+            'arrow-down',
             'arrow-down-1',
             'arrow-left-1',
             'arrow-left',
@@ -218,11 +219,6 @@ export function initializeIcons(
             deps: [EnvironmentService, AuthService],
             multi: true
         },
-        // {
-        //     provide: HTTP_INTERCEPTORS,
-        //     useClass: AuthHeaderInterceptor,
-        //     multi: true
-        // },
         {
             provide: HTTP_INTERCEPTORS,
             useClass: CacheInterceptor,

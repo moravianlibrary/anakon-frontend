@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
@@ -9,14 +9,18 @@ import { DropdownService } from '../../../services/dropdown.service';
 import { SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
 import { MARCQuery } from '../../../models/marc-query.model';
 import { TranslateService } from '@ngx-translate/core';
-import { StructuredDropdownGroup } from '../../../models/structured-dropdown-group.model';
+import { from, of, Subject } from 'rxjs';
+import { catchError, concatMap, defaultIfEmpty, filter, finalize, map, mergeMap, take, takeUntil, tap } from 'rxjs/operators'; import { RegistrDigitalizaceApiService } from '../../../services/registr-digitalizace-api.service';
+import { downloadCsv } from '../../../utils/csv-utils';
+
+type RdczInfo = { url: string; owner: string; ccnbs: string[]; uiUrl: string; titulId?: string | number };
 
 @Component({
   selector: 'app-marc-results',
   templateUrl: './marc-results.component.html',
   styleUrl: './marc-results.component.scss'
 })
-export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterViewInit {
+export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterViewInit, OnDestroy {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
   @ViewChild('dialogInput') inputElement!: ElementRef;
 
@@ -66,6 +70,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   getAggLabel = (row: AggregationTableData | null | undefined): string =>
     row ? this.marcSearchService.getAggOptionLabel(row) : '';
 
+  rdczColumnsVisible = false;
+  rdczLoading = false;
+  rdczLookupDone = false;
+  rdczDoneCount = 0;
+  rdczTotalCount = 0;
+
+  private rdczMap: Record<number, RdczInfo> = {};
+  private destroy$ = new Subject<void>();
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -73,19 +86,23 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     private savedQueriesFacade: SavedQueriesFacade,
     private sanitizer: DomSanitizer,
     public dropdownService: DropdownService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private rdApi: RegistrDigitalizaceApiService
   ) { }
-
-
 
   ngOnInit(): void {
     this.prepareFilteredResults();
     this.marcSearchService.showResults$.subscribe((show) => {
       if (show) {
+        this.rdczColumnsVisible = false;
+        this.rdczLoading = false;
+        this.rdczLookupDone = false;
+        this.rdczMap = {};
         this.prepareFilteredResults();
       }
     })
   }
+
 
   ngAfterViewInit() {
     const el = document.querySelector('.scroll-container') as HTMLElement;
@@ -97,6 +114,144 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
 
   ngAfterViewChecked(): void {
     this.cdRef.detectChanges();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+
+  get rdczProgressText(): string {
+    if (!this.rdczTotalCount) return '';
+    return `${this.rdczDoneCount}/${this.rdczTotalCount}`;
+  }
+
+  getRdcz(idx: number): RdczInfo | null {
+    return this.rdczMap[idx] ?? null;
+  }
+
+  onConnectRegister(): void {
+    const hits = this.marcSearchService.results || [];
+    if (!hits.length) {
+      this.showSnackbar('Nejsou žádné načtené výsledky.', 'info');
+      return;
+    }
+
+    this.rdczColumnsVisible = true;
+    this.rdczLoading = true;
+    this.rdczLookupDone = false;
+    this.rdczDoneCount = 0;
+    this.rdczTotalCount = hits.length;
+    this.rdczMap = {};
+
+    const indices = hits.map((_, i) => i);
+
+    from(indices).pipe(
+      mergeMap((idx) => this.lookupRdczForRecord(idx), 5),
+      tap(() => this.rdczDoneCount++),
+      finalize(() => {
+        this.rdczLoading = false;
+        this.rdczLookupDone = true;
+        this.showSnackbar('Propojení s registrem digitalizace dokončeno.', 'success');
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe({
+      error: (err) => {
+        console.error('RD propojení chyba', err);
+        this.rdczLoading = false;
+        this.rdczLookupDone = true;
+        this.showSnackbar('Chyba při propojení s registrem digitalizace.', 'error');
+      }
+    });
+  }
+
+  private lookupRdczForRecord(recordIdx: number) {
+    const hit = this.marcSearchService.results?.[recordIdx];
+    const candidates = this.extractCcnbCandidatesFromHit(hit);
+
+    if (!candidates.length) {
+      return of(null);
+    }
+
+    return from(candidates).pipe(
+      concatMap((ccnb) =>
+        this.rdApi.searchByCcnb(ccnb, 1, 0).pipe(
+          map(res => this.extractRdczInfoFromSearch(res, candidates)),
+          catchError(() => of(null))
+        )
+      ),
+      filter((info): info is RdczInfo => !!info),
+      take(1),
+      defaultIfEmpty(null),
+      tap((info) => {
+        if (info) {
+          this.rdczMap[recordIdx] = info;
+        }
+      })
+    );
+
+  }
+
+  private extractCcnbCandidatesFromHit(hit: any): string[] {
+    const df015 = hit?._source?.df_015;
+    const rawVals: string[] = [];
+
+    if (Array.isArray(df015)) {
+      for (const item of df015) {
+        const a = item?.a ?? item?.a_full;
+        const z = item?.z ?? item?.z_full;
+
+        if (typeof a === 'string') rawVals.push(a);
+        if (typeof z === 'string') rawVals.push(z);
+      }
+    }
+
+    const out: string[] = [];
+    for (const v of rawVals) {
+      const s = (v || '').trim();
+      if (!s) continue;
+
+      const m = s.match(/(cnb\d+)/i);
+      if (!m) continue;
+
+      const ccnb = m[1].toLowerCase();
+      if (!out.includes(ccnb)) out.push(ccnb);
+    }
+
+    return out;
+  }
+
+  private extractRdczInfoFromSearch(res: any, usedCcnbs: string[]): RdczInfo | null {
+    const doc = res?.response?.docs?.[0];
+    if (!doc) return null;
+
+    const url = (doc.url ?? '').toString().trim();
+    const owner = (doc.vlastnik ?? '').toString().trim();
+    const titulId = doc.titul_id;
+
+    if (!url && !owner) return null;
+
+    const uiUrl = this.buildRdczUiUrl(usedCcnbs);
+
+    return { url, owner, ccnbs: usedCcnbs, uiUrl, titulId };
+  }
+
+  private buildRdczUiUrl(ccnbs: string[]): string {
+    const uniq = Array.from(new Set((ccnbs || []).map(s => (s || '').trim().toLowerCase()).filter(Boolean)));
+    if (!uniq.length) return '';
+
+    const q = uniq.join(' OR ');
+    const adv = encodeURIComponent(JSON.stringify({ ccnb: q }));
+    return `https://registrdigitalizace.cz/results;adv=${adv}`;
+  }
+
+
+  testRd(): void {
+    this.rdApi.searchByCcnb('cnb000449620', 1).subscribe({
+      next: res => console.log('RD rdcz', res),
+      error: err => console.error('RD chyba', err),
+    });
   }
 
   onOpenSaveQueryDialog() {
@@ -383,66 +538,49 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
 
 
   onDownloadTableAsCSV() {
-    const rows: string[] = [];
-
     if (this.marcSearchService.visibleView === 'agg') {
       const aggKeys = this.marcSearchService.searchedAggKeys;
-      const headers = [...aggKeys, 'count'].map(h => `"${h}"`);
-      rows.push(headers.join(','));
+      const lines: any[][] = [];
+
+      lines.push([...aggKeys, 'count']);
 
       const slice = this.marcSearchService.getAggPageSlice();
       slice.forEach(row => {
-        const cols = aggKeys.map(k => {
-          const val = (row.keyValuePairs?.[k] ?? 'NaN');
-          return `"${String(val).replace(/"/g, '""')}"`;
-        });
-        cols.push(`"${String(row.count).replace(/"/g, '""')}"`);
-        rows.push(cols.join(','));
+        const cols = aggKeys.map(k => row.keyValuePairs?.[k] ?? 'NaN');
+        cols.push(row.count.toString());
+        lines.push(cols);
       });
 
-      const csvContent = rows.join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', 'table-data.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      downloadCsv('Marc-table.csv', lines, { delimiter: ';', bom: true });
       return;
     }
 
-    const headers = this.marcSearchService.searchedQuery.tableFields.map(field => `"${field}"`);
-    rows.push(headers.join(','));
+    const fields = this.marcSearchService.searchedQuery.tableFields;
+    const lines: any[][] = [];
+
+    lines.push([...fields]);
 
     this.marcSearchService.filteredResults.forEach(result => {
-      const rowData = this.marcSearchService.searchedQuery.tableFields.map(field => {
-        let value = result[field] ?? '';
+      const row = fields.map(field => {
+        const value = result[field] ?? '';
 
         if (field === 'df_856.u' && typeof value === 'string') {
-          const links = value
+          return value
             .split('|')
-            .map(link => `"${String(link).replace(/"/g, '""')}"`)
+            .map(s => s.trim())
+            .filter(Boolean)
             .join(' | ');
-          return links;
         }
 
-        return `"${String(value).replace(/"/g, '""')}"`;
+        return value;
       });
 
-      rows.push(rowData.join(','));
+      lines.push(row);
     });
 
-    const csvContent = rows.join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'table-data.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCsv('table-data.csv', lines, { delimiter: ';', bom: true });
   }
+
 
   showSnackbar(message: string, status: 'info' | 'success' | 'error') {
     this.snackbarMessage = message;

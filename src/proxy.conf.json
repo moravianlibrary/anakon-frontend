@@ -1,0 +1,11 @@
+{
+    "/rdcz": {
+        "target": "https://registrdigitalizace.cz",
+        "secure": true,
+        "changeOrigin": true,
+        "logLevel": "debug",
+        "pathRewrite": {
+            "^/rdcz": ""
+        }
+    }
+}

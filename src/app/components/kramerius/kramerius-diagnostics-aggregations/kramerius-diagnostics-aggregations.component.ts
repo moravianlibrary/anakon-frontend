@@ -5,6 +5,7 @@ import { DiagnosticSelection, KrameriusDiagnosticsService } from '../../../servi
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { TranslateService } from '@ngx-translate/core';
+import { downloadCsv } from '../../../utils/csv-utils';
 
 @Component({
   selector: 'app-kramerius-diagnostics-aggregations',
@@ -100,11 +101,6 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
     return rows;
   }
 
-  private csvCell(v: unknown): string {
-    const s = String(v ?? '');
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-
   get groupedRows(): AnyRow[] {
     const groupsOrder: string[] = [];
     const byGroup = new Map<string, { label: string; items: DiagnosticSelection[] }>();
@@ -142,39 +138,25 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
 
 
   downloadCSV() {
-    const lines: string[] = [];
     const libs = this.diag.libs;
-
     const headerTitle = this.translate.instant('krameriusDiagnosticsAggregations.csv_header_title');
 
-    lines.push([headerTitle, ...libs.map(l => l.code)]
-      .map(v => this.csvCell(v)).join(','));
-
+    const lines: any[][] = [];
+    lines.push([headerTitle, ...libs.map(l => l.code)]);
 
     const grouped = this.groupedRows;
     for (const row of grouped) {
       if (row.kind === 'group') {
-        lines.push([row.groupLabel, ...libs.map(() => '')]
-          .map(v => this.csvCell(v)).join(','));
+        lines.push([row.groupLabel, ...libs.map(() => '')]);
       } else {
         const sel = row.sel;
         const key = `${sel.groupCode}::${sel.itemCode}`;
         const vals = libs.map(l => Number(this.diag.matrix[key]?.[l.code] ?? 0));
-        lines.push([sel.label, ...vals].map(v => this.csvCell(v)).join(','));
+        lines.push([sel.label, ...vals]);
       }
     }
 
-    const csv = '\uFEFF' + lines.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const ts = new Date().toISOString().replace(/[:.]/g, '-');
-    a.href = url;
-    a.setAttribute('download', `kramerius_diagnostics_${ts}.csv`);
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadCsv(`Diagnostics-table.csv`, lines, { delimiter: ';', bom: true });
   }
 }
 

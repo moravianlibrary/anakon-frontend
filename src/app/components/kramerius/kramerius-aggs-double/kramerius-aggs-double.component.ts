@@ -3,6 +3,7 @@ import { KrameriusSearchService } from '../../../services/kramerius-search.servi
 import { DropdownService } from '../../../services/dropdown.service';
 import { TranslateService } from '@ngx-translate/core';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
+import { downloadCsv } from '../../../utils/csv-utils';
 
 @Component({
   selector: 'app-kramerius-aggs-double',
@@ -106,43 +107,27 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
     this.tableScrolled = el.scrollLeft > 0;
   }
 
-  private csvCell(v: unknown): string {
-    const s = String(v ?? '');
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-
   onDownloadTableAsCSV(): void {
     const colsAll = this.krameriusService.colsFacetValues ?? [];
     const rows = this.krameriusService.rowsFacetValues ?? [];
     const data = this.krameriusService.doubleAggsData ?? {};
 
-    const lines: string[] = [];
+    const lines: any[][] = [];
 
     const headerFirst = this.translate.instant('krameriusAggs.csv_header_value');
-    lines.push([headerFirst, ...colsAll].map(v => this.csvCell(v)).join(','));
+    lines.push([headerFirst, ...colsAll]);
 
     for (const r of rows) {
       const vals = colsAll.map(c => Number(data?.[r]?.[c] ?? 0));
-      lines.push([r, ...vals].map(v => this.csvCell(v)).join(','));
+      lines.push([r, ...vals]);
     }
 
-    const ts = new Date().toISOString().replace(/[:.]/g, '-');
     const libCode =
       this.krameriusService.doubleAggsLibrary?.code ||
-      this.krameriusService.query?.libraryCode ||
-      'library';
-    const filename = `kramerius_double-aggs_${libCode}_${ts}.csv`;
+      '';
+    const filename = `Kramerius-${libCode}-table.csv`;
 
-    const csv = '\uFEFF' + lines.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.setAttribute('download', filename);
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadCsv(filename, lines, { delimiter: ';', bom: true });
   }
 
 }
