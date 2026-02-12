@@ -9,9 +9,10 @@ import { DropdownService } from '../../../services/dropdown.service';
 import { SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
 import { MARCQuery } from '../../../models/marc-query.model';
 import { TranslateService } from '@ngx-translate/core';
-import { from, of, Subject } from 'rxjs';
+import { from, fromEvent, of, Subject } from 'rxjs';
 import { catchError, concatMap, defaultIfEmpty, filter, finalize, map, mergeMap, take, takeUntil, tap } from 'rxjs/operators'; import { RegistrDigitalizaceApiService } from '../../../services/registr-digitalizace-api.service';
 import { downloadCsv } from '../../../utils/csv-utils';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 type RdczInfo = { url: string; owner: string; ccnbs: string[]; uiUrl: string; titulId?: string | number };
 
@@ -32,6 +33,22 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
         el.nativeElement.select();
       }, 0);
     }
+  }
+
+  private _resultsScroller?: CdkVirtualScrollViewport;
+  private _resultsHeaderInner?: HTMLElement;
+  private resultsSyncInitialized = false;
+
+  @ViewChild('resultsScroller')
+  set resultsScroller(vp: CdkVirtualScrollViewport | undefined) {
+    this._resultsScroller = vp;
+    this.tryInitResultsSync();
+  }
+
+  @ViewChild('resultsHeaderInner', { read: ElementRef })
+  set resultsHeaderInner(el: ElementRef<HTMLElement> | undefined) {
+    this._resultsHeaderInner = el?.nativeElement;
+    this.tryInitResultsSync();
   }
 
   columnCutStates: { [key: string]: boolean } = {};
@@ -79,6 +96,14 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   private rdczMap: Record<number, RdczInfo> = {};
   private destroy$ = new Subject<void>();
 
+  openField = '';
+
+
+  toolsPos = { left: 0, top: 0 };
+
+  private lastHeaderThEl: HTMLElement | null = null;
+
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
@@ -104,22 +129,102 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   }
 
 
-  ngAfterViewInit() {
-    const el = document.querySelector('.scroll-container') as HTMLElement;
-    if (!el) return;
-
-    const scrollbarWidth = el.offsetWidth - el.clientWidth;
-    document.documentElement.style.setProperty('--sbw', `${scrollbarWidth}px`);
+  ngAfterViewInit(): void {
+    this.initResultsHorizontalSync();
   }
+
+  private tryInitResultsSync(): void {
+    // sync chceme jen ve view "results"
+    if (this.marcSearchService.visibleView !== 'results') {
+      this.resultsSyncInitialized = false; // při návratu do agg dovol znovu init
+      return;
+    }
+
+    const vp = this._resultsScroller;
+    const headerInner = this._resultsHeaderInner;
+    if (!vp || !headerInner) return;
+
+    if (this.resultsSyncInitialized) {
+      // i když už je init, po přepnutí view se hodí přepočítat šířky
+      this.recomputeScrollbarWidth(vp);
+      this.syncResultsHeader(vp.elementRef.nativeElement as HTMLElement, headerInner);
+      return;
+    }
+
+    this.resultsSyncInitialized = true;
+
+    this.recomputeScrollbarWidth(vp);
+    const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
+    this.syncResultsHeader(scrollerEl, headerInner);
+
+    vp.elementScrolled()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.syncResultsHeader(scrollerEl, headerInner);
+        if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+      });
+
+    requestAnimationFrame(() => {
+      vp.checkViewportSize();
+      this.recomputeScrollbarWidth(vp);
+      this.syncResultsHeader(scrollerEl, headerInner);
+    });
+  }
+
+  private recomputeScrollbarWidth(vp: CdkVirtualScrollViewport): void {
+    const el = vp.elementRef.nativeElement as HTMLElement;
+    const sbw = el.offsetWidth - el.clientWidth;
+    const wrapper = el.closest('.results-table-wrapper') as HTMLElement | null;
+    if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+  }
+
+
+  private initResultsHorizontalSync(): void {
+    const vp = this.resultsScroller;
+    const headerInner = this.resultsHeaderInner?.nativeElement;
+    if (!vp || !headerInner) return;
+
+    const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
+
+    this.syncResultsHeader(scrollerEl, headerInner);
+
+    vp.elementScrolled()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.syncResultsHeader(scrollerEl, headerInner);
+        if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+      });
+  }
+
+
+  private syncResultsHeader(scrollerEl: HTMLElement, headerInner: HTMLElement): void {
+    headerInner.scrollLeft = scrollerEl.scrollLeft;
+
+    const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
+    const wrapper = headerInner.closest('.results-table-wrapper') as HTMLElement | null;
+    if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+  }
+
 
   ngAfterViewChecked(): void {
     this.cdRef.detectChanges();
   }
 
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
+  onResultsScroll(viewport: CdkVirtualScrollViewport, headerEl: HTMLElement): void {
+    const scrollerEl = viewport.elementRef.nativeElement as HTMLElement;
+    headerEl.scrollLeft = scrollerEl.scrollLeft;
+
+    const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
+    const wrapper = headerEl.closest('.results-table-wrapper') as HTMLElement | null;
+    if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+  }
+
 
 
   get rdczProgressText(): string {
@@ -412,7 +517,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
       this.marcSearchService
         .searchInAgg(this.marcSearchService.currentAggResultRow,
           this.marcSearchService.currentAggResultIndex)
-        .subscribe();
+        .subscribe(() => {
+          requestAnimationFrame(() => this.tryInitResultsSync());
+        });
     } else {
       if (this.marcSearchService.visibleView === 'agg') {
         this.marcSearchService.itemsPerPageAgg = count;
@@ -941,10 +1048,42 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     });
   }
 
-  toggleTools(idx: number, ev: MouseEvent): void {
+  toggleTools(idx: number, field: string, ev: MouseEvent): void {
     ev.stopPropagation();
-    this.openHeaderIndex = this.openHeaderIndex === idx ? -1 : idx;
+
+    const th = ev.currentTarget as HTMLElement;
+
+    if (this.openHeaderIndex === idx) {
+      this.openHeaderIndex = -1;
+      this.openField = '';
+      this.lastHeaderThEl = null;
+      this.editingField = null;
+      return;
+    }
+
+    this.openHeaderIndex = idx;
+    this.openField = field;
+    this.lastHeaderThEl = th;
+
+    this.positionToolsOverlay();
   }
+
+
+  private positionToolsOverlay(): void {
+    if (!this.lastHeaderThEl) return;
+
+    const r = this.lastHeaderThEl.getBoundingClientRect();
+    const gap = 8;
+
+    this.toolsPos = {
+      left: Math.round(r.left + r.width / 2),
+      top: Math.round(r.top - gap)
+    };
+
+    this.cdRef.detectChanges();
+  }
+
+
 
   @HostListener('document:click', ['$event'])
   handleClick(event: MouseEvent) {
@@ -954,13 +1093,24 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
       this.closeAnyDialog();
     }
 
-    if (
-      this.openHeaderIndex !== -1 &&
-      !el.closest('.tools')
-    ) {
+    if (this.openHeaderIndex !== -1 && !el.closest('.tools-overlay')) {
       this.openHeaderIndex = -1;
+      this.openField = '';
+      this.lastHeaderThEl = null;
       this.editingField = null;
     }
+  }
+
+
+
+  @HostListener('window:resize')
+  onResize() {
+    if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
   }
 
 

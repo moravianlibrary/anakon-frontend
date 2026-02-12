@@ -111,7 +111,7 @@
     <div class="tables-container">
 
         <div *ngIf="marcSearchService.visibleView === 'agg'">
-            <div class="table-wrapper">
+            <div class="table-wrapper agg-table-wrapper">
 
                 <div class="loader-overlay" *ngIf="marcSearchService.isLoading">
                     <app-loader class="loader"></app-loader>
@@ -192,152 +192,67 @@
         </div>
 
         <div *ngIf="marcSearchService.visibleView === 'results'">
-            <div class="table-wrapper">
+            <div class="table-wrapper results-table-wrapper">
 
                 <div class="loader-overlay" *ngIf="marcSearchService.isLoading">
                     <app-loader class="loader"></app-loader>
                 </div>
 
-                <table class="results-table">
-                    <thead class="main-head">
-                        <tr>
-                            <th *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
-                                [class.first]="i === 0"
-                                [class.last]="i === marcSearchService.searchedQuery.tableFields.length - 1"
-                                (click)="toggleTools(i, $event)" [class.open]="openHeaderIndex === i">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">
-                                        {{ marcTranslateService.getHeaderLabel(field, marcSearchService.showCodes) }}
-                                    </span>
+                <div class="results-header">
+                    <div class="results-header-inner" #resultsHeaderInner>
 
-                                    <mat-icon class="col-icon"
-                                        *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
-                                        svgIcon="split">
-                                    </mat-icon>
+                        <table class="results-table">
+                            <thead class="main-head">
+                                <tr>
+                                    <th *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
+                                        [class.first]="i === 0"
+                                        [class.last]="i === marcSearchService.searchedQuery.tableFields.length - 1"
+                                        (click)="toggleTools(i, field, $event)" [class.open]="openHeaderIndex === i">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                {{ marcTranslateService.getHeaderLabel(field,
+                                                marcSearchService.showCodes) }}
+                                            </span>
 
-                                    <mat-icon class="col-icon" *ngIf="marcSearchService.sortFieldFullCode === field"
-                                        [svgIcon]="marcSearchService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
+                                            <mat-icon class="col-icon"
+                                                *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
+                                                svgIcon="split">
+                                            </mat-icon>
 
-                                    <mat-icon class="col-icon" *ngIf="columnRegexes[field]" svgIcon="filter-edit">
-                                    </mat-icon>
+                                            <mat-icon class="col-icon"
+                                                *ngIf="marcSearchService.sortFieldFullCode === field"
+                                                [svgIcon]="marcSearchService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
 
-                                </div>
+                                            <mat-icon class="col-icon" *ngIf="columnRegexes[field]"
+                                                svgIcon="filter-edit"></mat-icon>
+                                        </div>
+                                    </th>
 
-                                <div class="tools" [class.visible]="openHeaderIndex === i"
-                                    (click)="$event.stopPropagation()">
-                                    <div *ngIf="editingField === field" class="regex-edit-container">
-                                        <input [id]="'marc-input-col-' + field" type="text"
-                                            class="text-input s-big regular"
-                                            [placeholder]="'marcResults.input_edit_placeholder' | translate"
-                                            [(ngModel)]="writingRegex" (click)="$event.stopPropagation()" />
-                                        <button class="btn-primary btn-s-icon-only"
-                                            (click)="confirmRegexChange(field);$event.stopPropagation()"
-                                            [appSmartTooltip]="'marcResults.tooltip.confirm_filter' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="check"></mat-icon>
-                                        </button>
-                                    </div>
-                                    <ng-container *ngIf="editingField !== field">
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onMoveFieldLeft(i);$event.stopPropagation()"
-                                            [class.disabled]="i === 0"
-                                            [appSmartTooltip]="'marcResults.tooltip.move_left' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="arrow-left-1"></mat-icon>
-                                        </button>
+                                    <th *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">Odkaz do RD</span>
+                                        </div>
+                                    </th>
 
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleEditField(field);$event.stopPropagation()"
-                                            [appSmartTooltip]="'marcResults.tooltip.filter_regex' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="filter-edit"></mat-icon>
-                                        </button>
+                                    <th *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">RD URL</span>
+                                        </div>
+                                    </th>
 
-                                        <button *ngIf="marcSearchService.splitByFullCode === field"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onMergeValues();$event.stopPropagation()"
-                                            [appSmartTooltip]="'marcResults.tooltip.merge' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="merge"></mat-icon>
-                                        </button>
+                                    <th *ngIf="rdczColumnsVisible" class="rdcz-col last">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">RD vlastník</span>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
 
-                                        <button *ngIf="marcSearchService.splitByFullCode !== field"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onSplitValues(i, field);$event.stopPropagation()"
-                                            [appSmartTooltip]="'marcResults.tooltip.split' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="split"></mat-icon>
-                                        </button>
-
-                                        <button *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleShowFullUrl(true);$event.stopPropagation()"
-                                            [appSmartTooltip]="'marcResults.tooltip.show_full_url' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="text"></mat-icon>
-                                        </button>
-
-                                        <button *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleShowFullUrl(false);$event.stopPropagation()"
-                                            [appSmartTooltip]="'marcResults.tooltip.shorten_url' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="text"></mat-icon>
-                                        </button>
-
-                                        <button *ngIf="canSort(field)" class="btn-secondary btn-s-icon-only"
-                                            (click)="onSort(field);$event.stopPropagation()" [appSmartTooltip]="marcSearchService.sortOrder === 'asc'
-                                            ? ('marcResults.tooltip.sort_desc' | translate)
-                                            : ('marcResults.tooltip.sort_asc' | translate)" smartTooltipWrap="auto"
-                                            [smartTooltipMinWidth]="200">
-                                            <mat-icon
-                                                [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
-                                        </button>
-
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onRemoveTableField(field);$event.stopPropagation()"
-                                            [appSmartTooltip]="'marcResults.tooltip.remove_column' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="trash"></mat-icon>
-                                        </button>
-
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onMoveFieldRight(i);$event.stopPropagation()"
-                                            [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1"
-                                            [appSmartTooltip]="'marcResults.tooltip.move_right' | translate"
-                                            smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
-                                            <mat-icon svgIcon="arrow-right-1"></mat-icon>
-                                        </button>
-
-                                    </ng-container>
-
-                                </div>
-                            </th>
-                            <th *ngIf="rdczColumnsVisible" class="rdcz-col">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">Odkaz do RD</span>
-                                </div>
-                            </th>
-
-                            <th *ngIf="rdczColumnsVisible" class="rdcz-col">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">RD URL</span>
-                                </div>
-                            </th>
-
-                            <th *ngIf="rdczColumnsVisible" class="rdcz-col last">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">RD vlastník</span>
-                                </div>
-                            </th>
-                            <th class="scrollbar-spacer"></th>
-
-                        </tr>
-                    </thead>
-                </table>
-
-                <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                <cdk-virtual-scroll-viewport #resultsScroller [itemSize]="35" class="scroll-container">
                     <table class="results-table">
                         <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
                             <span class="alert-title m-small">
@@ -439,6 +354,93 @@
                         </tbody>
                     </table>
                 </cdk-virtual-scroll-viewport>
+                <div class="tools-overlay" *ngIf="openHeaderIndex !== -1 && openField" #toolsOverlay
+                    (click)="$event.stopPropagation()" [style.left.px]="toolsPos.left" [style.top.px]="toolsPos.top">
+
+                    <div *ngIf="editingField === openField" class="regex-edit-container">
+                        <input [id]="'marc-input-col-' + openField" type="text" class="text-input s-big regular"
+                            [placeholder]="'marcResults.input_edit_placeholder' | translate"
+                            [(ngModel)]="writingRegex" />
+                        <button class="btn-primary btn-s-icon-only"
+                            (click)="confirmRegexChange(openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.confirm_filter' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="check"></mat-icon>
+                        </button>
+                    </div>
+
+                    <ng-container *ngIf="editingField !== openField">
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onMoveFieldLeft(openHeaderIndex);$event.stopPropagation()"
+                            [class.disabled]="openHeaderIndex === 0"
+                            [appSmartTooltip]="'marcResults.tooltip.move_left' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                        </button>
+
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onToggleEditField(openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.filter_regex' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="filter-edit"></mat-icon>
+                        </button>
+
+                        <button *ngIf="marcSearchService.splitByFullCode === openField"
+                            class="btn-secondary btn-s-icon-only" (click)="onMergeValues();$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.merge' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="merge"></mat-icon>
+                        </button>
+
+                        <button *ngIf="marcSearchService.splitByFullCode !== openField"
+                            class="btn-secondary btn-s-icon-only"
+                            (click)="onSplitValues(openHeaderIndex, openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.split' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="split"></mat-icon>
+                        </button>
+
+                        <button *ngIf="openField === 'df_856.u' && !marcSearchService.showFullUrl"
+                            class="btn-secondary btn-s-icon-only"
+                            (click)="onToggleShowFullUrl(true);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.show_full_url' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="text"></mat-icon>
+                        </button>
+
+                        <button *ngIf="openField === 'df_856.u' && marcSearchService.showFullUrl"
+                            class="btn-secondary btn-s-icon-only"
+                            (click)="onToggleShowFullUrl(false);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.shorten_url' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="text"></mat-icon>
+                        </button>
+
+                        <button *ngIf="canSort(openField)" class="btn-secondary btn-s-icon-only"
+                            (click)="onSort(openField);$event.stopPropagation()" [appSmartTooltip]="marcSearchService.sortOrder === 'asc'
+                ? ('marcResults.tooltip.sort_desc' | translate)
+                : ('marcResults.tooltip.sort_asc' | translate)" smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
+                            <mat-icon
+                                [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
+                        </button>
+
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onRemoveTableField(openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.remove_column' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="trash"></mat-icon>
+                        </button>
+
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onMoveFieldRight(openHeaderIndex);$event.stopPropagation()"
+                            [class.disabled]="openHeaderIndex === marcSearchService.searchedQuery.tableFields.length - 1"
+                            [appSmartTooltip]="'marcResults.tooltip.move_right' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                        </button>
+                    </ng-container>
+                </div>
+
             </div>
 
         </div>
