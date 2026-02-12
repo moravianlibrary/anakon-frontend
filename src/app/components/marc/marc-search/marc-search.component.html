@@ -236,13 +236,16 @@
                 </button>
 
                 <div class="saved-queries">
-                    <app-dropdown [id]="'marc-saved-queries'" [title]="'marcSearch.saved_queries' | translate"
-                        [showDefaultIcon]="true" [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
-                        [alignRight]="true" [itemsAreEmptyMessage]="'marcSearch.saved_queries_empty' | translate"
-                        [listStyleClasses]="['dropdown-list-secondary']" [items]="(savedMarcQueries$ | async) ?? []"
-                        [displayWith]="displaySavedQuery" [loading]="!(savedQueriesFacade.loaded$ | async)"
+                    <app-input-dropdown [id]="'marc-saved-queries'"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m', 'btn-width-fill']" [changeTitle]="false"
+                        [inputStyleClasses]="['s-small', 'medium']"
+                        [listStyleClasses]="['dropdown-list-secondary', 's-big', 'align-right']"
+                        [showDefaultIcon]="true" [disabled]="false"
+                        [placeholder]="'marcSearch.saved_queries' | translate"
+                        [items]="(savedMarcQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
+                        [selectedItem]="selectedSavedQuery" [showSelectedItem]="false"
                         (selectionChange)="onChooseSavedQuery($event)">
-                    </app-dropdown>
+                    </app-input-dropdown>
                 </div>
             </div>
         </div>
@@ -429,9 +432,10 @@
                                                 <app-input-dropdown [id]="'indicator-' + rule.id"
                                                     [showDefaultIcon]="true" [disabled]="rule.disabled"
                                                     [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
-                                                    [listStyleClasses]="['dropdown-list-tertiary']"
+                                                    [inputStyleClasses]="['m-big', 'regular']"
+                                                    [listStyleClasses]="['dropdown-list-tertiary']" [changeTitle]="true"
                                                     [(inputTerm)]="rule.input" [selectedItem]="rule.input"
-                                                    [showSelectedItem]="true"
+                                                    [showSelectedItem]="true" [enableFilter]="false"
                                                     [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
                                                     (selectionChange)="onChangeRuleInput($event, rule.id)">
                                                 </app-input-dropdown>
@@ -639,9 +643,11 @@
                                                         <app-input-dropdown [id]="'indicator-' + rule.id"
                                                             [showDefaultIcon]="true" [disabled]="rule.disabled"
                                                             [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
+                                                            [inputStyleClasses]="['m-big', 'regular']"
                                                             [listStyleClasses]="['dropdown-list-tertiary']"
-                                                            [(inputTerm)]="rule.input" [selectedItem]="rule.input"
-                                                            [showSelectedItem]="true"
+                                                            [changeTitle]="true" [(inputTerm)]="rule.input"
+                                                            [selectedItem]="rule.input" [showSelectedItem]="true"
+                                                            [enableFilter]="false"
                                                             [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
                                                             (selectionChange)="onChangeRuleInput($event, rule.id)">
                                                         </app-input-dropdown>

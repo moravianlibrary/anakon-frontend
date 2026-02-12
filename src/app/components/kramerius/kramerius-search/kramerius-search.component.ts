@@ -33,6 +33,8 @@ export class KrameriusSearchComponent implements OnInit {
 
   shiftDown = false;
 
+  selectedSavedQuery: PersistedQuery<KrameriusQuery> | null = null;
+
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
@@ -49,6 +51,8 @@ export class KrameriusSearchComponent implements OnInit {
   }
 
   onChooseSavedQuery(item: PersistedQuery<KrameriusQuery>) {
+    this.selectedSavedQuery = item;
+
     const hydrated = KrameriusQuery.fromJson({
       id: item.id,
       created: item.created,

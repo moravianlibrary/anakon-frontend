@@ -51,13 +51,15 @@
             <div class="right">
                 <div class="switch">
                     <button class="switch-btn left" [class.active]="!krameriusService.showGridView"
-                        (click)="krameriusService.onViewChange('grid')">
+                        (click)="onViewChange('grid')">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="row-vertical"></mat-icon>
                     </button>
+
                     <button class="switch-btn right" [class.active]="krameriusService.showGridView"
-                        (click)="krameriusService.onViewChange('table')">
+                        (click)="onViewChange('table')">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="element-3"></mat-icon>
                     </button>
+
                 </div>
                 <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
                     <span>{{ 'krameriusResults.button_save' | translate }}</span>

@@ -35,8 +35,6 @@ export class MarcSearchComponent implements OnInit {
     return this.translate.instant(`marcSearch.quantifier.${value}`);
   };
 
-  displaySavedQuery = (query: MARCQuery) => query.label;
-
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
   displayBase = (opt: BaseOption) => (opt?.label || '').toUpperCase();
 
@@ -44,6 +42,9 @@ export class MarcSearchComponent implements OnInit {
     if (!opt) return '';
     return opt.label;
   };
+
+  displaySavedQuery = (q: PersistedQuery<MARCQuery> | any) => q?.label ?? '';
+
 
   indicatorDisplayMap: { [ruleId: string]: string } = {};
 
@@ -59,6 +60,7 @@ export class MarcSearchComponent implements OnInit {
   invalidRuleIds = new Set<string>();
   submitted = false;
 
+  selectedSavedQuery: PersistedQuery<MARCQuery> | null = null;
 
   constructor(
     public marcSearchService: MarcSearchService,
@@ -97,6 +99,8 @@ export class MarcSearchComponent implements OnInit {
     this.submitted = true;
     return this.invalidRuleIds.size === 0;
   }
+
+
 
   canShowQuantifier(group: MARCGroup, field: MARCField): boolean {
     if (!group.isQuantifierGroup) return false;
@@ -758,8 +762,10 @@ export class MarcSearchComponent implements OnInit {
 
 
   onChooseSavedQuery(tpl: PersistedQuery<MARCQuery>) {
+    this.selectedSavedQuery = tpl;
     this.marcSearchService.setQueryFromTemplate(tpl.query);
   }
+
 
   onCancelSearch() {
     this.marcSearchService.resetData();

@@ -1,9 +1,17 @@
 <div class="input-dropdown">
-    <div class="input-wrapper" [class.disabled]="disabled" [ngClass]="btnStyleClasses"
+    <div class="input-wrapper" [class.disabled]="disabled" [class.open]="isOpen" [ngClass]="btnStyleClasses"
         (click)="onToggleDropdown($event)">
-        <input [disabled]="disabled" #inputField class="m-small" type="text" [(ngModel)]="inputTerm"
-            [placeholder]="placeholder" [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)" />
+        <div class="trigger-value" *ngIf="!isOpen">
+            <span class="title-span" [ngClass]="inputStyleClasses" *ngIf="changeTitle && inputTerm">{{ inputTerm
+                }}</span>
+            <span class="placeholder-span" [ngClass]="inputStyleClasses" *ngIf="!changeTitle || !inputTerm">{{
+                placeholder
+                }}</span>
+        </div>
 
+
+        <input *ngIf="isOpen" [disabled]="disabled" #inputField [ngClass]="inputStyleClasses" type="text"
+            autocomplete="off" [(ngModel)]="filterTerm" [placeholder]="isOpen? '' : placeholder" />
 
         <button [disabled]="disabled" *ngIf="showDefaultIcon && !isOpen" type="button" class=" btn-s-icon-only">
             <mat-icon class="icon" svgIcon="arrow-down-1">
@@ -18,10 +26,13 @@
     </div>
 
     <ul class="dropdown-list" [ngClass]="listStyleClasses" *ngIf="isOpen">
-        <li class="item" *ngFor="let item of items; let i = index" (click)="onSelectItem(item, $event)"
-            [class.active]="i === activeIndex" [class.selected]="item === selectedItem">
-            {{ item }}
-            <mat-icon *ngIf="item === selectedItem" svgIcon="check"></mat-icon>
+        <li class="item" *ngFor="let item of filteredItems; let i = index" (click)="onSelectItem(item, $event)"
+            [class.active]="i === activeIndex"
+            [class.selected]="showSelectedItem && labelOf(item).toUpperCase() === labelOf(selectedItem).toUpperCase()">
+            {{ labelOf(item) }}
+            <mat-icon *ngIf="showSelectedItem && labelOf(item).toUpperCase() === labelOf(selectedItem).toUpperCase()"
+                svgIcon="check"></mat-icon>
         </li>
     </ul>
+
 </div>

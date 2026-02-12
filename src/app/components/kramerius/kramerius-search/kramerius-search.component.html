@@ -80,14 +80,17 @@
                 </button>
 
                 <div class="saved-queries">
-                    <app-dropdown [id]="'marc-saved-queries'" [title]="'krameriusSearch.saved_queries' | translate"
-                        [showDefaultIcon]="true" [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
-                        [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                    <app-input-dropdown [id]="'kramerius-saved-queries'"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
+                        [inputStyleClasses]="['s-small','medium']"
+                        [listStyleClasses]="['dropdown-list-secondary','s-big', 'align-right']" [showDefaultIcon]="true"
+                        [disabled]="false" [placeholder]="'krameriusSearch.saved_queries' | translate"
                         [items]="(savedKramQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
-                        [loading]="!(savedQueriesFacade.loaded$ | async)"
+                        [selectedItem]="selectedSavedQuery" [showSelectedItem]="false" [changeTitle]="false"
                         (selectionChange)="onChooseSavedQuery($event)">
-                    </app-dropdown>
+                    </app-input-dropdown>
                 </div>
+
             </div>
         </div>
 

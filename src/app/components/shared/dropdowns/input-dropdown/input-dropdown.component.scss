@@ -9,10 +9,13 @@
         align-items: center;
         gap: $gap-8;
         padding: 0 $gap-4;
-        background: $bg-main-light;
         height: $gap-40;
         border-radius: $border-radius;
         cursor: pointer;
+
+        .trigger-value {
+            padding: $gap-8;
+        }
 
         input {
             border: none;
@@ -23,6 +26,15 @@
             color: $text-base;
             cursor: pointer;
             height: unset;
+
+            &::placeholder {
+                color: $text-base;
+            }
+        }
+
+        &.open input::placeholder {
+            color: $text-light;
+            font-weight: 400;
         }
 
         &.disabled {
@@ -49,15 +61,29 @@
 
     .dropdown-list {
         position: absolute;
-        top: 100%;
+        top: calc(100% + $gap-4);
         left: 0;
-        width: 100%;
+        min-width: 100%;
+        max-width: 350px;
         max-height: 250px;
         overflow-y: auto;
         background: $bg-main-base;
-        border: 1px solid $border-primary-default;
         border-radius: $border-radius;
         z-index: 1000;
+
+        &.align-right {
+            left: unset;
+            right: 0;
+        }
+
+        &.align-top {
+            bottom: calc(100% + $gap-4);
+            top: unset;
+        }
+
+        &.text-right {
+            text-align: end;
+        }
 
         li {
             padding: 8px 12px;
