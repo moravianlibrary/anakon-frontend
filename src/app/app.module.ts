@@ -95,6 +95,7 @@ export function initializeIcons(
             'directbox-receive',
             'download',
             'edit',
+            'edit-2',
             'element-3',
             'equals',
             'expand',
@@ -129,6 +130,8 @@ export function initializeIcons(
             'timer-start',
             'trash',
             'x',
+            'grid-6',
+            'document-text'
         ];
 
         icons.forEach((name) => {

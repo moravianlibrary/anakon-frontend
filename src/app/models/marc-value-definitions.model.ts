@@ -1,6 +1,6 @@
 export interface MarcValueDefinition {
   fullCode: string; // např. "100.4" nebo "008.35-37"
-  inputType: 'static-dropdown' | 'autocompleter'; // teď řešíme hlavně static-dropdown
+  inputType: 'static-dropdown' | 'autocompleter';
   translationPrefix: string; // např. "marcValues.100.4."
   options: string[]; // seznam kódů (aut, edt, ... / cze, eng, ... / xxu, ...)
   showCodesRight?: boolean; // volitelné - zobrazit kód vpravo
