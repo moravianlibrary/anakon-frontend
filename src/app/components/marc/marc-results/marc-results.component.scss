@@ -498,6 +498,21 @@
                     z-index: 20;
                     overflow-x: hidden;
                     overflow-y: visible;
+                    background-color: $bg-table-header;
+                    border-bottom: $border-light 1px solid;
+
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        right: 0;
+                        width: var(--sbw, 0px);
+                        height: 100%;
+                        background-color: $bg-table-header;
+                        border-bottom: $border-light 1px solid;
+                        z-index: 23;
+                        pointer-events: none;
+                    }
 
                     .results-header-inner {
                         width: calc(100% - var(--sbw, 0px));
@@ -505,6 +520,8 @@
                         z-index: 21;
                         overflow-x: hidden;
                         overflow-y: visible;
+                        background-color: transparent;
+
                     }
 
                     .results-table {
@@ -575,6 +592,10 @@
                         padding: $gap-12;
                     }
 
+                    tbody td.rdcz-col {
+                        background-color: rgba(234, 235, 236, 20%);
+                    }
+
                     tbody td .link-cell {
                         display: flex;
                         min-width: 0;
@@ -582,6 +603,8 @@
                         padding: 0 $gap-12;
                         white-space: nowrap;
                     }
+
+
 
                     tbody td a {
                         display: inline-block;

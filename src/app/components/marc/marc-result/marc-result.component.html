@@ -31,7 +31,6 @@
                 </div>
             </div>
             <div class="view-switcher">
-
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'info'"
                     (click)="switchView('info')">
                     <span>{{ 'marcResult.tab_info' | translate }}</span>
@@ -45,6 +44,11 @@
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'json'"
                     (click)="switchView('json')">
                     <span>{{ 'marcResult.tab_json' | translate }}</span>
+                </button>
+
+                <button *ngIf="canShowRdczTab" class="btn-tab btn-tab-primary" [class.current]="currentView === 'rdcz'"
+                    (click)="switchView('rdcz')">
+                    <span>{{ 'marcResult.tab_rdcz' | translate }}</span>
                 </button>
             </div>
         </div>
@@ -218,6 +222,33 @@
 
                 </div>
 
+                <div *ngIf="currentView === 'rdcz'" class="rdcz-view">
+                    <div class="alert alert-info" *ngIf="rdczLoading">
+                        <span class="alert-title m-small">{{ 'common.loading' | translate }}</span>
+                    </div>
+
+                    <div class="alert alert-error" *ngIf="!rdczLoading && rdczError">
+                        <span class="alert-title m-small">{{ 'marcResults.alerts.load_error' | translate }}</span>
+                        <span class="alert-message s-small">{{ rdczError }}</span>
+                    </div>
+
+                    <div class="alert alert-info" *ngIf="!rdczLoading && !rdczError && !rdczPairs.length">
+                        <span class="alert-title m-small">{{ 'marcResult.rdcz.no_data' | translate }}</span>
+                    </div>
+
+                    <div class="info-wrapper" *ngFor="let p of rdczPairs">
+                        <span class="label xs regular">{{ p.label }}</span>
+
+                        <a *ngIf="p.isLink" class="m-big regular link-value" [href]="p.value" target="_blank"
+                            rel="noopener noreferrer">
+                            {{ p.value }}
+                        </a>
+
+                        <span *ngIf="!p.isLink && !p.isPre" class="m-big regular value">{{ p.value }}</span>
+
+                        <pre *ngIf="p.isPre" class="m-big regular value-pre">{{ p.value }}</pre>
+                    </div>
+                </div>
             </div>
         </div>
 

@@ -314,11 +314,14 @@
                                 </td>
                                 <td *ngIf="rdczColumnsVisible" class="rdcz-col">
                                     <ng-container *ngIf="getRdcz(result.index) as rd">
-                                        <a *ngIf="rd.uiUrl" class="link s-small regular" [href]="sanitizeUrl(rd.uiUrl)"
-                                            target="_blank" [appSmartTooltip]="rd.uiUrl" [smartTooltipWrap]="'hard'"
-                                            [smartTooltipMinWidth]="300">
-                                            registr
-                                        </a>
+                                        <span class="link-cell">
+                                            <a *ngIf="rd.uiUrl" class="link s-small regular"
+                                                [href]="sanitizeUrl(rd.uiUrl)" target="_blank"
+                                                [appSmartTooltip]="rd.uiUrl" [smartTooltipWrap]="'hard'"
+                                                [smartTooltipMinWidth]="300">
+                                                [1]
+                                            </a>
+                                        </span>
                                         <span *ngIf="!rd.uiUrl" class="s-small regular cell">—</span>
                                     </ng-container>
 
@@ -329,11 +332,13 @@
 
                                 <td *ngIf="rdczColumnsVisible" class="rdcz-col">
                                     <ng-container *ngIf="getRdcz(result.index) as rd">
-                                        <a *ngIf="rd.url" class="link s-small regular" [href]="sanitizeUrl(rd.url)"
-                                            target="_blank" [appSmartTooltip]="rd.url" [smartTooltipWrap]="'hard'"
-                                            [smartTooltipMinWidth]="300">
-                                            odkaz
-                                        </a>
+                                        <span class="link-cell">
+                                            <a *ngIf="rd.url" class="link s-small regular" [href]="sanitizeUrl(rd.url)"
+                                                target="_blank" [appSmartTooltip]="rd.url" [smartTooltipWrap]="'hard'"
+                                                [smartTooltipMinWidth]="300">
+                                                [1]
+                                            </a>
+                                        </span>
                                         <span *ngIf="!rd.url" class="s-small regular cell">—</span>
                                     </ng-container>
                                     <span *ngIf="!getRdcz(result.index)" class="s-small regular cell">
@@ -505,7 +510,7 @@
 
     <app-marc-result #marcResultComponent [result]="marcSearchService.getCurrentRecord()"
         [index]="marcSearchService.getCurrentIndex()" [resultsCount]="marcSearchService.resultsCount"
-        (changePageClicked)="onPageChange($event)" (modalClosed)="onCloseMarcModal()">
+        [rdczInfo]="getCurrentRdczInfo()" [rdczEnabled]="rdczLookupDone" (changePageClicked)="onPageChange($event)"
+        (modalClosed)="onCloseMarcModal()">
     </app-marc-result>
-
 </div>

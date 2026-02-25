@@ -408,6 +408,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     }
   }
 
+  getCurrentRdczInfo(): RdczInfo | null {
+    if (!this.rdczLookupDone) return null;
+    const localIdx = (this.marcSearchService.getCurrentIndex() ?? 0) - (this.marcSearchService.searchFrom() ?? 0);
+    if (isNaN(localIdx) || localIdx < 0) return null;
+    return this.rdczMap?.[localIdx] ?? null;
+  }
+
   onOpenMarcModal(index: number, event: any) {
     const target = event.target as HTMLElement;
     if (target.tagName === 'A') {

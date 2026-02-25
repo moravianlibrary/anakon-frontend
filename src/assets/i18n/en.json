@@ -457,7 +457,8 @@
         "label_link": "Link",
         "snackbar_copied": "Copied: {{id}}",
         "snackbar_failed": "Failed: {{error}}",
-        "label_base": "Base"
+        "label_base": "Base",
+        "tab_rdcz": "Registr digitalizace"
     },
     "marcAutocompleter": {
         "case_sensitive": "Case sensitive",
