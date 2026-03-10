@@ -251,6 +251,8 @@
                 width: 100%;
                 gap: $gap-40;
                 border-right: 1px solid $border-bright;
+                overflow: auto;
+                height: calc(100vh - 2* $gap-32 - 2* 73px);
 
                 .library {
                     display: flex;
@@ -321,6 +323,17 @@
                     display: flex;
                     flex-direction: column;
                     gap: $gap-16;
+
+                    .agg-title {
+                        display: flex;
+                        align-items: center;
+                        gap: $gap-8;
+
+                        .agg-actions {
+                            display: flex;
+                            gap: $gap-4;
+                        }
+                    }
 
                     .aggs-list {
                         display: flex;

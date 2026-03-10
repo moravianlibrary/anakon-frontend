@@ -323,28 +323,41 @@
 
 
                 <div class="aggs">
-                    <h5 class="medium m-small">
-                        {{ 'marcSearch.aggs' | translate }}
-                    </h5>
+                    <div class="agg-title">
+                        <h5 class="medium m-small">
+                            {{ 'marcSearch.aggs' | translate }}
+                        </h5>
+                        <div class="agg-actions">
+                            <button *ngIf="marcSearchService.visibleAggsCount < 3" class="link-black link-s"
+                                (click)="onAddAggSlot()">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                            </button>
+                            <button *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
+                                (click)="onRemoveAggSlot()">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="minus-square"></mat-icon>
+                            </button>
+
+                        </div>
+                    </div>
+
                     <div class="aggs-list">
                         <ng-container
                             *ngFor="let agg of [marcSearchService.query.aggregation1, marcSearchService.query.aggregation2, marcSearchService.query.aggregation3]; let i = index">
-                            <div class="agg">
+                            <div class="agg" *ngIf="i < marcSearchService.visibleAggsCount">
                                 <span class="label xs regular">
                                     {{ 'marcSearch.agg_column_label' | translate:{ index: i + 1 } }}
                                 </span>
                                 <app-structured-dropdown [id]="agg.id"
-                                    [placeholder]="isAggregationDisabled(i) ? '-' : ('marcSearch.agg_placeholder' | translate)"
+                                    [placeholder]="('marcSearch.agg_placeholder' | translate)"
                                     [items]="marcSearchService.structuredDataFields" [groupTitlesClickable]="false"
                                     [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                                     [title]="marcTranslateService.getFieldName(agg.fieldCode + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
                                     [code]="marcTranslateService.getSubfieldName(agg.fieldCode  + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
-                                    [showDefaultIcon]="true" [disabled]="isAggregationDisabled(i)"
-                                    [showDeleteIcon]="true" [resetKey]="resetKeys['aggregation' + (i + 1)]"
-                                    [isMarcDropdown]="true" (clearSelection)="onClearAgg(agg)"
-                                    (selectionChange)="onChangeAgg($event, agg)">
+                                    [showDefaultIcon]="true" [disabled]="false" [showDeleteIcon]="true"
+                                    [resetKey]="resetKeys['aggregation' + (i + 1)]" [isMarcDropdown]="true"
+                                    (clearSelection)="onClearAgg(agg)" (selectionChange)="onChangeAgg($event, agg)">
                                 </app-structured-dropdown>
                             </div>
                         </ng-container>

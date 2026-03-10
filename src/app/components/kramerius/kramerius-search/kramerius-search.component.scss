@@ -214,6 +214,8 @@
                 width: 100%;
                 gap: $gap-40;
                 border-right: 1px solid $border-bright;
+                overflow: auto;
+                height: calc(100vh - 2* $gap-32 - 2* 73px);
 
                 .library {
                     display: flex;

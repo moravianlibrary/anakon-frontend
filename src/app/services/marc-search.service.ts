@@ -47,7 +47,7 @@ export class MarcSearchService {
 
   showCodes: boolean = false;
   basesMultiEnabled = false;
-
+  visibleAggsCount: number = 0;
 
   results: any[] = [];
   resultsCount: number = 0;
@@ -868,6 +868,7 @@ export class MarcSearchService {
     this.previousView = 'search';
     this.isLoading = false;
     this.page = 1;
+    this.visibleAggsCount = 0;
   }
 
 
@@ -891,6 +892,13 @@ export class MarcSearchService {
     this.itemsPerPage = 50;
 
     const q = this.deepCopyQuery(query);
+    let count = 0;
+    if (q.aggregation1?.fieldCode) count = 1;
+    if (q.aggregation2?.fieldCode) count = 2;
+    if (q.aggregation3?.fieldCode) count = 3;
+
+    this.visibleAggsCount = count;
+
     this.changeLibrary(q.library, { persistLibrary: true, persistBase: false });
     const incomingBases = Array.isArray((q as any).bases) ? (q as any).bases : (q as any).base;
     const normalized = MARCQuery.normalizeBases(incomingBases);

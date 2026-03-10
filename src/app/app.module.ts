@@ -134,7 +134,8 @@ export function initializeIcons(
             'grid-6',
             'document-text',
             'eye',
-            'eye-slash'
+            'eye-slash',
+            'minus-square'
         ];
 
         icons.forEach((name) => {

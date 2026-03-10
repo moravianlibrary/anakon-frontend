@@ -81,6 +81,30 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.basesMultiEnabled = stored || hasMany;
   }
 
+  onAddAggSlot() {
+    if (this.marcSearchService.visibleAggsCount < 3) {
+      this.marcSearchService.visibleAggsCount++;
+    }
+  }
+
+  onRemoveAggSlot() {
+    if (this.marcSearchService.visibleAggsCount > 0) {
+      const aggToRemove = this.getAggByIndex(this.marcSearchService.visibleAggsCount - 1);
+      if (aggToRemove) {
+        this.onClearAgg(aggToRemove);
+      }
+      this.marcSearchService.visibleAggsCount--;
+    }
+  }
+
+  private getAggByIndex(index: number): MarcAggregation | null {
+    const q = this.marcSearchService.query;
+    if (index === 0) return q.aggregation1;
+    if (index === 1) return q.aggregation2;
+    if (index === 2) return q.aggregation3;
+    return null;
+  }
+
   private cleanAndValidateBeforeSearch(): boolean {
     const q = this.marcSearchService.query;
 
