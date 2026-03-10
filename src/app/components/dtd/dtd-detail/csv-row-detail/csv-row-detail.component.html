@@ -1,0 +1,39 @@
+<div class="csv-detail" [class.visible]="isVisible">
+    <div class="csv-detail-content">
+        <div class="csv-detail-top">
+            <div class="csv-detail-tools">
+                <button class="close-btn" (click)="close()">
+                    <mat-icon svgIcon="x"></mat-icon>
+                </button>
+
+                <div class="title">
+                    <span class="s-small medium">Detail řádku</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="csv-detail-body">
+            <div class="pairs">
+                <div class="pair" *ngFor="let p of pairs">
+                    <div class="label xs regular">{{ p.label }}</div>
+
+                    <div class="value m-big regular">
+                        <ng-container *ngIf="p.parts.length; else emptyValue">
+                            <ng-container *ngFor="let part of p.parts">
+                                <a *ngIf="part.type === 'link'" [href]="part.content" target="_blank"
+                                    rel="noopener noreferrer" class="link-color link-l">
+                                    <span> {{ part.content }}</span>
+                                </a>
+                                <span *ngIf="part.type === 'text'">
+                                    {{ part.content }}
+                                </span>
+                            </ng-container>
+                        </ng-container>
+
+                        <ng-template #emptyValue>—</ng-template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

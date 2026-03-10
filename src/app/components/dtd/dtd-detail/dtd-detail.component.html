@@ -235,7 +235,11 @@
                                                 <th *ngFor="let h of csvRows[0]; let i = index" [class.first]="i === 0"
                                                     [class.last]="i === (csvRows[0].length - 1)">
                                                     <div class="main-header">
-                                                        <span class="header-text s-small medium">{{ h }}</span>
+                                                        <span class="header-text s-small medium" #hdrEl
+                                                            [appSmartTooltip]="checkTextOverflow(hdrEl) ? h : null"
+                                                            smartTooltipWrap="hard">
+                                                            {{ h }}
+                                                        </span>
                                                     </div>
                                                 </th>
                                                 <th class="scrollbar-spacer"></th>
@@ -254,19 +258,37 @@
                                         </colgroup>
 
                                         <tbody>
-                                            <tr class="table-row" *cdkVirtualFor="let r of csvFilteredRows">
+                                            <tr class="table-row"
+                                                *cdkVirtualFor="let r of csvFilteredRows; let i = index"
+                                                [class.active]="i === csvDetailRowIndex"
+                                                (click)="openCsvRowDetail(r, i)">
                                                 <td *ngFor="let c of r">
-                                                    <span class="s-small regular cell" #textElement1
-                                                        [innerHTML]="(c || '') | highlight:searchInputTerm"
-                                                        [appSmartTooltip]="checkTextOverflow(textElement1) ? c : null"
-                                                        smartTooltipWrap="hard">
-                                                    </span>
+                                                    <ng-container *ngIf="extractLinks(c).length > 0; else plainCell">
+                                                        <span class="link-cell">
+                                                            <a *ngFor="let link of extractLinks(c); let idx = index"
+                                                                class="link s-small regular" [href]="sanitizeUrl(link)"
+                                                                target="_blank" rel="noopener noreferrer"
+                                                                [appSmartTooltip]="link" [smartTooltipWrap]="'hard'"
+                                                                [smartTooltipMinWidth]="300">
+                                                                {{ '[' + (idx + 1) + ']' }}
+                                                            </a>
+                                                        </span>
+                                                    </ng-container>
+
+                                                    <ng-template #plainCell>
+                                                        <span class="s-small regular cell" #textElement1
+                                                            [innerHTML]="(c || '') | highlight:searchInputTerm"
+                                                            [appSmartTooltip]="checkTextOverflow(textElement1) ? c : null"
+                                                            smartTooltipWrap="hard">
+                                                        </span>
+                                                    </ng-template>
                                                 </td>
                                             </tr>
                                         </tbody>
                                     </table>
-
                                 </cdk-virtual-scroll-viewport>
+
+
                             </div>
 
                             <pre *ngIf="resultKind === 'text'" class="plain s-small regular">{{ textContent }}</pre>
@@ -282,4 +304,7 @@
             </div>
         </section>
     </div>
+    <app-csv-row-detail [isVisible]="csvDetailOpen" [headers]="csvRows[0] || []" [row]="csvDetailRow"
+        (closed)="closeCsvRowDetail()">
+    </app-csv-row-detail>
 </div>

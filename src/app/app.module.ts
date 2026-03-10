@@ -60,6 +60,7 @@ import { AboutComponent } from './components/about/about.component';
 import { TitleCodeDropdownComponent } from './components/shared/dropdowns/title-code-dropdown/title-code-dropdown.component';
 import { MultiToggleDropdownComponent } from "./components/shared/dropdowns/multi-toggle-dropdown/multi-toggle-dropdown.component";
 import { UserComponent } from './user-management/user/user.component';
+import { CsvRowDetailComponent } from './components/dtd/dtd-detail/csv-row-detail/csv-row-detail.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -190,7 +191,8 @@ export function initializeIcons(
         AboutComponent,
         TitleCodeDropdownComponent,
         MultiToggleDropdownComponent,
-        UserComponent
+        UserComponent,
+        CsvRowDetailComponent
     ],
     imports: [
         BrowserModule,

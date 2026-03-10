@@ -1,0 +1,96 @@
+@import './../../../../../variables';
+
+.csv-detail {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 560px;
+    height: 100vh;
+    background-color: $bg-main-base;
+    box-shadow: -2px 0 16px rgba(0, 0, 0, 0.18);
+    transform: translateX(100%);
+    transition: transform 0.25s ease-in-out;
+    z-index: 1200;
+
+    &.visible {
+        transform: translateX(0);
+    }
+
+    .csv-detail-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        .csv-detail-top {
+            position: sticky;
+            top: 0;
+            background-color: $bg-main-base;
+            border-bottom: 1px solid $border-light;
+            z-index: 2;
+
+            .csv-detail-tools {
+                display: grid;
+                grid-template-columns: auto 1fr;
+                align-items: center;
+                gap: $gap-12;
+
+                .close-btn {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: $gap-16;
+
+                    mat-icon {
+                        width: $gap-20;
+                        height: $gap-20;
+                        color: $icon-tertiary-default;
+                    }
+
+                    &:hover mat-icon {
+                        color: $icon-tertiary-hover;
+                    }
+                }
+
+                .title {
+                    color: $text-secondary;
+                }
+            }
+        }
+
+        .csv-detail-body {
+            overflow: auto;
+            padding: $gap-16;
+            display: flex;
+            flex-direction: column;
+            gap: $gap-16;
+
+
+            .pairs {
+                display: flex;
+                flex-direction: column;
+                gap: $gap-16;
+
+                .pair {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+
+                    .label {
+                        color: $text-tertiary;
+                    }
+
+                    .value {
+                        color: $text-secondary;
+                        word-break: break-word;
+                    }
+
+                    .full-text {
+                        color: $text-secondary;
+                        word-break: break-word;
+                        margin-top: $gap-4;
+                    }
+                }
+            }
+        }
+    }
+}

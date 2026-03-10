@@ -1,7 +1,6 @@
-
-import { AfterViewChecked, AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError, map as rxMap } from 'rxjs/operators';
 import { Dtd, DtdDefinition, DtdService } from '../../../services/dtd.service';
@@ -57,6 +56,10 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
   searchInputTerm = '';
   searchHasFocus = false;
 
+  csvDetailOpen = false;
+  csvDetailRow: string[] | null = null;
+  csvDetailRowIndex: number = -1;
+
   private sub = new Subscription();
   private csvRangeSub?: Subscription;
 
@@ -73,6 +76,37 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     private translate: TranslateService
   ) { }
 
+  get selected() {
+    return this.outputs.find(o => o.file === this.currentFile);
+  }
+
+  sanitizeUrl(url: string): SafeResourceUrl {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  extractLinks(value: any): string[] {
+    const s = (value ?? '').toString();
+    const matches = s.match(/https?:\/\/[^\s<>"')\]]+/gi) || [];
+    const uniq: string[] = [];
+    for (const m of matches) {
+      const u = m.trim();
+      if (!u) continue;
+      if (!uniq.includes(u)) uniq.push(u);
+    }
+    return uniq;
+  }
+
+  openCsvRowDetail(row: string[], index: number): void {
+    this.csvDetailRow = row;
+    this.csvDetailRowIndex = index;
+    this.csvDetailOpen = true;
+  }
+
+  closeCsvRowDetail(): void {
+    this.csvDetailOpen = false;
+    this.csvDetailRow = null;
+    this.csvDetailRowIndex = -1;
+  }
 
   ngOnInit(): void {
     this.sub.add(
@@ -135,6 +169,8 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
                   }
                 })
               );
+            } else {
+              this.selectTab(this.INFO_TAB, false);
             }
           })
         );
@@ -142,21 +178,19 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     );
 
     this.sub.add(
-      this.dtdService.getDtdLog(this.id)
-        .subscribe({
-          next: txt => {
-            const st = (this.dtd?.status || '').toLowerCase();
-            this.logExists = !!(txt && txt.length) ||
-              st === 'running' || st === 'processing' || st === 'in_progress';
-          },
-          error: () => {
-            const st = (this.dtd?.status || '').toLowerCase();
-            this.logExists = st === 'running' || st === 'processing' || st === 'in_progress';
-          }
-        })
+      this.dtdService.getDtdLog(this.id).subscribe({
+        next: txt => {
+          const st = (this.dtd?.status || '').toLowerCase();
+          this.logExists = !!(txt && txt.length) ||
+            st === 'running' || st === 'processing' || st === 'in_progress';
+        },
+        error: () => {
+          const st = (this.dtd?.status || '').toLowerCase();
+          this.logExists = st === 'running' || st === 'processing' || st === 'in_progress';
+        }
+      })
     );
   }
-
 
   ngAfterViewChecked() {
     const vp = this.csvScroller;
@@ -169,8 +203,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
   }
 
-
-
   ngOnDestroy(): void {
     this.csvRangeSub?.unsubscribe();
     this.sub.unsubscribe();
@@ -181,7 +213,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
       this.selectTab(this.INFO_TAB);
       return;
     }
-
     this.router.navigate(['/dtd/list']);
   }
 
@@ -189,7 +220,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (this.currentTab === this.INFO_TAB) return '';
 
     const sel = this.outputs.find(o => o.file === this.currentTab);
-
     if (!sel) return '';
 
     if (sel.kind === 'log' || sel.file === this.LOG_FILE) return 'Log';
@@ -197,13 +227,24 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     return sel.file;
   }
 
+  iconForOutput(o: { file: string; mime?: string | null; kind?: OutputKind }): string {
+    if (o.kind === 'log' || o.file === this.LOG_FILE) return 'document-text';
 
+    const s = (o.mime || o.file || '').toLowerCase();
+
+    if (s.includes('csv') || s.endsWith('.csv')) return 'grid-6';
+    if (s.includes('json') || s.endsWith('.json')) return 'simcard';
+    if (s.includes('text') || s.endsWith('.txt') || s.endsWith('.log')) return 'document';
+
+    return 'document';
+  }
 
   selectTab(tabId: string, updateUrl: boolean = true): void {
     if (updateUrl) {
       const queryParams = tabId === this.INFO_TAB
         ? { file: null }
         : { file: tabId };
+
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams,
@@ -240,11 +281,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.loadCurrent();
   }
 
-  get selected() {
-    return this.outputs.find(o => o.file === this.currentFile);
-  }
-
-
   get selectedDtd(): Dtd | null {
     return this.dtd ?? null;
   }
@@ -276,7 +312,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
     });
   }
-
 
   onSearchInputChange(): void {
     this.applyCsvFilter();
@@ -314,19 +349,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-  iconForOutput(o: { file: string; mime?: string | null; kind?: 'file' | 'log' }): string {
-    if (o.kind === 'log' || o.file === this.LOG_FILE) return 'document-text';
-
-    const s = (o.mime || o.file || '').toLowerCase();
-
-    if (s.includes('csv') || s.endsWith('.csv')) return 'grid-6';
-    if (s.includes('json') || s.endsWith('.json')) return 'simcard';
-    if (s.includes('text') || s.endsWith('.txt') || s.endsWith('.log')) return 'document';
-
-    return 'document';
-  }
-
-
   private recalcCsvColWidths(): void {
     requestAnimationFrame(() => {
       const headerTable = this.csvHeaderTable?.nativeElement;
@@ -342,8 +364,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (!headCells.length) return;
 
       const rows = Array.from(bodyTable.querySelectorAll('tbody tr')).slice(0, 8) as HTMLTableRowElement[];
-      if (!rows.length) return;
-
       const colCount = headCells.length;
       const widths = new Array<number>(colCount).fill(0);
 
@@ -359,11 +379,13 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
       }
 
+      const capped = widths.map(w => Math.min(350, Math.max(80, w)));
+
       const changed =
         this.csvColWidths.length !== colCount ||
-        widths.some((w, i) => Math.abs(w - (this.csvColWidths[i] ?? 0)) > 1);
+        capped.some((w, i) => Math.abs(w - (this.csvColWidths[i] ?? 0)) > 1);
 
-      if (changed) this.csvColWidths = widths;
+      if (changed) this.csvColWidths = capped;
 
       const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
       const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
@@ -375,7 +397,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-
   onCsvScroll(viewport: CdkVirtualScrollViewport, headerEl: HTMLElement): void {
     const scrollerEl = viewport.elementRef.nativeElement as HTMLElement;
 
@@ -386,26 +407,9 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
   }
 
-
-  get inputPairs(): Array<{ label: string, value: string }> {
-    const data = this.dtd?.input_data || {};
-    const entries = Object.entries(data) as [string, any][];
-    return entries.map(([k, v]) => ({
-      label: k,
-      value: this.valueToString(v)
-    }));
-  }
-
-  private valueToString(v: any): string {
-    if (v === null || v === undefined) return '';
-    if (typeof v === 'boolean') {
-      return this.translate.instant(
-        v ? 'dtdDetail.boolean.true' : 'dtdDetail.boolean.false'
-      );
-    }
-    if (Array.isArray(v)) return v.join(', ');
-    if (typeof v === 'object') return JSON.stringify(v);
-    return String(v);
+  checkTextOverflow(element: HTMLElement): boolean {
+    if (!element) return false;
+    return element.scrollWidth > element.clientWidth;
   }
 
   downloadCurrent(): void {
@@ -422,42 +426,6 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
         this.saveBlob(blob, fn);
       }
     });
-  }
-
-  downloadOutput(o: { file: string }): void {
-    const file = o.file;
-    if (!file) return;
-
-    this.dtdService.getOutputFileBlob(this.id, file).subscribe({
-      next: res => {
-        const blob = res.body!;
-        const fn = this.filenameFromContentDisposition(res.headers.get('Content-Disposition')) || file;
-        this.saveBlob(blob, fn);
-      }
-    });
-  }
-
-  openOutput(o: { file: string }): void {
-    this.selectTab(o.file);
-  }
-
-  private saveBlob(blob: Blob, fileName: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  private filenameFromContentDisposition(cd: string | null): string | undefined {
-    if (!cd) return;
-    const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd);
-    if (star?.[1]) return decodeURIComponent(star[1].replace(/["']/g, ''));
-    const plain = /filename\s*=\s*"?([^";]+)"?/i.exec(cd);
-    return plain?.[1];
   }
 
   private loadLogOnDemand(): void {
@@ -545,42 +513,27 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.jsonHtml = undefined;
     this.textContent = undefined;
+
+    this.closeCsvRowDetail();
   }
 
-  checkTextOverflow(element: HTMLElement): boolean {
-    if (!element) return false;
-    return element.scrollWidth > element.clientWidth;
+  private saveBlob(blob: Blob, fileName: string): void {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
-  getFriendlyType(mimeOrFile?: string | null): string {
-    if (mimeOrFile === this.LOG_FILE) {
-      return this.translate.instant('dtdDetail.friendlyType.log');
-    }
-
-    const mime = (mimeOrFile || '').toLowerCase();
-
-    if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) {
-      return this.translate.instant('dtdDetail.friendlyType.json');
-    }
-
-    if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) {
-      return this.translate.instant('dtdDetail.friendlyType.csv');
-    }
-
-    if (mime.includes('xml') || this.endsWith('.xml', mimeOrFile)) {
-      return this.translate.instant('dtdDetail.friendlyType.xml');
-    }
-
-    if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) {
-      return this.translate.instant('dtdDetail.friendlyType.text');
-    }
-
-    return mime || this.translate.instant('dtdDetail.friendlyType.file');
-  }
-
-  private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
-    if (!mimeOrFile) return false;
-    return mimeOrFile.toLowerCase().endsWith(suffix);
+  private filenameFromContentDisposition(cd: string | null): string | undefined {
+    if (!cd) return;
+    const star = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(cd);
+    if (star?.[1]) return decodeURIComponent(star[1].replace(/["']/g, ''));
+    const plain = /filename\s*=\s*"?([^";]+)"?/i.exec(cd);
+    return plain?.[1];
   }
 
   formatJson(raw: string): SafeHtml {
@@ -633,5 +586,75 @@ export class DtdDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     return rows;
   }
-}
 
+  getFriendlyType(mimeOrFile?: string | null): string {
+    if (mimeOrFile === this.LOG_FILE) return this.translate.instant('dtdDetail.friendlyType.log');
+
+    const mime = (mimeOrFile || '').toLowerCase();
+
+    if (mime.includes('json') || this.endsWith('.json', mimeOrFile)) return this.translate.instant('dtdDetail.friendlyType.json');
+    if (mime.includes('csv') || this.endsWith('.csv', mimeOrFile)) return this.translate.instant('dtdDetail.friendlyType.csv');
+    if (mime.includes('xml') || this.endsWith('.xml', mimeOrFile)) return this.translate.instant('dtdDetail.friendlyType.xml');
+    if (mime.includes('text') || this.endsWith('.txt', mimeOrFile)) return this.translate.instant('dtdDetail.friendlyType.text');
+
+    return mime || this.translate.instant('dtdDetail.friendlyType.file');
+  }
+
+  private endsWith(suffix: string, mimeOrFile?: string | null): boolean {
+    if (!mimeOrFile) return false;
+    return mimeOrFile.toLowerCase().endsWith(suffix);
+  }
+
+  get inputPairs(): Array<{ label: string, value: string }> {
+    const data = this.dtd?.input_data || {};
+    const entries = Object.entries(data) as [string, any][];
+    return entries.map(([k, v]) => ({
+      label: k,
+      value: this.valueToString(v)
+    }));
+  }
+
+  private valueToString(v: any): string {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'boolean') {
+      return this.translate.instant(v ? 'dtdDetail.boolean.true' : 'dtdDetail.boolean.false');
+    }
+    if (Array.isArray(v)) return v.join(', ');
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if (!this.csvDetailOpen) return;
+
+    if (event.key === 'Escape') {
+      this.closeCsvRowDetail();
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (this.csvDetailRowIndex > 0) {
+        this.selectRowByIndex(this.csvDetailRowIndex - 1);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (this.csvDetailRowIndex < this.csvFilteredRows.length - 1) {
+        this.selectRowByIndex(this.csvDetailRowIndex + 1);
+      }
+      return;
+    }
+  }
+
+  private selectRowByIndex(index: number) {
+    this.csvDetailRowIndex = index;
+    this.csvDetailRow = this.csvFilteredRows[index];
+    if (this.csvScroller) {
+      this.csvScroller.scrollToIndex(index, 'smooth');
+    }
+  }
+}

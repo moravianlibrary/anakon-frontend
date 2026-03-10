@@ -154,7 +154,7 @@
                     flex-direction: column;
                     padding: $gap-16 $gap-16 $gap-24 $gap-16;
                     gap: $gap-24;
-                    height: calc(100vh - 98px - 32px);
+                    height: calc(100vh - 66px);
                     overflow: auto;
 
                     .output-content {
@@ -359,6 +359,15 @@
                                 padding: $gap-12;
                                 display: flex;
                                 gap: $gap-4;
+                                min-width: 0;
+                            }
+
+                            .header-text {
+                                display: block;
+                                min-width: 0;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                white-space: nowrap;
                             }
                         }
 
@@ -369,10 +378,27 @@
 
                                 .cell {
                                     display: block;
-                                    padding: $gap-12;
                                     white-space: pre;
                                     overflow: hidden;
                                     text-overflow: ellipsis;
+                                    max-width: 350px;
+                                    padding: $gap-12;
+                                }
+
+                                .link-cell {
+                                    display: flex;
+                                    gap: 6px;
+                                    padding: $gap-12;
+
+                                    .link {
+                                        color: $text-link;
+                                        font-weight: $font-weight-regular;
+
+                                        &:hover {
+                                            color: $text-btn-primary-hover;
+                                            text-decoration: underline;
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -380,10 +406,18 @@
                         .table-row {
                             border-bottom: 1px solid $border-light;
 
+                            &.active {
+                                background-color: $bg-table-select;
+                                font-weight: $font-weight-medium;
+                            }
+
                             &:has(td:not(.small):hover) {
-                                td {
-                                    cursor: pointer;
-                                    background-color: $bg-table-grey;
+                                cursor: pointer;
+                                background-color: $bg-table-grey;
+
+                                &.active {
+                                    background-color: $bg-table-select;
+                                    font-weight: $font-weight-medium;
                                 }
                             }
                         }
