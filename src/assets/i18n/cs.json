@@ -398,7 +398,9 @@
                     "special_text_1": "V textovém poli můžete využít <span class=\"bold\">speciální symbol *</span>, který nahrazuje <span class=\"bold\">libovolný počet</span> (i nula) <span class=\"bold\">znaků</span>. Výchozí nastavení je, že pokud uživatel do podmínky nezadá žádnou hvězdičku, tak se hvězdička přidá na konec a na začátek a hledá se pole obsahující zadaný text. Pokud uživatel do textu zadá hvězdičku, žádné další hvězdičky se do hledaného textu nepřidávají a znaky se nahrazují jen na místech vybraných uživatelem.",
                     "special_text_2": "V textovém poli můžete využít <span class=\"bold\">speciální symboly \"\"</span> pro nalezení <span class=\"bold\">přesné shody</span>. Aby podmínka vyhledávala přesnou shodu na poli, musí být celý zadaný text obalený jednou uvozovkou na začátku a jednou uvozovkou na konci.",
                     "special_text_3": "Příklady zadání textu podmínky: <span class=\"bold\">Karel</span> (obsahuje Karel), <span class=\"bold\">\"Karel\"</span> (rovná se Karel), <span class=\"bold\">Karel*</span> (začíná na Karel), <span class=\"bold\">*Karel</span> (končí na Karel).",
-                    "special_text_4": "Pro hledání speciálních znaků hvězdičky nebo uvozovek v poli lze využít zadání podmínky pomocí regulárního výrazu."
+                    "special_text_4": "Pro hledání speciálních znaků hvězdičky nebo uvozovek v poli lze využít zadání podmínky pomocí regulárního výrazu.",
+                    "disable_condition_title": "Dočasné vypnutí podmínky",
+                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat."
                 }
             },
             "buttons": {
@@ -860,7 +862,9 @@
                 "filters": {
                     "title": "Filtry",
                     "text_1": "Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět pomocí logického AND nebo OR.",
-                    "text_2": "V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula) znaků."
+                    "text_2": "V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula) znaků.",
+                    "disable_condition_title": "Dočasné vypnutí podmínky",
+                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat."
                 }
             },
             "buttons": {

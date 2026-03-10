@@ -17,7 +17,8 @@
         }
 
         &:disabled span {
-            color: $text-tertiary;
+            color: $text-disable;
+
         }
     }
 

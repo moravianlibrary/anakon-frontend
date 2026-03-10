@@ -132,7 +132,9 @@ export function initializeIcons(
             'trash',
             'x',
             'grid-6',
-            'document-text'
+            'document-text',
+            'eye',
+            'eye-slash'
         ];
 
         icons.forEach((name) => {

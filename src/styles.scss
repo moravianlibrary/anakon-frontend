@@ -1041,15 +1041,17 @@ button {
     }
 
     &:disabled {
-        background-color: transparent;
-        box-shadow: inset 0 0 0 1px $border-secondary-disable;
+        // background-color: transparent;
+        // box-shadow: inset 0 0 0 1px $border-secondary-disable;
+        color: $text-disable;
+
 
         mat-icon {
-            color: $icon-secondary-disable;
+            color: $text-disable;
         }
 
         span {
-            color: $text-btn-secondary-disable;
+            color: $text-disable;
         }
     }
 }

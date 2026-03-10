@@ -189,6 +189,21 @@
                         <p class="paragraph s-big regular"
                             [innerHTML]="'marcSearch.help.sections.filters.special_text_4' | translate">
                     </div>
+                    <div class="subtitle">
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.disable_condition_title' | translate }}
+                        </span>
+                        <span class="icon-bg">
+                            <span class=" xs" style="font-size: 10px; font-weight: bold;">
+                                SHIFT
+                            </span>
+                        </span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.disable_condition_text' | translate">
+                        </p>
+                    </div>
                 </div>
 
             </div>
@@ -470,8 +485,8 @@
                                                     [title]="displayQuantifier(field.quantifierType)"
                                                     [selectedItem]="field.quantifierType"
                                                     [displayWith]="displayQuantifier" [showSelectedItem]="true"
-                                                    [showDefaultIcon]="true"
-                                                    [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-s']"
+                                                    [showDefaultIcon]="true" [disabled]="allRulesDisabled(field.rules)"
+                                                    [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-s', 'regular']"
                                                     [listStyleClasses]="['dropdown-list-tertiary']"
                                                     [items]="quantifierValues"
                                                     (selectionChange)="onChangeFieldQuantifier($event, field.id)">
@@ -481,25 +496,27 @@
                                             <div class="quantifier-value"
                                                 *ngIf="quantifierRequiresValue(field.quantifierType)">
                                                 <input #qVal type="text" inputmode="numeric" pattern="[0-9]*"
-                                                    class="input-quantifier" [value]="field.quantifierValue ?? ''"
+                                                    [disabled]="allRulesDisabled(field.rules)" class="input-quantifier"
+                                                    [value]="field.quantifierValue ?? ''"
                                                     (input)="onChangeFieldQuantifierValue(field.id, qVal.value)" />
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="rule-rows">
-                                    <a class="link-black link-s add-rule"
+                                    <button class="link-black link-s add-rule"
+                                        [disabled]="allRulesDisabled(field.rules)"
+                                        [class.disabled]="allRulesDisabled(field.rules)"
                                         (click)="onAddRuleToField(qGroup.id, field.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                                        <span>
+                                        <span class="regular">
                                             {{
                                             'marcSearch.add_to_field' | translate:{
                                             field: marcTranslateService.getFieldName(field.fieldCode + '.',
                                             marcSearchService.showCodes) }
                                             }}
                                         </span>
-
-                                    </a>
+                                    </button>
                                 </div>
 
                             </div>
@@ -658,11 +675,13 @@
 
                                                 <button class="btn-tertiary btn-m-icon-only"
                                                     (click)="onRemoveOrToggleRule(group.id, field.id, rule.id, $event)">
-                                                    <mat-icon *ngIf="!rule.disabled"
-                                                        [svgIcon]="(shiftDown) ? 'eye' : 'trash'">
-                                                    </mat-icon>
-                                                    <mat-icon *ngIf="rule.disabled" [svgIcon]="'eye-slash'">
-                                                    </mat-icon>
+
+                                                    <mat-icon *ngIf="rule.disabled" svgIcon="eye-slash"></mat-icon>
+
+                                                    <ng-container *ngIf="!rule.disabled">
+                                                        <mat-icon *ngIf="shiftDown" svgIcon="eye"></mat-icon>
+                                                        <mat-icon *ngIf="!shiftDown" svgIcon="trash"></mat-icon>
+                                                    </ng-container>
                                                 </button>
 
                                             </div>
@@ -680,11 +699,13 @@
 
                                         </div>
                                         <div class="rule-rows">
-                                            <a class="link-black link-s add-rule"
+                                            <button class="link-black link-s add-rule"
+                                                [disabled]="allRulesDisabled(field.rules)"
+                                                [class.disabled]="allRulesDisabled(field.rules)"
                                                 (click)="onAddRuleToField(group.id, field.id)">
                                                 <mat-icon class="icon" aria-hidden="true"
                                                     svgIcon="add-square"></mat-icon>
-                                                <span>
+                                                <span class="regular">
                                                     {{
                                                     'marcSearch.add_to_field' | translate:{field:
                                                     (marcSearchService.showCodes?
@@ -694,7 +715,7 @@
                                                     }}
                                                 </span>
 
-                                            </a>
+                                            </button>
                                         </div>
 
                                     </div>
