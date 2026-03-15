@@ -4,6 +4,7 @@ import { KrameriusResultComponent } from '../kramerius-result/kramerius-result.c
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 import { Router } from '@angular/router';
 import { downloadCsv } from '../../../utils/csv-utils';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 @Component({
   selector: 'app-kramerius-diagnostics-results',
@@ -12,6 +13,7 @@ import { downloadCsv } from '../../../utils/csv-utils';
 })
 export class KrameriusDiagnosticsResultsComponent implements OnInit {
   @ViewChild('krameriusResultComponent', { static: false }) krameriusResultComponent: KrameriusResultComponent;
+  @ViewChild('resultsScroller') vp?: CdkVirtualScrollViewport;
 
   modalOpen = false;
   openHeaderIndex = -1;
@@ -62,7 +64,30 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
     this.modalOpen = true;
   }
   onCloseKrameriusModal() { this.modalOpen = false; this.krameriusService.currentRecordPid = ''; }
-  onChangeResult(newIndex: number) { this.krameriusService.changeCurrentRecordByIndex(newIndex); }
+
+  onChangeResult(newIndex: number) {
+    this.krameriusService.changeCurrentRecordByIndex(newIndex);
+
+    if (this.krameriusResultComponent && this.modalOpen) {
+      this.krameriusResultComponent.loadMetadata(this.krameriusResultComponent.currentView);
+    }
+
+    if (this.vp) {
+      const itemSize = 40;
+      const itemTop = newIndex * itemSize;
+      const itemBottom = itemTop + itemSize;
+
+      const scrollTop = this.vp.measureScrollOffset('top');
+      const viewportHeight = this.vp.getViewportSize();
+      const scrollBottom = scrollTop + viewportHeight;
+
+      if (itemTop < scrollTop) {
+        this.vp.scrollToOffset(itemTop, 'smooth');
+      } else if (itemBottom > scrollBottom) {
+        this.vp.scrollToOffset(itemBottom - viewportHeight, 'smooth');
+      }
+    }
+  }
 
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
@@ -99,10 +124,40 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
     ev.stopPropagation();
     this.openHeaderIndex = (this.openHeaderIndex === idx) ? -1 : idx;
   }
+
   @HostListener('document:click', ['$event'])
   handleOutsideClick(ev: MouseEvent) {
     const el = ev.target as HTMLElement;
     if (this.openHeaderIndex !== -1 && !el.closest('.tools')) this.openHeaderIndex = -1;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvents(event: KeyboardEvent) {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT') return;
+
+    if (this.modalOpen) {
+      const isPrev = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+      const isNext = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+
+      if (isPrev || isNext) {
+        event.preventDefault();
+        this.navigateResults(isPrev ? -1 : 1);
+      }
+    }
+  }
+
+  private navigateResults(direction: number) {
+    const currentPid = this.krameriusService.currentRecordPid;
+    const currentIndex = this.krameriusService.solrDataForTable.findIndex(r => r.pid === currentPid);
+
+    if (currentIndex === -1) return;
+
+    const newIndex = currentIndex + direction;
+
+    if (newIndex >= 0 && newIndex < this.krameriusService.solrDataForTable.length) {
+      this.onChangeResult(newIndex);
+    }
   }
 
   moveLeft(idx: number) {
