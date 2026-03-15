@@ -175,7 +175,7 @@ export class MARCTranslateService {
   }
 
   getMarcStaticValueDefinition(fullCode: string) {
-    const norm = (fullCode || '').trim();
+    const norm = (fullCode || '').trim().replace(/\.$/, '');
     return MARC_VALUE_DEFINITIONS.find(d => d.fullCode === norm) ?? null;
   }
 

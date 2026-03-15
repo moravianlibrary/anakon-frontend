@@ -415,6 +415,19 @@ export const MARC_VALUE_DEFINITIONS: MarcValueDefinition[] = [
     showCodesRight: true
   },
   {
+    fullCode: 'FMT',
+    inputType: 'static-dropdown',
+    translationPrefix: 'marcData.FMT.',
+    options: [
+      "BK",
+      "SE",
+      "MP",
+      "MF",
+      "GP"
+    ],
+    showCodesRight: true
+  },
+  {
     fullCode: '008.6',
     inputType: 'static-dropdown',
     translationPrefix: 'marcData.008.6.',

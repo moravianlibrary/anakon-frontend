@@ -320,6 +320,13 @@
                 "yid": "Yiddish",
                 "zxx": "No linguistic content"
             }
+        },
+        "FMT": {
+            "BK": "Book",
+            "SE": "Newspaper",
+            "MP": "Map",
+            "MF": "Manuscript",
+            "GP": "Graphic"
         }
     },
     "marcSearch": {

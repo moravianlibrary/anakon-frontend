@@ -423,7 +423,7 @@
                                                 <ng-container
                                                     *ngIf="marcTranslateService.getMarcStaticValueDefinition(field.fieldCode + '.' + rule.subfieldCode) as def; else dyn">
 
-                                                    <app-marc-autocompleter class="input"
+                                                    <app-marc-autocompleter class="input here"
                                                         [id]="'autocompleter-' + rule.id"
                                                         [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
                                                         [(inputTerm)]="rule.input" [expanded]="rule.expanded"

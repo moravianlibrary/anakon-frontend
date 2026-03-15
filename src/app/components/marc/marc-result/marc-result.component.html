@@ -66,6 +66,11 @@
                                 <td class="s-big bold">LEADER</td>
                                 <td class="s-big regular" colspan="3">{{ result?._source?.leader}}</td>
                             </tr>
+                            <tr *ngIf="result?._source?.cf_FMT">
+                                <td class="marc-tag s-big bold">FMT</td>
+                                <td colspan="3" class="marc-ind s-big regular cf-value">{{ result?._source?.cf_FMT }}
+                                </td>
+                            </tr>
                             <ng-container *ngFor="let data of marcResult">
                                 <tr *ngIf="data.dataType === 'df'">
                                     <td class="marc-tag s-big bold">{{ data.code }}</td>
@@ -80,7 +85,7 @@
 
                                     </td>
                                 </tr>
-                                <tr *ngIf="data.dataType === 'cf'">
+                                <tr *ngIf="data.dataType === 'cf' && data.code !== 'FMT'">
                                     <td class="marc-tag s-big bold">{{ data.code }}</td>
                                     <td colspan="3" class="marc-ind s-big regular cf-value">{{ data.cfValue }}</td>
 

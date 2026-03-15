@@ -320,6 +320,13 @@
                 "yid": "Jidiš",
                 "zxx": "Bez jazykového obsahu"
             }
+        },
+        "FMT": {
+            "BK": "Kniha",
+            "SE": "Periodikum",
+            "MP": "Mapa",
+            "MF": "Rukopis",
+            "GP": "Grafika"
         }
     },
     "marcSearch": {
