@@ -178,18 +178,6 @@ export class MarcResultComponent implements OnChanges, OnInit {
     if (view === 'rdcz') this.ensureRdczLoaded();
   }
 
-  navigateRecord(direction: 'previous' | 'next') {
-    if (direction === 'previous' && this.index > 0) {
-      if (this.index > this.marcSearchService.searchFrom()) {
-        this.changePageClicked.emit(this.index - 1);
-      }
-    } else if (direction === 'next' && this.index < this.resultsCount - 1) {
-      if (this.index < this.marcSearchService.searchFrom() + this.marcSearchService.itemsPerPage - 1) {
-        this.changePageClicked.emit(this.index + 1);
-      }
-    }
-  }
-
   private normStr(v: any): string {
     return (v ?? '').toString().trim();
   }
@@ -271,12 +259,20 @@ export class MarcResultComponent implements OnChanges, OnInit {
     this.snackBarMessage = '';
   }
 
+  navigateRecord(direction: 'previous' | 'next') {
+    if (direction === 'previous' && this.index > this.marcSearchService.searchFrom()) {
+      this.changePageClicked.emit(this.index - 1);
+    } else if (direction === 'next' && this.index < this.marcSearchService.searchFrom() + this.marcSearchService.itemsPerPage - 1) {
+      this.changePageClicked.emit(this.index + 1);
+    }
+  }
+
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
     if (this.isVisible) {
-      if (event.key === 'ArrowLeft') this.navigateRecord('previous');
-      else if (event.key === 'ArrowRight') this.navigateRecord('next');
-      else if (event.key === 'Escape' || event.key === 'Esc') this.closeModal();
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        this.closeModal();
+      }
     }
   }
 }

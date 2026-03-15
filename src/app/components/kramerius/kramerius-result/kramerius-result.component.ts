@@ -230,20 +230,12 @@ export class KrameriusResultComponent {
     });
   }
 
-
   navigateRecord(direction: 'previous' | 'next'): void {
     const currentIndex = this.krameriusSearchService.currentRecordIndex;
     if (direction === 'previous' && currentIndex > 0) {
-      const next = currentIndex - 1;
-      this.krameriusSearchService.changeCurrentRecordByIndex(next);
-      this.changePageClicked.emit(next);
-      this.loadMetadata(this.currentView);
-    } else if (direction === 'next' &&
-      currentIndex < this.krameriusSearchService.solrDataForTable.length - 1) {
-      const next = currentIndex + 1;
-      this.krameriusSearchService.changeCurrentRecordByIndex(next);
-      this.changePageClicked.emit(next);
-      this.loadMetadata(this.currentView);
+      this.changePageClicked.emit(currentIndex - 1);
+    } else if (direction === 'next' && currentIndex < this.krameriusSearchService.solrDataForTable.length - 1) {
+      this.changePageClicked.emit(currentIndex + 1);
     }
   }
 
@@ -268,8 +260,8 @@ export class KrameriusResultComponent {
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {
     if (!this.isVisible) return;
-    if (event.key === 'ArrowLeft') this.navigateRecord('previous');
-    else if (event.key === 'ArrowRight') this.navigateRecord('next');
-    else if (event.key === 'Escape') this.onCloseModal();
+    if (event.key === 'Escape') {
+      this.onCloseModal();
+    }
   }
 }

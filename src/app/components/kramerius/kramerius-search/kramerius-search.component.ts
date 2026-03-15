@@ -418,26 +418,32 @@ export class KrameriusSearchComponent implements OnInit {
   }
 
   @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent): void {
-    if (this.showHelpDialog && event.key === 'Escape') {
-      this.closeAnyDialog();
+  handleKeyboardEvents(event: KeyboardEvent): void {
+    if (event.key === 'Shift') {
+      this.shiftDown = true;
+      return;
     }
-  }
 
-
-  @HostListener('document:keydown', ['$event'])
-  onDocKeyDown(e: KeyboardEvent) {
-    if (e.key === 'Shift') this.shiftDown = true;
-    else if (e.key === 'Escape') {
+    if (event.key === 'Escape') {
       this.closeAnyDialog();
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      if (this.showHelpDialog || this.dropdownService.isAnyDropdownOpen()) {
+        return;
+      }
+
+      this.onSearch();
     }
   }
 
   @HostListener('document:keyup', ['$event'])
-  onDocKeyUp(e: KeyboardEvent) {
-    if (e.key === 'Shift') this.shiftDown = false;
+  handleKeyUpEvents(event: KeyboardEvent): void {
+    if (event.key === 'Shift') {
+      this.shiftDown = false;
+    }
   }
-
 
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
@@ -446,5 +452,4 @@ export class KrameriusSearchComponent implements OnInit {
       this.closeAnyDialog();
     }
   }
-
 }

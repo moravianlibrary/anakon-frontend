@@ -510,10 +510,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     );
   }
 
-  onPageChange(newIndex: number) {
-    this.marcSearchService.setCurrentIndex(newIndex);
-  }
-
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
 
@@ -1121,12 +1117,68 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   }
 
 
-  @HostListener('document:keydown.enter', ['$event'])
-  onEnterKey(event: Event) {
-    this.dropdownService.isAnyDropdownOpen()
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvents(event: KeyboardEvent) {
     if (this.showSaveQueryDialog) {
-      this.saveQuery()
+      if (event.key === 'Enter') this.saveQuery();
+      return;
+    }
+
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT') return;
+
+    if (this.marcSearchService.visibleView === 'results' && this.modalOpen) {
+      const isPrev = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+      const isNext = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+
+      if (isPrev || isNext) {
+        event.preventDefault();
+        this.navigateResults(isPrev ? -1 : 1);
+      }
+    }
+
+    if (event.key === 'Escape') {
+      this.closeAnyDialog();
     }
   }
 
+  private navigateResults(direction: number) {
+    const currentIndex = this.marcSearchService.getCurrentIndex();
+    const newIndex = currentIndex + direction;
+    this.onChangeResult(newIndex);
+  }
+
+  onChangeResult(newIndex: number) {
+    const from = this.marcSearchService.searchFrom();
+    const count = this.marcSearchService.filteredResults.length;
+    const to = from + count - 1;
+
+    if (newIndex >= from && newIndex <= to) {
+      this.marcSearchService.setCurrentIndex(newIndex);
+
+      if (this.modalOpen && this.marcResultComponent) {
+        this.marcResultComponent.openModal(newIndex);
+      }
+
+      if (this._resultsScroller) {
+        const localTargetIndex = newIndex - from;
+        const itemSize = 40;
+
+        const itemTop = localTargetIndex * itemSize;
+        const itemBottom = itemTop + itemSize;
+
+        const scrollTop = this._resultsScroller.measureScrollOffset('top');
+        const viewportHeight = this._resultsScroller.getViewportSize();
+        const scrollBottom = scrollTop + viewportHeight;
+
+        if (itemTop < scrollTop) {
+          this._resultsScroller.scrollToOffset(itemTop, 'smooth');
+        } else if (itemBottom > scrollBottom) {
+          this._resultsScroller.scrollToOffset(itemBottom - viewportHeight, 'smooth');
+        }
+      }
+    } else {
+      console.log('Index je mimo aktuální stránku');
+    }
+  }
 }

@@ -186,10 +186,6 @@ export class KrameriusResultsComponent implements AfterViewInit {
     this.krameriusService.currentRecordPid = '';
   }
 
-  onChangeResult(newIndex: number) {
-    this.krameriusService.changeCurrentRecordByIndex(newIndex);
-  }
-
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
     this.krameriusService.itemsPerPage = count;
@@ -236,6 +232,60 @@ export class KrameriusResultsComponent implements AfterViewInit {
   @HostListener('window:scroll')
   onWindowScroll() {
     if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+  }
+
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvents(event: KeyboardEvent) {
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT') return;
+
+    if (this.modalOpen) {
+      const isPrev = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+      const isNext = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+
+      if (isPrev || isNext) {
+        event.preventDefault();
+        this.navigateResults(isPrev ? -1 : 1);
+      }
+    }
+  }
+
+  private navigateResults(direction: number) {
+    const currentPid = this.krameriusService.currentRecordPid;
+    const currentIndex = this.krameriusService.solrDataForTable.findIndex(r => r.pid === currentPid);
+
+    if (currentIndex === -1) return;
+
+    const newIndex = currentIndex + direction;
+
+    if (newIndex >= 0 && newIndex < this.krameriusService.solrDataForTable.length) {
+      this.onChangeResult(newIndex);
+    }
+  }
+
+  onChangeResult(newIndex: number) {
+    this.krameriusService.changeCurrentRecordByIndex(newIndex);
+
+    if (this.krameriusResultComponent && this.modalOpen) {
+      this.krameriusResultComponent.loadMetadata(this.krameriusResultComponent.currentView);
+    }
+
+    if (this.vp && !this.krameriusService.showGridView) {
+      const itemSize = 40;
+      const itemTop = newIndex * itemSize;
+      const itemBottom = itemTop + itemSize;
+
+      const scrollTop = this.vp.measureScrollOffset('top');
+      const viewportHeight = this.vp.getViewportSize();
+      const scrollBottom = scrollTop + viewportHeight;
+
+      if (itemTop < scrollTop) {
+        this.vp.scrollToOffset(itemTop, 'smooth');
+      } else if (itemBottom > scrollBottom) {
+        this.vp.scrollToOffset(itemBottom - viewportHeight, 'smooth');
+      }
+    }
   }
 
 

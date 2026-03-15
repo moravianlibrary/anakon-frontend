@@ -147,7 +147,7 @@
                         </tr>
                     </thead>
                 </table>
-                <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                <cdk-virtual-scroll-viewport [itemSize]="40" class="scroll-container">
                     <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
                         <span class="alert-title m-small">
                             {{ 'marcResults.alerts.load_error' | translate }}
@@ -252,7 +252,7 @@
                     </div>
                 </div>
 
-                <cdk-virtual-scroll-viewport #resultsScroller [itemSize]="35" class="scroll-container">
+                <cdk-virtual-scroll-viewport #resultsScroller [itemSize]="40" class="scroll-container">
                     <table class="results-table">
                         <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
                             <span class="alert-title m-small">
@@ -275,7 +275,7 @@
                             <tr *cdkVirtualFor="let result of marcSearchService.filteredResults" class="table-row"
                                 [class.even]="(result.index  % 2 === 0) && marcSearchService.splitByFullCode"
                                 [class.odd]="(result.index % 2 !== 0) && marcSearchService.splitByFullCode"
-                                [class.active]="marcSearchService.getCurrentIndex() === result.index && modalOpen"
+                                [class.active]="marcSearchService.getCurrentIndex() === (result.index + marcSearchService.searchFrom()) && modalOpen"
                                 (click)="onOpenMarcModal(result.index, $event)">
                                 <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                                     <span #textElement1 *ngIf="field !== 'df_856.u'" class="s-small regular cell"
@@ -510,7 +510,7 @@
 
     <app-marc-result #marcResultComponent [result]="marcSearchService.getCurrentRecord()"
         [index]="marcSearchService.getCurrentIndex()" [resultsCount]="marcSearchService.resultsCount"
-        [rdczInfo]="getCurrentRdczInfo()" [rdczEnabled]="rdczLookupDone" (changePageClicked)="onPageChange($event)"
+        [rdczInfo]="getCurrentRdczInfo()" [rdczEnabled]="rdczLookupDone" (changePageClicked)="onChangeResult($event)"
         (modalClosed)="onCloseMarcModal()">
     </app-marc-result>
 </div>

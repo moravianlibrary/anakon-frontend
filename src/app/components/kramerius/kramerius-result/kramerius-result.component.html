@@ -26,7 +26,8 @@
                 </button>
 
                 <span class="xs regular page">
-                    {{ ((krameriusSearchService.currentRecordIndex + 1) | formatNumber) + " " }}/{{
+                    {{ ((krameriusSearchService.searchTableRecordsFrom() + krameriusSearchService.currentRecordIndex +
+                    1) | formatNumber) + " " }}/{{
                     " " + (krameriusSearchService.resultsCount | formatNumber) }}
                 </span>
 
