@@ -1,3 +1,5 @@
+import { LocalStorage } from './local-storage.service';
+
 export type CsvValue = string | number | boolean | null | undefined;
 
 export interface CsvOptions {
@@ -19,7 +21,9 @@ export function csvCell(value: CsvValue, delimiter: string): string {
 }
 
 export function buildCsv(lines: CsvValue[][], opts: CsvOptions = {}): string {
-    const delimiter = opts.delimiter ?? ';';
+    const savedDelimiter = LocalStorage.getStringProperty('csv_delimiter', ',');
+    const delimiter = opts.delimiter ?? savedDelimiter;
+
     const eol = opts.eol ?? '\n';
     const bom = opts.bom ?? true;
 

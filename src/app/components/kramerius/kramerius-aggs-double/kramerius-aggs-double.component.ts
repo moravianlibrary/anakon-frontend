@@ -127,7 +127,7 @@ export class KrameriusAggsDoubleComponent implements AfterViewInit {
       '';
     const filename = `Kramerius-${libCode}-table.csv`;
 
-    downloadCsv(filename, lines, { delimiter: ';', bom: true });
+    downloadCsv(filename, lines, { bom: true });
   }
 
 }

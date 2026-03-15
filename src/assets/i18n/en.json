@@ -1103,7 +1103,9 @@
         "code": "code",
         "results": "Results",
         "lang_cs": "CS",
-        "lang_en": "EN"
+        "lang_en": "EN",
+        "language": "Language",
+        "csv_delimiter": "CSV delimiter"
     },
     "dateDropdown": {
         "from": "From",

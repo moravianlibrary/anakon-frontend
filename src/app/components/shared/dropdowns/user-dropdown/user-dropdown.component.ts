@@ -3,6 +3,7 @@ import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { LocalStorage } from '../../../../utils/local-storage.service';
 import { TranslateService } from '@ngx-translate/core';
+import { UserPreferencesService } from '../../../../services/user-preferences.service';
 
 @Component({
   selector: 'app-user-dropdown',
@@ -25,11 +26,13 @@ export class UserDropdownComponent implements OnInit, OnDestroy {
 
   currentLang: 'cs' | 'en' = 'cs';
 
+  csvDivider = '';
 
   constructor(
     private dropdownService: DropdownService,
     private elementRef: ElementRef,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private preferencesService: UserPreferencesService
   ) { }
 
   ngOnInit() {
@@ -45,6 +48,15 @@ export class UserDropdownComponent implements OnInit, OnDestroy {
 
     this.currentLang = initial;
     this.translate.use(initial);
+
+    this.csvDivider = this.preferencesService.getCsvDelimiter();
+  }
+
+  setCSVDelimiter(divider: string) {
+    if (this.csvDivider === divider) return;
+
+    this.csvDivider = divider;
+    LocalStorage.setStringProperty('csv_delimiter', divider);
   }
 
   setLang(lang: 'cs' | 'en'): void {

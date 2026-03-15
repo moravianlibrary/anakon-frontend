@@ -665,7 +665,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
         lines.push(cols);
       });
 
-      downloadCsv('Marc-table.csv', lines, { delimiter: ';', bom: true });
+      downloadCsv('Marc-table.csv', lines, { bom: true });
       return;
     }
 
@@ -692,7 +692,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
       lines.push(row);
     });
 
-    downloadCsv('table-data.csv', lines, { delimiter: ';', bom: true });
+    downloadCsv('table-data.csv', lines, { bom: true });
   }
 
 

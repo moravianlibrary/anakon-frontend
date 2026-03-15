@@ -156,7 +156,7 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
       }
     }
 
-    downloadCsv(`Diagnostics-table.csv`, lines, { delimiter: ';', bom: true });
+    downloadCsv(`Diagnostics-table.csv`, lines, { bom: true });
   }
 }
 

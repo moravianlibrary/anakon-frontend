@@ -157,7 +157,7 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
     const filename = `Kramerius-table.csv`;
 
-    downloadCsv(filename, lines, { delimiter: ';', bom: true });
+    downloadCsv(filename, lines, { bom: true });
   }
 
 

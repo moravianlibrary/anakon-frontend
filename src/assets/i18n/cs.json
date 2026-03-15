@@ -1109,7 +1109,9 @@
         "code": "kód",
         "results": "Výsledky",
         "lang_cs": "CS",
-        "lang_en": "EN"
+        "lang_en": "EN",
+        "language": "Jazyk",
+        "csv_delimiter": "Oddělovač CSV"
     },
     "login": {
         "label_email": "E-mail",

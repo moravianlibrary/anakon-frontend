@@ -207,7 +207,7 @@ export class KrameriusResultsComponent implements AfterViewInit {
     this.krameriusService.solrDataForTable.forEach(result => {
       lines.push(cols.map(c => this.krameriusService.getCell(result, c)));
     });
-    downloadCsv('Kramerius-table.csv', lines, { delimiter: ';', bom: true });
+    downloadCsv('Kramerius-table.csv', lines, { bom: true });
   }
 
   toggleHeaderTools(idx: number, ev: MouseEvent): void {

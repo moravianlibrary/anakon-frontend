@@ -19,6 +19,9 @@
             {{email}}
         </div>
         <div class="wrap">
+            <span class="text xs">
+                {{ 'common.language' | translate }}
+            </span>
             <div class="switch">
                 <button class="switch-btn left" [class.active]="currentLang === 'cs'" (click)="setLang('cs')">
                     <span class="text xs">
@@ -28,6 +31,24 @@
                 <button class="switch-btn right" [class.active]="currentLang === 'en'" (click)="setLang('en')">
                     <span class="text xs">
                         {{ 'common.lang_en' | translate }}
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <div class="wrap">
+            <span class="text xs">
+                {{ 'common.csv_delimiter' | translate }}
+            </span>
+            <div class="switch">
+                <button class="switch-btn left" [class.active]="csvDivider === ','" (click)="setCSVDelimiter(',')">
+                    <span class="text xs">
+                        ,
+                    </span>
+                </button>
+                <button class="switch-btn right" [class.active]="csvDivider === ';'" (click)="setCSVDelimiter(';')">
+                    <span class="text xs">
+                        ;
                     </span>
                 </button>
             </div>

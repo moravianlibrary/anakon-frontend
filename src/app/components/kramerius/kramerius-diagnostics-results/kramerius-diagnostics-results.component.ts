@@ -92,7 +92,7 @@ export class KrameriusDiagnosticsResultsComponent implements OnInit {
       lines.push(cols.map(c => this.krameriusService.getCell(result, c)));
     });
 
-    downloadCsv('Diagnostics-table.csv', lines, { delimiter: ';', bom: true });
+    downloadCsv('Diagnostics-table.csv', lines, { bom: true });
   }
 
   toggleHeaderTools(idx: number, ev: MouseEvent): void {
