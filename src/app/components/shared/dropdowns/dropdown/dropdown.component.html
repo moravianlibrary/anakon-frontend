@@ -1,4 +1,4 @@
-<div class="dropdown">
+<div class="dropdown" #trigger>
     <button *ngIf="!disabled && !noHover" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn"
         (click)="onToggleDropdown($event)" [class.open]="isOpen">
         <mat-icon *ngIf="showIcon" svgIcon="arrow-down-1"></mat-icon>
@@ -10,7 +10,6 @@
         </mat-icon>
         <mat-icon *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" svgIcon="arrow-down-1"></mat-icon>
         <mat-icon *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" svgIcon="arrow-up-1"></mat-icon>
-
     </button>
 
     <button *ngIf="disabled" [ngClass]="btnStyleClasses" disabled class="dropdown-toggle-btn disabled">
@@ -23,8 +22,7 @@
         <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
     </button>
 
-
-    <div class="dropdown-menu" *ngIf="isOpen">
+    <div class="dropdown-menu" *ngIf="isOpen" #menu>
         <div *ngIf="loading" class="list">
             <span>{{ 'dropdown.loading' | translate }}</span>
         </div>
@@ -49,5 +47,4 @@
             </li>
         </ul>
     </div>
-
 </div>

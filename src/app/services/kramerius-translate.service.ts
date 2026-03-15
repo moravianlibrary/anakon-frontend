@@ -54,6 +54,7 @@ export class KrameriusTranslateService {
       });
 
     const all = defs
+      .filter(def => !def.hideAsCode)
       .slice()
       .sort((a, b) => a.code.localeCompare(b.code, 'cs', { sensitivity: 'base' }));
 

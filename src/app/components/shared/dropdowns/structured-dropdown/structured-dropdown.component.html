@@ -1,11 +1,10 @@
-<div class="dropdown">
+<div class="dropdown" #trigger>
 
     <div *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger" (click)="onToggleDropdown($event)"
         [class.open]="isOpen">
 
         <button *ngIf="showInputIcon" type="button" class=" btn-s-icon-only" (click)="onClearSelection($event)">
-            <mat-icon class="icon" [svgIcon]="inputIcon">
-            </mat-icon>
+            <mat-icon class="icon" [svgIcon]="inputIcon"></mat-icon>
         </button>
 
         <div class="trigger-value" *ngIf="!isOpen">
@@ -21,33 +20,26 @@
         <button *ngIf="showRegexIcon" type="button" class="btn-tertiary btn-s-icon-only toggle"
             [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
             (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
-            <span>
-                .*
-            </span>
+            <span>.*</span>
         </button>
 
         <button *ngIf="showDeleteIcon && title" type="button" class="btn-tertiary btn-s-icon-only"
             (click)="onClearSelection($event)">
-            <mat-icon class="icon" svgIcon="x">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="x"></mat-icon>
         </button>
 
         <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" type="button"
             class=" btn-s-icon-only">
-            <mat-icon class="icon" svgIcon="arrow-down-1">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="arrow-down-1"></mat-icon>
         </button>
 
         <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" type="button" class=" btn-s-icon-only">
-            <mat-icon class="icon" svgIcon="arrow-up-1">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="arrow-up-1"></mat-icon>
         </button>
-
     </div>
 
     <div *ngIf="disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger disabled">
         <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
-
         <div class="trigger-value" *ngIf="!isOpen">
             <span class="title-span" *ngIf="title">{{ title | translate}}</span>
             <span class="code-span" *ngIf="displayCode && code">{{ code | translate}}</span>
@@ -55,18 +47,15 @@
         </div>
         <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only " disabled
             (click)="onClearSelection($event)">
-            <mat-icon class="icon" svgIcon="arrow-down-1">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="arrow-down-1"></mat-icon>
         </button>
-
     </div>
 
-    <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen">
+    <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen" #menu>
         <ul class="list">
             <li *ngIf="filteredItems.length === 0" class="item-placeholder">
                 <span class="item-title s-big">
-                    <span class="medium">Enter</span>
-                    {{ itemPlaceholder}}
+                    <span class="medium">Enter</span> {{ itemPlaceholder}}
                 </span>
             </li>
             <ng-container *ngFor="let group of filteredItems; let groupIdx = index">

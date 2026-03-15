@@ -9,7 +9,6 @@ import { TranslateService } from '@ngx-translate/core';
   templateUrl: './structured-dropdown.component.html',
   styleUrl: './structured-dropdown.component.scss'
 })
-
 export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy {
   @Input() id!: string;
   @Input() placeholder: string = '';
@@ -29,7 +28,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   @Input() deletePreviousInputValue: boolean = true;
   @Input() toggleDropdown: boolean = true;
-
 
   @Input() btnStyleClasses: string[] = [];
   @Input() listStyleClasses: string[] = [];
@@ -62,10 +60,12 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   @Output() useRegexChange = new EventEmitter<boolean>();
 
-
   @ViewChild('inputField') inputField!: ElementRef;
   @ViewChildren('groupTitle') groupTitleElements!: QueryList<ElementRef>;
   @ViewChildren('groupItem') groupItemElements!: QueryList<ElementRef>;
+
+  @ViewChild('trigger', { read: ElementRef }) triggerElement!: ElementRef;
+  @ViewChild('menu') menuElement?: ElementRef;
 
   isOpen: boolean = false;
 
@@ -88,6 +88,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   private previousSelectedText: string = '';
   private subscription!: Subscription;
+  private scrollListenerFn: any;
 
   constructor(
     private dropdownService: DropdownService,
@@ -103,6 +104,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         if (this.isOpen) {
           this.filterItems();
           setTimeout(() => {
+            this.calculateMenuPosition();
             this.inputField?.nativeElement.focus();
           }, 0);
         }
@@ -110,6 +112,9 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.filteredItems = this.items || [];
     this.rebuildFlatItems();
+
+    this.scrollListenerFn = this.onGlobalScroll.bind(this);
+    window.addEventListener('scroll', this.scrollListenerFn, true);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -127,6 +132,14 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+    if (this.scrollListenerFn) {
+      window.removeEventListener('scroll', this.scrollListenerFn, true);
+    }
+  }
 
   private rebuildFlatItems() {
     this.flatItems = [];
@@ -160,13 +173,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.activeFlatIndex = -1;
   }
 
-
-  ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-  }
-
   onToggleDropdown(event: Event) {
     event.stopPropagation();
 
@@ -191,16 +197,13 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       this.filteredItems = this.items || [];
 
       this.dropdownService.openDropdown(this.id);
-      setTimeout(() => {
-        this.inputField?.nativeElement.focus();
-      }, 0);
+
     } else {
       if (this.toggleDropdown) {
         this.closeDropdown(true);
       }
     }
   }
-
 
   onClearSelection(event: MouseEvent) {
     event.stopPropagation();
@@ -222,6 +225,53 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.inputField?.nativeElement.blur();
   }
 
+  calculateMenuPosition() {
+    if (!this.triggerElement || !this.menuElement) return;
+
+    const triggerRect = this.triggerElement.nativeElement.getBoundingClientRect();
+    const menuEl = this.menuElement.nativeElement;
+
+    const viewportHeight = window.innerHeight;
+    const estimatedMenuHeight = 300;
+    const offset = 4;
+
+    menuEl.style.top = 'auto';
+    menuEl.style.bottom = 'auto';
+
+    menuEl.style.left = `${triggerRect.left}px`;
+
+    const spaceBelow = viewportHeight - triggerRect.bottom;
+    const spaceAbove = triggerRect.top;
+
+    if (spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow) {
+      menuEl.style.bottom = `${viewportHeight - triggerRect.top + offset}px`;
+    } else {
+      menuEl.style.top = `${triggerRect.bottom + offset}px`;
+    }
+  }
+
+  private onGlobalScroll(event: Event) {
+    if (this.isOpen) {
+      if (this.menuElement && this.menuElement.nativeElement.contains(event.target)) {
+        return;
+      }
+      this.closeDropdown(true);
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event) {
+    if (!this.elementRef.nativeElement.contains(event.target) && this.isOpen) {
+      this.closeDropdown(true);
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    if (this.isOpen) {
+      this.closeDropdown(true);
+    }
+  }
 
   private parseMarcInput(raw: string): { code: string; rest: string } {
     const txt = (raw || '').trim();
@@ -259,11 +309,11 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       .replace(/[\u0300-\u036f]/g, '');
   }
 
-
   filterItems() {
     if (!this.inputText) {
       this.filteredItems = this.items || [];
       this.rebuildFlatItems();
+      setTimeout(() => this.calculateMenuPosition(), 0);
       return;
     }
 
@@ -299,12 +349,10 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         });
 
         if (matchesGroup) {
-          // když sedí skupina, ukážeme všechny její položky
           return { ...group, groupItems };
         }
 
         if (filteredItems.length > 0) {
-          // jinak jen ty položky, které sedí
           return { ...group, groupItems: filteredItems };
         }
 
@@ -313,9 +361,9 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       .filter((g) => g !== null) as StructuredDropdownGroup[];
 
     this.rebuildFlatItems();
+
+    setTimeout(() => this.calculateMenuPosition(), 0);
   }
-
-
 
   onSelectGroup(group: StructuredDropdownGroup, event: Event) {
     event.stopPropagation();
@@ -350,7 +398,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       itemTitle: itemTitle || ''
     });
   }
-
 
   private selectActiveItem(event: Event) {
     if (this.activeFlatIndex === -1) return;
@@ -449,18 +496,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.inputText = '';
   }
 
-
-  @HostListener('document:click', ['$event'])
-  onClickOutside(event: Event) {
-    if (
-      !this.elementRef.nativeElement.contains(event.target) &&
-      this.isOpen
-    ) {
-      this.closeDropdown(true);
-    }
-  }
-
-
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
     if (this.isOpen) {
@@ -494,5 +529,4 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       }
     }
   }
-
 }

@@ -58,6 +58,9 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
   @ViewChild('inputField') inputField!: ElementRef<HTMLInputElement>;
   @ViewChildren('itemRef') itemElements!: QueryList<ElementRef<HTMLElement>>;
 
+  @ViewChild('trigger', { read: ElementRef }) triggerElement!: ElementRef;
+  @ViewChild('menu') menuElement?: ElementRef;
+
   isOpen = false;
 
   filteredItems: TranslateDropdownItem[] = [];
@@ -66,6 +69,8 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
 
   private previousSelectedText: string = '';
   private subscription!: Subscription;
+  private scrollListenerFn: any;
+  private justOpened: boolean = false;
 
   constructor(
     private dropdownService: DropdownService,
@@ -74,19 +79,28 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
   ) { }
 
   ngOnInit(): void {
+    this.scrollListenerFn = this.onGlobalScroll.bind(this);
+
     this.subscription = this.dropdownService
       .registerDropdown(this.id)
       .subscribe((state) => {
         this.isOpen = state;
         if (this.isOpen) {
+          this.justOpened = true;
           this.filterItems();
           setTimeout(() => {
+            this.calculateMenuPosition();
+            window.addEventListener('scroll', this.scrollListenerFn, true);
             this.inputField?.nativeElement.focus();
+
+            setTimeout(() => { this.justOpened = false; }, 50);
           }, 0);
+        } else {
+          window.removeEventListener('scroll', this.scrollListenerFn, true);
         }
       });
 
-    this.filteredItems = this.items ?? [];
+    this.filteredItems = [...(this.items ?? [])];
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -96,7 +110,7 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
 
     if (changes['items']) {
       if (!this.inputText) {
-        this.filteredItems = this.items ?? [];
+        this.filteredItems = [...(this.items ?? [])];
       } else {
         this.filterItems();
       }
@@ -108,10 +122,14 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+    if (this.scrollListenerFn) {
+      window.removeEventListener('scroll', this.scrollListenerFn, true);
+    }
   }
 
   onToggleDropdown(event: Event): void {
     event.stopPropagation();
+    event.preventDefault();
 
     if (this.disabled) return;
 
@@ -122,26 +140,21 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
       } else {
         if (!this.inputText && this.title) {
           const raw = this.title;
-
           const t = this.translate.instant(raw || '');
           this.inputText = t && t !== raw ? t : (raw || '');
         }
       }
 
-      this.filteredItems = this.items ?? [];
+      this.filteredItems = [...(this.items ?? [])];
       this.resetActiveIndex();
 
       this.dropdownService.openDropdown(this.id);
-      setTimeout(() => {
-        this.inputField?.nativeElement.focus();
-      }, 0);
     } else {
       if (this.toggleDropdown) {
         this.closeDropdown(true);
       }
     }
   }
-
 
   onClearSelection(event: MouseEvent): void {
     event.stopPropagation();
@@ -157,9 +170,65 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     }
 
     this.previousSelectedText = '';
-    this.filteredItems = this.items ?? [];
+    this.filteredItems = [...(this.items ?? [])];
     this.resetActiveIndex();
     this.inputField?.nativeElement.blur();
+  }
+
+  calculateMenuPosition(): void {
+    if (!this.triggerElement || !this.menuElement) return;
+
+    const triggerRect = this.triggerElement.nativeElement.getBoundingClientRect();
+    const menuEl = this.menuElement.nativeElement;
+
+    const viewportHeight = window.innerHeight;
+    const estimatedMenuHeight = 300;
+    const offset = 4;
+
+    menuEl.style.top = 'auto';
+    menuEl.style.bottom = 'auto';
+    menuEl.style.left = 'auto';
+    menuEl.style.right = 'auto';
+
+    menuEl.style.minWidth = `${Math.round(triggerRect.width)}px`;
+    menuEl.style.left = `${Math.round(Math.max(triggerRect.left, 0))}px`;
+
+    const spaceBelow = viewportHeight - triggerRect.bottom;
+    const spaceAbove = triggerRect.top;
+
+    if (spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow) {
+      menuEl.style.bottom = `${Math.round(viewportHeight - triggerRect.top + offset)}px`;
+    } else {
+      menuEl.style.top = `${Math.round(triggerRect.bottom + offset)}px`;
+    }
+  }
+
+  private onGlobalScroll(event: Event): void {
+    if (this.isOpen && !this.justOpened) {
+      if (this.menuElement && this.menuElement.nativeElement.contains(event.target)) {
+        return;
+      }
+      this.dropdownService.closeDropdown(this.id);
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    if (this.isOpen) {
+      this.dropdownService.closeDropdown(this.id);
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event): void {
+    if (this.isOpen && !this.justOpened) {
+      const clickedTrigger = this.elementRef.nativeElement.contains(event.target);
+      const clickedMenu = this.menuElement?.nativeElement?.contains(event.target);
+
+      if (!clickedTrigger && !clickedMenu) {
+        this.closeDropdown(true);
+      }
+    }
   }
 
   onToggleUseRegex(): void {
@@ -174,11 +243,11 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
       .replace(/[\u0300-\u036f]/g, '');
   }
 
-
   filterItems(): void {
     if (!this.inputText) {
-      this.filteredItems = this.items ?? [];
+      this.filteredItems = [...(this.items ?? [])];
       this.resetActiveIndex();
+      setTimeout(() => this.calculateMenuPosition(), 0);
       return;
     }
 
@@ -200,8 +269,22 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     });
 
     this.resetActiveIndex();
+    setTimeout(() => this.calculateMenuPosition(), 0);
   }
 
+  private getSearchableLabel(raw: string | undefined, translateFlag?: boolean): string {
+    if (!raw) return '';
+
+    if (translateFlag) {
+      const key = `${this.translationPrefix}${raw}`;
+      const t = this.translate.instant(key);
+      if (t && t !== key) {
+        return t.toLowerCase();
+      }
+    }
+
+    return raw.toLowerCase();
+  }
 
   onSelectItem(item: TranslateDropdownItem, event: Event): void {
     event.stopPropagation();
@@ -236,22 +319,6 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
       this.onSelectItem(item, event);
     }
   }
-
-
-  private getSearchableLabel(raw: string | undefined, translateFlag?: boolean): string {
-    if (!raw) return '';
-
-    if (translateFlag) {
-      const key = `${this.translationPrefix}${raw}`;
-      const t = this.translate.instant(key);
-      if (t && t !== key) {
-        return t.toLowerCase();
-      }
-    }
-
-    return raw.toLowerCase();
-  }
-
 
   private resetActiveIndex(): void {
     this.activeIndex = -1;
@@ -296,13 +363,6 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
     this.inputText = '';
   }
 
-  @HostListener('document:click', ['$event'])
-  onClickOutside(event: Event): void {
-    if (!this.elementRef.nativeElement.contains(event.target) && this.isOpen) {
-      this.closeDropdown(true);
-    }
-  }
-
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {
     if (!this.isOpen) return;
@@ -315,6 +375,9 @@ export class TitleCodeDropdownComponent implements OnInit, OnChanges, OnDestroy 
       event.preventDefault();
     } else if (event.key === 'Enter') {
       this.selectActiveOrCustom(event);
+      event.preventDefault();
+    } else if (event.key === 'Escape') {
+      this.closeDropdown(true);
       event.preventDefault();
     }
   }

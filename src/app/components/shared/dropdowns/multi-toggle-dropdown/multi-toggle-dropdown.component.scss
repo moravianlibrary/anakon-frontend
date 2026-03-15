@@ -32,8 +32,13 @@
     }
 
     .dropdown-menu {
+        position: fixed;
+        z-index: 1001;
+        background-color: $bg-main-base;
+        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+        border-radius: $border-radius;
+
         .list {
-            // IMPORTANT: aby sticky footer fungoval v rámci scrollu
             max-height: 320px;
             overflow: auto;
 
@@ -58,8 +63,6 @@
                     .icon {
                         color: $icon-primary-default;
                     }
-
-
                 }
 
                 .checkbox {
@@ -87,7 +90,6 @@
     }
 }
 
-/* Sticky footer uvnitř seznamu */
 .sticky-footer {
     position: sticky;
     bottom: 0;
@@ -119,8 +121,6 @@
                 }
             }
 
-
-
             .multi-toggle-row {
                 display: inline-flex;
                 align-items: center;
@@ -142,7 +142,6 @@
                     padding: $gap-2;
                     border-radius: $border-radius;
                     transition: all 0.2s ease-in-out;
-
 
                     &.on {
                         background-color: $text-btn-primary-default;

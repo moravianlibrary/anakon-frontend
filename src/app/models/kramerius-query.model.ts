@@ -192,6 +192,8 @@ export interface RuleDefinition {
     isAnalyzed?: boolean;
     /** Zda překládat pole */
     translate: boolean;
+    /** Nezobrazovat kód bez překladu (např. u Obsahuje souřadnice) */
+    hideAsCode?: boolean;
     /** Dovoluje spolehlivě Solr wildcardy (*, ?) bez uvozovek? (typicky string) */
     supportsWildcards?: boolean;
     /**

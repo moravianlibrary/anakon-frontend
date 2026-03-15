@@ -1,5 +1,4 @@
-<div class="dropdown">
-    <!-- TRIGGER -->
+<div class="dropdown" #trigger>
     <button *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn" (click)="onToggleDropdown($event)"
         [class.open]="isOpen">
 
@@ -23,8 +22,7 @@
         <span>{{ title }}</span>
     </button>
 
-    <!-- MENU -->
-    <div class="dropdown-menu" *ngIf="isOpen">
+    <div class="dropdown-menu" *ngIf="isOpen" #menu>
         <div *ngIf="loading" class="list">
             <span>{{ 'dropdown.loading' | translate }}</span>
         </div>
@@ -52,7 +50,6 @@
 
             </li>
 
-            <!-- STICKY FOOTER -->
             <li class="sticky-footer" (click)="$event.stopPropagation()">
                 <div class="footer-inner">
 
@@ -72,12 +69,6 @@
 
                         </div>
 
-
-
-                        <!-- <a [class.visible]="multiEnabled" class="link-color link-s" (click)="closeDropdown()">
-                        <span>OK</span>
-                    </a> -->
-
                         <button type="button" class="multi-toggle" [class.on]="allSelected" (click)="toggleAll($event)"
                             [attr.aria-pressed]="allSelected">
 
@@ -90,7 +81,6 @@
 
                     <div class="row row-end" *ngIf="multiEnabled">
                         <button class="btn-tertiary btn-s check-btn " (click)="closeDropdown()">
-                            <!-- <mat-icon svgIcon="check"></mat-icon> -->
                             <span>Ok</span>
                         </button>
                     </div>

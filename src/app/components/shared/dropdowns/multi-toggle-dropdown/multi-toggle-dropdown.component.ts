@@ -1,4 +1,3 @@
-
 import {
   Component,
   ElementRef,
@@ -7,7 +6,8 @@ import {
   Input,
   OnDestroy,
   OnInit,
-  Output
+  Output,
+  ViewChild
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
@@ -20,11 +20,9 @@ import { DropdownService } from '../../../../services/dropdown.service';
 export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
   @Input() id!: string;
 
-  /** Data */
   @Input() items: any[] = [];
   @Input() displayWith?: (item: any) => string;
 
-  /** UI */
   @Input() title = '';
   @Input() itemsAreEmptyMessage: string = 'dropdown.empty';
   @Input() loading = false;
@@ -38,20 +36,22 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
   @Input() btnStyleClasses: string[] = [];
   @Input() listStyleClasses: string[] = [];
 
-  /** MODE: single vs multi */
   @Input() multiEnabled = false;
   @Output() multiEnabledChange = new EventEmitter<boolean>();
 
-  /** Výběr */
   @Input() selectedItems: any[] = [];
 
   @Output() selectionsChange = new EventEmitter<any[]>();
   @Output() clearSelection = new EventEmitter<void>();
 
+  @ViewChild('trigger', { read: ElementRef }) triggerElement!: ElementRef;
+  @ViewChild('menu') menuElement?: ElementRef;
+
   isOpen = false;
   activeIndex = -1;
 
   private subscription!: Subscription;
+  private scrollListenerFn: any;
 
   constructor(
     private dropdownService: DropdownService,
@@ -61,12 +61,23 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
-      if (state) this.activeIndex = -1;
+      if (state) {
+        this.activeIndex = -1;
+        setTimeout(() => {
+          this.calculateMenuPosition();
+        }, 0);
+      }
     });
+
+    this.scrollListenerFn = this.onGlobalScroll.bind(this);
+    window.addEventListener('scroll', this.scrollListenerFn, true);
   }
 
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
+    if (this.scrollListenerFn) {
+      window.removeEventListener('scroll', this.scrollListenerFn, true);
+    }
   }
 
   labelOf(item: any): string {
@@ -147,13 +158,11 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
     this.multiEnabledChange.emit(value);
 
     if (value) {
-      // přechod do multi – necháme výběr jak je
       this.selectedItems = this.selectedItems || [];
       this.selectionsChange.emit(this.selectedItems);
       return;
     }
 
-    // přechod do single – necháme jen první položku
     const first = (this.selectedItems || [])[0] ?? null;
     this.selectedItems = first ? [first] : [];
     this.selectionsChange.emit(this.selectedItems);
@@ -203,8 +212,55 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
     this.dropdownService.closeDropdown(this.id);
   }
 
+  calculateMenuPosition() {
+    if (!this.triggerElement || !this.menuElement) return;
 
-  /** Klik mimo */
+    const triggerRect = this.triggerElement.nativeElement.getBoundingClientRect();
+    const menuEl = this.menuElement.nativeElement;
+
+    const viewportHeight = window.innerHeight;
+    const estimatedMenuHeight = 320;
+    const offset = 0;
+
+    menuEl.style.top = 'auto';
+    menuEl.style.bottom = 'auto';
+    menuEl.style.left = 'auto';
+    menuEl.style.right = 'auto';
+
+    menuEl.style.minWidth = `${triggerRect.width}px`;
+
+    if (this.alignRight) {
+      menuEl.style.right = `${window.innerWidth - triggerRect.right}px`;
+    } else {
+      menuEl.style.left = `${triggerRect.left}px`;
+    }
+
+    const spaceBelow = viewportHeight - triggerRect.bottom;
+    const spaceAbove = triggerRect.top;
+
+    if (this.alignTop || (spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow)) {
+      menuEl.style.bottom = `${viewportHeight - triggerRect.top + offset}px`;
+    } else {
+      menuEl.style.top = `${triggerRect.bottom + offset}px`;
+    }
+  }
+
+  private onGlobalScroll(event: Event) {
+    if (this.isOpen) {
+      if (this.menuElement && this.menuElement.nativeElement.contains(event.target)) {
+        return;
+      }
+      this.dropdownService.closeDropdown(this.id);
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    if (this.isOpen) {
+      this.dropdownService.closeDropdown(this.id);
+    }
+  }
+
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event): void {
     const clickedInside = this.elementRef.nativeElement.contains(event.target);
@@ -213,12 +269,10 @@ export class MultiToggleDropdownComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Keyboard nav – stejné jako tvůj dropdown (lehce upravené) */
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {
     if (!this.isOpen) return;
 
-    // nedělám preventDefault úplně na vše, jen na klávesy co řešíme
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       event.stopPropagation();

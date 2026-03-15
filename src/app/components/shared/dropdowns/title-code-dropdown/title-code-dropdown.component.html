@@ -1,4 +1,4 @@
-<div class="dropdown">
+<div class="dropdown" #trigger>
 
     <div *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger" (click)="onToggleDropdown($event)"
         [class.open]="isOpen">
@@ -24,7 +24,6 @@
             <ng-template #ph>
                 <span class="placeholder-span">{{ placeholder }}</span>
             </ng-template>
-
         </div>
 
 
@@ -81,7 +80,7 @@
         </button>
     </div>
 
-    <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen">
+    <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen" #menu>
         <ul class="list">
 
             <li *ngIf="filteredItems.length === 0" class="item-placeholder">

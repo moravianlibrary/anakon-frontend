@@ -1,5 +1,6 @@
 @import './../../../../../variables';
 
+
 .dropdown {
     position: relative;
     width: 100%;
@@ -11,6 +12,23 @@
 
         &.disabled .trigger-value {
             color: $text-btn-tertiary-disable;
+        }
+    }
+
+    .dropdown-menu {
+        position: fixed;
+        z-index: 1001;
+        background-color: $bg-main-base;
+        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+        border-radius: $border-radius;
+        max-height: 300px;
+        min-width: 200px;
+        overflow-y: auto;
+
+        .list {
+            padding: 0;
+            margin: 0;
+            list-style: none;
         }
     }
 

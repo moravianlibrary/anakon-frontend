@@ -108,6 +108,56 @@
         }
     }
 
+    .dropdown-menu {
+        position: fixed;
+        z-index: 1001;
+        background-color: $bg-main-base;
+        border-radius: $border-radius;
+        min-width: 390px;
+        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+        box-sizing: border-box;
+
+        .list {
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            .item-placeholder {
+                padding: $gap-8 $gap-12;
+                color: $text-light;
+            }
+
+            .item {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+                padding: $gap-8 $gap-12;
+
+                &.active {
+                    background-color: $bg-main-light;
+                }
+
+                .icon-left {
+                    margin-right: $gap-8;
+                    color: $icon-secondary;
+                }
+
+                .item-title {
+                    flex-grow: 1;
+                }
+
+                .code-right {
+                    color: $text-tertiary;
+                    margin-left: $gap-8;
+                }
+            }
+        }
+    }
 }
 
 .dropdown:focus-within .toggle {

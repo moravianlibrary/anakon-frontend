@@ -213,7 +213,8 @@ export const RULE_DEFINITIONS: RuleDefinition[] = [
     valueSource: 'none',
     isRange: false,
     isAgg: false,
-    translate: true
+    translate: true,
+    hideAsCode: true
   },
   {
     inputType: 'toggle',
