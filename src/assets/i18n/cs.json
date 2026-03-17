@@ -407,7 +407,9 @@
                     "special_text_3": "Příklady zadání textu podmínky: <span class=\"bold\">Karel</span> (obsahuje Karel), <span class=\"bold\">\"Karel\"</span> (rovná se Karel), <span class=\"bold\">Karel*</span> (začíná na Karel), <span class=\"bold\">*Karel</span> (končí na Karel).",
                     "special_text_4": "Pro hledání speciálních znaků hvězdičky nebo uvozovek v poli lze využít zadání podmínky pomocí regulárního výrazu.",
                     "disable_condition_title": "Dočasné vypnutí podmínky",
-                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat."
+                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat.",
+                    "search_shift_enter_title": "Klávesová zkratka spuštění hledání",
+                    "search_shift_enter_text": "<span class=\"bold\">Shift</span> + <span class=\"bold\">Enter</span> spustí vyhledávání okamžitě z jakéhokoliv místa na obrazovce."
                 }
             },
             "buttons": {
@@ -871,7 +873,9 @@
                     "text_1": "Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět pomocí logického AND nebo OR.",
                     "text_2": "V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula) znaků.",
                     "disable_condition_title": "Dočasné vypnutí podmínky",
-                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat."
+                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat.",
+                    "search_shift_enter_title": "Klávesová zkratka spuštění hledání",
+                    "search_shift_enter_text": "<span class=\"bold\">Shift</span> + <span class=\"bold\">Enter</span> spustí vyhledávání okamžitě z jakéhokoliv místa na obrazovce."
                 }
             },
             "buttons": {

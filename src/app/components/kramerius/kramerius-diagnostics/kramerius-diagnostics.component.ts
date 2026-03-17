@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DiagnosticSelection, KrameriusDiagnosticsService } from '../../../services/kramerius-diagnostics.service';
@@ -319,6 +319,15 @@ export class KrameriusDiagnosticsComponent implements OnInit {
     this.selectedDiagnostics.clear();
     this.showResults = false;
 
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+
+    if (event.key === 'Enter' && event.shiftKey) {
+      event.preventDefault();
+      this.onStart();
+    }
   }
 }
 

@@ -11,6 +11,11 @@
     background-color: $bg-other-subdued-yellow500-30 !important;
 }
 
+.monospace {
+    font-family: monospace;
+    text-align: end;
+}
+
 .container {
     display: flex;
     flex-direction: column;
@@ -117,6 +122,12 @@
                     }
                 }
 
+                th.narrow,
+                td.narrow {
+                    width: 70px;
+
+                }
+
                 th.clickable {
                     cursor: pointer;
                 }
@@ -157,6 +168,10 @@
                                 display: flex;
                                 gap: $gap-4;
 
+                                &.number-column {
+                                    justify-content: flex-end;
+                                }
+
                                 .header-text {
                                     color: $text-secondary;
                                 }
@@ -178,6 +193,7 @@
                             }
 
                             &.last {
+                                border-radius: 0 $border-radius 0 0;
 
                                 .tools {
                                     left: auto;

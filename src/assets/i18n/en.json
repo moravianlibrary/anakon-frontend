@@ -407,7 +407,9 @@
                     "special_text_3": "Examples: <span class=\"bold\">Karel</span> (contains), <span class=\"bold\">\"Karel\"</span> (equals), <span class=\"bold\">Karel*</span> (starts with), <span class=\"bold\">*Karel</span> (ends with).",
                     "special_text_4": "To search for special characters like * or quotes, use regular expressions.",
                     "disable_condition_title": "Temporarily disabling a condition",
-                    "disable_condition_text": "If you hold the <span class=\"bold\">Shift</span> key while clicking the trash icon, the condition will not be deleted, but only <span class=\"bold\">disabled</span> (the icon changes to a slashed eye). Such a condition is ignored when searching, but you can return to it later and turn it back on with a single click without having to re-type it."
+                    "disable_condition_text": "If you hold the <span class=\"bold\">Shift</span> key while clicking the trash icon, the condition will not be deleted, but only <span class=\"bold\">disabled</span> (the icon changes to a slashed eye). Such a condition is ignored when searching, but you can return to it later and turn it back on with a single click without having to re-type it.",
+                    "search_shift_enter_title": "Keyboard shortcut for search trigger",
+                    "search_shift_enter_text": "<span class=\"bold\">Shift</span> + <span class=\"bold\">Enter</span> triggers the search instantly from anywhere on the screen."
                 }
             },
             "buttons": {
@@ -871,7 +873,9 @@
                     "text_1": "Here you can filter the results. You can filter using individual conditions, which can be grouped using the logical AND or OR. These groups can then be combined again using logical AND or OR.",
                     "text_2": "In the input field, you can use the special symbol * which replaces any number of characters (including zero).",
                     "disable_condition_title": "Temporarily disabling a condition",
-                    "disable_condition_text": "If you hold the <span class=\"bold\">Shift</span> key while clicking the trash icon, the condition will not be deleted, but only <span class=\"bold\">disabled</span> (the icon changes to a slashed eye). Such a condition is ignored when searching, but you can return to it later and turn it back on with a single click without having to re-type it."
+                    "disable_condition_text": "If you hold the <span class=\"bold\">Shift</span> key while clicking the trash icon, the condition will not be deleted, but only <span class=\"bold\">disabled</span> (the icon changes to a slashed eye). Such a condition is ignored when searching, but you can return to it later and turn it back on with a single click without having to re-type it.",
+                    "search_shift_enter_title": "Keyboard shortcut for search trigger",
+                    "search_shift_enter_text": "<span class=\"bold\">Shift</span> + <span class=\"bold\">Enter</span> triggers the search instantly from anywhere on the screen."
                 }
             },
             "buttons": {

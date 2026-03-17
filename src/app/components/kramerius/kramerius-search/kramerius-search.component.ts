@@ -419,21 +419,18 @@ export class KrameriusSearchComponent implements OnInit {
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvents(event: KeyboardEvent): void {
-    if (event.key === 'Shift') {
-      this.shiftDown = true;
-      return;
-    }
-
     if (event.key === 'Escape') {
       this.closeAnyDialog();
       return;
     }
 
-    if (event.key === 'Enter') {
-      if (this.showHelpDialog || this.dropdownService.isAnyDropdownOpen()) {
-        return;
-      }
+    if (event.key === 'Shift') {
+      this.shiftDown = true;
+      return;
+    }
 
+    if (event.key === 'Enter' && event.shiftKey) {
+      event.preventDefault();
       this.onSearch();
     }
   }

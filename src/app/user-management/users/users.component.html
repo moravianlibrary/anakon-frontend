@@ -509,7 +509,46 @@
                                 </mat-icon>
                             </div>
                         </th>
-                        <th class="scrollbar-spacer"></th>
+                        <th (click)="changeSorting('marcQueriesCount')" class="clickable narrow">
+                            <div class="main-header number-column">
+                                <span class="header-text  s-small medium">
+                                    MQ
+                                </span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'marcQueriesCount'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+                        <th (click)="changeSorting('marcHistoryCount')" class="clickable narrow">
+                            <div class="main-header number-column">
+                                <span class="header-text  s-small medium">
+                                    MH
+                                </span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'marcHistoryCount'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+                        <th (click)="changeSorting('krameriusQueriesCount')" class="clickable narrow">
+                            <div class="main-header number-column">
+                                <span class="header-text  s-small medium">
+                                    KQ
+                                </span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'krameriusQueriesCount'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
+                        <th (click)="changeSorting('krameriusHistoryCount')" class="clickable narrow last">
+                            <div class="main-header number-column">
+                                <span class="header-text  s-small medium">
+                                    KH
+                                </span>
+                                <mat-icon class="col-icon" *ngIf="sortingColumn === 'krameriusHistoryCount'"
+                                    [svgIcon]="sortingDirection === 'asc'? 'arrow-up' : 'arrow-down'">
+                                </mat-icon>
+                            </div>
+                        </th>
                     </tr>
                 </thead>
 
@@ -541,7 +580,27 @@
                                 <span class="date">{{ user.lastModified | date:'d.M.yyyy' }}</span>
                                 <span class="text-light">{{ user.lastModified | date:'H:mm:ss'}}</span>
                             </div>
+                        </td>
 
+                        <td class="narrow">
+                            <div class="monospace s-small regular cell">
+                                <span>{{ user.marcQueriesCount | formatNumber }}</span>
+                            </div>
+                        </td>
+                        <td class="narrow">
+                            <div class="monospace s-small regular cell">
+                                <span>{{ user.marcHistoryCount | formatNumber }}</span>
+                            </div>
+                        </td>
+                        <td class="narrow">
+                            <div class="monospace s-small regular cell">
+                                <span>{{ user.krameriusQueriesCount | formatNumber }}</span>
+                            </div>
+                        </td>
+                        <td class="narrow">
+                            <div class="monospace s-small regular cell">
+                                <span>{{ user.krameriusHistoryCount | formatNumber }}</span>
+                            </div>
                         </td>
                     </tr>
                 </tbody>

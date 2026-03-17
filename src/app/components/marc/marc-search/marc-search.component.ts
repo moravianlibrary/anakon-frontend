@@ -808,7 +808,14 @@ export class MarcSearchComponent implements OnInit {
     if (this.showHelpDialog && event.key === 'Escape') {
       this.closeAnyDialog();
     }
-    else if (event.key === 'Shift') this.shiftDown = true;
+    else if (event.key === 'Shift') {
+      this.shiftDown = true;
+    }
+
+    if (event.key === 'Enter' && event.shiftKey) {
+      event.preventDefault();
+      this.onSearch();
+    }
   }
 
 

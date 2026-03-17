@@ -126,10 +126,30 @@ export class UsersComponent implements OnInit {
     else if (this.sortingColumn === "lastModified") {
       this.sortByLastModified();
     }
+    else if (this.sortingColumn === "marcQueriesCount") {
+      this.sortByNumber("marcQueriesCount");
+    }
+    else if (this.sortingColumn === "krameriusQueriesCount") {
+      this.sortByNumber("krameriusQueriesCount");
+    }
+    else if (this.sortingColumn === "marcHistoryCount") {
+      this.sortByNumber("marcHistoryCount");
+    }
+    else if (this.sortingColumn === "krameriusHistoryCount") {
+      this.sortByNumber("krameriusHistoryCount");
+    }
     else {
       this.changeSorting('lastModified');
     }
     this.restoreSelection();
+  }
+
+  sortByNumber(column: keyof User) {
+    if (this.sortingDirection === 'asc') {
+      this.sortedUsers = [...this.sortedUsers].sort((a: any, b: any) => (a[column] || 0) - (b[column] || 0));
+    } else if (this.sortingDirection === 'desc') {
+      this.sortedUsers = [...this.sortedUsers].sort((a: any, b: any) => (b[column] || 0) - (a[column] || 0));
+    }
   }
 
   sortByEmail() {
@@ -428,20 +448,22 @@ export class UsersComponent implements OnInit {
 
     if (isTyping) return;
 
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      const next = this.selectedIndex === -1 ? 0 : Math.min(this.selectedIndex + 1, this.sortedUsers.length - 1);
-      this.selectByIndex(next);
-    }
+    if (this.sidePanelOpen) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        const next = this.selectedIndex === -1 ? 0 : Math.min(this.selectedIndex + 1, this.sortedUsers.length - 1);
+        this.selectByIndex(next);
+      }
 
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      const prev = this.selectedIndex === -1 ? 0 : Math.max(this.selectedIndex - 1, 0);
-      this.selectByIndex(prev);
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prev = this.selectedIndex === -1 ? 0 : Math.max(this.selectedIndex - 1, 0);
+        this.selectByIndex(prev);
+      }
     }
 
     if (event.key === 'Escape' && this.sidePanelOpen) {
-      this.sidePanelOpen = false;
+      this.closeSidePanel();
     }
   }
 
