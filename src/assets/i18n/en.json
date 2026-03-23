@@ -451,6 +451,10 @@
             "snackbar_success": "Saved as: {{label}}",
             "error_required": "Please enter a query name.",
             "error_generic": "The query could not be saved. Please try again."
+        },
+        "rdcz": {
+            "no_ccnb": "No čČNB",
+            "not_found": "Not found"
         }
     },
     "marcResult": {

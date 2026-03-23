@@ -451,6 +451,10 @@
             "snackbar_success": "Uloženo jako: {{label}}",
             "error_required": "Prosím, zadejte název dotazu.",
             "error_generic": "Dotaz se nepodařilo uložit. Zkuste to prosím znovu."
+        },
+        "rdcz": {
+            "no_ccnb": "Bez čČNB",
+            "not_found": "Nenalezeno"
         }
     },
     "marcResult": {

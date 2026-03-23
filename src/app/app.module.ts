@@ -70,7 +70,7 @@ export function initializeApp(envService: EnvironmentService, authService: AuthS
 }
 
 export function createTranslateLoader(http: HttpClient) {
-    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v1.1.6');
+    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v1.1.7');
 }
 
 export function initializeIcons(

@@ -590,10 +590,20 @@
                         text-overflow: ellipsis;
                         white-space: nowrap;
                         padding: $gap-12;
+
+
                     }
 
                     tbody td.rdcz-col {
                         background-color: rgba(234, 235, 236, 20%);
+
+                        .not-found {
+                            color: $text-light;
+                        }
+
+                        .no-ccnb {
+                            color: $text-light;
+                        }
                     }
 
                     tbody td .link-cell {

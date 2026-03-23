@@ -22,10 +22,10 @@ export class User {
         item.lastModified = json['last_modified'];
         item.archived = json['archived'];
         item.password = password || json['password'];
-        item.marcQueriesCount = json['queries']['marc'];
-        item.krameriusQueriesCount = json['queries']['kramerius'];
-        item.marcHistoryCount = json['queries']['marc-history'];
-        item.krameriusHistoryCount = json['queries']['kramerius-history'];
+        item.marcQueriesCount = json['queries']?.['marc'] || 0;
+        item.krameriusQueriesCount = json['queries']?.['kramerius'] || 0;
+        item.marcHistoryCount = json['queries']?.['marc-history'] || 0;
+        item.krameriusHistoryCount = json['queries']?.['kramerius-history'] || 0;
 
         return item;
     }

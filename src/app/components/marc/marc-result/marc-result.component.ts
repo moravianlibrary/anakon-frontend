@@ -219,7 +219,7 @@ export class MarcResultComponent implements OnChanges, OnInit {
     const id = this.result?._source.cf_001
     const base = this.result?._source.base;
 
-    if (!base.toLowerCase().startsWith('mzk')) return null;
+    if (!base?.toLowerCase().startsWith('mzk')) return null;
 
     if (id) {
       if (id.length > 9) {

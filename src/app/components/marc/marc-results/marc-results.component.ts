@@ -39,6 +39,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   private _resultsHeaderInner?: HTMLElement;
   private resultsSyncInitialized = false;
 
+
   @ViewChild('resultsScroller')
   set resultsScroller(vp: CdkVirtualScrollViewport | undefined) {
     this._resultsScroller = vp;
@@ -92,6 +93,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   rdczLookupDone = false;
   rdczDoneCount = 0;
   rdczTotalCount = 0;
+  private rdczNoCcnbMap: Record<number, boolean> = {};
 
   private rdczMap: Record<number, RdczInfo> = {};
   private destroy$ = new Subject<void>();
@@ -123,6 +125,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
         this.rdczLoading = false;
         this.rdczLookupDone = false;
         this.rdczMap = {};
+        this.rdczNoCcnbMap = {};
         this.prepareFilteredResults();
       }
     })
@@ -249,6 +252,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     this.rdczDoneCount = 0;
     this.rdczTotalCount = hits.length;
     this.rdczMap = {};
+    this.rdczNoCcnbMap = {};
 
     const indices = hits.map((_, i) => i);
 
@@ -276,6 +280,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     const candidates = this.extractCcnbCandidatesFromHit(hit);
 
     if (!candidates.length) {
+      this.rdczNoCcnbMap[recordIdx] = true;
       return of(null);
     }
 
@@ -295,7 +300,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
         }
       })
     );
+  }
 
+  hasNoCcnb(idx: number): boolean {
+    return !!this.rdczNoCcnbMap[idx];
   }
 
   private extractCcnbCandidatesFromHit(hit: any): string[] {

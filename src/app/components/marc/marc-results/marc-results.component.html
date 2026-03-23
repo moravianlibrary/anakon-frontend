@@ -325,9 +325,13 @@
                                         <span *ngIf="!rd.uiUrl" class="s-small regular cell">—</span>
                                     </ng-container>
 
-                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell">
-                                        {{ rdczLookupDone ? '—' : '' }}
-                                    </span>
+                                    <span *ngIf="!getRdcz(result.index)"
+                                        [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
+                                        [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)"
+                                        class="s-small regular cell">{{ (rdczLookupDone ? (hasNoCcnb(result.index) ?
+                                        'marcResults.rdcz.no_ccnb' :
+                                        'marcResults.rdcz.not_found') : '') | translate
+                                        }}</span>
                                 </td>
 
                                 <td *ngIf="rdczColumnsVisible" class="rdcz-col">
@@ -341,18 +345,24 @@
                                         </span>
                                         <span *ngIf="!rd.url" class="s-small regular cell">—</span>
                                     </ng-container>
-                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell">
-                                        {{ rdczLookupDone ? '—' : '' }}
-                                    </span>
+                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell"
+                                        [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
+                                        [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)">{{(rdczLookupDone
+                                        ? (hasNoCcnb(result.index) ? 'marcResults.rdcz.no_ccnb' :
+                                        'marcResults.rdcz.not_found') : '') | translate
+                                        }}</span>
                                 </td>
 
                                 <td *ngIf="rdczColumnsVisible" class="rdcz-col">
                                     <ng-container *ngIf="getRdcz(result.index) as rd">
                                         <span class="s-small regular cell">{{ rd.owner || '—' }}</span>
                                     </ng-container>
-                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell">
-                                        {{ rdczLookupDone ? '—' : '' }}
-                                    </span>
+                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell"
+                                        [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
+                                        [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)">{{
+                                        (rdczLookupDone ? (hasNoCcnb(result.index) ? 'marcResults.rdcz.no_ccnb' :
+                                        'marcResults.rdcz.not_found') : '') | translate
+                                        }}</span>
                                 </td>
 
                             </tr>

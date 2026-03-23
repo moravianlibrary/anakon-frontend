@@ -170,9 +170,10 @@ export class UsersComponent implements OnInit {
 
   sortByLastModified() {
     if (this.sortingDirection === 'asc') {
-      this.sortedUsers = [...this.sortedUsers].sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
-    } else if (this.sortingDirection === 'desc') {
       this.sortedUsers = [...this.sortedUsers].sort((a, b) => new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime());
+    } else if (this.sortingDirection === 'desc') {
+      this.sortedUsers = [...this.sortedUsers].sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
+
     }
   }
 
