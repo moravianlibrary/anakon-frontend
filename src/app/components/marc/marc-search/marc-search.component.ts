@@ -84,16 +84,38 @@ export class MarcSearchComponent implements OnInit {
   onAddAggSlot() {
     if (this.marcSearchService.visibleAggsCount < 3) {
       this.marcSearchService.visibleAggsCount++;
+
+      const newAgg = this.getAggByIndex(this.marcSearchService.visibleAggsCount - 1);
+
+      if (newAgg) {
+        setTimeout(() => {
+          this.dropdownService.openDropdown(newAgg.id);
+        }, 0);
+      }
     }
   }
 
-  onRemoveAggSlot() {
+  onRemoveAggSlot(indexToRemove: number) {
     if (this.marcSearchService.visibleAggsCount > 0) {
-      const aggToRemove = this.getAggByIndex(this.marcSearchService.visibleAggsCount - 1);
-      if (aggToRemove) {
-        this.onClearAgg(aggToRemove);
+      const q = this.marcSearchService.query;
+      const aggs = [q.aggregation1, q.aggregation2, q.aggregation3];
+
+      for (let i = indexToRemove; i < this.marcSearchService.visibleAggsCount - 1; i++) {
+        aggs[i].fieldCode = aggs[i + 1].fieldCode;
+        aggs[i].subfieldCode = aggs[i + 1].subfieldCode;
+        aggs[i].userSelected = aggs[i + 1].userSelected;
+
+        this.resetKeys[`aggregation${i + 1}`]++;
       }
+
+      const lastVisibleIndex = this.marcSearchService.visibleAggsCount - 1;
+      aggs[lastVisibleIndex].fieldCode = '';
+      aggs[lastVisibleIndex].subfieldCode = '';
+      aggs[lastVisibleIndex].userSelected = false;
+      this.resetKeys[`aggregation${lastVisibleIndex + 1}`]++;
+
       this.marcSearchService.visibleAggsCount--;
+      this.marcSearchService.query.modifiedAfterSearch = true;
     }
   }
 
@@ -683,13 +705,12 @@ export class MarcSearchComponent implements OnInit {
     const index = aggs.findIndex(a => a.id === agg.id);
 
     if (index === -1) return;
-    for (let i = index; i < aggs.length; i++) {
-      aggs[i].fieldCode = '';
-      aggs[i].subfieldCode = '';
-      aggs[i].userSelected = false;
 
-      this.resetKeys[`aggregation${i + 1}`]++;
-    }
+    aggs[index].fieldCode = '';
+    aggs[index].subfieldCode = '';
+    aggs[index].userSelected = false;
+
+    this.resetKeys[`aggregation${index + 1}`]++;
 
     this.marcSearchService.query.modifiedAfterSearch = true;
   }

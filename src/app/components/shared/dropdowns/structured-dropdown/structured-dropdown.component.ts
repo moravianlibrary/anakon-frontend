@@ -24,6 +24,8 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() showIconsLeft: boolean = false;
   @Input() showCodesRight: boolean = false;
 
+  @Input() selectedGroupCode: string = '';
+  @Input() selectedItemCode: string = '';
   @Input() showSelectedItem: boolean = true;
   @Input() displayCode: boolean = false;
 
@@ -317,6 +319,20 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  isSelected(group: any, item?: any): boolean {
+    if (!this.showSelectedItem) return false;
+
+    if (!this.selectedGroupCode && !this.selectedItemCode) return false;
+
+    if (item) {
+      const groupMatch = group.groupCode === this.selectedGroupCode;
+      const itemMatch = item.code === this.selectedItemCode;
+      return groupMatch && itemMatch;
+    } else {
+      return group.groupCode === this.selectedGroupCode && !this.selectedItemCode;
+    }
   }
 
   filterItems() {

@@ -369,13 +369,15 @@
                                         [listStyleClasses]="['structured-dropdown-menu-primary']"
                                         [title]="marcTranslateService.getFieldName(agg.fieldCode + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
                                         [code]="marcTranslateService.getSubfieldName(agg.fieldCode  + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
-                                        [showDefaultIcon]="true" [disabled]="false" [showDeleteIcon]="true"
-                                        [resetKey]="resetKeys['aggregation' + (i + 1)]" [isMarcDropdown]="true"
-                                        (clearSelection)="onClearAgg(agg)" (selectionChange)="onChangeAgg($event, agg)">
+                                        [selectedGroupCode]="agg.fieldCode" [selectedItemCode]="agg.subfieldCode"
+                                        [showDefaultIcon]="true" [disabled]="false" [showSelectedItem]="true"
+                                        [showDeleteIcon]="true" [resetKey]="resetKeys['aggregation' + (i + 1)]"
+                                        [isMarcDropdown]="true" (clearSelection)="onClearAgg(agg)"
+                                        (selectionChange)="onChangeAgg($event, agg)">
                                     </app-structured-dropdown>
                                 </div>
                                 <a *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
-                                    (click)="onRemoveAggSlot()">
+                                    (click)="onRemoveAggSlot(i)">
                                     <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
                                     <span>Smazat sloupec</span>
                                 </a>

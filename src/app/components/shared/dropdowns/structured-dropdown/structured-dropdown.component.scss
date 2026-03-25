@@ -6,6 +6,9 @@
     width: 100%;
 
     .dropdown-trigger {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
         padding: 0 $gap-4;
         height: $gap-40;
         gap: 0;
@@ -29,12 +32,86 @@
             padding: 0;
             margin: 0;
             list-style: none;
+
+            .group-title,
+            .item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                /* Oddělí obsah vlevo a fajfku vpravo */
+
+                /* Styly aktivní (vybrané) položky */
+                &.selected {
+                    background-color: $bg-main-light;
+                    /* Ze stávající logiky pro klasický dropdown */
+
+                    .check-icon {
+                        color: $icon-primary-default;
+                        /* Barva pro check ikonu */
+                    }
+                }
+
+                .info-wrapper {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    /* Mezera mezi texty */
+                    overflow: hidden;
+                    flex: 1;
+                    /* Zabere veškeré dostupné místo */
+
+                    .group-text,
+                    .item-title {
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                        flex-shrink: 3;
+                        /* Zkracuje se jako první */
+                    }
+
+                    .code-right {
+                        white-space: nowrap;
+                        flex-shrink: 1;
+                    }
+                }
+
+                .check-icon {
+                    flex-shrink: 0;
+                    /* Fajfka nikdy nezmizí */
+                    margin-left: 8px;
+                }
+            }
         }
     }
 
     .trigger-value {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
         padding: $gap-8;
         height: unset;
+    }
+
+    .title-span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex-shrink: 1000;
+    }
+
+    .code-span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex-shrink: 1;
+    }
+
+    .placeholder-span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     input {
@@ -56,8 +133,10 @@
 
 
     .btn-s-icon-only {
+        flex-shrink: 0;
         padding: 10px 6px;
         min-width: 28px;
+
 
         &.toggle {
             display: none;
