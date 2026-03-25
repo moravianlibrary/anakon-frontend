@@ -144,6 +144,7 @@ export class MarcSearchService {
   private currentIndex = 0;
 
   structuredDataFields: StructuredDropdownGroup[] = [];
+  structuredAggFields: StructuredDropdownGroup[] = [];
   structuredAllFields: StructuredDropdownGroup[] = [];
   structuredAllFieldsWithBase: StructuredDropdownGroup[] = [];
 
@@ -277,11 +278,9 @@ export class MarcSearchService {
 
     const requestId = ++this.lastRequestId;
 
-
     if (searchVisibleQuery) {
       this.query.modifiedAfterSearch = false;
     }
-
 
     this.queryForSaving = searchVisibleQuery
       ? this.deepCopyQuery(this.query)
@@ -292,7 +291,12 @@ export class MarcSearchService {
       : this.normalizeIndicatorsForSearch(this.searchedQuery);
 
     const validAggregations = [requestQuery.aggregation1, requestQuery.aggregation2, requestQuery.aggregation3]
-      .filter(agg => agg.fieldCode?.trim() && agg.subfieldCode?.trim() && agg.userSelected);
+      .filter(agg => {
+        if (!agg || !agg.userSelected || !agg.fieldCode?.trim()) return false;
+        const type = determineFieldType(agg.fieldCode);
+        if (type === 'df' && !agg.subfieldCode?.trim()) return false;
+        return true;
+      });
 
     requestQuery.groups = requestQuery.groups
       .map(g => {
@@ -353,7 +357,17 @@ export class MarcSearchService {
       ).subscribe();
 
       this.searchedQuery = this.deepCopyQuery(requestQuery);
-      this.searchedAggKeys = validAggregations.map(agg => 'df_' + agg.fieldCode + '.' + agg.subfieldCode);
+      this.searchedAggKeys = validAggregations.map(agg => {
+        const isLeader = agg.fieldCode.toUpperCase() === 'LDR' || agg.fieldCode.toUpperCase() === 'LEADER';
+        if (isLeader) return 'leader';
+
+        const type = determineFieldType(agg.fieldCode);
+        if (type === 'cf') {
+          return `cf_${agg.fieldCode}`;
+        } else {
+          return `df_${agg.fieldCode}.${agg.subfieldCode}`;
+        }
+      });
       this.previousView = this.visibleView;
 
       if (validAggregations.length === 0) {
@@ -705,8 +719,6 @@ export class MarcSearchService {
     return Math.min(end, this.aggResults.length);
   }
 
-
-
   searchInAgg(row: AggregationTableData, index: number): Observable<any> {
     this.searchInAggValues = [];
     this.isLoading = true;
@@ -719,27 +731,46 @@ export class MarcSearchService {
     const requestQuery = this.deepCopyQuery(this.searchedQuery);
 
     const aggregations = [requestQuery.aggregation1, requestQuery.aggregation2, requestQuery.aggregation3];
-    const validAggregations = aggregations.filter(agg =>
-      agg.fieldCode?.trim() && agg.subfieldCode?.trim() && agg.userSelected
-    );
+    const validAggregations = aggregations.filter(agg => {
+      if (!agg || !agg.userSelected || !agg.fieldCode?.trim()) return false;
+      const type = determineFieldType(agg.fieldCode);
+      if (type === 'df' && !agg.subfieldCode?.trim()) return false;
+      return true;
+    });
 
-    // Získání hodnoty ze záznamu tabulky pro agregaci
     const aggFields: MARCField[] = [];
 
     for (const agg of validAggregations) {
-      const fullCode = `${agg.fieldCode}.${agg.subfieldCode}`;
-      const value = row.keyValuePairs[`df_${fullCode}`];
+      const isLeader = agg.fieldCode.toUpperCase() === 'LDR' || agg.fieldCode.toUpperCase() === 'LEADER';
+      const type = determineFieldType(agg.fieldCode);
+
+      let fullCode = '';
+      let tableFieldKey = '';
+
+      if (isLeader) {
+        fullCode = 'leader';
+        tableFieldKey = 'leader';
+      } else if (type === 'cf') {
+        fullCode = agg.fieldCode;
+        tableFieldKey = `cf_${agg.fieldCode}`;
+      } else {
+        fullCode = `${agg.fieldCode}.${agg.subfieldCode}`;
+        tableFieldKey = `df_${fullCode}`;
+      }
+
+      const value = row.keyValuePairs[tableFieldKey];
 
       this.searchInAggValues.push(value);
 
-      const comparison: 'equals' | 'not-equals' =
-        value && value !== 'N/A' ? 'equals' : 'not-equals';
+      const comparison: 'equals' | 'not-equals' = value && value !== 'N/A' ? 'equals' : 'not-equals';
+
+      const exactMatchValue = (value && value !== 'N/A') ? `"${value}"` : '';
 
       const rule = new MarcRule(
         `agg-rule-${agg.id}`,
-        agg.subfieldCode,
+        agg.subfieldCode || '',
         comparison,
-        value,
+        exactMatchValue,
         false
       );
 
@@ -748,7 +779,6 @@ export class MarcSearchService {
       if (existingField) {
         existingField.rules.push(rule);
       } else {
-        const type = determineFieldType(agg.fieldCode);
         const newField = new MARCField(
           `agg-field-${agg.id}`,
           agg.fieldCode,
@@ -758,8 +788,6 @@ export class MarcSearchService {
         aggFields.push(newField);
       }
 
-      // přidání do tabulky zobrazených polí pokud tam není
-      const tableFieldKey = `df_${fullCode}`;
       if (!requestQuery.tableFields.includes(tableFieldKey)) {
         requestQuery.tableFields.push(tableFieldKey);
       }
@@ -1183,7 +1211,17 @@ export class MarcSearchService {
     const dataGroups = this.marcTranslateService.generateStructuredGroups(this.dataCodes);
     const controlGroups = this.marcTranslateService.generateStructuredGroups(this.controlCodes);
 
+    let controlCodesFieldsOnly = this.controlCodes.map(controlCode => ({
+      field: controlCode.field,
+      subfields: []
+    }));
+
+
+    const controlGroupsFieldsOnly = this.marcTranslateService.generateStructuredGroups(controlCodesFieldsOnly);
+
+
     this.structuredDataFields = dataGroups;
+    this.structuredAggFields = [...dataGroups, ...controlGroupsFieldsOnly]
     this.structuredAllFields = [...dataGroups, ...controlGroups];
 
     const base = {
@@ -1263,6 +1301,7 @@ export class MarcSearchService {
     const tryPaths = [
       [nestedKey, currentKey],
       [reverseKey, nestedKey, currentKey],
+      [reverseKey, currentKey],
       [currentKey]
     ];
 

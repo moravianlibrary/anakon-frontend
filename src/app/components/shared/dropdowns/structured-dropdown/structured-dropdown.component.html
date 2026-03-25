@@ -60,9 +60,9 @@
             </li>
             <ng-container *ngFor="let group of filteredItems; let groupIdx = index">
                 <li #groupTitle class="group-title" *ngIf="group.groupTitle || group.groupCode"
-                    [class.clickable]="groupTitlesClickable"
+                    [class.clickable]="isGroupTitleClickable(group)"
                     [class.active]="flatIndexMap[groupIdx].groupTitle === activeFlatIndex"
-                    (click)="groupTitlesClickable && onSelectGroup(group, $event)">
+                    (click)="isGroupTitleClickable(group) && onSelectGroup(group, $event)">
                     <mat-icon *ngIf="showIconsLeft && group.iconLeft" class="icon-left"
                         [svgIcon]="group.iconLeft"></mat-icon>
                     <span class="group-text m-small medium">

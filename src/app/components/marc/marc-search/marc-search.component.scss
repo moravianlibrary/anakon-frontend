@@ -322,33 +322,44 @@
                 .aggs {
                     display: flex;
                     flex-direction: column;
-                    gap: $gap-16;
+
 
                     .agg-title {
                         display: flex;
                         align-items: center;
                         gap: $gap-8;
 
-                        .agg-actions {
-                            display: flex;
-                            gap: $gap-4;
-                        }
                     }
 
                     .aggs-list {
                         display: flex;
                         flex-direction: column;
-                        gap: $gap-16;
 
                         .agg {
                             display: flex;
                             flex-direction: column;
+                            align-items: flex-start;
+                            width: 100%;
                             gap: $gap-8;
+                            padding-top: $gap-16;
+
 
                             .label {
                                 color: $text-tertiary;
                             }
+
+                            .dropdown-wrapper {
+                                width: 100%;
+                            }
                         }
+                    }
+
+                    .aggs-actions {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: $gap-8;
+                        margin-top: $gap-24;
                     }
                 }
             }

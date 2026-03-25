@@ -52,7 +52,7 @@
                 <div *ngIf="marcSearchService.visibleView === 'results'" class="add-column-dropdown-wrapper">
                     <app-structured-dropdown class="field-dropdown" [id]="'add-marc-table-column-dropdown'"
                         [placeholder]="'table.add_column' | translate"
-                        [items]="marcSearchService.getAddColumnDropdownItems()" [groupTitlesClickable]="true"
+                        [items]="marcSearchService.getAddColumnDropdownItems()" [groupTitlesClickable]="'yes'"
                         [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
                         [title]="'table.add_column' | translate"
@@ -329,8 +329,8 @@
                                         [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
                                         [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)"
                                         class="s-small regular cell">{{ (rdczLookupDone ? (hasNoCcnb(result.index) ?
-                                        'marcResults.rdcz.no_ccnb' :
-                                        'marcResults.rdcz.not_found') : '') | translate
+                                        '' :
+                                        '-') : '')
                                         }}</span>
                                 </td>
 
@@ -348,8 +348,8 @@
                                     <span *ngIf="!getRdcz(result.index)" class="s-small regular cell"
                                         [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
                                         [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)">{{(rdczLookupDone
-                                        ? (hasNoCcnb(result.index) ? 'marcResults.rdcz.no_ccnb' :
-                                        'marcResults.rdcz.not_found') : '') | translate
+                                        ? (hasNoCcnb(result.index) ? '' :
+                                        '-') : '')
                                         }}</span>
                                 </td>
 
@@ -360,8 +360,8 @@
                                     <span *ngIf="!getRdcz(result.index)" class="s-small regular cell"
                                         [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
                                         [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)">{{
-                                        (rdczLookupDone ? (hasNoCcnb(result.index) ? 'marcResults.rdcz.no_ccnb' :
-                                        'marcResults.rdcz.not_found') : '') | translate
+                                        (rdczLookupDone ? (hasNoCcnb(result.index) ? '' :
+                                        '-') : '') | translate
                                         }}</span>
                                 </td>
 

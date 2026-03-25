@@ -350,17 +350,6 @@
                         <h5 class="medium m-small">
                             {{ 'marcSearch.aggs' | translate }}
                         </h5>
-                        <div class="agg-actions">
-                            <button *ngIf="marcSearchService.visibleAggsCount < 3" class="link-black link-s"
-                                (click)="onAddAggSlot()">
-                                <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                            </button>
-                            <button *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
-                                (click)="onRemoveAggSlot()">
-                                <mat-icon class="icon" aria-hidden="true" svgIcon="minus-square"></mat-icon>
-                            </button>
-
-                        </div>
                     </div>
 
                     <div class="aggs-list">
@@ -370,20 +359,38 @@
                                 <span class="label xs regular">
                                     {{ 'marcSearch.agg_column_label' | translate:{ index: i + 1 } }}
                                 </span>
-                                <app-structured-dropdown [id]="agg.id"
-                                    [placeholder]="('marcSearch.agg_placeholder' | translate)"
-                                    [items]="marcSearchService.structuredDataFields" [groupTitlesClickable]="false"
-                                    [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
-                                    [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                                    [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                    [title]="marcTranslateService.getFieldName(agg.fieldCode + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
-                                    [code]="marcTranslateService.getSubfieldName(agg.fieldCode  + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
-                                    [showDefaultIcon]="true" [disabled]="false" [showDeleteIcon]="true"
-                                    [resetKey]="resetKeys['aggregation' + (i + 1)]" [isMarcDropdown]="true"
-                                    (clearSelection)="onClearAgg(agg)" (selectionChange)="onChangeAgg($event, agg)">
-                                </app-structured-dropdown>
+                                <div class="dropdown-wrapper">
+                                    <app-structured-dropdown [id]="agg.id"
+                                        [placeholder]="('marcSearch.agg_placeholder' | translate)"
+                                        [items]="marcSearchService.structuredAggFields"
+                                        [groupTitlesClickable]="'onlyControl'" [showIconsLeft]="false"
+                                        [showCodesRight]="true" [displayCode]="true"
+                                        [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                        [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                        [title]="marcTranslateService.getFieldName(agg.fieldCode + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
+                                        [code]="marcTranslateService.getSubfieldName(agg.fieldCode  + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
+                                        [showDefaultIcon]="true" [disabled]="false" [showDeleteIcon]="true"
+                                        [resetKey]="resetKeys['aggregation' + (i + 1)]" [isMarcDropdown]="true"
+                                        (clearSelection)="onClearAgg(agg)" (selectionChange)="onChangeAgg($event, agg)">
+                                    </app-structured-dropdown>
+                                </div>
+                                <a *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
+                                    (click)="onRemoveAggSlot()">
+                                    <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
+                                    <span>Smazat sloupec</span>
+                                </a>
                             </div>
+
                         </ng-container>
+                    </div>
+                    <div class="aggs-actions">
+
+                        <a *ngIf="marcSearchService.visibleAggsCount < 3" class="link-black link-s"
+                            (click)="onAddAggSlot()">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                            <span>Přidat sloupec</span>
+                        </a>
+
                     </div>
                 </div>
             </div>
@@ -397,7 +404,7 @@
                                 <div class="field-dropdown-wrapper">
                                     <app-structured-dropdown class="field-dropdown" [id]="field.id"
                                         [placeholder]="'marcSearch.field_placeholder' | translate"
-                                        [items]="marcSearchService.structuredDataFields" [groupTitlesClickable]="true"
+                                        [items]="marcSearchService.structuredDataFields" [groupTitlesClickable]="'yes'"
                                         [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
                                         [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                         [listStyleClasses]="['structured-dropdown-menu-primary']"
@@ -416,7 +423,7 @@
                                                 [placeholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_placeholder_cf' | translate): ('marcSearch.subfield_placeholder_df' | translate)"
                                                 [itemPlaceholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_item_placeholder_cf' | translate) : ('marcSearch.subfield_item_placeholder_df' | translate)"
                                                 [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
-                                                [groupTitlesClickable]="false" [showIconsLeft]="false"
+                                                [groupTitlesClickable]="'no'" [showIconsLeft]="false"
                                                 [showCodesRight]="true" [displayCode]="false"
                                                 [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                 [listStyleClasses]="['structured-dropdown-menu-primary']"
@@ -606,7 +613,7 @@
                                             <app-structured-dropdown class="field-dropdown" [id]="field.id"
                                                 [placeholder]="'marcSearch.field_placeholder' | translate"
                                                 [items]="marcSearchService.structuredAllFields"
-                                                [groupTitlesClickable]="true" [showIconsLeft]="false"
+                                                [groupTitlesClickable]="'yes'" [showIconsLeft]="false"
                                                 [showCodesRight]="true" [displayCode]="false"
                                                 [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                 [listStyleClasses]="['structured-dropdown-menu-primary']"
@@ -626,7 +633,7 @@
                                                         [placeholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_placeholder_cf' | translate): ('marcSearch.subfield_placeholder_df' | translate)"
                                                         [itemPlaceholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_item_placeholder_cf' | translate) : ('marcSearch.subfield_item_placeholder_df' | translate)"
                                                         [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
-                                                        [groupTitlesClickable]="false" [showIconsLeft]="false"
+                                                        [groupTitlesClickable]="'yes'" [showIconsLeft]="false"
                                                         [showCodesRight]="true" [displayCode]="false"
                                                         [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                         [listStyleClasses]="['structured-dropdown-menu-primary']"

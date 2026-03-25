@@ -762,52 +762,75 @@ export class MarcApiService {
     if (!searchAgg) return undefined;
 
     const selectedAggs = [query.aggregation1, query.aggregation2, query.aggregation3]
-      .filter(agg => agg && agg.userSelected && agg.fieldCode && agg.subfieldCode);
+      .filter(agg => {
+        if (!agg || !agg.userSelected || !agg.fieldCode?.trim()) return false;
+        const type = determineFieldType(agg.fieldCode);
+        if (type === 'df' && !agg.subfieldCode?.trim()) return false;
+        return true;
+      });
 
-    const aggregations: any = {};
     if (!selectedAggs.length) return undefined;
 
-    let lastAgg = aggregations;
-    let lastNestedPath = '';
+    const rootDummy: any = { aggs: {} };
+    let currentPointer = rootDummy;
+    let currentContext = 'root';
 
-    selectedAggs.forEach((aggregation, index) => {
-      const fieldType = determineFieldType(aggregation.fieldCode);
-      const nestedPath = `${fieldType}_${aggregation.fieldCode}`;
-      const fullCode = `${nestedPath}.${aggregation.subfieldCode}`;
-      const baseAgg = { terms: { field: `${fullCode}.keyword`, size: limit } };
+    selectedAggs.forEach((agg, index) => {
+      const isLdr = agg.fieldCode.toUpperCase() === 'LDR' || agg.fieldCode.toUpperCase() === 'LEADER';
+      const fieldType = determineFieldType(agg.fieldCode);
 
-      if (index === 0) {
-        lastAgg[nestedPath + '_nested'] = {
-          nested: { path: nestedPath },
-          aggs: { [fullCode]: baseAgg }
-        };
-        lastAgg = lastAgg[nestedPath + '_nested'].aggs[fullCode];
-        lastNestedPath = nestedPath;
-      } else {
-        lastAgg.aggs = lastAgg.aggs || {};
-        if (nestedPath !== lastNestedPath) {
-          lastAgg.aggs['to_root'] = {
-            reverse_nested: {},
-            aggs: {
-              [nestedPath + '_nested']: {
-                nested: { path: nestedPath },
-                aggs: { [fullCode]: baseAgg }
-              }
-            }
-          };
-          lastAgg = lastAgg.aggs['to_root'].aggs[nestedPath + '_nested'].aggs[fullCode];
-          lastNestedPath = nestedPath;
-        } else {
-          lastAgg.aggs[fullCode] = baseAgg;
-          lastAgg = lastAgg.aggs[fullCode];
+      const esField = isLdr ? 'leader.keyword' :
+        fieldType === 'cf' ? `cf_${agg.fieldCode}.keyword` :
+          `df_${agg.fieldCode}.${agg.subfieldCode}.keyword`;
+
+      const aggName = isLdr ? 'leader' :
+        fieldType === 'cf' ? `cf_${agg.fieldCode}` :
+          `df_${agg.fieldCode}.${agg.subfieldCode}`;
+
+      const baseAgg = { terms: { field: esField, size: limit } };
+
+      if (fieldType === 'cf' || isLdr) {
+        if (currentContext !== 'root') {
+          currentPointer.aggs = currentPointer.aggs || {};
+          currentPointer.aggs['to_root'] = { reverse_nested: {} };
+          currentPointer = currentPointer.aggs['to_root'];
+          currentContext = 'root';
         }
-      }
 
-      const isLast = index === selectedAggs.length - 1;
-      if (isLast) lastAgg.aggs = { to_root: { reverse_nested: {} } };
+        currentPointer.aggs = currentPointer.aggs || {};
+        currentPointer.aggs[aggName] = baseAgg;
+        currentPointer = currentPointer.aggs[aggName];
+
+      } else {
+        const targetContext = `df_${agg.fieldCode}`;
+
+        if (currentContext !== targetContext) {
+          if (currentContext !== 'root') {
+            currentPointer.aggs = currentPointer.aggs || {};
+            currentPointer.aggs['to_root'] = { reverse_nested: {} };
+            currentPointer = currentPointer.aggs['to_root'];
+          }
+
+          currentPointer.aggs = currentPointer.aggs || {};
+          currentPointer.aggs[`${targetContext}_nested`] = {
+            nested: { path: targetContext }
+          };
+          currentPointer = currentPointer.aggs[`${targetContext}_nested`];
+          currentContext = targetContext;
+        }
+
+        currentPointer.aggs = currentPointer.aggs || {};
+        currentPointer.aggs[aggName] = baseAgg;
+        currentPointer = currentPointer.aggs[aggName];
+      }
     });
 
-    return Object.keys(aggregations).length ? aggregations : undefined;
+    if (currentContext !== 'root') {
+      currentPointer.aggs = currentPointer.aggs || {};
+      currentPointer.aggs['to_root'] = { reverse_nested: {} };
+    }
+
+    return Object.keys(rootDummy.aggs).length ? rootDummy.aggs : undefined;
   }
 
   private buildSort(sortField: string | undefined, sortOrder: 'asc' | 'desc' | undefined, searchAgg: boolean): any[] | undefined {

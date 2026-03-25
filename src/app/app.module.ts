@@ -34,7 +34,6 @@ import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
 import { KrameriusSearchComponent } from './components/kramerius/kramerius-search/kramerius-search.component';
 import { KrameriusAggregationsComponent } from './components/kramerius/kramerius-aggregations/kramerius-aggregations.component';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
-import { StyleComponent } from './components/style/style.component';
 import { MenuLeftComponent } from './components/menu-left/menu-left.component';
 import { InputDropdownComponent } from './components/shared/dropdowns/input-dropdown/input-dropdown.component';
 import { MarcHelpComponent } from './components/marc/marc-help/marc-help.component';
@@ -171,7 +170,6 @@ export function initializeIcons(
         MarcAutocompleterComponent,
         KrameriusSearchComponent,
         KrameriusAggregationsComponent,
-        StyleComponent,
         MenuLeftComponent,
         InputDropdownComponent,
         MarcHelpComponent,

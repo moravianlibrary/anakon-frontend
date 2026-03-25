@@ -3,6 +3,7 @@ import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../../../../models/structured-dropdown-group.model';
 import { TranslateService } from '@ngx-translate/core';
+import { determineFieldType } from '../../../../utils/marc-utils';
 
 @Component({
   selector: 'app-structured-dropdown',
@@ -18,7 +19,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() title: string = '';
   @Input() code: string = '';
 
-  @Input() groupTitlesClickable: boolean = false;
+  @Input() groupTitlesClickable: 'no' | 'yes' | 'onlyControl' = 'no';
 
   @Input() showIconsLeft: boolean = false;
   @Input() showCodesRight: boolean = false;
@@ -152,7 +153,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         items: []
       };
 
-      if (this.groupTitlesClickable) {
+      if (this.isGroupTitleClickable(group)) {
         this.flatItems.push({
           type: 'groupTitle',
           groupIndex
@@ -257,6 +258,15 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       }
       this.closeDropdown(true);
     }
+  }
+
+  isGroupTitleClickable(group: StructuredDropdownGroup): boolean {
+    if (this.groupTitlesClickable === 'yes') return true;
+    if (this.groupTitlesClickable === 'no') return false;
+    if (this.groupTitlesClickable === 'onlyControl') {
+      return determineFieldType(group.groupCode || '') === 'cf';
+    }
+    return false;
   }
 
   @HostListener('document:click', ['$event'])
@@ -367,7 +377,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   onSelectGroup(group: StructuredDropdownGroup, event: Event) {
     event.stopPropagation();
-    if (!this.groupTitlesClickable) return;
+    if (!this.isGroupTitleClickable(group)) return;
     this.emitSelection(group.groupCode || '', '', group.groupTitle || '', '');
     this.closeDropdown();
   }
@@ -406,7 +416,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     if (flat.type === 'groupTitle') {
       const group = this.filteredItems[flat.groupIndex];
-      if (this.groupTitlesClickable) {
+      if (this.isGroupTitleClickable(group)) {
         this.onSelectGroup(group, event);
       }
     } else if (flat.type === 'item') {
@@ -474,12 +484,13 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
       let absoluteIndex = 0;
       for (let i = 0; i < flat.groupIndex; i++) {
-        if (this.groupTitlesClickable) {
+        if (this.isGroupTitleClickable(this.filteredItems[i])) {
           absoluteIndex += 1;
         }
         absoluteIndex += this.filteredItems[i].groupItems.length;
       }
-      if (this.groupTitlesClickable) {
+
+      if (this.isGroupTitleClickable(this.filteredItems[flat.groupIndex])) {
         absoluteIndex += 1;
       }
       absoluteIndex += flat.itemIndex ?? 0;

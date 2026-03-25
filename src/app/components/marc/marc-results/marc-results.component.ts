@@ -676,7 +676,11 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     const fields = this.marcSearchService.searchedQuery.tableFields;
     const lines: any[][] = [];
 
-    lines.push([...fields]);
+    const headerRow = [...fields];
+    if (this.rdczColumnsVisible) {
+      headerRow.push('Odkaz do RD', 'RD URL', 'RD vlastník');
+    }
+    lines.push(headerRow);
 
     this.marcSearchService.filteredResults.forEach(result => {
       const row = fields.map(field => {
@@ -692,6 +696,18 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
 
         return value;
       });
+
+      if (this.rdczColumnsVisible) {
+        const rdInfo = this.getRdcz(Number(result.index));
+
+        if (rdInfo) {
+          row.push(rdInfo.uiUrl || '');
+          row.push(rdInfo.url || '');
+          row.push(rdInfo.owner || '');
+        } else {
+          row.push('', '', '');
+        }
+      }
 
       lines.push(row);
     });

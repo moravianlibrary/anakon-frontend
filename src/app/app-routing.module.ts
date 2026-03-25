@@ -5,7 +5,6 @@ import { UsersComponent } from "./user-management/users/users.component";
 import { AuthAdminGuard } from "./guards/admin-auth.guard";
 import { LoginComponent } from "./components/login/login.component";
 import { KrameriusComponent } from "./components/kramerius/kramerius.component";
-import { StyleComponent } from "./components/style/style.component";
 import { MarcHelpComponent } from "./components/marc/marc-help/marc-help.component";
 import { KrameriusHelpComponent } from "./components/kramerius/kramerius-help/kramerius-help.component";
 import { DtdListComponent } from "./components/dtd/dtd-list/dtd-list.component";
@@ -52,7 +51,6 @@ const routes: Routes = [
     { path: 'q/:id', component: SharedQueryRedirectComponent },
 
     { path: 'users', component: UsersComponent, canActivate: [AuthAdminGuard] },
-    { path: 'style', component: StyleComponent, canActivate: [AuthAdminGuard] },
     { path: 'dev-info', component: AboutComponent, canActivate: [AuthAdminGuard] },
     { path: 'login', component: LoginComponent, canActivate: [LoginAuthGuard] }
 ];
