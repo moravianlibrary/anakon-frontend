@@ -427,17 +427,17 @@ export class MarcApiService {
             source: `
               int total = (int)_score;
               int countQ = (int)params.count;
-          
+
               def types = params.types;          
               def thresholds = params.thresholds; 
-          
+
               for (int i = 0; i < countQ; i++) {
                 int c = total % 100;
                 total = total / 100;
-          
+
                 String t = (String)types[i];                      
                 int thr = ((Number)thresholds[i]).intValue();     
-          
+
                 boolean ok;
                 if (t == 'exists' || t == 'at-least-one') {
                   ok = (c >= 1);
@@ -450,12 +450,12 @@ export class MarcApiService {
                 } else {
                   ok = true;
                 }
-          
+
                 if (!ok) {
                   return 0;
                 }
               }
-          
+
               return 1;
             `,
             params: {
@@ -1056,8 +1056,5 @@ export class MarcApiService {
   }
 
 }
-
-
-
 
 

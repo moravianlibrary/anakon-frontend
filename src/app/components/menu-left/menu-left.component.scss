@@ -19,6 +19,7 @@
             a {
                 height: 100%;
                 width: auto;
+                max-width: 100%;
 
                 img {
                     height: 100%;
@@ -81,6 +82,8 @@
 
             .menu-items {
                 li {
+                    max-width: 100%;
+
                     a {
                         display: flex;
                         align-items: center;
