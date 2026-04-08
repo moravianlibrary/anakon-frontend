@@ -40,6 +40,7 @@
         gap: $gap-20;
         scrollbar-width: thin;
         scrollbar-color: $border-bright transparent;
+        max-width: $left-menu-width;
 
         &::-webkit-scrollbar {
             width: 10px;
@@ -164,6 +165,7 @@
         padding: $gap-8 $gap-8 $gap-24 $gap-8;
         background-color: $bg-main-base;
         z-index: 1001;
+        max-width: $left-menu-width;
 
         .side-nav__admin {
             padding: 0;
