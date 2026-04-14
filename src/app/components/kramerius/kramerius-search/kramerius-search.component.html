@@ -425,7 +425,16 @@
             </div>
         </div>
         <div class="search-window__actions">
+
+            <!-- <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
+                <span>
+                    {{ 'marcSearch.save' | translate }}
+                </span>
+            </button> -->
+
             <button class="btn-secondary btn-m" (click)="onCancelQuery()">
+                <mat-icon class="icon" aria-hidden="true" [svgIcon]="'rotate-left'"></mat-icon>
+
                 <span>{{ 'krameriusSearch.button_clear_all' | translate }}</span>
             </button>
 

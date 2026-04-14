@@ -1,8 +1,19 @@
 <div class="autocompleter" [class.focus]="isOpen">
-    <div *ngIf="expanded" class="textarea-wrapper" (click)="onClickTextArea($event)" [class.disabled]="disabled">
+    <div *ngIf="expanded" class="textarea-wrapper" (click)="onClickTextArea($event)" [class.disabled]="disabled"
+        cdkOverlayOrigin #textareaOrigin="cdkOverlayOrigin">
+
+        <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="textareaOrigin"
+            [cdkConnectedOverlayOpen]="isKeyboardVisible && marcSearchService.isKeyboardEnabled"
+            [cdkConnectedOverlayPositions]="keyboardPositions">
+            <app-special-keyboard (charSelected)="onInsertChar($event)"></app-special-keyboard>
+        </ng-template>
+
+
         <textarea #textAreaRef class="textarea m-big regular" [class.disabled]="disabled" [ngModel]="inputTerm"
-            (ngModelChange)="onTextAreaChange($event)" rows="5" cols="30">
-          </textarea>
+            (ngModelChange)="onTextAreaChange($event)" (focus)="onFocusInput()" (blur)="onBlurInput()" rows="5"
+            cols="30">
+        </textarea>
+
         <div class="actions">
             <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
                 [class.active]="matchCase" (click)="$event.stopPropagation(); onToggleMatchCase()"
@@ -23,18 +34,25 @@
                 [title]="'marcAutocompleter.clear' | translate">
                 <mat-icon svgIcon="x"></mat-icon>
             </button>
-
         </div>
     </div>
 
     <ng-container *ngIf="!expanded">
-        <div class="dropdown-trigger" [class.open]="isOpen" [class.disabled]="disabled">
+        <div class="dropdown-trigger" [class.open]="isOpen" [class.disabled]="disabled" cdkOverlayOrigin
+            #inputOrigin="cdkOverlayOrigin">
+
+            <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="inputOrigin"
+                [cdkConnectedOverlayOpen]="isKeyboardVisible && marcSearchService.isKeyboardEnabled"
+                [cdkConnectedOverlayPositions]="keyboardPositions">
+                <app-special-keyboard (charSelected)="onInsertChar($event)"></app-special-keyboard>
+            </ng-template>
+
             <input #inputField class="m-big regular" [disabled]="disabled" [class.open]="isOpen"
                 id="autocompleter-input-{{ id }}" autocomplete="off" type="text" [ngModel]="inputTerm"
-                (click)="onClickInput($event)" (ngModelChange)="onChangeInputModel($event)" name="inputTerm"
-                tabindex="-1" />
-            <div class="actions">
+                (click)="onClickInput($event)" (ngModelChange)="onChangeInputModel($event)" (focus)="onFocusInput()"
+                (blur)="onBlurInput()" name="inputTerm" tabindex="-1" />
 
+            <div class="actions">
                 <button *ngIf="!useRegex" type="button" [disabled]="disabled"
                     class="btn-tertiary btn-s-icon-only toggle" [class.active]="matchCase"
                     (click)="$event.stopPropagation(); onToggleMatchCase()"
@@ -66,7 +84,6 @@
                     [title]="'marcAutocompleter.clear' | translate">
                     <mat-icon svgIcon="x"></mat-icon>
                 </button>
-
             </div>
         </div>
 

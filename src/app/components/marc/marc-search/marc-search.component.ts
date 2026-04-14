@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation, BaseOption, MarcQuantifierType, IndicatorOption } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
@@ -17,10 +17,21 @@ import { MARC_VALUE_DEFINITIONS, MarcValueDefinition } from '../../../models/mar
 })
 export class MarcSearchComponent implements OnInit {
 
+  @ViewChild('dialogInput') inputElement!: ElementRef;
+
+
   maxAggCount = 3;
 
   savedMarcQueries$ = this.savedQueriesFacade.savedQueries$('marc');
   savedLoaded$ = this.savedQueriesFacade.loaded$;
+
+  isSettingsOpen = false;
+
+  showSaveQueryDialog = false;
+  queryName: string = '';
+
+  snackBarVisible: boolean = false;
+  snackBarMessage = '';
 
   quantifierValues: MarcQuantifierType[] = [
     'at-least-one',
@@ -459,7 +470,7 @@ export class MarcSearchComponent implements OnInit {
     if (rule && field) {
       rule.subfieldCode = '';
       rule.subfieldUserSelected = true;
-      rule.input = '';
+
       rule.expanded = false;
       if (!rule.comparison) {
         rule.comparison = 'equals';
@@ -811,6 +822,50 @@ export class MarcSearchComponent implements OnInit {
     this.marcSearchService.setQueryFromTemplate(tpl.query);
   }
 
+  onOpenSaveQueryDialog() {
+    this.showSaveQueryDialog = true;
+
+    setTimeout(() => {
+      this.inputElement.nativeElement.focus();
+    }, 0);
+  }
+
+  saveQuery() {
+    const label = this.queryName.trim();
+    if (label === '') {
+      alert(this.translate.instant('marcResults.save.error_required'));
+      return;
+    }
+
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
+
+    this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
+      next: () => {
+        this.showSaveQueryDialog = false;
+        this.snackBarVisible = true;
+        this.snackBarMessage = this.translate.instant('marcResults.save.snackbar_success', { label });
+        setTimeout(() => this.closeSnackBar(), 2000);
+      },
+      error: err => {
+        console.error('Chyba při ukládání dotazu', err);
+        alert(this.translate.instant('marcResults.save.error_generic'));
+      }
+    });
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
+  }
+
+
+  queryNameFilled() {
+    return this.queryName.length !== 0;
+  }
+
+  selectAll(event: any) {
+    event.target.select();
+  }
 
   onCancelSearch() {
     this.marcSearchService.resetData();
@@ -822,6 +877,7 @@ export class MarcSearchComponent implements OnInit {
 
   closeAnyDialog() {
     this.showHelpDialog = false;
+    this.showSaveQueryDialog = false;
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -845,11 +901,16 @@ export class MarcSearchComponent implements OnInit {
     if (e.key === 'Shift') this.shiftDown = false;
   }
 
-  @HostListener('click', ['$event'])
+  @HostListener('document:click', ['$event'])
   handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
+
     if (clickedElement.classList.contains('dialog-background')) {
       this.closeAnyDialog();
+    }
+
+    if (!clickedElement.closest('.settings-dropdown')) {
+      this.isSettingsOpen = false;
     }
   }
 

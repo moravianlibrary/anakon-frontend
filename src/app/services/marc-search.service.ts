@@ -85,6 +85,8 @@ export class MarcSearchService {
   splitByFullCode: string = '';
   showFullUrl: boolean = false;
 
+  public isKeyboardEnabled: boolean = localStorage.getItem('marcKeyboardEnabled') !== 'false';
+
   private idRuleCounter = 0;
   private idGroupCounter = 0;
   private idFieldCounter = 0;
@@ -840,6 +842,11 @@ export class MarcSearchService {
     } else {
       return this.search(false);
     }
+  }
+
+  public toggleKeyboard(): void {
+    this.isKeyboardEnabled = !this.isKeyboardEnabled;
+    localStorage.setItem('marcKeyboardEnabled', String(this.isKeyboardEnabled));
   }
 
   setVisibleView(next: 'search' | 'agg' | 'results'): void {

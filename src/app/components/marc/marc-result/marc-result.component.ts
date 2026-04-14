@@ -215,6 +215,10 @@ export class MarcResultComponent implements OnChanges, OnInit {
     return Array.isArray(arr) && arr.some((l: any) => this.hasValue(l?.u));
   }
 
+  asArray(val: any): string[] | null {
+    return Array.isArray(val) ? val : null;
+  }
+
   getVufindLink(): string | null {
     const id = this.result?._source.cf_001
     const base = this.result?._source.base;

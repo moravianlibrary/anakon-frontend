@@ -334,7 +334,11 @@
         "help_button": "Search help",
         "switch_name": "Name",
         "switch_code": "Code",
+        "show_keyboard": "Show keyboard with special symbols",
+        "display": "DISPLAY",
+        "settings": "Settings",
         "saved_queries": "Saved queries",
+        "save": "Save query",
         "saved_queries_empty": "No saved queries",
         "library": "Library",
         "base": "Base",
@@ -354,7 +358,7 @@
         "delete_group": "Delete group",
         "quantifier_group_enable": "Convert to quantifier group",
         "quantifier_group_disable": "Disable quantifier group",
-        "button_clear_all": "Clear all",
+        "button_clear_all": "Refresh search",
         "button_search": "Search",
         "query_operator_and": "AND",
         "query_operator_or": "OR",
@@ -366,6 +370,7 @@
             "all": "For all"
         },
         "help": {
+            "help": "Help",
             "title": "Search help",
             "sections": {
                 "library": {
@@ -402,7 +407,7 @@
                     "multi_value_title": "Multi-value input switch",
                     "multi_value_text": "You can enter multiple values for one field by expanding the input using the switch, <span class=\"bold\">separate values by pressing Enter</span>. Values separated by Enter use logical <span class=\"bold\">OR</span>.",
                     "special_title": "Special symbols",
-                    "special_text_1": "You can use <span class=\"bold\">*</span> which matches <span class=\"bold\">any number of characters</span> (including zero). By default, if no asterisk is used, one is automatically added at the beginning and end (contains). If you include *, only your explicit characters are applied.",
+                    "special_text_1": "You can use <span class=\"bold\">*</span> which matches <span class=\"bold\">any number of characters</span> (including zero). By default, if you do not enter an asterisk in the search condition, the system searches whether the field contains the entered words (tokens). If you include *, only your explicit characters are applied.",
                     "special_text_2": "You can use <span class=\"bold\">quotes \"\"</span> for an <span class=\"bold\">exact match</span>. The entire input must be wrapped in quotes.",
                     "special_text_3": "Examples: <span class=\"bold\">Karel</span> (contains), <span class=\"bold\">\"Karel\"</span> (equals), <span class=\"bold\">Karel*</span> (starts with), <span class=\"bold\">*Karel</span> (ends with).",
                     "special_text_4": "To search for special characters like * or quotes, use regular expressions.",
@@ -898,7 +903,7 @@
         "add_condition_first": "Add condition",
         "add_group": "Add group",
         "delete_group": "Delete group",
-        "button_clear_all": "Clear all",
+        "button_clear_all": "Refresh search",
         "button_search": "Search"
     },
     "krameriusResults": {

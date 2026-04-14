@@ -35,20 +35,20 @@ export class MARCResultField {
     private static parseSubfields(subfieldJson: any): MARCResultSubfield[] {
         const subfields: MARCResultSubfield[] = [];
 
-        const preferred: Record<string, string> = {};
+        const preferred: Record<string, string | string[]> = {};
+
         for (const [code, value] of Object.entries(subfieldJson)) {
             if (code.startsWith('ind')) continue;
 
             const isFull = code.endsWith('_full');
-            const baseCode = (isFull ? code.slice(0, -5) : code)
-                .toLowerCase();
-            const stringValue = String(value ?? '');
+            const baseCode = (isFull ? code.slice(0, -5) : code).toLowerCase();
+
+            const finalValue = Array.isArray(value) ? value : String(value ?? '');
 
             if (preferred[baseCode] === undefined || isFull) {
-                preferred[baseCode] = stringValue;
+                preferred[baseCode] = finalValue;
             }
         }
-
         for (const [code, value] of Object.entries(preferred)) {
             subfields.push({ code, value });
         }
@@ -111,7 +111,7 @@ export class MARCResultField {
 
 export class MARCResultSubfield {
     code: string;
-    value: string;
+    value: string | string[];
 }
 
 export class MarcResult {

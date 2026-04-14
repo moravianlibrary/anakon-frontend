@@ -334,7 +334,11 @@
         "help_button": "Nápověda k vyhledávání",
         "switch_name": "Název",
         "switch_code": "Kód",
+        "show_keyboard": "Zobrazovat klávesnici se speciálními znaky",
+        "display": "ZOBRAZENÍ",
+        "settings": "Nastavení",
         "saved_queries": "Uložené dotazy",
+        "save": "Uložit dotaz",
         "saved_queries_empty": "Žádné uložené dotazy",
         "library": "Knihovna",
         "base": "Báze",
@@ -354,7 +358,7 @@
         "delete_group": "Smazat skupinu",
         "quantifier_group_enable": "Upravit na kvantifikátorovou skupinu",
         "quantifier_group_disable": "Zrušit kvantifikátorovou skupinu",
-        "button_clear_all": "Smazat vše",
+        "button_clear_all": "Obnovit hledání",
         "button_search": "Hledat",
         "query_operator_and": "AND",
         "query_operator_or": "OR",
@@ -366,6 +370,7 @@
             "all": "Pro všechny"
         },
         "help": {
+            "help": "Nápověda",
             "title": "Nápověda k vyhledávání",
             "sections": {
                 "library": {
@@ -402,7 +407,7 @@
                     "multi_value_title": "Přepínač zadávání více hodnot",
                     "multi_value_text": "Můžete zadávat více hodnot pro jedno pole rozbalením inputu pomocí přepínače, <span class=\"bold\">hodnoty oddělujte pomocí Enteru</span>. Hodnoty oddělené Enterem mají mezi sebou logický operátor <span class=\"bold\">OR</span>.",
                     "special_title": "Speciální symboly",
-                    "special_text_1": "V textovém poli můžete využít <span class=\"bold\">speciální symbol *</span>, který nahrazuje <span class=\"bold\">libovolný počet</span> (i nula) <span class=\"bold\">znaků</span>. Výchozí nastavení je, že pokud uživatel do podmínky nezadá žádnou hvězdičku, tak se hvězdička přidá na konec a na začátek a hledá se pole obsahující zadaný text. Pokud uživatel do textu zadá hvězdičku, žádné další hvězdičky se do hledaného textu nepřidávají a znaky se nahrazují jen na místech vybraných uživatelem.",
+                    "special_text_1": "V textovém poli můžete využít <span class=\"bold\">speciální symbol *</span>, který nahrazuje <span class=\"bold\">libovolný počet</span> (i nula) <span class=\"bold\">znaků</span>. Výchozí nastavení je, že pokud uživatel do podmínky nezadá žádnou hvězdičku, tak se vyhledává, zda pole obsahuje zadaná slova (tokeny). Pokud uživatel do textu zadá hvězdičku, žádné další hvězdičky se do hledaného textu nepřidávají a znaky se nahrazují jen na místech vybraných uživatelem.",
                     "special_text_2": "V textovém poli můžete využít <span class=\"bold\">speciální symboly \"\"</span> pro nalezení <span class=\"bold\">přesné shody</span>. Aby podmínka vyhledávala přesnou shodu na poli, musí být celý zadaný text obalený jednou uvozovkou na začátku a jednou uvozovkou na konci.",
                     "special_text_3": "Příklady zadání textu podmínky: <span class=\"bold\">Karel</span> (obsahuje Karel), <span class=\"bold\">\"Karel\"</span> (rovná se Karel), <span class=\"bold\">Karel*</span> (začíná na Karel), <span class=\"bold\">*Karel</span> (končí na Karel).",
                     "special_text_4": "Pro hledání speciálních znaků hvězdičky nebo uvozovek v poli lze využít zadání podmínky pomocí regulárního výrazu.",
@@ -898,7 +903,7 @@
         "add_condition_first": "Přidat podmínku",
         "add_group": "Přidat skupinu",
         "delete_group": "Smazat skupinu",
-        "button_clear_all": "Smazat vše",
+        "button_clear_all": "Obnovit hledání",
         "button_search": "Hledat"
     },
     "krameriusResults": {

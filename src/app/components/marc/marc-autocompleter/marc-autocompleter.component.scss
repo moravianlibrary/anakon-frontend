@@ -116,6 +116,7 @@
     }
 
     .textarea-wrapper {
+        position: relative;
         display: flex;
         height: 100%;
         width: 100%;
@@ -174,6 +175,7 @@
 
 
     .dropdown-trigger {
+        position: relative;
         display: flex;
         flex-direction: row;
         align-items: center;

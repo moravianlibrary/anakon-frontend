@@ -60,6 +60,7 @@ import { TitleCodeDropdownComponent } from './components/shared/dropdowns/title-
 import { MultiToggleDropdownComponent } from "./components/shared/dropdowns/multi-toggle-dropdown/multi-toggle-dropdown.component";
 import { UserComponent } from './user-management/user/user.component';
 import { CsvRowDetailComponent } from './components/dtd/dtd-detail/csv-row-detail/csv-row-detail.component';
+import { SpecialKeyboardComponent } from './components/shared/special-keyboard/special-keyboard.component';
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -69,7 +70,7 @@ export function initializeApp(envService: EnvironmentService, authService: AuthS
 }
 
 export function createTranslateLoader(http: HttpClient) {
-    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v1.1.7');
+    return new TranslateHttpLoader(http, './assets/i18n/', '.json?v1.1.8');
 }
 
 export function initializeIcons(
@@ -134,7 +135,9 @@ export function initializeIcons(
             'document-text',
             'eye',
             'eye-slash',
-            'minus-square'
+            'minus-square',
+            'rotate-left',
+            'setting-4'
         ];
 
         icons.forEach((name) => {
@@ -193,7 +196,8 @@ export function initializeIcons(
         TitleCodeDropdownComponent,
         MultiToggleDropdownComponent,
         UserComponent,
-        CsvRowDetailComponent
+        CsvRowDetailComponent,
+        SpecialKeyboardComponent
     ],
     imports: [
         BrowserModule,

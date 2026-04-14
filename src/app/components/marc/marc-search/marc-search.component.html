@@ -1,3 +1,4 @@
+<app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
 <section class="content">
     <div *ngIf="showHelpDialog" class="dialog-background">
         <div class="dialog">
@@ -242,36 +243,113 @@
             </div>
         </div>
     </div>
+
+    <div *ngIf="showSaveQueryDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">
+                            {{ 'marcResults.dialog.title' | translate }}
+                        </div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group ">
+                    <div class="label s-small medium required-label">
+                        <span>
+                            {{ 'marcResults.dialog.label' | translate }}
+                        </span>
+                    </div>
+                    <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
+                        [(ngModel)]="queryName" (focus)="selectAll($event)">
+                </div>
+
+            </div>
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>
+                        {{ 'common.cancel' | translate }}
+                    </span>
+                </button>
+
+                <button class="btn-primary btn-m" (click)="saveQuery()" [disabled]="!queryNameFilled()">
+                    <span>
+                        {{ 'marcResults.dialog.button_save' | translate }}
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
     <div class="search-window">
         <div class="search-window__header">
             <div class="title">
                 <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
+
                 <h3 class="title-text medium l">
                     {{ 'marcSearch.title' | translate }}
                 </h3>
+
             </div>
+
             <div class="selection-container">
-                <div class="switch">
-                    <button class="switch-btn left" [class.active]="!marcSearchService.showCodes"
-                        (click)="marcSearchService.onViewChange('name')">
-                        <mat-icon class="icon" aria-hidden="true" svgIcon="text"></mat-icon>
-                        <span class="text s-small">
-                            {{ 'marcSearch.switch_name' | translate }}
-                        </span>
+
+                <div class="settings-dropdown">
+                    <button class="btn-secondary btn-m" (click)="isSettingsOpen = !isSettingsOpen">
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="setting-4"></mat-icon>
+                        <span>{{ 'marcSearch.settings' | translate}}</span>
                     </button>
-                    <button class="switch-btn right" [class.active]="marcSearchService.showCodes"
-                        (click)="marcSearchService.onViewChange('code')">
-                        <mat-icon class="icon" aria-hidden="true" svgIcon="code-1"></mat-icon>
-                        <span class="text s-small">
-                            {{ 'marcSearch.switch_code' | translate }}
-                        </span>
-                    </button>
+
+                    <div class="settings-menu" *ngIf="isSettingsOpen">
+                        <div class="menu-group">
+
+                            <span class="group-label xs medium">{{ ('marcSearch.display' |
+                                translate).toUpperCase()}}</span>
+
+                            <div class="group-label toggle-line" (click)="marcSearchService.toggleKeyboard()">
+                                <span class="material-symbols-outlined icon checkbox"
+                                    [class.checked]="marcSearchService.isKeyboardEnabled">
+                                    {{ marcSearchService.isKeyboardEnabled ? 'check_box' : 'check_box_outline_blank' }}
+                                </span>
+                                <span class="s-big">
+                                    {{ 'marcSearch.show_keyboard' | translate
+                                    }}
+                                </span>
+
+                            </div>
+                            <div class="switch">
+                                <button class="switch-btn left" [class.active]="!marcSearchService.showCodes"
+                                    (click)="marcSearchService.onViewChange('name')">
+                                    <mat-icon class="icon" aria-hidden="true" svgIcon="text"></mat-icon>
+                                    <span class="text s-small">
+                                        {{ 'marcSearch.switch_name' | translate }}
+                                    </span>
+                                </button>
+                                <button class="switch-btn right" [class.active]="marcSearchService.showCodes"
+                                    (click)="marcSearchService.onViewChange('code')">
+                                    <mat-icon class="icon" aria-hidden="true" svgIcon="code-1"></mat-icon>
+                                    <span class="text s-small">
+                                        {{ 'marcSearch.switch_code' | translate }}
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="menu-group">
+                            <span class="group-label xs medium">{{ ('marcSearch.help.help' |
+                                translate).toUpperCase()}}</span>
+
+                            <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
+                                <span>{{ 'marcSearch.help_button' | translate }}</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
-                <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
-                    <span>{{ 'marcSearch.help_button' | translate }}</span>
-                </button>
 
                 <div class="saved-queries">
                     <app-input-dropdown [id]="'marc-saved-queries'"
@@ -290,28 +368,31 @@
 
         <div class="search-window__query">
             <div class="properties">
-                <div class="library">
-                    <h5 class="medium m-small">
-                        {{ 'marcSearch.library' | translate }}
-                    </h5>
-                    <div class="dropdowns">
-                        <ng-container *ngIf="showLibraryDropdown; else libraryStatic">
-                            <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
-                                [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
-                                [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
-                                [title]="(marcSearchService.query.library || '').toUpperCase()"
-                                [selectedItem]="(marcSearchService.query.library || '').toUpperCase()"
-                                [displayWith]="displayLibrary" [showSelectedItem]="true" [items]="visibleLibraries"
-                                (selectionChange)="onChangeLibrary($event)">
-                            </app-dropdown>
-                        </ng-container>
+                <div class="libraries">
+                    <div class="library">
+                        <h5 class="medium m-small">
+                            {{ 'marcSearch.library' | translate }}
+                        </h5>
+                        <div class="dropdowns">
+                            <ng-container *ngIf="showLibraryDropdown; else libraryStatic">
+                                <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
+                                    [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                                    [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                                    [title]="(marcSearchService.query.library || '').toUpperCase()"
+                                    [selectedItem]="(marcSearchService.query.library || '').toUpperCase()"
+                                    [displayWith]="displayLibrary" [showSelectedItem]="true" [items]="visibleLibraries"
+                                    (selectionChange)="onChangeLibrary($event)">
+                                </app-dropdown>
+                            </ng-container>
 
-                        <ng-template #libraryStatic>
-                            <app-dropdown [id]="'marc-libraries-static'" [showDefaultIcon]="false"
-                                [btnStyleClasses]="['btn-dropdown-secondary-no-change', 'btn-m', 'btn-width-fill']"
-                                [title]="(marcSearchService.query.library || '').toUpperCase()" [noHover]="true">
-                            </app-dropdown>
-                        </ng-template>
+                            <ng-template #libraryStatic>
+                                <app-dropdown [id]="'marc-libraries-static'" [showDefaultIcon]="false"
+                                    [btnStyleClasses]="['btn-dropdown-secondary-no-change', 'btn-m', 'btn-width-fill']"
+                                    [title]="(marcSearchService.query.library || '').toUpperCase()" [noHover]="true">
+                                </app-dropdown>
+                            </ng-template>
+                        </div>
+
                     </div>
                     <div class="library" *ngIf="shouldShowBaseBlock">
                         <div class="base-header">
@@ -341,9 +422,8 @@
                             </ng-container>
                         </ng-template>
                     </div>
+
                 </div>
-
-
 
                 <div class="aggs">
                     <div class="agg-title">
@@ -356,9 +436,16 @@
                         <ng-container
                             *ngFor="let agg of [marcSearchService.query.aggregation1, marcSearchService.query.aggregation2, marcSearchService.query.aggregation3]; let i = index">
                             <div class="agg" *ngIf="i < marcSearchService.visibleAggsCount">
-                                <span class="label xs regular">
-                                    {{ 'marcSearch.agg_column_label' | translate:{ index: i + 1 } }}
-                                </span>
+                                <div class="agg-label">
+                                    <span class="label xs regular">
+                                        {{ 'marcSearch.agg_column_label' | translate:{ index: i + 1 } }}
+                                    </span>
+                                    <a *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
+                                        (click)="onRemoveAggSlot(i)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
+                                        <span>Smazat sloupec</span>
+                                    </a>
+                                </div>
                                 <div class="dropdown-wrapper">
                                     <app-structured-dropdown [id]="agg.id"
                                         [placeholder]="('marcSearch.agg_placeholder' | translate)"
@@ -376,11 +463,7 @@
                                         (selectionChange)="onChangeAgg($event, agg)">
                                     </app-structured-dropdown>
                                 </div>
-                                <a *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
-                                    (click)="onRemoveAggSlot(i)">
-                                    <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
-                                    <span>Smazat sloupec</span>
-                                </a>
+
                             </div>
 
                         </ng-container>
@@ -496,6 +579,7 @@
                                                     [listStyleClasses]="['dropdown-list-tertiary']" [changeTitle]="true"
                                                     [(inputTerm)]="rule.input" [selectedItem]="rule.input"
                                                     [showSelectedItem]="true" [enableFilter]="false"
+                                                    [isKeyboardEnabled]="marcSearchService.isKeyboardEnabled"
                                                     [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
                                                     (selectionChange)="onChangeRuleInput($event, rule.id)">
                                                 </app-input-dropdown>
@@ -603,7 +687,7 @@
                     </div>
                 </div>
 
-                <div class="query">
+                <div class="query" *ngIf="normalGroups.length > 0">
 
                     <div class="groups">
 
@@ -710,6 +794,7 @@
                                                             [changeTitle]="true" [(inputTerm)]="rule.input"
                                                             [selectedItem]="rule.input" [showSelectedItem]="true"
                                                             [enableFilter]="false"
+                                                            [isKeyboardEnabled]="marcSearchService.isKeyboardEnabled"
                                                             [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
                                                             (selectionChange)="onChangeRuleInput($event, rule.id)">
                                                         </app-input-dropdown>
@@ -832,8 +917,18 @@
         </div>
 
         <div class="search-window__actions">
+
+            <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
+                <span>
+                    {{ 'marcSearch.save' | translate }}
+                </span>
+            </button>
+
             <button class="btn-secondary btn-m" (click)="onCancelSearch()">
-                <span>{{ 'marcSearch.button_clear_all' | translate }}</span>
+                <mat-icon class="icon" aria-hidden="true" [svgIcon]="'rotate-left'"></mat-icon>
+                <span>
+                    {{ 'marcSearch.button_clear_all' | translate }}
+                </span>
             </button>
 
             <button class="btn-primary btn-m" (click)="onSearch()">

@@ -1,6 +1,12 @@
 <div class="input-dropdown">
     <div class="input-wrapper" [class.disabled]="disabled" [class.open]="isOpen" [ngClass]="btnStyleClasses"
-        (click)="onToggleDropdown($event)">
+        (click)="onToggleDropdown($event)" cdkOverlayOrigin #inputOrigin="cdkOverlayOrigin">
+
+        <ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="inputOrigin"
+            [cdkConnectedOverlayOpen]="isKeyboardVisible && isKeyboardEnabled"
+            [cdkConnectedOverlayPositions]="keyboardPositions">
+            <app-special-keyboard (charSelected)="onInsertChar($event)"></app-special-keyboard>
+        </ng-template>
         <div class="trigger-value" *ngIf="!isOpen">
             <span class="title-span" [ngClass]="inputStyleClasses" *ngIf="changeTitle && inputTerm">{{ inputTerm
                 }}</span>
@@ -9,9 +15,9 @@
                 }}</span>
         </div>
 
-
         <input *ngIf="isOpen" [disabled]="disabled" #inputField [ngClass]="inputStyleClasses" type="text"
-            autocomplete="off" [(ngModel)]="filterTerm" [placeholder]="isOpen? '' : placeholder" />
+            autocomplete="off" [(ngModel)]="filterTerm" [placeholder]="isOpen? '' : placeholder"
+            (focus)="onFocusInput()" (blur)="onBlurInput()" />
 
         <button [disabled]="disabled" *ngIf="showDefaultIcon && !isOpen" type="button" class=" btn-s-icon-only">
             <mat-icon class="icon" svgIcon="arrow-down-1">

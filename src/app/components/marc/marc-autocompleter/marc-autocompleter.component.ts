@@ -5,6 +5,7 @@ import { DropdownService } from '../../../services/dropdown.service';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcApiService } from '../../../services/marc-api.service';
 import { TranslateDropdownItem } from '../../../models/structured-dropdown-group.model';
+import { ConnectionPositionPair } from '@angular/cdk/overlay';
 
 @Component({
   selector: 'app-marc-autocompleter',
@@ -48,12 +49,23 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
   isAutocompleteHovered = false;
   currentHoveredTermIndex: number = -1;
 
+  isKeyboardVisible = false;
+  keyboardPositions: ConnectionPositionPair[] = [
+    {
+      originX: 'start',
+      originY: 'top',
+      overlayX: 'start',
+      overlayY: 'bottom',
+      offsetY: -4
+    }
+  ];
+
 
   private subscription!: Subscription;
 
   constructor(
     private dropdownService: DropdownService,
-    private marcSearchService: MarcSearchService,
+    public marcSearchService: MarcSearchService,
     private api: MarcApiService,
     private elementRef: ElementRef<HTMLElement>,
     private sanitizer: DomSanitizer
@@ -123,6 +135,41 @@ export class MarcAutocompleterComponent implements OnInit, OnDestroy, AfterViewI
         : this.inputField?.nativeElement;
       if (!el) return;
       el.focus();
+    }, 0);
+  }
+
+  onFocusInput(): void {
+    this.isKeyboardVisible = true;
+  }
+
+  onBlurInput(): void {
+    setTimeout(() => {
+      this.isKeyboardVisible = false;
+    }, 100);
+  }
+
+  onInsertChar(char: string): void {
+    const el = this.expanded
+      ? this.textAreaRef?.nativeElement
+      : this.inputField?.nativeElement;
+
+    if (!el) return;
+
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    const currentText = this.inputTerm || '';
+
+    this.inputTerm = currentText.substring(0, start) + char + currentText.substring(end);
+
+    this.inputTermChange.emit(this.inputTerm);
+
+    if ((this.inputTerm?.length ?? 0) >= this.threshold) {
+      this.fetchAutocomplete();
+    }
+
+    setTimeout(() => {
+      el.focus();
+      el.setSelectionRange(start + 1, start + 1);
     }, 0);
   }
 

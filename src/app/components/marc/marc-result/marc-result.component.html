@@ -77,12 +77,22 @@
                                     <td class="marc-ind s-big regular">{{ data.ind1 }}</td>
                                     <td class="marc-ind s-big regular">{{ data.ind2 }}</td>
                                     <td>
-
                                         <ng-container *ngFor="let subfield of data.subfields">
-                                            <span class="s-big bold subfield-code">{{ '|' + subfield.code }}</span>
-                                            <span class="subfield-value s-big regular">{{ subfield.value }}</span>
-                                        </ng-container>
 
+                                            <ng-container *ngIf="asArray(subfield.value) as values; else singleValue">
+                                                <ng-container *ngFor="let val of values">
+                                                    <span class="s-big bold subfield-code">{{ '|' + subfield.code }}
+                                                    </span>
+                                                    <span class="subfield-value s-big regular">{{ val }} </span>
+                                                </ng-container>
+                                            </ng-container>
+
+                                            <ng-template #singleValue>
+                                                <span class="s-big bold subfield-code">{{ '|' + subfield.code }} </span>
+                                                <span class="subfield-value s-big regular">{{ subfield.value }} </span>
+                                            </ng-template>
+
+                                        </ng-container>
                                     </td>
                                 </tr>
                                 <tr *ngIf="data.dataType === 'cf' && data.code !== 'FMT'">

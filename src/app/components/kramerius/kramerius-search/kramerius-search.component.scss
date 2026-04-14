@@ -163,8 +163,8 @@
         background-color: $bg-main-base;
         border-radius: $border-radius;
         width: 100%;
-        height: calc(100% - 2* $gap-32);
-        margin: $gap-32 $gap-16;
+        height: calc(100% - 2* $gap-16);
+        margin: $gap-16;
 
         &__header {
             display: flex;

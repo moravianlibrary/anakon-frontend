@@ -1,6 +1,8 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { Subscription } from 'rxjs';
+import { ConnectionPositionPair } from '@angular/cdk/overlay';
+import { MarcSearchService } from '../../../../services/marc-search.service';
 
 @Component({
   selector: 'app-input-dropdown',
@@ -32,6 +34,8 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
   @Input() placeholder: string = '';
   @Input() enableFilter: boolean = true;
 
+  @Input() isKeyboardEnabled: boolean = false;
+
   @Output() inputTermChange = new EventEmitter<string>();
   @Output() selectionChange = new EventEmitter<any>();
 
@@ -44,7 +48,19 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
   filterTerm: string = '';
   private prevInputTerm: string = '';
 
+  isKeyboardVisible = false;
+  keyboardPositions: ConnectionPositionPair[] = [
+    {
+      originX: 'start',
+      originY: 'top',
+      overlayX: 'start',
+      overlayY: 'bottom',
+      offsetY: -4
+    }
+  ];
+
   constructor(private elementRef: ElementRef,
+    public marcSearchService: MarcSearchService,
     private dropdownService: DropdownService) { }
 
   ngOnInit() {
@@ -61,6 +77,32 @@ export class InputDropdownComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscription.unsubscribe();
+  }
+
+  onFocusInput(): void {
+    this.isKeyboardVisible = true;
+  }
+
+  onBlurInput(): void {
+    setTimeout(() => {
+      this.isKeyboardVisible = false;
+    }, 200);
+  }
+
+  onInsertChar(char: string): void {
+    const el = this.inputField?.nativeElement;
+    if (!el) return;
+
+    const start = el.selectionStart || 0;
+    const end = el.selectionEnd || 0;
+    const currentText = this.filterTerm || '';
+
+    this.filterTerm = currentText.substring(0, start) + char + currentText.substring(end);
+
+    setTimeout(() => {
+      el.focus();
+      el.setSelectionRange(start + 1, start + 1);
+    }, 0);
   }
 
   labelOf(item: any): string {

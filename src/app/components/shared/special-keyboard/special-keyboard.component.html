@@ -1,0 +1,9 @@
+<div class="keyboard-panel" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()">
+
+    @for (char of characters; track char) {
+    <button type="button" class="btn-tertiary btn-m-icon-only key-btn" (mousedown)="$event.preventDefault()"
+        (click)="onKeyClick(char)">
+        <span class="regular">{{ char }}</span>
+    </button>
+    }
+</div>
