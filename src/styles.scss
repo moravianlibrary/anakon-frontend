@@ -1782,6 +1782,7 @@ button {
     padding: $gap-2 $gap-8;
     height: max-content;
     width: max-content;
+    @include text-s-small;
 
     &.tag-blue {
         background-color: $bg-other-subdued-gray500-20;

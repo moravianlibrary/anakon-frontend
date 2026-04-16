@@ -15,7 +15,7 @@
 
                 <ng-template #byCode>
                     <ng-container *ngIf="translateSelected; else rawSelected">
-                        {{ (translationPrefix + title) | translate }}
+                        {{ (translationPrefix + title.toLocaleLowerCase()) | translate }}
                     </ng-container>
                     <ng-template #rawSelected>{{ title }}</ng-template>
                 </ng-template>

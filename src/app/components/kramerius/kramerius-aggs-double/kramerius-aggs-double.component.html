@@ -41,6 +41,9 @@
                     (selectionChange)="krameriusService.onChangeCols($event, true)">
                 </app-title-code-dropdown>
 
+                <span *ngIf="krameriusService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ krameriusService.activeSavedQueryLabel }}
+                </span>
             </div>
 
             <div class="right">

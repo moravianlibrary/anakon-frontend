@@ -7,8 +7,9 @@ import { determineFieldType } from '../../../utils/marc-utils';
 import { SavedQueriesFacade, PersistedQuery } from '../../../services/saved-queries-facade.service';
 import { AuthService } from '../../../services/auth.service';
 import { TranslateService } from '@ngx-translate/core';
-import { MARC_VALUE_DEFINITIONS, MarcValueDefinition } from '../../../models/marc-value-definitions.model';
-
+import { Router, ActivatedRoute } from '@angular/router';
+import { combineLatest } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-marc-search',
@@ -79,7 +80,9 @@ export class MarcSearchComponent implements OnInit {
     private dropdownService: DropdownService,
     public savedQueriesFacade: SavedQueriesFacade,
     public auth: AuthService,
-    public translate: TranslateService
+    public translate: TranslateService,
+    private router: Router,
+    private route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
@@ -90,6 +93,25 @@ export class MarcSearchComponent implements OnInit {
     const stored = this.marcSearchService.getBasesMultiEnabled();
     const hasMany = (this.marcSearchService.query.bases?.length ?? 0) > 1;
     this.marcSearchService.basesMultiEnabled = stored || hasMany;
+
+    combineLatest([
+      this.route.queryParams,
+      this.savedLoaded$.pipe(filter(loaded => loaded))
+    ]).pipe(take(1)).subscribe(([params, _]) => {
+      const savedId = params['saved'];
+
+      if (savedId) {
+        this.savedMarcQueries$.pipe(take(1)).subscribe(queries => {
+          const item = queries.find((q: any) => q.id === savedId);
+          if (item && this.marcSearchService.activeSavedQueryId !== savedId) {
+            this.onChooseSavedQuery(item, false);
+          }
+        });
+      } else {
+        this.marcSearchService.clearActiveSavedQuery();
+        this.selectedSavedQuery = null;
+      }
+    });
   }
 
   onAddAggSlot() {
@@ -817,41 +839,91 @@ export class MarcSearchComponent implements OnInit {
   }
 
 
-  onChooseSavedQuery(tpl: PersistedQuery<MARCQuery>) {
+  onChooseSavedQuery(tpl: PersistedQuery<MARCQuery> | any, updateUrl = true) {
     this.selectedSavedQuery = tpl;
+
+    this.marcSearchService.activeSavedQueryId = tpl.id;
+    this.marcSearchService.activeSavedQueryLabel = tpl.label;
+
     this.marcSearchService.setQueryFromTemplate(tpl.query);
+
+    if (updateUrl) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { saved: tpl.id },
+        queryParamsHandling: 'merge'
+      });
+    }
   }
 
   onOpenSaveQueryDialog() {
     this.showSaveQueryDialog = true;
+
+    this.queryName = this.marcSearchService.activeSavedQueryLabel || '';
 
     setTimeout(() => {
       this.inputElement.nativeElement.focus();
     }, 0);
   }
 
-  saveQuery() {
+  saveQueryAsNew() {
     const label = this.queryName.trim();
-    if (label === '') {
-      alert(this.translate.instant('marcResults.save.error_required'));
-      return;
-    }
+    if (!label) return;
 
     const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
 
     this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
-      next: () => {
+      next: (savedItem) => {
         this.showSaveQueryDialog = false;
+
+        if (savedItem) {
+          this.marcSearchService.activeSavedQueryId = savedItem.id;
+          this.marcSearchService.activeSavedQueryLabel = savedItem.label;
+
+          this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { saved: savedItem.id },
+            queryParamsHandling: 'merge'
+          });
+        }
+
+        this.snackBarMessage = `Dotaz "${label}" byl uložen jako nový.`;
         this.snackBarVisible = true;
-        this.snackBarMessage = this.translate.instant('marcResults.save.snackbar_success', { label });
-        setTimeout(() => this.closeSnackBar(), 2000);
+        setTimeout(() => this.closeSnackBar(), 3000);
       },
       error: err => {
-        console.error('Chyba při ukládání dotazu', err);
-        alert(this.translate.instant('marcResults.save.error_generic'));
+        console.error('Chyba při ukládání nového dotazu', err);
+        alert('Chyba při ukládání.');
       }
     });
   }
+
+  updateExistingQuery() {
+    const label = this.queryName.trim();
+    const id = this.marcSearchService.activeSavedQueryId;
+    if (!label || !id) return;
+
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
+
+    this.savedQueriesFacade.update<MARCQuery>(id, label, 'marc', copy).subscribe({
+      next: (updatedItem) => {
+        this.showSaveQueryDialog = false;
+
+        if (updatedItem) {
+          this.marcSearchService.activeSavedQueryLabel = updatedItem.label;
+        }
+
+        this.snackBarMessage = `Změny v dotazu "${label}" byly uloženy.`;
+        this.snackBarVisible = true;
+        setTimeout(() => this.closeSnackBar(), 3000);
+      },
+      error: err => {
+        console.error('Chyba při aktualizaci dotazu', err);
+        alert('Chyba při ukládání změn.');
+      }
+    });
+  }
+
 
   closeSnackBar() {
     this.snackBarVisible = false;
@@ -869,6 +941,15 @@ export class MarcSearchComponent implements OnInit {
 
   onCancelSearch() {
     this.marcSearchService.resetData();
+
+    this.marcSearchService.clearActiveSavedQuery();
+    this.selectedSavedQuery = null;
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { saved: null },
+      queryParamsHandling: 'merge'
+    });
   }
 
   onOpenHelpDialog() {
@@ -895,6 +976,19 @@ export class MarcSearchComponent implements OnInit {
     }
   }
 
+  @HostListener('document:keydown.enter', ['$event'])
+  onEnterKey(event: Event) {
+    this.dropdownService.isAnyDropdownOpen()
+    if (this.showSaveQueryDialog) {
+      if (!this.queryNameFilled()) return;
+
+      if (this.marcSearchService.activeSavedQueryId) {
+        this.updateExistingQuery();
+      } else {
+        this.saveQueryAsNew();
+      }
+    }
+  }
 
   @HostListener('document:keyup', ['$event'])
   onDocKeyUp(e: KeyboardEvent) {
@@ -913,6 +1007,5 @@ export class MarcSearchComponent implements OnInit {
       this.isSettingsOpen = false;
     }
   }
-
 
 }

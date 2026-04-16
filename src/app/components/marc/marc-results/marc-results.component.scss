@@ -18,10 +18,11 @@
         border-radius: $border-radius;
         display: flex;
         flex-direction: column;
-        min-width: 400px;
+        min-width: 500px;
         width: max-content;
-        max-width: 80vh;
+        max-width: min(80vh, 720px);
         height: max-content;
+
 
         .dialog-header {
             display: flex;
@@ -29,7 +30,8 @@
             justify-content: space-between;
             width: 100%;
             border-radius: 10px 10px 0 0;
-            padding: $gap-16;
+            padding: $gap-24;
+            border-bottom: 1px solid $border-light;
 
             .dialog-title {
                 display: flex;
@@ -59,11 +61,11 @@
             display: flex;
             flex-direction: column;
             width: 100%;
-            padding: $gap-8 $gap-16 $gap-16 $gap-16;
+            padding: $gap-24 $gap-24 $gap-32 $gap-24;
             height: max-content;
             max-height: calc(80vh - 52px - 80px - 73px);
             overflow: auto;
-            gap: $gap-16;
+            gap: $gap-24;
 
             .loader-wrapper {
                 padding-bottom: $gap-32;
@@ -75,66 +77,62 @@
                 width: 100%;
                 gap: $gap-8;
 
-                .label {
+                .title {
                     display: flex;
                     flex-direction: row;
                     justify-content: space-between;
-                    color: $text-tertiary;
+                    color: $text-secondary;
                 }
 
-                input {
-                    width: 100%;
+                .subtitle {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: center;
+                    color: $text-secondary;
+                    gap: $gap-8;
+                    margin-top: $gap-8;
+
+
+                    .icon-bg {
+                        background-color: $color-day-gray-200;
+                        border-radius: $border-radius;
+                        padding: $gap-2;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+
+                    .icon {
+                        color: $text-secondary;
+                        width: $gap-16;
+                        height: $gap-16;
+                        min-width: $gap-16;
+                        text-align: center;
+                        user-select: none;
+                        font-weight: $font-weight-medium;
+
+                    }
                 }
 
                 .value {
-                    color: $text-secondary;
-
-                    &.extra-padding {
-                        padding: $gap-16 0;
-                    }
-
-                    &.error {
-                        color: $text-error;
-                    }
-                }
-
-                .value-list {
                     display: flex;
                     flex-direction: column;
                     gap: $gap-8;
 
-                    .tag {
-                        display: flex;
-                        flex-direction: row;
-                        align-items: center;
-                        padding: $gap-4 $gap-8 $gap-4 6px;
-                        width: max-content;
-                        gap: $gap-4;
-                        border-radius: $border-radius;
-                        border: 1px solid $border-bright;
-                        cursor: pointer;
-
-                        &.checked {
-                            border: 1px solid $border-tetriary-dark-default;
-                        }
-
-                        &:hover {
-                            border: 1px solid $border-tetriary-dark-default;
-                        }
-
-                        .text {
-                            color: $text-base;
-                            user-select: none;
-                        }
-
-                        .icon {
-                            color: $bg-main-tetriary-dark-hover;
-                            width: $gap-16;
-                            height: $gap-16;
-                            font-size: $gap-16;
-                        }
+                    .paragraph {
+                        color: $text-tertiary;
                     }
+
+                    .image-text {
+                        display: flex;
+                        flex-direction: column;
+                        width: 100%;
+                        gap: $gap-4;
+                        margin: $gap-4 0;
+                    }
+
                 }
+
             }
         }
 
@@ -223,6 +221,8 @@
             .left {
                 display: flex;
                 flex-direction: row;
+                align-items: center;
+
                 gap: $gap-8;
             }
 

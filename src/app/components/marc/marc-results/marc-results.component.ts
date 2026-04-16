@@ -13,6 +13,7 @@ import { from, fromEvent, of, Subject } from 'rxjs';
 import { catchError, concatMap, defaultIfEmpty, filter, finalize, map, mergeMap, take, takeUntil, tap } from 'rxjs/operators'; import { RegistrDigitalizaceApiService } from '../../../services/registr-digitalizace-api.service';
 import { downloadCsv } from '../../../utils/csv-utils';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { ActivatedRoute, Router } from '@angular/router';
 
 type RdczInfo = { url: string; owner: string; ccnbs: string[]; uiUrl: string; titulId?: string | number };
 
@@ -114,7 +115,9 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     private sanitizer: DomSanitizer,
     public dropdownService: DropdownService,
     private translate: TranslateService,
-    private rdApi: RegistrDigitalizaceApiService
+    private rdApi: RegistrDigitalizaceApiService,
+    private router: Router,
+    private route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
@@ -370,9 +373,69 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   onOpenSaveQueryDialog() {
     this.showSaveQueryDialog = true;
 
+    this.queryName = this.marcSearchService.activeSavedQueryLabel || '';
+
     setTimeout(() => {
       this.inputElement.nativeElement.focus();
     }, 0);
+  }
+
+  saveQueryAsNew() {
+    const label = this.queryName.trim();
+    if (!label) return;
+
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
+
+    this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
+      next: (savedItem) => {
+        this.showSaveQueryDialog = false;
+
+        if (savedItem) {
+          this.marcSearchService.activeSavedQueryId = savedItem.id;
+          this.marcSearchService.activeSavedQueryLabel = savedItem.label;
+
+          this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { saved: savedItem.id },
+            queryParamsHandling: 'merge'
+          });
+        }
+
+        this.snackBarMessage = `Dotaz "${label}" byl uložen jako nový.`;
+        this.snackBarVisible = true;
+        setTimeout(() => this.closeSnackBar(), 3000);
+      },
+      error: err => {
+        console.error('Chyba při ukládání nového dotazu', err);
+        alert('Chyba při ukládání.');
+      }
+    });
+  }
+
+  updateExistingQuery() {
+    const label = this.queryName.trim();
+    const id = this.marcSearchService.activeSavedQueryId;
+    if (!label || !id) return;
+
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
+
+    this.savedQueriesFacade.update<MARCQuery>(id, label, 'marc', copy).subscribe({
+      next: (updatedItem) => {
+        this.showSaveQueryDialog = false;
+
+        if (updatedItem) {
+          this.marcSearchService.activeSavedQueryLabel = updatedItem.label;
+        }
+
+        this.snackBarMessage = `Změny v dotazu "${label}" byly uloženy.`;
+        this.snackBarVisible = true;
+        setTimeout(() => this.closeSnackBar(), 3000);
+      },
+      error: err => {
+        console.error('Chyba při aktualizaci dotazu', err);
+        alert('Chyba při ukládání změn.');
+      }
+    });
   }
 
   closeAnyDialog() {
@@ -1052,29 +1115,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
     return rowCount;
   }
 
-  saveQuery() {
-    const label = this.queryName.trim();
-    if (label === '') {
-      alert(this.translate.instant('marcResults.save.error_required'));
-      return;
-    }
-
-    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.queryForSaving);
-
-    this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
-      next: () => {
-        this.showSaveQueryDialog = false;
-        this.snackBarVisible = true;
-        this.snackBarMessage = this.translate.instant('marcResults.save.snackbar_success', { label });
-        setTimeout(() => this.closeSnackBar(), 2000);
-      },
-      error: err => {
-        console.error('Chyba při ukládání dotazu', err);
-        alert(this.translate.instant('marcResults.save.error_generic'));
-      }
-    });
-  }
-
   toggleTools(idx: number, field: string, ev: MouseEvent): void {
     ev.stopPropagation();
 
@@ -1129,7 +1169,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   }
 
 
-
   @HostListener('window:resize')
   onResize() {
     if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
@@ -1144,8 +1183,15 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvents(event: KeyboardEvent) {
     if (this.showSaveQueryDialog) {
-      if (event.key === 'Enter') this.saveQuery();
-      return;
+      if (event.key === 'Enter') {
+        if (!this.queryNameFilled()) return;
+
+        if (this.marcSearchService.activeSavedQueryId) {
+          this.updateExistingQuery();
+        } else {
+          this.saveQueryAsNew();
+        }
+      }
     }
 
     const target = event.target as HTMLElement;

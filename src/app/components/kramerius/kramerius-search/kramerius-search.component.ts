@@ -6,6 +6,9 @@ import { ApiKrameriusService } from '../../../services/kramerius-api.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 import { PersistedQuery, SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { combineLatest } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -40,18 +43,41 @@ export class KrameriusSearchComponent implements OnInit {
     public dropdownService: DropdownService,
     public apiKramerius: ApiKrameriusService,
     public krTranslate: KrameriusTranslateService,
-    public savedQueriesFacade: SavedQueriesFacade
-
+    public savedQueriesFacade: SavedQueriesFacade,
+    private router: Router,
+    private route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
     if (!this.savedLoaded$.value) {
       this.savedQueriesFacade.load().subscribe();
     }
+
+    combineLatest([
+      this.route.queryParams,
+      this.savedLoaded$.pipe(filter(loaded => loaded))
+    ]).pipe(take(1)).subscribe(([params, _]) => {
+      const savedId = params['saved'];
+
+      if (savedId) {
+        this.savedKramQueries$.pipe(take(1)).subscribe(queries => {
+          const item = queries.find(q => q.id === savedId);
+          if (item && this.krameriusService.activeSavedQueryId !== savedId) {
+            this.onChooseSavedQuery(item, false);
+          }
+        });
+      } else {
+        this.krameriusService.clearActiveSavedQuery();
+        this.selectedSavedQuery = null;
+      }
+    });
   }
 
-  onChooseSavedQuery(item: PersistedQuery<KrameriusQuery>) {
+  onChooseSavedQuery(item: PersistedQuery<KrameriusQuery>, updateUrl = true) {
     this.selectedSavedQuery = item;
+
+    this.krameriusService.activeSavedQueryId = item.id;
+    this.krameriusService.activeSavedQueryLabel = item.label;
 
     const hydrated = KrameriusQuery.fromJson({
       id: item.id,
@@ -61,6 +87,14 @@ export class KrameriusSearchComponent implements OnInit {
       query: item.query
     });
     this.krameriusService.processSelectedQuery(hydrated);
+
+    if (updateUrl) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { saved: item.id },
+        queryParamsHandling: 'merge'
+      });
+    }
   }
 
   get lastGroupHasNoRules(): boolean {
@@ -238,6 +272,14 @@ export class KrameriusSearchComponent implements OnInit {
 
 
   onCancelQuery() {
+    this.krameriusService.clearActiveSavedQuery();
+    this.selectedSavedQuery = null;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { saved: null },
+      queryParamsHandling: 'merge'
+    });
+
     this.krameriusService.query = {
       id: 'new-query',
       created: '',

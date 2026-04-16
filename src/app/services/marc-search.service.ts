@@ -85,6 +85,9 @@ export class MarcSearchService {
   splitByFullCode: string = '';
   showFullUrl: boolean = false;
 
+  activeSavedQueryId: string | null = null;
+  activeSavedQueryLabel: string | null = null;
+
   public isKeyboardEnabled: boolean = localStorage.getItem('marcKeyboardEnabled') !== 'false';
 
   private idRuleCounter = 0;
@@ -457,6 +460,10 @@ export class MarcSearchService {
 
   }
 
+  clearActiveSavedQuery() {
+    this.activeSavedQueryId = null;
+    this.activeSavedQueryLabel = null;
+  }
 
   private extractIndicatorValue(raw: string | null | undefined): string {
     if (!raw) return '';

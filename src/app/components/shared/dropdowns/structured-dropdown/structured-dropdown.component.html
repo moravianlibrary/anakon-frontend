@@ -7,7 +7,10 @@
             <mat-icon class="icon" [svgIcon]="inputIcon"></mat-icon>
         </button>
 
-        <div class="trigger-value" *ngIf="!isOpen">
+        <div #triggerVal class="trigger-value" *ngIf="!isOpen"
+            [appSmartTooltip]="getTooltipText(triggerVal, title ? (title | translate) : '', (displayCode && code) ? (code | translate) : '', placeholder)"
+            [smartTooltipWrap]="'nowrap'">
+
             <span class="title-span" *ngIf="title">{{ title | translate}}</span>
             <span class="code-span" *ngIf="displayCode && code">{{ code | translate }}</span>
             <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>
@@ -40,7 +43,10 @@
 
     <div *ngIf="disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger disabled">
         <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
-        <div class="trigger-value" *ngIf="!isOpen">
+        <div #triggerValDisabled class="trigger-value" *ngIf="!isOpen"
+            [appSmartTooltip]="getTooltipText(triggerValDisabled, title ? (title | translate) : '', (displayCode && code) ? (code | translate) : '', placeholder)"
+            [smartTooltipWrap]="'nowrap'">
+
             <span class="title-span" *ngIf="title">{{ title | translate}}</span>
             <span class="code-span" *ngIf="displayCode && code">{{ code | translate}}</span>
             <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>

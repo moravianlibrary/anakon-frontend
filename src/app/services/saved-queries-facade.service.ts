@@ -32,15 +32,26 @@ export class SavedQueriesFacade {
     return this.all$.pipe(map(all => all.filter(q => q.type === type)));
   }
 
-  save<T extends MARCQuery | KrameriusQuery>(label: string, type: QueryType, query: T) {
+  save<T extends MARCQuery | KrameriusQuery>(label: string, type: QueryType, query: T): Observable<PersistedQuery<T>> {
     return this.repo.saveQuery(label, type, query).pipe(
-      switchMap(() => this.load())
+      switchMap((res: any) => this.load().pipe(
+        map(list => {
+          if (res && res.id) {
+            return list.find(q => q.id === res.id) as PersistedQuery<T>;
+          }
+          const matches = list.filter(q => q.type === type && q.label === label);
+          matches.sort((a, b) => new Date(b.lastModified || b.created).getTime() - new Date(a.lastModified || a.created).getTime());
+          return matches[0] as PersistedQuery<T>;
+        })
+      ))
     );
   }
 
-  update<T extends MARCQuery | KrameriusQuery>(id: string, label: string, type: QueryType, query: T) {
+  update<T extends MARCQuery | KrameriusQuery>(id: string, label: string, type: QueryType, query: T): Observable<PersistedQuery<T>> {
     return this.repo.updateQuery(id, label, type, query).pipe(
-      switchMap(() => this.load())
+      switchMap(() => this.load().pipe(
+        map(list => list.find(q => q.id === id) as PersistedQuery<T>)
+      ))
     );
   }
 

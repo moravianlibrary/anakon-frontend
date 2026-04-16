@@ -344,6 +344,8 @@
         "base": "Base",
         "aggs": "Aggregations",
         "agg_column_label": "{{index}}. column",
+        "delete_col": "Delete column",
+        "add_col": "Add column",
         "agg_placeholder": "Select a field",
         "field_placeholder": "Select a field",
         "subfield_placeholder_df": "Select a subfield",
@@ -424,8 +426,11 @@
     },
     "marcResults": {
         "dialog": {
-            "title": "Save search",
-            "label": "Enter a name for the saved query",
+            "title": "Save query",
+            "name_label": "Enter the name of the saved query",
+            "button": "Save query",
+            "button_save_as_new": "Save as new",
+            "button_changes": "Save changes",
             "button_save": "Save query"
         },
         "buttons": {
@@ -852,9 +857,11 @@
             "remove_all": "Remove all"
         },
         "save_query": {
-            "title": "Save search",
+            "title": "Save query",
             "name_label": "Enter the name of the saved query",
             "button": "Save query",
+            "button_save_as_new": "Save as new",
+            "button_changes": "Save changes",
             "error_no_name": "Please enter a query name.",
             "saved_as": "Saved as: {{label}}",
             "save_failed": "Failed to save the query. Please try again."

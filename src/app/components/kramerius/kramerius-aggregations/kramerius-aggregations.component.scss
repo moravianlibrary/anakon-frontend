@@ -20,13 +20,14 @@
         flex-direction: column;
 
         .row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            display: flex;
+            flex-direction: row;
             padding: $gap-16;
 
             .left {
                 display: flex;
                 flex-direction: row;
+                align-items: center;
                 gap: $gap-8;
 
                 app-structured-dropdown {

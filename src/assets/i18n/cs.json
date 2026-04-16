@@ -344,6 +344,8 @@
         "base": "Báze",
         "aggs": "Četnosti",
         "agg_column_label": "{{index}}. sloupec",
+        "delete_col": "Smazat sloupec",
+        "add_col": "Přidat sloupec",
         "agg_placeholder": "Vyberte pole",
         "field_placeholder": "Vyberte pole",
         "subfield_placeholder_df": "Vyberte podpole",
@@ -424,8 +426,11 @@
     },
     "marcResults": {
         "dialog": {
-            "title": "Uložit vyhledávání",
-            "label": "Zadejte název uloženého dotazu",
+            "title": "Uložit dotaz",
+            "name_label": "Zadejte název dotazu",
+            "button": "Uložit dotaz",
+            "button_save_as_new": "Uložit jako nový",
+            "button_changes": "Uložit změny",
             "button_save": "Uložit dotaz"
         },
         "buttons": {
@@ -852,9 +857,11 @@
             "remove_all": "Odebrat vše"
         },
         "save_query": {
-            "title": "Uložit vyhledávání",
-            "name_label": "Zadejte název uloženého dotazu",
+            "title": "Uložit dotaz",
+            "name_label": "Zadejte název dotazu",
             "button": "Uložit dotaz",
+            "button_save_as_new": "Uložit jako nový",
+            "button_changes": "Uložit změny",
             "error_no_name": "Prosím, zadejte název dotazu.",
             "saved_as": "Uloženo jako: {{label}}",
             "save_failed": "Dotaz se nepodařilo uložit. Zkuste to prosím znovu."

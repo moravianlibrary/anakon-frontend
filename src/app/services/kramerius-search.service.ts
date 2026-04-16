@@ -92,6 +92,11 @@ export class KrameriusSearchService {
 
   showGridView: boolean = false;
 
+  activeSavedQueryId: string | null = null;
+  activeSavedQueryLabel: string | null = null;
+
+
+
   private valueOptionsCache = new Map<string, TranslateDropdownItem[]>();
 
 
@@ -281,7 +286,14 @@ export class KrameriusSearchService {
     return this.getThumbnailPair(result).primary;
   }
 
+  clearActiveSavedQuery() {
+    this.activeSavedQueryId = null;
+    this.activeSavedQueryLabel = null;
+  }
+
   onShowSaveQueryDialog() {
+
+    this.queryForSaving = this.deepCopyQuery(this.query);
     this.showSaveQueryDialog = true;
   }
 

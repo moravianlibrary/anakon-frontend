@@ -249,9 +249,7 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title m-small medium">
-                            {{ 'marcResults.dialog.title' | translate }}
-                        </div>
+                        <div class="title m-small medium">{{ 'kramerius.save_query.title' | translate }}</div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -261,26 +259,32 @@
                 <div class="dialog-group ">
                     <div class="label s-small medium required-label">
                         <span>
-                            {{ 'marcResults.dialog.label' | translate }}
+                            {{ ('marcResults.dialog.name_label' | translate) }}
                         </span>
                     </div>
                     <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
                         [(ngModel)]="queryName" (focus)="selectAll($event)">
                 </div>
-
             </div>
+
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                    <span>
-                        {{ 'common.cancel' | translate }}
-                    </span>
+                    <span>{{ 'common.cancel' | translate }}</span>
                 </button>
 
-                <button class="btn-primary btn-m" (click)="saveQuery()" [disabled]="!queryNameFilled()">
-                    <span>
-                        {{ 'marcResults.dialog.button_save' | translate }}
-                    </span>
+                <button *ngIf="!marcSearchService.activeSavedQueryId" class="btn-primary btn-m"
+                    (click)="saveQueryAsNew()" [disabled]="!queryNameFilled()">
+                    <span>{{ 'marcResults.dialog.button_save' | translate }}</span>
                 </button>
+
+                <ng-container *ngIf="marcSearchService.activeSavedQueryId">
+                    <button class="btn-secondary btn-m" (click)="saveQueryAsNew()" [disabled]="!queryNameFilled()">
+                        <span>{{ 'marcResults.dialog.button_save_as_new' | translate }}</span>
+                    </button>
+                    <button class="btn-primary btn-m" (click)="updateExistingQuery()" [disabled]="!queryNameFilled()">
+                        <span>{{ 'marcResults.dialog.button_changes' | translate }}</span>
+                    </button>
+                </ng-container>
             </div>
         </div>
     </div>
@@ -292,6 +296,10 @@
                 <h3 class="title-text medium l">
                     {{ 'marcSearch.title' | translate }}
                 </h3>
+
+                <span *ngIf="marcSearchService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ marcSearchService.activeSavedQueryLabel }}
+                </span>
 
             </div>
 
@@ -443,7 +451,7 @@
                                     <a *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
                                         (click)="onRemoveAggSlot(i)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
-                                        <span>Smazat sloupec</span>
+                                        <span>{{'marcSearch.delete_col' | translate}}</span>
                                     </a>
                                 </div>
                                 <div class="dropdown-wrapper">
@@ -473,7 +481,7 @@
                         <a *ngIf="marcSearchService.visibleAggsCount < 3" class="link-black link-s"
                             (click)="onAddAggSlot()">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                            <span>Přidat sloupec</span>
+                            <span>{{'marcSearch.add_col' | translate }}</span>
                         </a>
 
                     </div>

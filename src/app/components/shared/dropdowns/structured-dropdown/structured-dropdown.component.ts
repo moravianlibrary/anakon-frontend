@@ -335,6 +335,30 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     }
   }
 
+  getTooltipText(container: HTMLElement, titleText: string | any, codeText: string | any, placeholderText: string): string | null {
+    if (this.isOpen || !container) {
+      return null;
+    }
+
+    let isOverflowing = false;
+
+    const spans = container.querySelectorAll('span');
+    spans.forEach(span => {
+      if (span.scrollWidth > span.clientWidth) {
+        isOverflowing = true;
+      }
+    });
+
+    if (isOverflowing) {
+      if (titleText || codeText) {
+        return [titleText, codeText].filter(Boolean).join(' ');
+      }
+      return placeholderText;
+    }
+
+    return null;
+  }
+
   filterItems() {
     if (!this.inputText) {
       this.filteredItems = this.items || [];

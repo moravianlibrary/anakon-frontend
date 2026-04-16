@@ -105,11 +105,17 @@
     </div>
     <div class="search-window">
         <div class="search-window__header">
-            <div class="title">
-                <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
-                <h3 class="title-text medium l">
-                    {{ 'krameriusSearch.title' | translate }}
-                </h3>
+            <div class="title" style="display: flex; align-items: center; gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
+                    <h3 class="title-text medium l">
+                        {{ 'krameriusSearch.title' | translate }}
+                    </h3>
+                </div>
+
+                <span *ngIf="krameriusService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ krameriusService.activeSavedQueryLabel }}
+                </span>
             </div>
             <div class="selection-container">
 
@@ -426,11 +432,11 @@
         </div>
         <div class="search-window__actions">
 
-            <!-- <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
+            <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
                 <span>
                     {{ 'marcSearch.save' | translate }}
                 </span>
-            </button> -->
+            </button>
 
             <button class="btn-secondary btn-m" (click)="onCancelQuery()">
                 <mat-icon class="icon" aria-hidden="true" [svgIcon]="'rotate-left'"></mat-icon>
