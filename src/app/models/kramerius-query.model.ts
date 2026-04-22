@@ -103,6 +103,8 @@ export class KrameriusGroup {
 
 export type KrameriusInputType = 'text' | 'dropdown' | 'autocompleter' | 'number' | 'toggle' | 'date' | 'range:number' | 'range:date';
 
+export type KrameriusValueType = 'string' | 'boolean' | 'int' | 'date';
+
 
 export class KrameriusRule {
     id: string;
@@ -155,11 +157,15 @@ export interface RuleDefinition {
     title: string;
     /** Typ vstupu, který se má po výběru klíče zobrazit */
     inputType: KrameriusInputType;
+    /** Typ uložené hodnoty */
+    valueType: KrameriusValueType;
     /** Jedinečný kód – ten se ukládá do KrameriusRule.key */
     code: string;
     iconLeft: string;
     /** Zda jde vstup zobrazit jako rozsah dvou hodnot */
     isRange: boolean;
+    /** Zda jdou hodnoty pole aggregovat */
+    isAgg: boolean;
     /**
      * Zdroj hodnot pro následný dropdown / autocompleter
      *  - 'static'  … výčtové hodnoty jsou v paměti

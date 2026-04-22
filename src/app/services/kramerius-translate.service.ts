@@ -14,10 +14,12 @@ export class KrameriusTranslateService {
     {
       title: 'Dostupnost',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'accessibility',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -29,10 +31,12 @@ export class KrameriusTranslateService {
     {
       title: 'accessibility',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -44,58 +48,72 @@ export class KrameriusTranslateService {
     {
       title: 'Autor',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'authors.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'authors.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'authors.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'authors',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'collection.desc',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'collection_is_standalone',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'contains_licenses',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -210,195 +228,253 @@ export class KrameriusTranslateService {
     {
       title: 'Obsahuje souřadnice',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: 'coords.bbox.center, coords.bbox.corner_ne, coords.bbox.corner_sw',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'coords.bbox.center',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'coords.bbox.corner_ne',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'coords.bbox.corner_sw',
-      inputType: 'text',
+      inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
+    },
+    {
+      title: 'Číslo strany',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'page.number',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false,
     },
     {
       title: 'page.number',
-      inputType: 'number',
+      inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: false,
+      isAgg: false,
     },
     {
       title: 'Počet stran',
       inputType: 'number',
+      valueType: 'int',
       code: 'count_page',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'count_page',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'count_track',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'created',
       inputType: 'date',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
 
     {
       title: 'Den (OD - DO)',
       inputType: 'number',
+      valueType: 'int',
       code: 'date_range_end.day, date_range_start.day',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Měsíc (OD - DO)',
       inputType: 'number',
+      valueType: 'int',
       code: 'date_range_end.month, date_range_start.month',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Rok (OD - DO)',
       inputType: 'number',
+      valueType: 'int',
       code: 'date_range_end.year, date_range_start.year',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date_range_end.day',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_end.month',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_end.year',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_start.day',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_start.month',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'date_range_start.year',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: true,
     },
     {
       title: 'Datum',
       inputType: 'date',
+      valueType: 'date',
       code: 'date.max, date.min',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date.max',
       inputType: 'date',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date.min',
       inputType: 'date',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'date.str',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'ddt',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
-      title: 'donator',
+      title: 'Donátor',
       inputType: 'dropdown',
-      code: '',
+      valueType: 'string',
+      code: 'donator',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -436,12 +512,114 @@ export class KrameriusTranslateService {
       }]
     },
     {
-      title: 'ds.img_full.mime',
+      title: 'donator',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
+
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "eodopen",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "ilnorway",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "norway",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "npo_mji",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "null",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "undefined",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
+      title: 'Formát souboru',
+      inputType: 'dropdown',
+      valueType: 'string',
+      code: 'ds.img_full.mime',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+      isAgg: true,
+
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "application/epub+zip",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "application/pdf",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/jp2",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/jpeg",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/png",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/svg+xml",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "image/vnd.djvu",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "jpeg",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
+    },
+    {
+      title: 'ds.img_full.mime',
+      inputType: 'dropdown',
+      valueType: 'string',
+      code: '',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -491,194 +669,391 @@ export class KrameriusTranslateService {
     {
       title: 'foster_parents.pids',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'full_indexation_in_progress',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'Žánr',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'genres.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'genres.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'genres.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Geografický název',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'geographic_names.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'geographic_names.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'geographic_names.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'has_tiles',
       inputType: 'toggle',
+      valueType: 'boolean',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'Čárový kód',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_barcode',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_barcode',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'čČNB',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_ccnb',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_ccnb',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'ISBN',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_isbn',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_isbn',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'ISMN',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_ismn',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_ismn',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'ISSN',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_issn',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_issn',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'OCLC',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_oclc',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_oclc',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_other',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'Systémové číslo',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_sysno',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_sysno',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'URN:NBN',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_urnnbn',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_urnnbn',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
+    },
+    {
+      title: 'UUID',
+      inputType: 'text',
+      valueType: 'string',
+      code: 'id_uuid',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'id_uuid',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'in_collections',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'in_collections.direct',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'indexed',
       inputType: 'date',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: false
     },
     {
       title: 'indexer_version',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
+    },
+    {
+      title: 'Vydání výtisku',
+      inputType: 'dropdown',
+      valueType: 'string',
+      code: 'issue.type.code',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+      isAgg: true,
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "afternoon",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "corrected",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "evening",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "morning",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "normal",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sequence_1",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sequence_2",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "sequence_3",
+            "groupItemCode": "",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "supplement",
+            "groupItemCode": "",
+            "iconLeft": ""
+          }
+        ]
+      }]
     },
     {
       title: 'issue.type.code',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -732,66 +1107,82 @@ export class KrameriusTranslateService {
     {
       title: 'issue.type.sort',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Klíčové slovo',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'keywords.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'keywords.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'keywords.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Jazyk',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'languages.facet',
       iconLeft: '',
       valueSource: 'static',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'languages.facet',
       inputType: 'dropdown',
-      code: '',
-      iconLeft: '',
-      valueSource: 'static',
-      isRange: false
-    },
-    {
-      title: 'level',
-      inputType: 'number',
-      code: '',
-      iconLeft: '',
-      valueSource: 'none',
-      isRange: true
-    },
-    {
-      title: 'licenses',
-      inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true
+    },
+    {
+      title: 'level',
+      inputType: 'number',
+      valueType: 'int',
+      code: '',
+      iconLeft: '',
+      valueSource: 'none',
+      isRange: true,
+      isAgg: false,
+    },
+    {
+      title: 'licenses',
+      inputType: 'dropdown',
+      valueType: 'string',
+      code: '',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1005,10 +1396,12 @@ export class KrameriusTranslateService {
     {
       title: 'licenses_of_ancestors',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1217,10 +1610,12 @@ export class KrameriusTranslateService {
     {
       title: 'Licence',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'licenses.facet',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1399,10 +1794,12 @@ export class KrameriusTranslateService {
     {
       title: 'licenses.facet',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1581,18 +1978,22 @@ export class KrameriusTranslateService {
     {
       title: 'mdt',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
     },
     {
       title: 'Model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'model',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1651,7 +2052,7 @@ export class KrameriusTranslateService {
             "iconLeft": ""
           },
           {
-            "groupItemTitle": "Kniha",
+            "groupItemTitle": "Část svazku",
             "groupItemCode": "monographunit",
             "iconLeft": ""
           },
@@ -1721,10 +2122,12 @@ export class KrameriusTranslateService {
     {
       title: 'model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1853,26 +2256,32 @@ export class KrameriusTranslateService {
     {
       title: 'modified',
       inputType: 'date',
+      valueType: 'date',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'own_model_path',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'own_parent.model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
       staticOptions: [{
         groupItems: [
           {
@@ -1976,51 +2385,93 @@ export class KrameriusTranslateService {
     {
       title: 'own_parent.pid',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'own_parent.title',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'own_pid_path',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'page.index',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'page.number',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
+    },
+    {
+      title: 'Pozice strany',
+      inputType: 'dropdown',
+      valueType: 'string',
+      code: 'page.placement',
+      iconLeft: '',
+      valueSource: 'static',
+      isRange: false,
+      isAgg: true,
+
+      staticOptions: [{
+        groupItems: [
+          {
+            "groupItemTitle": "Vlevo",
+            "groupItemCode": "left",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Vpravo",
+            "groupItemCode": "right",
+            "iconLeft": ""
+          },
+          {
+            "groupItemTitle": "Jednotlivě",
+            "groupItemCode": "single",
+            "iconLeft": ""
+          }
+        ]
+      }]
     },
     {
       title: 'page.placement',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -2045,10 +2496,12 @@ export class KrameriusTranslateService {
     {
       title: 'Typ strany',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'page.type',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -2588,10 +3041,12 @@ export class KrameriusTranslateService {
     {
       title: 'page.type',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -3139,38 +3594,68 @@ export class KrameriusTranslateService {
       }]
     },
     {
+      title: 'Název části',
+      inputType: 'autocompleter',
+      valueType: 'string',
+      code: 'part.name',
+      iconLeft: '',
+      valueSource: 'dynamic',
+      isRange: false,
+      isAgg: true,
+
+    },
+    {
       title: 'part.name',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'part.number.sort',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
+    },
+    {
+      title: 'Číslo části',
+      inputType: 'autocompleter',
+      valueType: 'string',
+      code: 'part.number.str',
+      iconLeft: '',
+      valueSource: 'dynamic',
+      isRange: false,
+      isAgg: true,
+
     },
     {
       title: 'part.number.str',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'Místo uložení',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'physical_locations.facet',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -4965,88 +5450,108 @@ export class KrameriusTranslateService {
     {
       title: 'pid',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'pid_paths',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Místo vydání',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'publication_places.search',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'publication_places.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'publication_places.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'Nakladatel',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'publishers.search',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'publishers.facet',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'publishers.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
       isRange: false,
+      isAgg: true,
 
     },
     {
       title: 'rels_ext_index.sort',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
     {
       title: 'Root model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: 'root.model',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -5079,10 +5584,12 @@ export class KrameriusTranslateService {
     {
       title: 'root.model',
       inputType: 'dropdown',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'static',
       isRange: false,
+      isAgg: true,
 
       staticOptions: [{
         groupItems: [
@@ -5115,90 +5622,112 @@ export class KrameriusTranslateService {
     {
       title: 'root.pid',
       inputType: 'text',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Titul',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'root.title',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'root.title',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'root.title.sort',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Signatura',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'shelf_locators',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'shelf_locators',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'Název',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: 'title.search',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'title.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'title.sort',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'titles.search',
       inputType: 'autocompleter',
+      valueType: 'string',
       code: '',
       iconLeft: '',
       valueSource: 'dynamic',
-      isRange: false
+      isRange: false,
+      isAgg: true
     },
     {
       title: 'track.length',
       inputType: 'number',
+      valueType: 'int',
       code: '',
       iconLeft: '',
       valueSource: 'none',
-      isRange: true
+      isRange: true,
+      isAgg: false,
     },
   ];
 
@@ -5265,14 +5794,13 @@ export class KrameriusTranslateService {
     }];
   }
 
-  /**  Nová funkce – vrátí jen definice daných typů */
-  getRuleKeyDropdownItemsByTypes(allowed: KrameriusInputType[]): StructuredDropdownGroup[] {
+  /**  Vrátí definice pro aggregační dropdown */
+  getRuleKeyDropdownItemsAgg(): StructuredDropdownGroup[] {
     const filtered = this.RULE_DEFINITIONS.filter(def =>
-      allowed.includes(def.inputType)
+      def.isAgg
     );
 
     const sortedDefs = this.sortRuleDefinitions(filtered);
-
     return [{
       groupItems: sortedDefs.map(def => ({
         groupItemTitle: def.title,
@@ -5290,28 +5818,29 @@ export class KrameriusTranslateService {
 
   /** Vrátí definici dle kódu – využiješ při vykreslení inputu, ukládání atd. */
   getDefinitionByCode(code: string): RuleDefinition | undefined {
+    if (!code || code.trim() === '') return undefined;
     return this.RULE_DEFINITIONS.find(def => def.code === code);
   }
 
   /** Vrátí (příp. načte) hodnoty pro daný klíč – pro budoucí dropdowny */
-  loadValueOptions(code: string): Observable<StructuredDropdownGroup[] | null> {
+  loadValueOptions(codeOrTitle: string): Observable<StructuredDropdownGroup[] | null> {
+    const def =
+      this.getDefinitionByCode(codeOrTitle) ??
+      this.getDefinition(codeOrTitle);
 
-    const def = this.getDefinitionByCode(code);
     if (!def) { return of(null); }
 
     switch (def.valueSource) {
       case 'static':
-        if (code === 'languages.facet') {
+        if (def.code === 'languages.facet') {
           return this.loadStaticLanguages()
             .pipe(map(items => [{ groupItems: items }]));
         }
         return of(def.staticOptions ?? []);
-
-      case 'dynamic':
-      // … zůstává beze změny …
       default:
         return of(null);
     }
   }
+
 
 }

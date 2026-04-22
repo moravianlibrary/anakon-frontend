@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, ViewChild } from '@angular/core';
 import { ActiveFilter } from '../../../models/kramerius-active-filter.model';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusResultComponent } from '../kramerius-result/kramerius-result.component';
@@ -28,8 +28,22 @@ export class KrameriusResultsComponent {
     '20000'
   ];
 
+  trackByPid = (_: number, row: any) => row?.pid ?? row?.id ?? _;
+
+
   constructor(public krameriusService: KrameriusSearchService, public krTranslate: KrameriusTranslateService) { }
 
+
+  onThumbError(ev: Event) {
+    const img = ev.target as HTMLImageElement;
+    img.src = '';
+  }
+
+
+  checkTextOverflow(element: HTMLElement): boolean {
+    if (!element) return false;
+    return element.scrollWidth > element.clientWidth;
+  }
 
   onBack() {
     this.krameriusService.setVisibleView(this.krameriusService.previousView);
@@ -65,9 +79,6 @@ export class KrameriusResultsComponent {
     this.krameriusResultComponent.openModal();
     this.modalOpen = true;
   }
-
-
-
 
   onCloseKrameriusModal() {
     this.modalOpen = false;

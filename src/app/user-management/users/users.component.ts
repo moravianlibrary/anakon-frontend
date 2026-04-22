@@ -137,22 +137,8 @@ export class UsersComponent implements OnInit {
   }
 
   editUser() {
-    // if (!this.editUserRequiredFilled()) {
-    //   return;
-    // }
     let updatePromises = [];
     let changed = false;
-
-    // if (this.selectedUser.name !== this.newUserName) {
-    //   changed = true;
-    //   updatePromises.push(
-    //     this.userApi.changeUserName(this.selectedUser.id, this.newUserName)
-    //       .toPromise()
-    //       .then(user => {
-    //         this.selectedUser.name = this.newUserName;
-    //       })
-    //   );
-    // }
 
     if (!this.arraysEqual(this.selectedUser.accessRights, this.newUserAccessRights)) {
       changed = true;
@@ -211,17 +197,15 @@ export class UsersComponent implements OnInit {
     this.newUserAccessRights = [];
   }
 
+  closeInformationDialogs() {
+    this.showUserDialog = false;
+  }
+
   selectAll(event: any) {
     event.target.select();
   }
 
-  @HostListener('click', ['$event'])
-  handleClick(event: MouseEvent) {
-    const clickedElement = event.target as HTMLElement;
-    if (clickedElement.classList.contains('dialog-background')) {
-      this.closeAnyDialog();
-    }
-  }
+
 
   onUserClick(user: User) {
     this.selectedUser = structuredClone(user);
@@ -234,42 +218,6 @@ export class UsersComponent implements OnInit {
     this.newUserAccessRights = [...this.selectedUser.accessRights];
     this.showEditUserDialog = true;
   }
-
-  // onArchiveUserClicked(user: User) {
-  //   this.closeAnyDialog();
-  //   this.selectedUser = structuredClone(user);
-  //   this.showArchiveConfirmationDialog = true;
-  // }
-
-  // archiveUser() {
-  //   this.showArchiveConfirmationDialog = false;
-  //   this.showLoadingDialog = true;
-  //   this.userApi.archiveUser(this.selectedUser.login).subscribe((user) => {
-  //     this.showLoadingDialog = false;
-  //     this.selectedUser = structuredClone(user);
-  //     this.saveChangedUsersInLists(user);
-  //     this.filterByArchived();
-  //     this.showUserDialog = true;
-  //   });
-  // }
-
-  // onRestoreUserClicked(user: User) {
-  //   this.closeAnyDialog();
-  //   this.selectedUser = structuredClone(user);
-  //   this.showRestoreConfirmationDialog = true;
-  // }
-
-  // restoreUser() {
-  //   this.showRestoreConfirmationDialog = false;
-  //   this.showLoadingDialog = true;
-  //   this.userApi.restoreUser(this.selectedUser.login).subscribe((user) => {
-  //     this.showLoadingDialog = false;
-  //     this.selectedUser = structuredClone(user);
-  //     this.saveChangedUsersInLists(user);
-  //     this.filterByArchived();
-  //     this.showUserDialog = true;
-  //   });
-  // }
 
   saveChangedUsersInLists(changedUser: User) {
     const index = this.users.findIndex(u => u.login === changedUser.login);
@@ -423,5 +371,20 @@ export class UsersComponent implements OnInit {
 
   getVisibleRights(accessRights: string[]): string[] {
     return accessRights.length > 5 ? accessRights.slice(0, 5) : accessRights;
+  }
+
+  @HostListener('click', ['$event'])
+  handleClick(event: MouseEvent) {
+    const clickedElement = event.target as HTMLElement;
+    if (clickedElement.classList.contains('dialog-background')) {
+      this.closeInformationDialogs();
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.closeAnyDialog();
+    }
   }
 }

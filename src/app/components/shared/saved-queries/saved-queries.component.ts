@@ -1,0 +1,249 @@
+
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription, catchError, map, of, switchMap, tap } from 'rxjs';
+import { PersistedQuery, QueryType, SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
+import { MarcSearchService } from '../../../services/marc-search.service';
+import { KrameriusSearchService } from '../../../services/kramerius-search.service';
+import { KrameriusQuery } from '../../../models/kramerius-query.model';
+import { MARCQuery } from '../../../models/marc-query.model';
+
+type AnyQuery = MARCQuery | KrameriusQuery;
+
+@Component({
+  selector: 'app-saved-queries',
+  templateUrl: './saved-queries.component.html',
+  styleUrl: './saved-queries.component.scss'
+})
+export class SavedQueriesComponent implements OnInit, OnDestroy {
+  type!: QueryType;
+
+  templates: PersistedQuery<AnyQuery>[] = [];
+  sortedTemplates: PersistedQuery<AnyQuery>[] = [];
+
+  loading = true;
+
+  snackBarVisible = false;
+  snackBarMessage = '';
+
+  sortingColumn: 'name' | 'created' | 'lastModified' = 'lastModified';
+  sortingDirection: 'asc' | 'desc' = 'desc';
+
+  templateSearchInputTerm = '';
+  selectedTemplate?: PersistedQuery<AnyQuery>;
+
+  editingTemplateName = '';
+
+  showDeleteConfirmationDialog = false;
+  showEditDialog = false;
+  showLoadingDialog = false;
+  showShareDialog = false;
+
+  shareUrl = '';
+
+
+
+
+  private sub?: Subscription;
+
+  constructor(
+    private savedQueriesFacade: SavedQueriesFacade,
+    private router: Router,
+    private route: ActivatedRoute,
+    private marcSearchService: MarcSearchService,
+    private krameriusSearchService: KrameriusSearchService
+  ) { }
+
+  ngOnInit(): void {
+    this.sub = this.route.data.pipe(
+      map(d => d['type'] as QueryType),
+      tap(type => {
+        this.type = type;
+        this.savedQueriesFacade.load().subscribe();
+        const pfx = `tpl_${type}_`;
+        this.sortingColumn = (localStorage.getItem(pfx + 'col') as any) ?? 'lastModified';
+        this.sortingDirection = (localStorage.getItem(pfx + 'dir') as any) ?? 'desc';
+      }),
+      switchMap(type => this.savedQueriesFacade.savedQueries$(type))
+    )
+      .subscribe(list => {
+        this.templates = [...list];
+        this.sortedTemplates = [...list];
+        this.sort();
+        this.loading = false;
+      });
+  }
+
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
+  closeSnackBar() {
+    this.snackBarVisible = false;
+    this.snackBarMessage = '';
+  }
+
+  changeSorting(column: 'name' | 'created' | 'lastModified') {
+    if (!this.sortingDirection) {
+      this.sortingDirection = 'desc';
+    } else if (column === this.sortingColumn) {
+      this.sortingDirection = this.sortingDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortingDirection = 'asc';
+    }
+
+    const keyPfx = `tpl_${this.type}_`;
+    localStorage.setItem(keyPfx + 'col', column);
+    localStorage.setItem(keyPfx + 'dir', this.sortingDirection);
+    this.sortingColumn = column;
+    this.sort();
+  }
+
+  private sort() {
+    if (this.sortingColumn === 'name') this.sortByName();
+    else if (this.sortingColumn === 'created') this.sortByCreated();
+    else if (this.sortingColumn === 'lastModified') this.sortByLastModified();
+  }
+
+  private sortByName() {
+    const asc = this.sortingDirection === 'asc';
+    this.sortedTemplates = [...this.sortedTemplates].sort((a, b) =>
+      asc ? a.label.localeCompare(b.label) : b.label.localeCompare(a.label)
+    );
+  }
+  private sortByCreated() {
+    const asc = this.sortingDirection === 'asc';
+    this.sortedTemplates = [...this.sortedTemplates].sort((a, b) =>
+      asc
+        ? new Date(a.created).getTime() - new Date(b.created).getTime()
+        : new Date(b.created).getTime() - new Date(a.created).getTime()
+    );
+  }
+  private sortByLastModified() {
+    const asc = this.sortingDirection === 'asc';
+    this.sortedTemplates = [...this.sortedTemplates].sort((a, b) =>
+      asc
+        ? new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime()
+        : new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()
+    );
+  }
+
+  trackById = (_: number, item: PersistedQuery<AnyQuery>) => item.id;
+
+  selectAll(ev: any) { ev.target.select(); }
+  closeAnyDialog() {
+    this.showDeleteConfirmationDialog = false;
+    this.showEditDialog = false;
+    this.showShareDialog = false;
+  }
+
+  editTemplateNameClicked(tpl: PersistedQuery<AnyQuery>) {
+    this.selectedTemplate = tpl;
+    this.editingTemplateName = tpl.label;
+    this.showEditDialog = true;
+  }
+
+  changeTemplateName() {
+    if (!this.selectedTemplate) return;
+    const id = this.selectedTemplate.id;
+    const newLabel = this.editingTemplateName.trim();
+    if (!newLabel) return;
+
+    this.savedQueriesFacade.update(id, newLabel, this.type, this.selectedTemplate.query).subscribe({
+      next: () => {
+        this.closeAnyDialog();
+        this.selectedTemplate = undefined;
+      },
+      error: (error) => this.handleUpdateError(error)
+    });
+  }
+
+
+  onDeleteTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
+    this.closeAnyDialog();
+    this.selectedTemplate = tpl;
+    this.showDeleteConfirmationDialog = true;
+  }
+
+  deleteTemplate() {
+    this.showDeleteConfirmationDialog = false;
+    this.showLoadingDialog = true;
+
+    if (!this.selectedTemplate) { this.showLoadingDialog = false; return; }
+    const id = this.selectedTemplate.id;
+    this.selectedTemplate = undefined;
+
+    this.savedQueriesFacade.delete(id).pipe(
+      tap(() => this.showLoadingDialog = false),
+      catchError(err => {
+        this.showLoadingDialog = false;
+        this.handleDeleteError(err);
+        return of(null);
+      })
+    ).subscribe();
+  }
+
+  onOpenTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
+    const route = this.type === 'marc' ? '/marc/search' : '/kramerius/search';
+    this.router.navigate([route]).then(() => {
+      if (this.type === 'marc') {
+        (this.marcSearchService as any).setQueryFromTemplate?.(tpl.query) ?? this.marcSearchService.processSelectedQuery(tpl.query as MARCQuery);
+      } else {
+        this.krameriusSearchService.processSelectedQuery(tpl.query as KrameriusQuery);
+      }
+    });
+  }
+
+  openShareDialog(tpl: PersistedQuery<AnyQuery>) {
+    this.selectedTemplate = tpl;
+    this.shareUrl = `${window.location.origin}/q/${tpl.id}`;
+    this.showShareDialog = true;
+  }
+
+  copyShareUrl() {
+    if (!this.shareUrl) return;
+    navigator.clipboard.writeText(this.shareUrl).then(() => {
+      this.snackBarMessage = 'Odkaz zkopírován do schránky';
+      this.snackBarVisible = true;
+      setTimeout(() => this.closeSnackBar(), 2000);
+    });
+  }
+
+  onTemplateSearchInputChange() {
+    const term = (this.templateSearchInputTerm || '').toLowerCase();
+    this.sortedTemplates = !term
+      ? this.templates
+      : this.templates.filter(t => t.label.toLowerCase().includes(term));
+    this.sort();
+  }
+
+  private handleDeleteError(error: any): void {
+    switch (error?.status) {
+      case 403: alert('Nemáte oprávnění smazat tento dotaz.'); break;
+      case 404: alert('Dotaz nebyl nalezen.'); break;
+      case 500: alert('Nastala interní chyba serveru.'); break;
+      default: alert('Nastala neočekávaná chyba. Kontaktujte podporu.'); break;
+    }
+    console.error('Delete error:', error);
+  }
+
+  private handleUpdateError(error: any): void {
+    switch (error?.status) {
+      case 400: alert('Nesprávná data pro aktualizaci.'); break;
+      case 403: alert('Nemáte oprávnění aktualizovat tento dotaz.'); break;
+      case 404: alert('Dotaz nebyl nalezen.'); break;
+      case 500: alert('Nastala interní chyba serveru.'); break;
+      default: alert('Nastala neočekávaná chyba. Kontaktujte podporu.'); break;
+    }
+    console.error('Update error:', error);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.closeAnyDialog();
+    }
+  }
+
+}

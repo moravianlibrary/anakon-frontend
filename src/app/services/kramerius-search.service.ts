@@ -1,15 +1,15 @@
-import { EventEmitter, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject, combineLatest, forkJoin, of, throwError } from 'rxjs';
-import { catchError, map, switchMap, take, tap } from 'rxjs/operators';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { catchError, map, switchMap, take } from 'rxjs/operators';
 import { ActiveFilter } from '../models/kramerius-active-filter.model';
 import { KrameriusLibrary } from '../models/kramerius-library.model';
 import { KrameriusGroup, KrameriusQuery, KrameriusRule, RuleDefinition } from '../models/kramerius-query.model';
-import { ApiKrameriusService } from './api-kramerius.service';
+import { ApiKrameriusService } from './kramerius-api.service';
 import { LocalStorage } from '../utils/local-storage.service';
 import { KrameriusTranslateService } from './kramerius-translate.service';
-import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
-import { ApiService } from './api.service';
+import { StructuredDropdownGroup } from '../models/structured-dropdown-group.model';
+import { SaveQueryService } from './save-query.service';
 
 @Injectable({
   providedIn: 'root',
@@ -33,13 +33,6 @@ export class KrameriusSearchService {
   private allLibrariesDataLoadedSubject = new Subject<void>();
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
 
-  private savedQueriesSubject = new BehaviorSubject<KrameriusQuery[]>([]);
-  savedQueries$ = this.savedQueriesSubject.asObservable();
-  savedQuerySelected = new EventEmitter<any>();
-
-  private queriesLoadedSubject = new BehaviorSubject<boolean>(false);
-  public queriesLoaded$ = this.queriesLoadedSubject.asObservable();
-
   rowsFacetName: string = '';
   rowsFacetValues: string[] = [];
   colsFacetName: string = '';
@@ -50,6 +43,9 @@ export class KrameriusSearchService {
 
   doubleAggRowFilter: ActiveFilter | null = null;
   doubleAggColFilter: ActiveFilter | null = null;
+
+  public diagnosticsRawFq: string | null = null;
+
 
   libsInColumns = false;
   multiAggData: Record<string, Record<string, number>> = {};
@@ -88,6 +84,8 @@ export class KrameriusSearchService {
   ruleKeyAggItemsWithoutKramerius: StructuredDropdownGroup[] = [];
   structuredLibraries: StructuredDropdownGroup[] = [];
 
+  showGridView: boolean = false;
+
   private valueOptionsCache = new Map<string, StructuredDropdownGroup[]>();
 
 
@@ -97,6 +95,9 @@ export class KrameriusSearchService {
   private readonly TOTAL_LABEL = 'Celkem';
 
   private readonly COLUMNS_LS_KEY = 'kramerius.table.columns';
+  private readonly SELECTED_LIBRARY_CODE_LS_KEY = 'kramerius.selectedLibraryCode';
+  private readonly LAST_PICK_MODE_LS_KEY = 'kramerius.lastPickMode';
+
   private readonly DEFAULT_TABLE_COLUMNS: string[] = [
     'pid', 'root.title', 'title.search', 'date.str', 'model', 'url'
   ];
@@ -142,7 +143,7 @@ export class KrameriusSearchService {
     private http: HttpClient,
     public apiKramerius: ApiKrameriusService,
     private krTranslate: KrameriusTranslateService,
-    public api: ApiService) { }
+    public saveQueryService: SaveQueryService) { }
 
 
   loadAllLibraries(): Observable<any[]> {
@@ -150,7 +151,7 @@ export class KrameriusSearchService {
       map((libraries: any[]) =>
         libraries.filter(
           (library) =>
-            library.version && library.version.split('.')[0] === this.versionToFilter
+            library.version && library.version.split('.')[0] === this.versionToFilter && library.code !== 'k7test' && library.code !== 'snk'
         )
       )
     );
@@ -175,24 +176,12 @@ export class KrameriusSearchService {
     LocalStorage.setStringProperty('selectedLibraryCodes', selectedLibraryCodes);
     this.query.librariesCodes = this.selectedLibrariesData.map(library => library.code);
 
+    LocalStorage.setStringProperty(this.LAST_PICK_MODE_LS_KEY, 'multi');
+
     this.librariesSelectionChangedSubject.next();
-
   }
 
-  refreshSavedKrameriusQueries(): Observable<KrameriusQuery[]> {
-    return this.api.getSavedQueries().pipe(
-      map((all: any[]) => all.filter(q => String(q.type ?? '').trim().toLowerCase() === 'kramerius')),
-      map(KrameriusQuery.fromJsonArray),
-      tap(list => {
-        this.savedQueriesSubject.next(list);
-        this.queriesLoadedSubject.next(true);
-      })
-    );
-  }
 
-  getSavedKrameriusQueries(): Observable<KrameriusQuery[]> {
-    return this.refreshSavedKrameriusQueries();
-  }
 
   private applyLibrariesCodes(codes: string[] | null | undefined) {
     const list = Array.isArray(codes) ? codes.filter(Boolean) : [];
@@ -212,7 +201,20 @@ export class KrameriusSearchService {
   }
 
   initSelectedLibrariesFallback(): void {
-    if ((this.query.librariesCodes?.length ?? 0) > 0) return;
+    if ((this.query.librariesCodes?.length ?? 0) > 0 || (this.query.libraryCode ?? '') !== '') return;
+
+    const lastMode = LocalStorage.getStringProperty(this.LAST_PICK_MODE_LS_KEY);
+
+    if (lastMode === 'single') {
+      const code = LocalStorage.getStringProperty(this.SELECTED_LIBRARY_CODE_LS_KEY);
+      if (code) {
+        this.query.libraryCode = code;
+
+        this.query.rows = '';
+        this.query.columns = '';
+        return;
+      }
+    }
 
     const selectedLibraryCodes = LocalStorage.getStringProperty('selectedLibraryCodes');
     if (selectedLibraryCodes) {
@@ -223,58 +225,46 @@ export class KrameriusSearchService {
     }
   }
 
-  private stripTypePrefix(rawLabel: string | undefined): { type: string; label: string } {
-    const label = rawLabel ?? '';
-    const idx = label.indexOf('::');
+  /** Sestaví URL na thumbnail pro daný PID */
+  private buildThumbUrl(pid: string, lib?: KrameriusLibrary): string {
+    const L = lib || this.recordsLibrary;
+    if (!L?.url || !pid) return '';
+    const base = L.url.replace(/\/+$/, '');
+    // např. https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:....../image/thumb
+    return `${base}/search/api/client/v7.0/items/${pid}/image/thumb`;
+  }
+
+  /** Vrátí dvojici URL: primary + fallback (root), podle pravidla:
+   *  - pokud je to strana (model === 'page'), primárně zobraz 'pid', fallback je 'root.pid'
+   *  - jinak primární je 'root.pid'
+   */
+  getThumbnailPair(result: any): { primary: string; fallback?: string } {
+    const model = (result?.model || '').toString().toLowerCase();
+    const pid = result?.pid || result?.doc?.pid;
+    const rootPid = result?.rootPid || result?.doc?.['root.pid'];
+
+    if (model === 'page') {
+      return {
+        primary: this.buildThumbUrl(pid),
+        fallback: rootPid ? this.buildThumbUrl(rootPid) : undefined
+      };
+    }
+
+    // není strana → primárně root.pid
     return {
-      type: idx !== -1 ? label.substring(0, idx) : '',
-      label: idx !== -1 ? label.substring(idx + 2) : label
+      primary: rootPid ? this.buildThumbUrl(rootPid) : this.buildThumbUrl(pid),
+      // (fallback nedává smysl, ale můžeš klidně přidat fallback na pid)
+      fallback: pid ? this.buildThumbUrl(pid) : undefined
     };
   }
 
-
-  /** Vezme 1D výsledek a udělá z něj 2D mapu podle orientace. */
-  private normalizeSingleAxisTo2D(
-    input: any,
-    orient: 'rows' | 'cols'
-  ): Record<string, Record<string, number>> {
-    const out: Record<string, Record<string, number>> = {};
-
-    if (input && typeof input === 'object') {
-      // Objekt klíč -> číslo
-      const keys = Object.keys(input);
-      if (keys.length && typeof (input[keys[0]]) === 'number') {
-        for (const k of keys) {
-          if (orient === 'rows') out[k] = { [this.TOTAL_KEY]: Number(input[k] ?? 0) };
-          else out[this.TOTAL_KEY] = { ...(out[this.TOTAL_KEY] || {}), [k]: Number(input[k] ?? 0) };
-        }
-        return out;
-      }
-
-      // Pole {value,count}
-      if (Array.isArray(input)) {
-        for (const it of input) {
-          const v = (it?.value ?? '').toString();
-          const c = Number(it?.count ?? 0);
-          if (!v) continue;
-          if (orient === 'rows') out[v] = { [this.TOTAL_KEY]: c };
-          else out[this.TOTAL_KEY] = { ...(out[this.TOTAL_KEY] || {}), [v]: c };
-        }
-        return out;
-      }
-
-      // Už je to 2D (klíč -> objekt)
-      const first = input[keys[0]];
-      if (first && typeof first === 'object' && !Array.isArray(first)) {
-        return input as Record<string, Record<string, number>>;
-      }
-    }
-
-    return out; // fallback – prázdné
+  /** (Ponecháš si, pokud chceš jednoduché API) – vrátí jen primární thumb */
+  getThumbnail(result: any): string {
+    return this.getThumbnailPair(result).primary;
   }
 
 
-  /** Doplní UI metadata k pravidlům: inputType, userSelected, isRange a valueOptions. */
+
   private hydrateRuleUIMetadata(q: KrameriusQuery): void {
     const toNum = (v: any): number | null => {
       if (v === null || v === undefined || v === '') return null;
@@ -401,73 +391,6 @@ export class KrameriusSearchService {
     }
   }
 
-
-
-  /** Přidej/aktualizuj položku v seznamu uložených dotazů podle objektu vráceného z API. */
-  addSavedQueryFromServer(raw: any): void {
-    if (!raw) return;
-    const { type, label } = this.stripTypePrefix(raw.label);
-    if ((type || '').toLowerCase() !== 'kramerius') return; // ignoruj jiné typy
-
-    // připrav objekt pro náš model (fromJson snese string i objekt v `query`)
-    const normalized = {
-      id: raw.id,
-      created: raw.created,
-      lastModified: raw.last_modified ?? raw.lastModified,
-      label,
-      query: raw.query
-    };
-
-    const item = KrameriusQuery.fromJson(normalized);
-    const list = this.savedQueriesSubject.getValue();
-    const idx = list.findIndex(q => q.id === item.id);
-
-    const next = [...list];
-    if (idx >= 0) next[idx] = item;      // update
-    else next.unshift(item);             // insert navrch (řazení si stejně řešíš ve UI)
-
-    this.savedQueriesSubject.next(next);
-  }
-
-  /** Lokální přejmenování (fallback, když PATCH nic nevrátí). */
-  updateSavedQueryLabel(id: string, newLabel: string, lastModified?: string): void {
-    const list = this.savedQueriesSubject.getValue();
-    const idx = list.findIndex(q => q.id === id);
-    if (idx === -1) return;
-
-    const updated = this.deepCopyQuery(list[idx]);
-    updated.label = newLabel;
-    if (lastModified) updated.lastModified = lastModified;
-
-    const next = [...list];
-    next[idx] = updated;
-    this.savedQueriesSubject.next(next);
-  }
-
-  /** Lokální odstranění po DELETE. */
-  removeSavedQueryById(id: string): void {
-    const next = this.savedQueriesSubject.getValue().filter(q => q.id !== id);
-    this.savedQueriesSubject.next(next);
-  }
-
-
-
-  selectSavedQuery(queryId: any) {
-    const selectedQuery = this.savedQueriesSubject.getValue().find(q => q.id === queryId);
-
-    if (selectedQuery) {
-      const deepCopiedQuery = this.deepCopyQuery(selectedQuery);
-      this.processSelectedQuery(deepCopiedQuery);
-    } else {
-      alert('Dotaz nebyl nalezen.');
-    }
-  }
-
-  setQueryFromTemplate(template: KrameriusQuery) {
-    const copy = this.deepCopyQuery(template);
-    this.processSelectedQuery(copy);
-  }
-
   onShowSaveQueryDialog() {
     this.showSaveQueryDialog = true;
   }
@@ -496,138 +419,6 @@ export class KrameriusSearchService {
     this.idRuleCounter = maxRuleId + 1;
   }
 
-
-
-
-  /** Z veřejného KrameriusQuery udělá Solr‑ready variantu. */
-  // private buildSolrFilterStrings(src: KrameriusQuery): string[] {
-
-  //   const toFq = (r: KrameriusRule): string | null => {
-
-  //     const def = this.krTranslate.getDefinition(r.key);
-  //     if (!def) { return null; }
-
-  //     let field = def.code || def.title;
-
-  //     let value = r.value as string | number | boolean | null;
-
-  //     if (typeof value === 'string' && value !== '') {
-  //       const opt = def.staticOptions?.flatMap((g: any) => g.groupItems)
-  //         .find((i: any) => i.groupItemTitle === value);
-
-  //       if (opt?.groupItemCode) {
-  //         value = opt.groupItemCode;
-  //       } else if (def.code === 'languages.facet') {
-  //         value = this.krTranslate.toLanguageCode(value);
-  //       }
-  //     }
-
-
-  //     /* toggle bez hodnoty = existence / ne‑existence */
-  //     if (def.inputType === 'toggle' && (value === null || value === '')) {
-  //       const existsQ = `(${field}:*)`;
-  //       return r.comparison === 'equals' ? existsQ : `-*:* AND -${existsQ}`;
-  //     }
-
-  //     const safeVal = typeof value === 'string'
-  //       ? `"${this.escapeSolrQuery(value)}"`
-  //       : value;
-
-  //     const op = r.comparison === 'equals' ? '' : '-';
-  //     return `${op}${field}:${safeVal}`;
-  //   };
-
-  //   /** Rekurzivně poskládá group‑tree. */
-  //   const evalGroup = (g: KrameriusGroup): string | null => {
-  //     const parts = g.rules
-  //       .map(toFq)
-  //       .filter(Boolean) as string[];
-
-  //     if (!parts.length) { return null; }
-  //     if (parts.length === 1) { return parts[0]; }
-
-  //     const joiner = ` ${g.operator ?? 'AND'} `;
-  //     return `(${parts.join(joiner)})`;
-  //   };
-
-  //   const groupFilters = src.groups
-  //     .map(evalGroup)
-  //     .filter(Boolean) as string[];
-
-  //   if (!groupFilters.length) { return []; }
-
-  //   if (groupFilters.length === 1) { return [groupFilters[0]]; }
-
-  //   const joiner = ` ${src.operator ?? 'AND'} `;
-  //   return [`(${groupFilters.join(joiner)})`];
-  // }
-
-  // private buildSolrFilterStrings(src: KrameriusQuery): string[] {
-
-  //   const toFq = (r: KrameriusRule): string | null => {
-  //     const def = this.krTranslate.getDefinition(r.key);
-  //     const field = def ? (def.code || def.title || r.key) : r.key;
-  //     if (!field) { return null; }
-
-  //     // --- jen string hodnota (teď řešíme pouze string) ---
-  //     const raw = r.value as string | null | undefined;
-  //     const val = (raw ?? ''); // null/undefined -> ''
-
-  //     // 1) prázdná hodnota => existence / neexistence pole
-  //     if (val === '') {
-  //       const exists = `${field}:[* TO *]`;
-  //       return r.comparison === 'equals'
-  //         ? exists                      // pole existuje (libovolná hodnota)
-  //         : `*:* AND -(${exists})`;     // pole neexistuje (bez čistě negativního dotazu)
-  //     }
-
-  //     // 2) ne-prázdná hodnota => případné mapování na kód (jen pokud máme def)
-  //     let finalVal = val;
-  //     if (def) {
-  //       // a) zkusit najít v definici (staticOptions)
-  //       const defItems = def.staticOptions?.flatMap((g: any) => g.groupItems) ?? [];
-  //       const byDef = defItems.find((i: any) => i?.groupItemTitle === val);
-  //       if (byDef?.groupItemCode) {
-  //         finalVal = byDef.groupItemCode;
-  //       } else {
-  //         // b) zkusit v pravidle (valueOptions) – fallback, když def nemá seznam
-  //         const ruleItems = (r as any)?.valueOptions?.flatMap((g: any) => g.groupItems) ?? [];
-  //         const byRule = ruleItems.find((i: any) => i?.groupItemTitle === val);
-  //         if (byRule?.groupItemCode) {
-  //           finalVal = byRule.groupItemCode;
-  //         } else if (def.code === 'languages.facet') {
-  //           // c) speciální mapování jazyků
-  //           const langCode = this.krTranslate.toLanguageCode(val);
-  //           if (langCode) finalVal = langCode;
-  //         }
-  //       }
-  //     }
-  //     // Pozn.: pokud nic z výše uvedeného nenašlo mapování, použije se přesně uživatelský string `val`.
-
-  //     // 3) bezpečný Lucene výraz (bez URL-encodingu)
-  //     const escaped = this.escapeSolrQuery(finalVal);
-  //     const quoted = `"${escaped}"`;           // přesná shoda
-  //     const op = r.comparison === 'equals' ? '' : '-';
-
-  //     return `${op}${field}:${quoted}`;
-  //   };
-
-  //   // --- group strom beze změny ---
-  //   const evalGroup = (g: KrameriusGroup): string | null => {
-  //     const parts = g.rules.map(toFq).filter(Boolean) as string[];
-  //     if (!parts.length) { return null; }
-  //     if (parts.length === 1) { return parts[0]; }
-  //     const joiner = ` ${g.operator ?? 'AND'} `;
-  //     return `(${parts.join(joiner)})`;
-  //   };
-
-  //   const groupFilters = src.groups.map(evalGroup).filter(Boolean) as string[];
-  //   if (!groupFilters.length) { return []; }
-  //   if (groupFilters.length === 1) { return [groupFilters[0]]; }
-
-  //   const joiner = ` ${src.operator ?? 'AND'} `;
-  //   return [`(${groupFilters.join(joiner)})`];
-  // }
 
   private buildSolrFilterStrings(src: KrameriusQuery): string[] {
 
@@ -814,7 +605,6 @@ export class KrameriusSearchService {
 
 
   searchQuery(): void {
-
     /* 1. Ulož kopii pro případné „Zpět“ a pro „uložené dotazy“ */
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
 
@@ -888,14 +678,14 @@ export class KrameriusSearchService {
               ).sort((a, b) => a.localeCompare(b, 'cs'));
             } else if (rowsFacet && !colsFacet) {
               // 1D přes řádky → sloupec = Celkem
-              this.doubleAggsData = res;                  // ← už v tvaru {row:{__TOTAL__:cnt}}
+              this.doubleAggsData = res;
               this.rowsFacetName = rowsFacet;
               this.rowsFacetValues = Object.keys(res).sort((a, b) => a.localeCompare(b, 'cs'));
               this.colsFacetName = '';
               this.colsFacetValues = [this.TOTAL_KEY];
             } else if (!rowsFacet && colsFacet) {
               // 1D přes sloupce → řádek = Celkem
-              this.doubleAggsData = res;                  // ← {__TOTAL__:{col:cnt}}
+              this.doubleAggsData = res;
               this.rowsFacetName = '';
               this.rowsFacetValues = [this.TOTAL_KEY];
               this.colsFacetName = colsFacet;
@@ -972,6 +762,10 @@ export class KrameriusSearchService {
       this.query.columns = '';
     }
 
+    if (this.query.rows !== this.krameriusIndexesName && this.query.libraryCode === '') {
+      this.query.columns = this.krameriusIndexesName;
+    }
+
     if (search) {
       this.searchQuery();
     }
@@ -993,8 +787,13 @@ export class KrameriusSearchService {
   onChangeCols(value: any, search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.columns = value.itemTitle;
+
     if (this.query.columns === this.krameriusIndexesName && this.query.rows === this.krameriusIndexesName) {
       this.query.rows = '';
+    }
+
+    if (this.query.columns !== this.krameriusIndexesName && this.query.libraryCode === '') {
+      this.query.rows = this.krameriusIndexesName;
     }
 
     if (search) {
@@ -1018,14 +817,10 @@ export class KrameriusSearchService {
 
   onChangeIndex(value: any, search: boolean = false) {
     if (this.visibleView === 'records') {
-      this.recordsLibrary = this.allLoadedLibraries
-        .find(l => l.code === value.itemCode)!;
-      console.log(this.recordsLibrary);
-
+      this.recordsLibrary = this.allLoadedLibraries.find(l => l.code === value.itemCode)!;
       if (this.previousView === 'search') {
         this.searchedQuery.libraryCode = this.recordsLibrary.code;
       }
-
       this.page = 1;
       this.startSearchTableRecords();
       return;
@@ -1033,7 +828,14 @@ export class KrameriusSearchService {
 
     this.query.modifiedAfterSearch = true;
 
-    this.query.libraryCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
+    const chosenCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
+    this.query.libraryCode = chosenCode;
+
+    if (value.itemCode) {
+      LocalStorage.setStringProperty(this.SELECTED_LIBRARY_CODE_LS_KEY, value.itemCode);
+      LocalStorage.setStringProperty(this.LAST_PICK_MODE_LS_KEY, 'single');
+    }
+
     if (this.query.rows === this.krameriusIndexesName) {
       this.query.rows = '';
     }
@@ -1046,12 +848,22 @@ export class KrameriusSearchService {
     }
   }
 
+
   onClearIndex(search: boolean = false) {
     this.query.modifiedAfterSearch = true;
+
     this.query.libraryCode = '';
 
-    if (this.query.rows === '' && this.query.columns !== this.krameriusIndexesName) {
-      this.query.rows = this.krameriusIndexesName;
+    LocalStorage.setStringProperty(this.LAST_PICK_MODE_LS_KEY, 'multi');
+
+    this.query.rows = this.krameriusIndexesName;
+
+    const selectedLibraryCodes = LocalStorage.getStringProperty('selectedLibraryCodes');
+    if (selectedLibraryCodes) {
+      const codes = selectedLibraryCodes.split(',').filter(Boolean);
+      this.applyLibrariesCodes(codes);
+    } else {
+      this.applyLibrariesCodes(this.allLoadedLibraries.map(l => l.code));
     }
 
     if (search) {
@@ -1059,9 +871,9 @@ export class KrameriusSearchService {
     }
   }
 
-  onChangeColsFilter(value: any, search = false) {
-    console.log(value);
 
+
+  onChangeColsFilter(value: any, search = false) {
     if (this.doubleAggColFilter) {
       this.doubleAggColFilter.filterValue = value;
     }
@@ -1070,9 +882,6 @@ export class KrameriusSearchService {
   }
 
   onChangeRowsFilter(value: any, search = false) {
-    console.log(value);
-
-
     if (this.doubleAggRowFilter) {
       this.doubleAggRowFilter.filterValue = value;
     }
@@ -1133,6 +942,23 @@ export class KrameriusSearchService {
     return field;
   }
 
+  private buildPublicItemUrl(lib: KrameriusLibrary, pid: string): string {
+    const fallback = `https://dk.kramerius.org/${lib.code}/uuid/${pid}`;
+
+    const rawBase = lib.clientUrl || lib.url || '';
+    if (!rawBase) return fallback;
+
+    const base = rawBase.replace(/\/+$/, '');
+
+    return `${base}/uuid/${pid}`;
+  }
+
+  public getPublicItemUrl(pid: string, lib?: KrameriusLibrary): string {
+    const L = lib || this.recordsLibrary;
+    if (!L) return '';
+    return this.buildPublicItemUrl(L, pid);
+  }
+
 
   startSearchTableRecords() {
     this.tableRecordsLoading = true;
@@ -1157,6 +983,10 @@ export class KrameriusSearchService {
       fqs.push(`(${extra[0]} AND ${extra[1]})`);
     }
 
+    if (this.diagnosticsRawFq && this.diagnosticsRawFq.trim() !== '') {
+      fqs.push(this.diagnosticsRawFq);
+    }
+
     this.apiKramerius
       .searchResults(this.recordsLibrary?.url,
         fqs,
@@ -1166,10 +996,8 @@ export class KrameriusSearchService {
         this.page - 1)
       .subscribe({
         next: (response: any) => {
-
           this.solrDataForTable = response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.recordsLibrary.code}/`;
-            const url = `${baseUrl}uuid/${doc['pid']}`;
+            const url = this.getPublicItemUrl(doc['pid'], this.recordsLibrary);
 
             return {
               pid: doc.pid,
@@ -1178,6 +1006,7 @@ export class KrameriusSearchService {
               dateStr: doc['date.str'],
               model: doc.model,
               url,
+              rootPid: doc['root.pid'],
               doc
             };
           });
@@ -1235,8 +1064,7 @@ export class KrameriusSearchService {
         if (type === 'potomci') {
           this.solrFamilyResults = response.response.docs;
           responseModified = response.response.docs.map((doc: any) => {
-            const baseUrl = `https://dk.kramerius.org/${this.recordsLibrary.code}/`;
-            const url = `${baseUrl}uuid/${doc['pid']}`;
+            const url = this.getPublicItemUrl(doc['pid']);
 
             return {
               pid: doc.pid,
@@ -1245,14 +1073,13 @@ export class KrameriusSearchService {
               dateStr: doc['date.str'],
               model: doc.model,
               url
-            }
+            };
           });
+
         }
         else {
           responseModified = response;
           if (type === 'solr' || type === 'údaje') {
-            console.log(response);
-
             responseModified = response.response.docs;
           }
         }
@@ -1277,10 +1104,8 @@ export class KrameriusSearchService {
       info: `${baseUrl}/search/api/client/v7.0/items/${pid}/info`,
       potomci: `${baseUrl}/search/api/client/v7.0/search?q=own_parent.pid:"${pid}"&rows=500`
     };
-
     return urlMap[type];
   }
-
 
   getRecordByPid(pid: string): Observable<any> {
     if (!this.recordsLibrary || !this.recordsLibrary.url) {
@@ -1423,14 +1248,15 @@ export class KrameriusSearchService {
 
 
   onShowLibrariesDialog() {
+    LocalStorage.setStringProperty(this.LAST_PICK_MODE_LS_KEY, 'multi');
     this.libraryDialogOpenSubject.next();
   }
+
 
   escapeSolrQuery(value: string): string {
     const v = (value ?? '').toString();
     if (v === '') return '""';
-    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-    return /\s/.test(v) ? `"${escaped}"` : escaped;
+    return v;
   }
 
   addTableColumn(fieldCode: string) {
@@ -1439,8 +1265,6 @@ export class KrameriusSearchService {
 
     if (!this.recordsTableColumns.includes(code)) {
       this.recordsTableColumns = [...this.recordsTableColumns, code];
-      console.log(this.recordsTableColumns);
-
       this.persistColumns();
       this.query.tableFields = [...this.recordsTableColumns];
       this.page = 1;
@@ -1541,7 +1365,15 @@ export class KrameriusSearchService {
     return v ?? '';
   }
 
-
+  onViewChange(viewswitch: 'grid' | 'table') {
+    if (viewswitch === 'grid') {
+      LocalStorage.setBoolProperty('showGridView', false);
+      this.showGridView = false;
+    } else {
+      LocalStorage.setBoolProperty('showGridView', true);
+      this.showGridView = true;
+    }
+  }
 
   setFamilyResult(pid: string) {
     const newResultIndex = this.solrFamilyResults.findIndex((result: any) => result.pid === pid);
@@ -1563,165 +1395,3 @@ export class KrameriusSearchService {
   }
 
 }
-
-
-// searchQuery(): void {
-//   this.visibleView = 'aggs';
-//   this.selectedLibrariesData.forEach(library => {
-//     library.loadingAggs = true;
-
-//     const query = this.query;
-//     const sortField = this.recordsTableSortingColumn;
-//     const sortOrder = this.sortOrder || 'asc';
-//     const rows = 0;
-//     const start = 0;
-
-//     this.apiKramerius.search(library.url, query, this.additionalColumnsFilterName, sortField, sortOrder, rows, start).subscribe({
-//       next: (response: any) => {
-//         const facetFields = response.facet_counts?.facet_fields || {};
-//         const facetData = facetFields[this.additionalColumnsFilterName] || [];
-
-//         library.aggregations = {
-//           [this.additionalColumnsFilterName]: this.parseFacetWithCounts(facetData)
-//         };
-
-//         const totalCount = response.response?.numFound || 0;
-//         library.pageCount = totalCount;
-//         library.loadingAggs = false;
-
-//         const newKeys = Object.keys(library.aggregations[this.additionalColumnsFilterName] || {});
-//         newKeys.forEach(key => {
-//           if (!this.additionalColumnsValueList.includes(key)) {
-//             this.additionalColumnsValueList.push(key);
-//           }
-//         });
-
-//         this.checkIfAllLibrariesDataLoaded();
-//       },
-//       error: () => {
-//         library.loadingAggs = false;
-//         console.error(`Chyba při načítání agregací z ${library.url}`);
-//         this.checkIfAllLibrariesDataLoaded();
-//       }
-//     });
-//   });
-// }
-
-// loadStructuredFacetValues(
-//   libraries: KrameriusLibrary[],
-//   fieldName: string
-// ): Observable<StructuredDropdownItem[]> {
-
-//   const facetRequests = libraries.map(lib =>
-//     this.fetchFacetFieldValues(lib, fieldName)
-//   );
-
-//   return forkJoin(facetRequests).pipe(
-//     // 1. sjednotíme a setřídíme unikátní hodnoty
-//     map(listOfArrays =>
-//       Array.from(new Set(listOfArrays.flat())).sort((a, b) =>
-//         a.localeCompare(b, 'cs')
-//       )
-//     ),
-//     // 2. převedeme na strukturované položky
-//     map(uniqueValues =>
-//       uniqueValues.map(value => ({
-//         groupItemTitle: value,
-//         groupItemCode: '',
-//         iconLeft: ''
-//       }))
-//     )
-//   );
-// }
-
-
-// loadUniqueFacetValues(libraries: KrameriusLibrary[], fieldName: string): Observable<string[]> {
-//   const facetRequests = libraries.map(lib => this.fetchFacetFieldValues(lib, fieldName));
-
-//   return forkJoin(facetRequests).pipe(
-//     map(listOfArrays => Array.from(new Set(listOfArrays.flat())).sort((a, b) =>
-//       a.localeCompare(b, 'cs')))
-//   );
-// }
-
-// private fetchFacetFieldValues(lib: KrameriusLibrary, fieldName: string): Observable<string[]> {
-//   const params = new HttpParams()
-//     .set('q', '*:*')
-//     .set('rows', '0')
-//     .set('facet', 'true')
-//     .set('facet.field', fieldName)
-//     .set('facet.mincount', '1')
-//     .set('facet.limit', '1000')
-//     .set('facet.contains.ignoreCase', 'true');
-
-//   return this.http.get<any>(`${lib.url}/search/api/client/v7.0/search`, { params }).pipe(
-//     map(res => {
-//       const raw = res.facet_counts?.facet_fields?.[fieldName] ?? [];
-//       const values: string[] = [];
-//       for (let i = 0; i < raw.length; i += 2) { values.push(raw[i]); }
-//       return values;
-//     }),
-//     catchError(err => {
-//       console.error(`Chyba při čtení facetu ${fieldName} z ${lib.code}`, err);
-//       return of([]);
-//     })
-//   );
-// }
-
-
-// // /** Stáhne ze všech knihoven unikátní jazyky a vrátí ve formátu StructuredDropdownItem[] */
-// loadUniqueLanguages(libraries: KrameriusLibrary[]): Observable<StructuredDropdownItem[]> {
-
-//   /* ◂ 1 – z každé knihovny vyžádej facet seznam jazyků ▸ */
-//   const facetRequests = libraries.map(lib => this.fetchLanguagesFacet(lib));
-
-//   return forkJoin(facetRequests).pipe(
-//     /* ◂ 2 – sjednotit a unikátní ▸ */
-//     map(listOfArrays => Array.from(new Set(listOfArrays.flat()))),
-
-//     /* ◂ 3 – překlad kód → název + zabalení do struktury ▸ */
-//     map(uniqueCodes => uniqueCodes.map(code => ({
-//       groupItemTitle: this.LANGUAGE_LABELS[code] ?? code,
-//       groupItemCode: this.LANGUAGE_LABELS[code] ? code : ''
-//     }))),
-
-//     /* ◂ 4 – abecedně podle title ▸ */
-//     map(items => items.sort((a, b) =>
-//       a.groupItemTitle.localeCompare(b.groupItemTitle, 'cs'))
-//     )
-//   );
-// }
-
-// // /* ---------- privátní helper ---------- */
-// private fetchLanguagesFacet(lib: KrameriusLibrary): Observable<string[]> {
-
-//   const params = new HttpParams()
-//     .set('q', '*:*')
-//     .set('rows', '0')
-//     .set('facet', 'true')
-//     .set('facet.field', 'languages.facet')
-//     .set('facet.mincount', '1')
-//     .set('facet.limit', '1000')                 // dostatečně velký limit
-//     .set('facet.contains.ignoreCase', 'true')
-
-//   return this.http.get<any>(`${lib.url}/search/api/client/v7.0/search`, { params }).pipe(
-//     map(res => {
-//       const raw = res.facet_counts?.facet_fields?.['languages.facet'] ?? [];
-//       const codes: string[] = [];
-//       for (let i = 0; i < raw.length; i += 2) { codes.push(raw[i]); }
-//       return codes;
-//     }),
-//     catchError(err => {
-//       console.error(`Chyba při čtení jazyků z ${lib.code}`, err);
-//       return of([]);            // selže? → nic nevrací, ostatní knihovny běží dál
-//     })
-//   );
-// }
-
-
-// changeCurrentRecordByPid(pid: string): void {
-//   if (index >= 0 && index < this.solrDataForTable.length) {
-//     this.currentRecordIndex = index;
-//     this.currentSolrRecord = this.solrResults[this.currentRecordIndex];
-//   }
-// }

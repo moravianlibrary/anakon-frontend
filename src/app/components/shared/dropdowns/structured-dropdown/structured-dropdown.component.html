@@ -2,7 +2,11 @@
 
     <div *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger" (click)="onToggleDropdown($event)"
         [class.open]="isOpen">
-        <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
+
+        <button *ngIf="showInputIcon" type="button" class=" btn-s-icon-only" (click)="onClearSelection($event)">
+            <mat-icon class="icon" [svgIcon]="inputIcon">
+            </mat-icon>
+        </button>
 
         <div class="trigger-value" *ngIf="!isOpen">
             <span class="title-span" *ngIf="title">{{ title }}</span>
@@ -14,14 +18,22 @@
             [(ngModel)]="inputText" [placeholder]="placeholder" (input)="filterItems()" [class.open]="isOpen"
             class="m-big regular" />
 
-        <mat-icon class="icon" *ngIf="showDeleteIcon && title" svgIcon="x" (click)="onClearSelection($event)">
-        </mat-icon>
+        <button *ngIf="showDeleteIcon && title" type="button" class="btn-tertiary btn-s-icon-only"
+            (click)="onClearSelection($event)">
+            <mat-icon class="icon" svgIcon="x">
+            </mat-icon>
+        </button>
 
-        <mat-icon class="icon" *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" svgIcon="arrow-down-1">
-        </mat-icon>
+        <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" type="button"
+            class=" btn-s-icon-only">
+            <mat-icon class="icon" svgIcon="arrow-down-1">
+            </mat-icon>
+        </button>
 
-        <mat-icon class="icon" *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" svgIcon="arrow-up-1">
-        </mat-icon>
+        <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" type="button" class=" btn-s-icon-only">
+            <mat-icon class="icon" svgIcon="arrow-up-1">
+            </mat-icon>
+        </button>
 
     </div>
 
@@ -30,7 +42,12 @@
 
         <input #inputField type="text" [placeholder]="placeholder" autocomplete="off" class="m-big" [disabled]="true" />
 
-        <mat-icon class="icon" *ngIf="showDefaultIcon" svgIcon="arrow-down-1"></mat-icon>
+        <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only " disabled
+            (click)="onClearSelection($event)">
+            <mat-icon class="icon" svgIcon="arrow-down-1">
+            </mat-icon>
+        </button>
+
     </div>
 
 
@@ -62,10 +79,10 @@
                     (click)="onSelectItem(group, item, $event)">
                     <mat-icon *ngIf="showIconsLeft && item.iconLeft" class="icon-left"
                         [svgIcon]="item.iconLeft"></mat-icon>
-                    <span class="item-title s-big">
+                    <span class="item-title m-big">
                         {{ item.groupItemTitle }}
                     </span>
-                    <span *ngIf="showCodesRight && item.groupItemCode" class="code-right s-big">
+                    <span *ngIf="showCodesRight && item.groupItemCode" class="code-right m-big">
                         {{ item.groupItemCode }}
                     </span>
                 </li>

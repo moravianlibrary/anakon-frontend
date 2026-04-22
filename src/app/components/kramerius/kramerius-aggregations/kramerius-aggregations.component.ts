@@ -12,8 +12,12 @@ import { LocalStorage } from '../../../utils/local-storage.service';
 export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
   tableScrolled = false;
+  pastFirstCol = false;
+
   @ViewChild('sc', { static: true })
   private sc!: ElementRef<HTMLDivElement>;
+
+  private firstColWidth = 240;
 
   sortColumn: string = 'pageCount';
   sortDirection: 'asc' | 'desc' = 'desc';
@@ -30,14 +34,31 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     this.krameriusService.allLibrariesDataLoaded$.subscribe(() => {
       this.sortTableData();
       this.hiddenColumns = [];
+      setTimeout(() => this.recalcFirstColWidth(), 0);
     });
   }
 
   ngAfterViewInit(): void {
-    this.sc.nativeElement.addEventListener('scroll', () => {
-      this.tableScrolled = this.sc.nativeElement.scrollLeft > 0;
-    });
+    setTimeout(() => this.recalcFirstColWidth(), 0);
   }
+
+  private getStickyWidth(root: HTMLElement): number {
+    const head = root.querySelector('.results-table thead .sticky-col') as HTMLElement | null;
+    const body = root.querySelector('.results-table tbody .sticky-col') as HTMLElement | null;
+    const wHead = head?.offsetWidth ?? 0;
+    const wBody = body?.offsetWidth ?? 0;
+    return Math.max(wHead, wBody);
+  }
+
+  recalcFirstColWidth(): void {
+    const el = this.sc?.nativeElement;
+    if (!el) return;
+    const w = this.getStickyWidth(el);
+    this.firstColWidth = Math.max(w || 0, 240);
+    const sl = el.scrollLeft;
+    this.pastFirstCol = sl >= (this.firstColWidth - 2);
+  }
+
 
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
@@ -115,7 +136,7 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     const ts = new Date().toISOString().replace(/[:.]/g, '-');
 
     if (!this.krameriusService.libsInColumns) {
-      // ▼ KNIHOVNY v řádcích (aktuální šablona #1)
+      // KNIHOVNY v řádcích 
       const colsFacetName = this.krameriusService.colsFacetName;
       const visibleCols = (this.krameriusService.colsFacetValues || [])
         .filter(c => !this.isColumnHidden(c));
@@ -138,7 +159,7 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
       }
 
     } else {
-      // ▼ KNIHOVNY ve sloupcích (aktuální šablona #2)
+      // KNIHOVNY ve sloupcích
       const libs = this.krameriusService.selectedLibrariesData || [];
       const rowsFacetName = this.krameriusService.rowsFacetName;
       const rowsVals = this.krameriusService.rowsFacetValues || [];
@@ -157,7 +178,7 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
           .join(',')
       );
 
-      // ostatní řádky (facet hodnoty)
+      // ostatní řádky 
       for (const rv of rowsVals) {
         const vals = libs.map(lib =>
           lib.code === rv
@@ -185,14 +206,6 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
   }
 
 
-  escapeSolrQuery(value: unknown): string {
-    const v = (value ?? '').toString();
-    if (v === '') return '""'; // prázdný řetězec
-    const escaped = v.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-    return /\s/.test(v) ? `"${escaped}"` : escaped;
-  }
-
-
   openRecords(library: KrameriusLibrary,
     facetFld: string,
     facetVal: string): void {
@@ -201,13 +214,13 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
 
     if (this.krameriusService.libsInColumns) {
       if (facetFld || facetVal) {
-        this.krameriusService.doubleAggRowFilter = { filterName: facetFld, filterValue: this.escapeSolrQuery(facetVal) };
+        this.krameriusService.doubleAggRowFilter = { filterName: facetFld, filterValue: facetVal };
       } else {
         this.krameriusService.doubleAggRowFilter = null;
       }
     } else {
       if (facetFld || facetVal) {
-        this.krameriusService.doubleAggColFilter = { filterName: facetFld, filterValue: this.escapeSolrQuery(facetVal) };
+        this.krameriusService.doubleAggColFilter = { filterName: facetFld, filterValue: facetVal };
       } else {
         this.krameriusService.doubleAggColFilter = null;
       }
@@ -225,8 +238,8 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     const factor = this.sortDirection === 'asc' ? 1 : -1;
 
     if (!this.krameriusService.libsInColumns) {
-      // ▼ KNIHOVNY v řádcích
-      const key = this.sortColumnKey; // např. "model" / "rights" apod.
+      // KNIHOVNY v řádcích
+      const key = this.sortColumnKey;
 
       this.krameriusService.selectedLibrariesData.sort((a, b) => {
         if (this.sortColumn === 'libraryName') {
@@ -249,20 +262,18 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    // ▼ KNIHOVNY ve sloupcích → řadíme FACET řádky
+    // KNIHOVNY ve sloupcích 
     const libByCode = new Map(
       this.krameriusService.selectedLibrariesData.map(l => [l.code, l] as const)
     );
     const rowsField = this.krameriusService.rowsFacetName;
 
     this.krameriusService.rowsFacetValues.sort((ra, rb) => {
-      // vytažení hodnoty pro danou facet-hodnotu a vybranou knihovnu
       const val = (row: string): number => {
         const lib = libByCode.get(this.sortColumn);
         if (lib) {
           return Number(lib.aggregations?.[rowsField]?.[row] ?? 0);
         }
-        // fallback: seřadit podle součtu přes knihovny (když by sortColumn nebyl kód knihovny)
         return this.krameriusService.selectedLibrariesData.reduce((sum, l) =>
           sum + Number(l.aggregations?.[rowsField]?.[row] ?? 0), 0);
       };
@@ -273,9 +284,39 @@ export class KrameriusAggregationsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  @HostListener('window:resize')
+  onResize(): void {
+    this.recalcFirstColWidth();
+  }
 
   onHScroll(el: HTMLElement): void {
-    this.tableScrolled = el.scrollLeft > 0;
+    const sl = el.scrollLeft;
+    this.tableScrolled = sl > 0;
+
+    if (this.krameriusService.libsInColumns) return;
+
+    const enterThreshold = Math.max(this.firstColWidth - 2, 0);                // přepnout NA ikony až po plném “podjetí”
+    const exitThreshold = Math.max(this.firstColWidth - 240, 0);        // přepnout ZPĚT až víc vlevo
+
+    let wantPast = this.pastFirstCol;
+    if (!this.pastFirstCol && sl >= enterThreshold) wantPast = true;
+    if (this.pastFirstCol && sl <= exitThreshold) wantPast = false;
+
+    if (wantPast !== this.pastFirstCol) {
+      const prevWidth = this.getStickyWidth(el);
+      this.pastFirstCol = wantPast;
+
+      requestAnimationFrame(() => {
+        const newWidth = this.getStickyWidth(el) || prevWidth;
+        const delta = prevWidth - newWidth;
+        if (delta > 0) {
+          el.scrollLeft = sl + delta;
+        }
+        this.firstColWidth = Math.max(newWidth, 56);
+
+      });
+    }
   }
+
 
 }

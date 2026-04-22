@@ -46,7 +46,6 @@
                             V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
                             znaků.
                         </p>
-
                     </div>
                 </div>
             </div>
@@ -76,13 +75,11 @@
                 </button>
                 <div class="saved-queries">
                     <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']"
-                        [listStyleClasses]="['dropdown-list-secondary']"
-                        [items]="(krameriusService.savedQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
-                        [loading]="!(krameriusService.savedQueries$ | async)"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']" [alignRight]="true"
+                        [listStyleClasses]="['dropdown-list-secondary']" [items]="(savedKramQueries$ | async) ?? []"
+                        [displayWith]="displaySavedQuery" [loading]="!(savedQueriesFacade.loaded$ | async)"
                         (selectionChange)="onChooseSavedQuery($event)">
                     </app-dropdown>
-
 
                 </div>
             </div>
@@ -104,7 +101,6 @@
                         </app-structured-dropdown>
 
                     </div>
-
                 </div>
 
                 <div class="aggs">
@@ -121,7 +117,6 @@
                             (selectionChangeTitle)="krameriusService.onChangeRows($event)"
                             (clearSelection)="krameriusService.onClearRows()">
                         </app-structured-dropdown>
-
 
                         <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
                             class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
@@ -196,46 +191,49 @@
                                             <div class="input-wrapper" [ngSwitch]="rule.inputType">
 
                                                 <!-- text ---------------------------------------------------------->
-                                                <input *ngSwitchCase="'text'" class="input" type="text"
+                                                <input *ngSwitchCase="'text'" class="input m-big regular" type="text"
                                                     [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
 
                                                 <!-- number -------------------------------------------------------->
-                                                <input *ngSwitchCase="'number'" class="input" type="number"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+                                                <input *ngSwitchCase="'number'" class="input m-big regular"
+                                                    type="number" [ngModel]="rule.value"
+                                                    (ngModelChange)="rule.value = $event" />
 
                                                 <!-- toggle -------------------------------------------------------->
                                                 <button *ngSwitchCase="'toggle'"
                                                     class="btn-tertiary btn-m btn-width-fill regular"
                                                     (click)="rule.value = !rule.value">
-                                                    <span>
+                                                    <span class="m-small">
                                                         {{ rule.value.toString().toUpperCase() }}
                                                     </span>
                                                 </button>
 
                                                 <!-- date (jedno) --------------------------------------------------->
-                                                <input *ngSwitchCase="'date'" class="input" type="date"
+                                                <input *ngSwitchCase="'date'" class="input m-big regular" type="date"
                                                     [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
 
                                                 <!-- range:number --------------------------------------------------->
                                                 <div *ngSwitchCase="'range:number'" class="range">
-                                                    <input class="input" type="number" [ngModel]="rule.value?.from"
+                                                    <input class="input m-big regular" type="number"
+                                                        [ngModel]="rule.value?.from"
                                                         (ngModelChange)="rule.value.from = $event" />
                                                     <span>-</span>
-                                                    <input class="input" type="number" [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" type="number"
+                                                        [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
                                                 <!-- range:date ----------------------------------------------------->
 
                                                 <div *ngSwitchCase="'range:date'" class="range">
-                                                    <input class="input" type="date" [ngModel]="rule.value?.from"
+                                                    <input class="input m-big regular" type="date"
+                                                        [ngModel]="rule.value?.from"
                                                         (ngModelChange)="rule.value.from = $event" />
                                                     <span>-</span>
-                                                    <input class="input" type="date" [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" type="date"
+                                                        [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
-
-
 
 
                                                 <!-- dropdown (statický/dynamický) --------------------------------->
@@ -314,9 +312,7 @@
                         </span>
                     </div>
                 </div>
-                <button class="add-group-btn"
-                    [class.invisible]="krameriusService.query.groups.at(-1)?.rules?.length === 0"
-                    (click)="onAddGroup()">
+                <button class="add-group-btn" [class.invisible]="lastGroupHasNoRules" (click)="onAddGroup()">
                     <div class="link-black link-s add-group-btn-text">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
 
@@ -340,107 +336,3 @@
         </div>
     </div>
 </section>
-
-<!-- <section class="search-section">
-
-    <div class="kramerius-search">
-        <div class="query-btns">
-            <button class="btn white-color-border" (click)="onShowLibrariesDialog()">
-                <span>{{ "table.choose-libraries" | translate }}</span>
-            </button>
-        </div>
-
-
-        <div class="query">
-            <div class="groups">
-                <div class="group-container" *ngFor="let group of krameriusService.query.groups">
-
-
-                    <div class="group">
-                        <div class="rules">
-                            <ng-container *ngFor="let rule of group.rules">
-
-                                <div class="rule">
-                                    <app-kramerius-dropdown id="{{rule.id}}" [title]="rule.key || '-'"
-                                        [items]="filteredFields" (selectionChange)="onChangeRule($event, rule.id)"
-                                        [changeTitle]="true" [styleClass]="'secondary-color'" class="row-dropdown">
-                                    </app-kramerius-dropdown>
-
-                                    <div *ngIf="rule.userSelected" class="input-type-container">
-                                        <div *ngIf="!dropdownFieldsNames.includes(rule.key)" class="input">
-                                            <app-kr-autocompleter [id]="'autocompleter-' + rule.id" [field]="rule.key"
-                                                [libraryScope]="krameriusService.selectedLibrariesData"
-                                                [(inputTerm)]="rule.input"
-                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
-                                            </app-kr-autocompleter>
-                                        </div>
-
-                                        <app-kramerius-dropdown *ngIf="dropdownFieldsNames.includes(rule.key)"
-                                            class="value-dropdown" id="kr-rule-input-{{rule.id}}" [title]="'-'"
-                                            [items]="getDropdownItems(rule.key)"
-                                            (selectionChange)="onEnterDropdownTerm($event, rule.id)"
-                                            [changeTitle]="true" [styleClass]="'secondary-color'">
-                                        </app-kramerius-dropdown>
-                                    </div>
-
-
-                                    <app-dropdown [styleClass]="'secondary-color'" id="kr-rule-input-{{rule.id}}"
-                                        [title]="rule.input" [items]="['1', '2', '3']"
-                                        (selectionChange)="onEnterAutocompleterTerm($event, rule.id)"
-                                        [showDefaultIcon]="true">
-                                    </app-dropdown>
-
-                                    <span class="material-symbols-outlined delete"
-                                        (click)="onRemoveRule(group.id, rule.id)">
-                                        close
-                                    </span>
-                                </div>
-
-                            </ng-container>
-
-                            <div class="add-rule-container">
-                                <div class="btn secondary-color add-rule-btn" (click)="onAddRule(group.id)">
-                                    <span class="material-symbols-outlined add-rule">
-                                        add
-                                    </span>
-                                </div>
-                            </div>
-
-                        </div>
-                        <div *ngIf="group.operator !== undefined" (click)="onChangeOperator(group.id)"
-                            class="group-operator">
-                            {{group.operator}}
-                        </div>
-                    </div>
-                    <span class="material-symbols-outlined icon" (click)="onRemoveGroup(group.id)">
-                        close
-                    </span>
-                </div>
-
-            </div>
-            <div *ngIf="krameriusService.query.operator !== undefined" (click)="onChangeQueryOperator()"
-                class="query-operator">
-                {{krameriusService.query.operator}}
-            </div>
-        </div>
-
-        <div class="add-group-btn" [class.margin-right]="krameriusService.query.operator !== undefined"
-            [class.invisible]="krameriusService.query.groups.at(-1)?.rules?.length === 0 || (krameriusService.query.groups.at(-1)?.rules?.length === 1 && (krameriusService.query.groups.at(-1)?.rules)?.length === 0)"
-            (click)="onAddGroup()">
-            <span class="material-symbols-outlined">
-                add
-            </span>
-        </div>
-        <div class="action-btns">
-            <button class="btn big white-color-border" (click)="onCancelQuery()">
-                {{ "common.cancel" | translate }}
-            </button>
-
-            <button class="btn big primary-color" (click)="onSearch()">
-                {{ "common.search" | translate }}
-            </button>
-        </div>
-    </div>
-
-
-</section>  -->

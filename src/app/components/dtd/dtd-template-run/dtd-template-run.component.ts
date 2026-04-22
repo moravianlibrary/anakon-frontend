@@ -52,6 +52,18 @@ export class DtdTemplateRunComponent implements OnInit {
     });
   }
 
+  getDropdownId(name: string) {
+    return `enum-dd-${name}`;
+  }
+
+  onEnumSelect(name: string, value: any) {
+    this.values[name] = value;
+  }
+
+  onEnumClear(name: string) {
+    this.values[name] = '';
+  }
+
 
   private initValues(inputs: DtdInputDef[]) {
     this.values = {};

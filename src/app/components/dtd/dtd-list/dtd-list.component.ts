@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { Dtd, DtdService } from '../../../services/dtd.service';
 import { Router } from '@angular/router';
 
@@ -56,5 +56,12 @@ export class DtdListComponent {
   closeAnyDialog() {
     this.showDeleteDtdDialog = false;
     this.selectedDtd = null;
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.closeAnyDialog();
+    }
   }
 }

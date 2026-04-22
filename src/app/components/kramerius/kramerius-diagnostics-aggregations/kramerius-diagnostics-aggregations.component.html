@@ -32,7 +32,7 @@
                                 <ng-container *ngFor="let lib of diag.libs">
                                     <th (click)="sortBy(lib.code)" class="sortable">
                                         <div class="main-header number-column">
-                                            <img [src]="lib.logo" [title]="lib.code" />
+                                            <img [src]="lib.logo" [appSmartTooltip]="lib.name" />
                                             <span class="header-text s-small medium">{{ lib.code }}</span>
                                             <mat-icon class="col-icon" *ngIf="sortColumn === lib.code"
                                                 [svgIcon]="sortDirection === 'asc'? 'arrow-up' : 'arrow-down'">
@@ -45,39 +45,39 @@
 
 
                         <tbody>
-                            <tr class="table-row">
-                                <td class="row-head sticky-col">
-                                    <div class="s-small regular cell">
-                                        <span class="header-text s-small medium">Celkem</span>
-                                    </div>
-                                </td>
 
-                                <td class="cell" *ngFor="let lib of diag.libs" (click)="openTotal(lib)">
-                                    <div class="monospace s-small regular cell">
-                                        <span>{{ (diag.totalsByLib[lib.code] || 0) | formatNumber }}</span>
-                                    </div>
-                                </td>
-                            </tr>
-
-                            <tr class="table-row" *ngFor="let sel of sortedRows">
-                                <td class="row-head sticky-col">
-                                    <div class="s-small regular cell">
-                                        <span class="header-text s-small medium">{{ sel.label }}</span>
-                                    </div>
-                                </td>
-
-                                <ng-container *ngFor="let lib of diag.libs">
-                                    <td class="cell" (click)="openCell(lib, sel)">
-                                        <div class="monospace s-small regular cell">
-                                            <span>
-                                                {{ (diag.matrix[sel.groupCode + '::' + sel.itemCode]?.[lib.code] || 0) |
-                                                formatNumber }}
-                                            </span>
+                            <ng-container *ngFor="let row of groupedRows">
+                                <tr class="table-row group-row" *ngIf="row.kind === 'group'">
+                                    <td class="row-head sticky-col">
+                                        <div class="s-small medium cell">
+                                            <span class="header-text s-small medium">{{ row.groupLabel }}</span>
                                         </div>
                                     </td>
-                                </ng-container>
-                            </tr>
+                                    <td class="cell" *ngFor="let lib of diag.libs">
+                                        <div class="monospace s-small regular cell"><span></span></div>
+                                    </td>
+                                </tr>
+
+                                <tr class="table-row" *ngIf="row.kind === 'item'">
+                                    <td class="row-head sticky-col">
+                                        <div class="s-small regular cell">
+                                            <span class="header-text s-small medium">{{ row.sel.label }}</span>
+                                        </div>
+                                    </td>
+                                    <ng-container *ngFor="let lib of diag.libs">
+                                        <td class="cell" (click)="openCell(lib, row.sel)">
+                                            <div class="monospace s-small regular cell">
+                                                <span>
+                                                    {{ (diag.matrix[row.sel.groupCode + '::' +
+                                                    row.sel.itemCode]?.[lib.code] || 0) | formatNumber }}
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </ng-container>
+                                </tr>
+                            </ng-container>
                         </tbody>
+
 
                     </table>
 

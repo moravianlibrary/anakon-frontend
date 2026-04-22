@@ -12,7 +12,7 @@
     </div> -->
 
     <ul class="side-nav__menu">
-        <div class="menu-list">
+        <div class="menu-list" *ngIf="auth.canMarc()">
             <li class="menu-title s-small bold">Katalog</li>
             <ul class="menu-items">
                 <li>
@@ -34,11 +34,11 @@
             </ul>
         </div>
 
-        <div class="divider">
+        <div class="divider" *ngIf="auth.canKramerius()">
             <span></span>
         </div>
 
-        <div class="menu-list">
+        <div class="menu-list" *ngIf="auth.canKramerius()">
             <li class="menu-title s-small bold">Kramerius</li>
             <ul class="menu-items">
                 <li>
@@ -68,11 +68,11 @@
             </ul>
         </div>
 
-        <div class="divider">
+        <div class="divider" *ngIf="auth.canDtd()">
             <span></span>
         </div>
 
-        <div class="menu-list">
+        <div class="menu-list" *ngIf="auth.canDtd()">
             <li class="menu-title s-small bold">Procesy</li>
             <ul class="menu-items">
                 <li>
@@ -87,7 +87,7 @@
             </ul>
         </div>
 
-        <div class="divider">
+        <div class="divider" *ngIf="auth.canUsers()">
             <span></span>
         </div>
 

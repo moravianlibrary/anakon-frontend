@@ -1,13 +1,13 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
-import { AggregationTableData } from '../../../models/marc-aggregation-result.model';
-import { ApiService } from '../../../services/api.service';
+import { AggregationTableData } from '../../../models/marc-aggregation-table-data.model';
 import { determineFieldType, extractFieldCode } from '../../../utils/marc-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { MARCProcessedData } from '../../../models/marc-search.model';
 import { DropdownService } from '../../../services/dropdown.service';
+import { SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
+import { MARCQuery } from '../../../models/marc-query.model';
 
 @Component({
   selector: 'app-marc-results',
@@ -17,6 +17,16 @@ import { DropdownService } from '../../../services/dropdown.service';
 export class MarcResultsComponent implements AfterViewChecked, OnInit {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
   @ViewChild('dialogInput') inputElement!: ElementRef;
+
+  @ViewChild('saveQueryInput')
+  set saveQueryInput(el: ElementRef<HTMLInputElement> | undefined) {
+    if (el) {
+      setTimeout(() => {
+        el.nativeElement.focus();
+        el.nativeElement.select();
+      }, 0);
+    }
+  }
 
   columnCutStates: { [key: string]: boolean } = {};
 
@@ -56,7 +66,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
     private cdRef: ChangeDetectorRef,
-    private api: ApiService,
+    private savedQueriesFacade: SavedQueriesFacade,
     private sanitizer: DomSanitizer,
     public dropdownService: DropdownService
 
@@ -137,12 +147,18 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     this.modalOpen = false;
   }
 
+
   getFormattedFieldValue(field: string, result: any): string {
     if (field.endsWith('.ind_1') || field.endsWith('.ind_2')) {
-      return result[field] ? result[field].replace(/_/g, '') : '';
+      const key = this.toLeaderAliasKey(field);
+      const v = result[key] ?? result[field];
+      return typeof v === 'string' ? v.replace(/_/g, '') : '';
     }
-    return result[field] || '';
+
+    const key = this.toLeaderAliasKey(field);
+    return result[key] ?? '';
   }
+
 
   getFieldValues(result: any, fieldFullCode: string): string[] {
     const fieldType = determineFieldType(extractFieldCode(fieldFullCode));
@@ -184,14 +200,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onAddTableField(value: any) {
     const fieldCode = value.groupCode;
-    const subfieldCode = value.itemCode;
     const fieldType = determineFieldType(fieldCode);
 
-    const fullCode = fieldType + '_' + fieldCode + (subfieldCode ? '.' + subfieldCode : '');
-    this.addTableField(fullCode);
-  }
+    const rawSub = value.itemCode;
+    const subfieldCode = fieldType === 'df' && rawSub ? rawSub.toLowerCase() : rawSub;
 
-  addTableField(fullCode: string) {
+    const fullCode = `${fieldCode === 'LEADER' ? '' : fieldType + '_'}${fieldCode}${subfieldCode ? '.' + subfieldCode : ''}`;
+
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
@@ -220,7 +235,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe(() => { });
     }
   }
-
 
   onSort(sortField: string) {
     const fieldType = determineFieldType(extractFieldCode(sortField));
@@ -399,15 +413,6 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }
   }
 
-
-  // onHoverHeader(index: number): void {
-  //   this.hoveredHeaderIndex = index;
-  // }
-
-  // onLeaveHeader(): void {
-  //   this.hoveredHeaderIndex = -1;
-  // }
-
   onSplitValues(index: number, fullCode: string): void {
     this.marcSearchService.splitByFullCode = fullCode;
     this.prepareFilteredResults();
@@ -420,6 +425,23 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
   onToggleShowFullUrl(show: boolean): void {
     this.marcSearchService.showFullUrl = show;
+  }
+
+  private toLeaderAliasKey(field: string): string {
+    const lower = field.toLowerCase();
+    const dotIdx = field.indexOf('.');
+    const suffix = dotIdx >= 0 ? field.substring(dotIdx) : '';
+    const mainLower = dotIdx >= 0 ? lower.substring(0, dotIdx) : lower;
+
+    if (
+      mainLower === 'ldr' ||
+      mainLower === 'leader' ||
+      mainLower === 'cf_ldr' ||
+      mainLower === 'cf_leader'
+    ) {
+      return `leader${suffix}`;
+    }
+    return field;
   }
 
   private parseRegex(input: string): RegExp | { test: (value: string) => boolean } {
@@ -450,9 +472,17 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const normalizeFullCode = (code: string): string => {
       if (!code) return code;
       if (code.endsWith('.')) code = code.slice(0, -1);
-      const [main, sub] = code.split('.');
-      const isCF = determineFieldType(extractFieldCode(main)) === 'cf';
-      return isCF && !sub ? `${main}.fullValue` : code;
+
+      const [rawMain, rawSub] = code.split('.');
+      const fc = extractFieldCode(rawMain);
+
+      const isLeader = !!fc && (fc.toUpperCase() === 'LDR' || fc.toUpperCase() === 'LEADER');
+      if (isLeader) {
+        return rawSub ? `leader.${rawSub}` : `leader.fullValue`;
+      }
+
+      const isCF = determineFieldType(fc) === 'cf';
+      return isCF && !rawSub ? `${rawMain}.fullValue` : code;
     };
 
     const rawSplitField = this.marcSearchService.splitByFullCode?.split('.')[0];
@@ -461,12 +491,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     const updatedTableFields = this.marcSearchService.searchedQuery.tableFields
       .map(f => normalizeFullCode(f));
 
+
     this.marcSearchService.results.forEach((result, originalIndex) => {
       const regexedValues: Record<string, Array<Record<string, any>>> = {};
 
       updatedTableFields.forEach((tableFieldFullCode) => {
-        const normFull = normalizeFullCode(tableFieldFullCode);
-        const [tableField, tableSubfield] = normFull.split('.');
+        // const normFull = normalizeFullCode(tableFieldFullCode);
+        const [tableField, tableSubfield] = tableFieldFullCode.split('.');
         const tableFieldType = determineFieldType(extractFieldCode(tableField));
 
         let fieldValues = result._source?.[tableField];
@@ -513,14 +544,18 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
               regexedValues[tableField][idx]['__idx'] = idx;
             }
 
-            if (tableSubfield && item?.[tableSubfield] !== undefined) {
-              regexedValues[tableField][idx][tableSubfield] = String(item[tableSubfield] ?? '');
+            if (tableSubfield) {
+              const fullKey = `${tableSubfield}_full`;
+              const val = (item?.[fullKey] ?? item?.[tableSubfield]);
+              if (val !== undefined) {
+                regexedValues[tableField][idx][tableSubfield] = String(val ?? '');
+              }
             }
           });
         }
 
         // 2) filtrace regexem na správném klíči
-        const regexString = this.columnRegexes[normFull];
+        const regexString = this.columnRegexes[tableFieldFullCode];
         if (regexString) {
           const regex = this.parseRegex(regexString);
           const keyForItem =
@@ -580,9 +615,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
                 }
               } else {
                 // jiný field → klasicky slouč ' | '
-                splitRow[keyOut] = values
-                  .map((obj: any) => obj?.[tableSubfield] || '')
-                  .join(' | ');
+                {
+                  const parts = values
+                    .map((obj: any) => obj?.[tableSubfield] || '')
+                    .filter((s: string) => s !== '');
+                  splitRow[keyOut] = parts.length ? parts.join(' | ') : '';
+                }
+
               }
             });
 
@@ -617,7 +656,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
           const [fieldMain, fieldSub] = normFull.split('.');
           const values = regexedValues[fieldMain] || [];
           const keyOut = normFull.replace('.fullValue', '');
-          newRow[keyOut] = values.map((obj: any) => obj?.[fieldSub] || '').join(' | ');
+          {
+            const parts = values
+              .map((obj: any) => obj?.[fieldSub] || '')
+              .filter((s: string) => s !== '');
+            newRow[keyOut] = parts.length ? parts.join(' | ') : '';
+          }
         });
 
         if (Object.values(newRow).some(v => v !== '')) {
@@ -625,6 +669,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
         }
       }
     });
+  }
+
+  getLinksValue(value: string): string[] {
+    return (value || '')
+      .split('|')
+      .map(s => s.trim())
+      .filter(Boolean);
   }
 
   formatLink(link: string): string {
@@ -678,28 +729,21 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
   saveQuery() {
-    const queryName = this.queryName.trim();
-    if (queryName === '') {
+    const label = this.queryName.trim();
+    if (label === '') {
       alert('Prosím, zadejte název dotazu.');
       return;
     }
 
     const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
 
-    this.api.saveQuery(queryName, 'marc', copy).subscribe({
-      next: (res) => {
+    this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
+      next: () => {
         this.showSaveQueryDialog = false;
-
-        this.marcSearchService.addSavedQueryFromServer(res);
-
         this.snackBarVisible = true;
-        this.snackBarMessage = 'Uloženo jako: ' + queryName;
-        setTimeout(() => {
-          this.snackBarVisible = false;
-          this.snackBarMessage = '';
-        }, 2000);
+        this.snackBarMessage = 'Uloženo jako: ' + label;
+        setTimeout(() => this.closeSnackBar(), 2000);
       },
-
       error: err => {
         console.error('Chyba při ukládání dotazu', err);
         alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
@@ -708,7 +752,7 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   }
 
   toggleTools(idx: number, ev: MouseEvent): void {
-    ev.stopPropagation();                    // nezavřeme hned v HostListeneru
+    ev.stopPropagation();
     this.openHeaderIndex = this.openHeaderIndex === idx ? -1 : idx;
   }
 

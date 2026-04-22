@@ -52,15 +52,19 @@
                         <input *ngIf="inp.type === 'date'" type="date" [ngModel]="values[inp.name]"
                             (ngModelChange)="values[inp.name]=$event">
 
-                        <!-- enum (jen input + datalist, žádné <select>) -->
+                        <!-- enum (dropdown) -->
                         <ng-container *ngIf="inp.type === 'enum'">
-                            <input type="text" [attr.list]="getDatalistId(inp.name)"
-                                [attr.placeholder]="inp.example ?? ''" [ngModel]="values[inp.name]"
-                                (ngModelChange)="values[inp.name]=$event">
-                            <datalist [id]="getDatalistId(inp.name)">
-                                <option *ngFor="let opt of inp.options || []" [value]="opt"></option>
-                            </datalist>
+                            <app-dropdown [id]="getDropdownId(inp.name)"
+                                [title]="values[inp.name] || (inp.example || 'Vyberte možnost')"
+                                [selectedItem]="values[inp.name] || null" [showSelectedItem]="true"
+                                [items]="inp.options || []" [changeTitle]="true" [showDeleteIcon]="!inp.mandatory"
+                                [btnStyleClasses]="['structured-dropdown-trigger-primary', 'btn-m', 'btn-width-fill']"
+                                [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                (selectionChange)="onEnumSelect(inp.name, $event)"
+                                (clearSelection)="onEnumClear(inp.name)">
+                            </app-dropdown>
                         </ng-container>
+
 
                         <!-- list[string] (comma-separated) -->
                         <input *ngIf="inp.type === 'list[string]'" type="text"

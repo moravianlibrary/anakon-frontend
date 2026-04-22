@@ -1,23 +1,29 @@
-import { Component, HostListener } from '@angular/core';
-import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation } from '../../../models/marc-query.model';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { MarcRule, MARCGroup, MARCQuery, MARCField, MarcAggregation, BaseOption } from '../../../models/marc-query.model';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
 import { DropdownService } from '../../../services/dropdown.service';
 import { determineFieldType } from '../../../utils/marc-utils';
+import { SavedQueriesFacade, PersistedQuery } from '../../../services/saved-queries-facade.service';
+
 
 @Component({
   selector: 'app-marc-search',
   templateUrl: './marc-search.component.html',
   styleUrl: './marc-search.component.scss'
 })
-export class MarcSearchComponent {
+export class MarcSearchComponent implements OnInit {
 
   maxAggCount = 3;
+
+  savedMarcQueries$ = this.savedQueriesFacade.savedQueries$('marc');
+  savedLoaded$ = this.savedQueriesFacade.loaded$;
 
   displaySavedQuery = (query: MARCQuery) => query.label;
 
   displayLibrary = (libraryCode: string) => libraryCode.toUpperCase();
-  displayBase = (libraryBase: string) => libraryBase.toUpperCase();
+  displayBase = (opt: BaseOption) => (opt?.label || '').toUpperCase();
+
 
   showHelpDialog: boolean = false;
 
@@ -33,7 +39,14 @@ export class MarcSearchComponent {
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
-    private dropdownService: DropdownService) {
+    private dropdownService: DropdownService,
+    public savedQueriesFacade: SavedQueriesFacade
+  ) { }
+
+  ngOnInit(): void {
+    if (!this.savedLoaded$.value) {
+      this.savedQueriesFacade.load().subscribe();
+    }
   }
 
   private cleanAndValidateBeforeSearch(): boolean {
@@ -51,20 +64,6 @@ export class MarcSearchComponent {
 
     // query operátor jen pokud je víc než 1 skupina
     q.operator = q.groups.length > 1 ? q.operator : undefined;
-
-    // 2) Validace: DF pole musí mít v každém rule vybrané podpole
-    this.invalidRuleIds.clear();
-    for (const g of q.groups) {
-      for (const f of g.fields) {
-        if (this.determineFieldType(f.fieldCode) === 'df') {
-          for (const r of f.rules) {
-            if (!(r.subfieldCode || '').trim()) {
-              this.invalidRuleIds.add(r.id);
-            }
-          }
-        }
-      }
-    }
 
     this.submitted = true;
     return this.invalidRuleIds.size === 0;
@@ -133,26 +132,55 @@ export class MarcSearchComponent {
 
   onChangeField(value: any, fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
+
     const field = this.findFieldById(fieldId);
+    if (!field) return;
 
-    if (field) {
-      field.fieldUserSelected = true;
-      field.fieldCode = value.groupCode;
-      field.rules = [];
-      console.log(value);
+    field.fieldUserSelected = true;
 
+    const newFieldCode: string = (value?.groupCode ?? '').trim();
+    const newSubfieldCode: string = (value?.itemCode ?? '').trim();
 
+    field.fieldCode = newFieldCode;
+
+    const fieldType = this.determineFieldType(newFieldCode);
+
+    if (!Array.isArray(field.rules) || field.rules.length === 0) {
       const newRule = new MarcRule(
         this.marcSearchService.generateRuleUniqueId(),
-        value.itemCode || '',
+        newSubfieldCode,
         'equals',
         '',
-        !!value.itemCode
+        !!newSubfieldCode
       );
 
-      field.rules.push(newRule);
+      field.rules = [newRule];
+
+      if (fieldType === 'cf') {
+        this.focusConditionInput(newRule);
+      } else {
+        if (newRule.subfieldCode) {
+          this.focusConditionInput(newRule);
+        } else {
+          this.focusSubfieldDropdown(newRule);
+        }
+      }
+      return;
     }
+
+    const firstRule = field.rules[0];
+
+    if (newSubfieldCode) {
+      firstRule.subfieldCode = newSubfieldCode;
+    } else {
+      firstRule.subfieldCode = '';
+    }
+    if (fieldType === 'df' && !firstRule.subfieldCode) {
+      this.focusSubfieldDropdown(firstRule);
+    }
+
   }
+
 
   onClearField(fieldId: string) {
     this.marcSearchService.query.modifiedAfterSearch = true;
@@ -178,15 +206,36 @@ export class MarcSearchComponent {
     if (rule && field) {
       rule.subfieldCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
       rule.subfieldUserSelected = true;
-      rule.input = '';
       rule.expanded = false;
       if (!rule.comparison) {
         rule.comparison = 'equals';
       }
 
-      // >>> NOVĚ: pokud měl rule chybu, po vyplnění ji smažeme
+      this.focusConditionInput(rule);
+
       this.invalidRuleIds.delete(rule.id);
     }
+  }
+
+  private focusSubfieldDropdown(rule: MarcRule): void {
+    setTimeout(() => {
+      const subId = `${rule.id}-subfield`;
+      this.dropdownService.openDropdown(subId);
+      const inputId = `dropdown-input-${subId}`;
+      const el = document.getElementById(inputId) as HTMLInputElement | null;
+      el?.focus();
+      el?.select?.();
+    }, 0);
+  }
+
+  private focusConditionInput(rule: MarcRule): void {
+    setTimeout(() => {
+      if (rule.subfieldCode?.startsWith('ind')) {
+        this.dropdownService.openDropdown(`indicator-${rule.id}`);
+      } else {
+        this.dropdownService.openDropdown(`autocompleter-${rule.id}`);
+      }
+    }, 0);
   }
 
 
@@ -220,18 +269,26 @@ export class MarcSearchComponent {
   }
 
   onAddRuleToField(groupId: string, fieldId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+
     const field = this.findFieldById(fieldId);
-    if (field) {
-      const newRule = new MarcRule(
-        this.marcSearchService.generateRuleUniqueId(),
-        '',
-        'equals',
-        '',
-        false
-      );
-      field.rules.push(newRule);
-    }
+    if (!field) return;
+
+    const newRule = new MarcRule(
+      this.marcSearchService.generateRuleUniqueId(),
+      '',
+      'equals',
+      '',
+      false,
+      false,
+      false,
+      false
+    );
+    field.rules.push(newRule);
+
+    this.focusSubfieldDropdown(newRule);
   }
+
 
 
   onChangeRuleInput(event: any, ruleId: string) {
@@ -249,6 +306,33 @@ export class MarcSearchComponent {
 
     if (rule) {
       rule.expanded = expanded;
+      if (expanded) {
+        rule.regex = false;
+      }
+    }
+  }
+
+  onChangeMatchCase(matchCase: boolean, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.matchCase = matchCase;
+      if (matchCase) {
+        rule.regex = false;
+      }
+    }
+  }
+
+  onChangeRegex(regex: boolean, ruleId: string) {
+    this.marcSearchService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.regex = regex;
+      if (regex) {
+        rule.matchCase = false;
+      }
     }
   }
 
@@ -398,40 +482,42 @@ export class MarcSearchComponent {
     this.marcSearchService.changeLibrary(value);
   }
 
-
-  onChangeBase(value: string) {
-    this.marcSearchService.query.modifiedAfterSearch = true;
-    this.marcSearchService.changeBase(value);
+  onChangeBase(opt: BaseOption) {
+    if (!opt) return;
+    this.marcSearchService.changeBase(opt.code);
   }
 
-  // onChooseSavedQuery(selectedQuery: any) {
-  //   this.marcSearchService.selectSavedQuery(selectedQuery.id);
-  // }
+  getSelectedBase(): BaseOption | undefined {
+    const code = this.marcSearchService.query.base;
+    return this.marcSearchService.bases.find(b => b.code === code);
+  }
+
 
   onSearch() {
-    // ❶ validace + vyčištění query
     const ok = this.cleanAndValidateBeforeSearch();
     if (!ok) {
-      // posuň obrazovku na první chybné podpole
       const firstErr = Array.from(this.invalidRuleIds)[0];
       setTimeout(() => {
         const el = document.getElementById(`${firstErr}-subfield`);
         el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 0);
-      return; // NEHLEDAT, zůstat na obrazovce „search“
+      return;
     }
 
-    // ❷ původní logika hledání beze změn
+    console.log(this.marcSearchService.query);
+
+
     this.marcSearchService.sortFieldFullCode = '';
     this.marcSearchService.sortOrder = undefined;
     this.marcSearchService.page = 1;
 
+    // this.marcSearchService.searchPredefined().subscribe();
     this.marcSearchService.search().subscribe(() => { });
   }
 
 
-  onChooseSavedQuery(query: MARCQuery) {
-    this.marcSearchService.selectSavedQuery(query.id);
+  onChooseSavedQuery(tpl: PersistedQuery<MARCQuery>) {
+    this.marcSearchService.setQueryFromTemplate(tpl.query);
   }
 
   onCancelSearch() {

@@ -15,7 +15,7 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
   tableScrolled = false;
   @ViewChild('sc', { static: true }) private sc!: ElementRef<HTMLDivElement>;
 
-  sortColumn: string | null = null;          // kód knihovny pro řazení řádků podle daného sloupečku
+  sortColumn: string | null = null;
   sortDirection: 'asc' | 'desc' = 'desc';
 
   private sub = new Subscription();
@@ -28,7 +28,6 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
   ) { }
 
   ngOnInit(): void {
-    // když se načtou data, defaultně neseřazeno; případně můžeš předvolit první knihovnu
     this.sub.add(this.diag.ready$.subscribe());
   }
 
@@ -41,44 +40,34 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
   ngOnDestroy(): void {
     this.sub.unsubscribe();
   }
-  // helper pro escapování (bereš ho už jinde, klidně reuse)
-  private escapeSolrValue(v: unknown): string {
-    const s = (v ?? '').toString();
-    if (s === '') return '""';
-    const escaped = s.replace(/([+\-!(){}\[\]^"~*?:\\/]|&&|\|\|)/g, '\\$1');
-    return /\s/.test(s) ? `"${escaped}"` : escaped;
-  }
 
-
-  // klik na "Celkem" → všechny záznamy knihovny (bez diagnostického filtru)
   openTotal(lib: KrameriusLibrary) {
     this.krameriusService.recordsLibrary = lib;
+    this.krameriusService.diagnosticsRawFq = null;
     this.krameriusService.doubleAggRowFilter = null;
-    this.krameriusService.doubleAggColFilter = null;
-
-    this.krameriusService.page = 1;
-    this.krameriusService.setVisibleView('records');         // zachová kompatibilitu
-    this.krameriusService.startSearchTableRecords();
-
-    this.router.navigate(['/kramerius', 'diagnostics', 'results']); // otevře komponentu se záznamy
-  }
-
-  // klik na buňku diagnostiky → nastav filtr field:value
-  openCell(lib: KrameriusLibrary, sel: DiagnosticSelection) {
-    this.krameriusService.recordsLibrary = lib;
-
-    this.krameriusService.doubleAggRowFilter = {
-      filterName: sel.groupCode,                            // např. 'root.model'
-      filterValue: this.escapeSolrValue(sel.itemCode)       // např. periodical
-    };
     this.krameriusService.doubleAggColFilter = null;
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
     this.krameriusService.startSearchTableRecords();
-
     this.router.navigate(['/kramerius', 'diagnostics', 'results']);
   }
+
+
+
+  openCell(lib: KrameriusLibrary, sel: DiagnosticSelection) {
+    this.krameriusService.recordsLibrary = lib;
+
+    this.krameriusService.diagnosticsRawFq = sel.itemCode;
+    this.krameriusService.doubleAggRowFilter = null;
+    this.krameriusService.doubleAggColFilter = null;
+
+    this.krameriusService.page = 1;
+    this.krameriusService.setVisibleView('records');
+    this.krameriusService.startSearchTableRecords();
+    this.router.navigate(['/kramerius', 'diagnostics', 'results']);
+  }
+
 
   back() {
     this.router.navigate(['/kramerius', 'diagnostics']);
@@ -93,7 +82,6 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
     }
   }
 
-  /** vrátí řádky seřazené podle vybraného sloupce (pokud zvolen) */
   get sortedRows() {
     const rows = [...this.diag.rows];
     if (!this.sortColumn) return rows;
@@ -116,21 +104,60 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
     return `"${s.replace(/"/g, '""')}"`;
   }
 
+  get groupedRows(): AnyRow[] {
+    const groupsOrder: string[] = [];
+    const byGroup = new Map<string, { label: string; items: DiagnosticSelection[] }>();
+
+    for (const sel of this.diag.rows) {
+      if (!byGroup.has(sel.groupCode)) {
+        byGroup.set(sel.groupCode, { label: sel.groupLabel, items: [] });
+        groupsOrder.push(sel.groupCode);
+      }
+      byGroup.get(sel.groupCode)!.items.push(sel);
+    }
+
+    const col = this.sortColumn;
+    const dir = this.sortDirection === 'asc' ? 1 : -1;
+
+    const out: AnyRow[] = [];
+    for (const gCode of groupsOrder) {
+      const group = byGroup.get(gCode)!;
+      out.push({ kind: 'group', groupCode: gCode, groupLabel: group.label });
+
+      const items = [...group.items];
+      if (col) {
+        items.sort((a, b) => {
+          const keyA = `${a.groupCode}::${a.itemCode}`;
+          const keyB = `${b.groupCode}::${b.itemCode}`;
+          const va = Number(this.diag.matrix[keyA]?.[col] ?? 0);
+          const vb = Number(this.diag.matrix[keyB]?.[col] ?? 0);
+          return (va - vb) * dir;
+        });
+      }
+      items.forEach(sel => out.push({ kind: 'item', sel }));
+    }
+    return out;
+  }
+
+
   downloadCSV() {
     const lines: string[] = [];
     const libs = this.diag.libs;
 
-    // hlavička
-    lines.push(['Diagnostika', ...libs.map(l => l.code)].map(v => this.csvCell(v)).join(','));
+    lines.push(['Diagnostika', ...libs.map(l => l.code)]
+      .map(v => this.csvCell(v)).join(','));
 
-    // řádek Celkem
-    lines.push(['Celkem', ...libs.map(l => Number(this.diag.totalsByLib[l.code] ?? 0))].map(v => this.csvCell(v)).join(','));
-
-    // řádky diagnostik
-    for (const sel of this.diag.rows) {
-      const key = `${sel.groupCode}::${sel.itemCode}`;
-      const vals = libs.map(l => Number(this.diag.matrix[key]?.[l.code] ?? 0));
-      lines.push([sel.label, ...vals].map(v => this.csvCell(v)).join(','));
+    const grouped = this.groupedRows;
+    for (const row of grouped) {
+      if (row.kind === 'group') {
+        lines.push([row.groupLabel, ...libs.map(() => '')]
+          .map(v => this.csvCell(v)).join(','));
+      } else {
+        const sel = row.sel;
+        const key = `${sel.groupCode}::${sel.itemCode}`;
+        const vals = libs.map(l => Number(this.diag.matrix[key]?.[l.code] ?? 0));
+        lines.push([sel.label, ...vals].map(v => this.csvCell(v)).join(','));
+      }
     }
 
     const csv = '\uFEFF' + lines.join('\n');
@@ -146,3 +173,7 @@ export class KrameriusDiagnosticsAggregationsComponent implements OnInit, AfterV
     URL.revokeObjectURL(url);
   }
 }
+
+type GroupHeaderRow = { kind: 'group'; groupCode: string; groupLabel: string };
+type ItemRow = { kind: 'item'; sel: DiagnosticSelection };
+type AnyRow = GroupHeaderRow | ItemRow;

@@ -3,4 +3,89 @@
 .dropdown {
     position: relative;
     width: 100%;
+
+    .dropdown-trigger {
+        padding: 0 $gap-4;
+        height: $gap-40;
+        gap: 0;
+    }
+
+    .trigger-value {
+        padding: $gap-8;
+        height: unset;
+    }
+
+    input {
+        padding: $gap-8 ;
+
+    }
+
+    .btn-s-icon-only {
+        padding: 10px 6px;
+        width: 28px;
+        color: $text-btn-tertiary-default;
+
+
+        &.toggle {
+            display: none;
+            transition: opacity .15s ease-in-out;
+        }
+
+        &.active {
+            display: flex;
+        }
+    }
+
+    .btn-tertiary {
+        background-color: transparent;
+
+        &:hover {
+            background-color: $bg-main-tertiary-hover;
+
+            mat-icon {
+                color: $icon-tertiary-hover;
+            }
+
+            span {
+                color: $text-btn-tertiary-hover;
+            }
+        }
+
+        &:active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &.active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &:disabled {
+            background-color: transparent;
+
+            mat-icon {
+                color: $icon-tertiary-disable;
+            }
+
+            span {
+                color: $text-btn-tertiary-disable;
+            }
+        }
+    }
+
 }
