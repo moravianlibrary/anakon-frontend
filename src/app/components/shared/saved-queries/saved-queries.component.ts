@@ -44,6 +44,12 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   private sub?: Subscription;
 
+  // Přidat do vlastností třídy:
+  showPreviewPanel = false;
+  previewTemplate?: PersistedQuery<AnyQuery>;
+
+
+
   constructor(
     private savedQueriesFacade: SavedQueriesFacade,
     private router: Router,
@@ -76,6 +82,45 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+
+  // Původní metoda onOpenTemplateClicked se přejmenuje a upraví se její funkčnost
+  onRowClicked(tpl: PersistedQuery<AnyQuery>) {
+    this.previewTemplate = tpl;
+    this.showPreviewPanel = true;
+  }
+
+  executeSearchFromPreview(tpl: PersistedQuery<AnyQuery>) {
+    this.showPreviewPanel = false;
+    this.navigateToSearchWithSavedId(tpl);
+  }
+
+  onOpenTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
+    this.navigateToSearchWithSavedId(tpl);
+  }
+
+  private navigateToSearchWithSavedId(tpl: PersistedQuery<AnyQuery>) {
+    const route = this.isMarcType() ? '/marc/search' : '/kramerius/search';
+
+    this.router.navigate([route], { queryParams: { saved: tpl.id } }).then(() => {
+
+      if (this.isMarcType()) {
+        this.marcSearchService.activeSavedQueryId = tpl.id;
+        this.marcSearchService.activeSavedQueryLabel = tpl.label;
+
+        if ((this.marcSearchService as any).setQueryFromTemplate) {
+          (this.marcSearchService as any).setQueryFromTemplate(tpl.query);
+        } else {
+          this.marcSearchService.processSelectedQuery(tpl.query as MARCQuery);
+        }
+      } else {
+        this.krameriusSearchService.activeSavedQueryId = tpl.id;
+        this.krameriusSearchService.activeSavedQueryLabel = tpl.label;
+        this.krameriusSearchService.processSelectedQuery(tpl.query as KrameriusQuery);
+      }
+
+    });
   }
 
   closeSnackBar() {
@@ -213,17 +258,21 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
     return this.isMarcType() ? 'marc' : 'kramerius';
   }
 
-  onOpenTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
-    const route = this.isMarcType() ? '/marc/search' : '/kramerius/search';
-    this.router.navigate([route]).then(() => {
-      if (this.isMarcType()) {
-        (this.marcSearchService as any).setQueryFromTemplate?.(tpl.query)
-          ?? this.marcSearchService.processSelectedQuery(tpl.query as MARCQuery);
-      } else {
-        this.krameriusSearchService.processSelectedQuery(tpl.query as KrameriusQuery);
-      }
-    });
+
+
+  navigatePreview(direction: number) {
+    if (!this.sortedTemplates || this.sortedTemplates.length === 0 || !this.previewTemplate) return;
+
+    const currentIndex = this.sortedTemplates.findIndex(t => t.id === this.previewTemplate!.id);
+    let newIndex = currentIndex + direction;
+
+    if (newIndex < 0) newIndex = 0;
+    if (newIndex >= this.sortedTemplates.length) newIndex = this.sortedTemplates.length - 1;
+
+    this.previewTemplate = this.sortedTemplates[newIndex];
   }
+
+
 
 
   openShareDialog(tpl: PersistedQuery<AnyQuery>) {
@@ -295,6 +344,17 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
   handleKeyboardEvent(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       this.closeAnyDialog();
+      this.showPreviewPanel = false;
+    }
+
+    if (this.showPreviewPanel) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.navigatePreview(1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.navigatePreview(-1);
+      }
     }
   }
 

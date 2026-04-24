@@ -171,7 +171,7 @@
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
-            padding: $gap-16;
+            padding: $gap-16 $gap-24;
             border-bottom: 1px solid $border-bright;
 
             .title {
@@ -215,7 +215,7 @@
                 gap: $gap-40;
                 border-right: 1px solid $border-bright;
                 overflow: auto;
-                height: calc(100vh - 2* $gap-32 - 2* 73px);
+                height: calc(100vh - 2* $gap-16 - 2* 73px);
 
                 .library {
                     display: flex;
@@ -239,6 +239,13 @@
                         display: flex;
                         flex-direction: column;
                         gap: $gap-16;
+
+                        .aggs-value {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-8;
+
+                        }
 
                         .indexes-btn {
                             display: flex;
@@ -278,10 +285,10 @@
             .filters {
                 display: flex;
                 flex-direction: column;
-                padding: $gap-20;
+                padding: $gap-16 $gap-24;
                 gap: $gap-16;
                 overflow: auto;
-                height: calc(100vh - 2* $gap-32 - 2* 73px);
+                height: calc(100vh - 2* $gap-16 - 2* 73px);
 
                 .query {
                     display: flex;
@@ -468,7 +475,7 @@
             align-items: center;
             justify-content: flex-end;
             gap: $gap-8;
-            padding: $gap-16;
+            padding: $gap-16 $gap-24;
             border-top: 1px solid $border-bright;
         }
     }

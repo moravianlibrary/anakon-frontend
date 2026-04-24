@@ -196,6 +196,7 @@
                         </th>
                         <th class="small"><span></span></th>
                         <th class="small"><span></span></th>
+                        <th class="small"><span></span></th>
                         <th class="last small"><span></span></th>
                     </tr>
                 </thead>
@@ -234,7 +235,8 @@
                         </tr>
 
                         <tr *ngFor="let template of sortedTemplates; trackBy: trackById" class="table-row"
-                            (click)="onOpenTemplateClicked(template)">
+                            [class.active-row]="showPreviewPanel && previewTemplate?.id === template.id"
+                            (click)="onRowClicked(template)">
                             <td class=" clickable">
                                 <div class="s-small regular cell">
                                     <span [innerHTML]="template.label | highlight: templateSearchInputTerm">
@@ -259,18 +261,30 @@
                             </td>
 
                             <td class="cell small clickable"
+                                [appSmartTooltip]="'savedQueries.tooltip.search' | translate" smartTooltipWrap="auto"
+                                [smartTooltipMinWidth]="110"
+                                (click)="onOpenTemplateClicked(template); $event.stopPropagation()">
+                                <mat-icon svgIcon="search-normal"></mat-icon>
+                            </td>
+
+                            <td class="cell small clickable"
+                                [appSmartTooltip]="'savedQueries.tooltip.share' | translate" smartTooltipWrap="auto"
+                                [smartTooltipMinWidth]="110"
                                 (click)="openShareDialog(template); $event.stopPropagation()">
                                 <mat-icon svgIcon="send-2"></mat-icon>
                             </td>
 
-
                             <td class="cell small clickable"
+                                [appSmartTooltip]="(type.endsWith('-history') ? 'savedQueries.tooltip.save_history' : 'savedQueries.tooltip.edit') | translate"
+                                smartTooltipWrap="auto" [smartTooltipMinWidth]="130"
                                 (click)="editTemplateNameClicked(template); $event.stopPropagation()">
                                 <mat-icon
                                     [svgIcon]="type.endsWith('-history') ? 'directbox-receive' : 'edit-2'"></mat-icon>
                             </td>
 
                             <td class="cell small clickable warn"
+                                [appSmartTooltip]="'savedQueries.tooltip.delete' | translate" smartTooltipWrap="nowrap"
+                                [smartTooltipMinWidth]="110"
                                 (click)="onDeleteTemplateClicked(template); $event.stopPropagation()">
                                 <mat-icon svgIcon="trash"></mat-icon>
                             </td>
@@ -281,3 +295,7 @@
         </div>
     </div>
 </div>
+
+<app-saved-query-preview [isVisible]="showPreviewPanel" [template]="previewTemplate" [type]="type"
+    (closePreview)="showPreviewPanel = false" (openInSearch)="executeSearchFromPreview($event)">
+</app-saved-query-preview>

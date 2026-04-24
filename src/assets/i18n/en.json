@@ -1046,7 +1046,14 @@
         "update_error_403": "You are not allowed to update this query.",
         "update_error_404": "Query not found.",
         "update_error_500": "An internal server error occurred.",
-        "update_error_default": "An unexpected error occurred. Please contact support."
+        "update_error_default": "An unexpected error occurred. Please contact support.",
+        "tooltip": {
+            "search": "Search query",
+            "share": "Share query",
+            "edit": "Edit title",
+            "save_history": "Save from history",
+            "delete": "Delete query"
+        }
     },
     "sharedQuery": {
         "unknown_type": "Query type cannot be recognized.",

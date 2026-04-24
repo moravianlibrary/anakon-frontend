@@ -1052,7 +1052,14 @@
         "update_error_403": "Nemáte oprávnění aktualizovat tento dotaz.",
         "update_error_404": "Dotaz nebyl nalezen.",
         "update_error_500": "Nastala interní chyba serveru.",
-        "update_error_default": "Nastala neočekávaná chyba. Kontaktujte podporu."
+        "update_error_default": "Nastala neočekávaná chyba. Kontaktujte podporu.",
+        "tooltip": {
+            "search": "Hledat dotaz",
+            "share": "Sdílet dotaz",
+            "edit": "Upravit název",
+            "save_history": "Uložit z historie",
+            "delete": "Smazat dotaz"
+        }
     },
     "sharedQuery": {
         "unknown_type": "Typ dotazu nelze rozpoznat.",

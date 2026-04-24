@@ -61,6 +61,7 @@ import { MultiToggleDropdownComponent } from "./components/shared/dropdowns/mult
 import { UserComponent } from './user-management/user/user.component';
 import { CsvRowDetailComponent } from './components/dtd/dtd-detail/csv-row-detail/csv-row-detail.component';
 import { SpecialKeyboardComponent } from './components/shared/special-keyboard/special-keyboard.component';
+import { SavedQueryPreviewComponent } from "./components/shared/saved-queries/saved-query-preview/saved-query-preview.component";
 
 export function initializeApp(envService: EnvironmentService, authService: AuthService): () => Promise<any> {
     return async () => {
@@ -197,7 +198,8 @@ export function initializeIcons(
         MultiToggleDropdownComponent,
         UserComponent,
         CsvRowDetailComponent,
-        SpecialKeyboardComponent
+        SpecialKeyboardComponent,
+        SavedQueryPreviewComponent
     ],
     imports: [
         BrowserModule,

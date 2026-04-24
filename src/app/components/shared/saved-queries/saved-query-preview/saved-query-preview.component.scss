@@ -1,0 +1,315 @@
+@import '../../../../../variables';
+
+.preview-modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 700px;
+    height: 100vh;
+    background-color: $bg-main-base;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.1);
+    transform: translateX(100%);
+    transition: transform 0.3s ease-in-out;
+    z-index: 1000;
+
+    &.visible {
+        transform: translateX(0);
+    }
+
+    .preview-modal-content {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: $gap-16 $gap-24;
+            border-bottom: 1px solid $border-bright;
+            background-color: $bg-main-base;
+
+            .header-left {
+                display: flex;
+                align-items: center;
+                gap: $gap-16;
+
+                .close-btn {
+                    color: $icon-tertiary-default;
+
+                    &:hover {
+                        color: $icon-tertiary-hover;
+                    }
+                }
+
+                .title {
+                    color: $text-secondary;
+                    margin: 0;
+                }
+            }
+        }
+
+        .preview-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: $gap-24;
+            display: flex;
+            flex-direction: column;
+            gap: $gap-24;
+
+            .metadata-section {
+                display: flex;
+                flex-direction: column;
+                gap: $gap-12;
+                padding: 0 $gap-16;
+                border-radius: $border-radius;
+
+                .meta-item {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: $gap-8;
+
+                    .label {
+                        color: $text-tertiary;
+                        width: 80px;
+                    }
+
+                    .value {
+                        color: $text-secondary;
+                    }
+
+                    &.aggs-meta {
+                        .aggs-list {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-4;
+                        }
+                    }
+                }
+            }
+
+            .divider {
+                height: 1px;
+                background-color: $border-bright;
+                width: 100%;
+            }
+
+            /* Strom dotazu */
+            .query-tree {
+                display: flex;
+                flex-direction: row;
+                gap: $gap-8;
+
+                .groups-layout {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-16;
+                    flex: 1;
+
+                }
+
+                .normal-groups-container {
+                    display: flex;
+                    flex-direction: row;
+                    gap: $gap-8;
+                }
+
+                .groups-wrapper {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-16;
+                    flex: 1;
+                }
+
+                .group-block {
+                    display: flex;
+                    flex-direction: row;
+                    border: 1px solid $border-primary-default;
+                    border-radius: $border-radius;
+                    overflow: hidden;
+
+                    .group-content {
+                        display: flex;
+                        flex-direction: column;
+                        padding: $gap-16;
+                        gap: $gap-12;
+                        flex: 1;
+
+                        .q-field-block {
+                            display: grid;
+                            grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr) minmax(130px, 1fr) 20px minmax(100px, 2fr) auto;
+                            gap: $gap-8;
+                        }
+
+                        .field-block {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-8;
+
+                            .quantifier-header {
+                                color: $text-tertiary;
+                                background: rgba($color-day-brand-50, 0.1);
+                                padding: 2px 6px;
+                                border-radius: 4px;
+                                min-width: max-content;
+                                width: max-content;
+                                /* Aby nebyl dlouhý přes celý řádek */
+                            }
+                        }
+
+                        /* Sloupcové rozložení (Grid) */
+                        /* Sloupcové rozložení (Grid) */
+                        .rule-grid-marc {
+                            display: grid;
+                            /* Standardní 4 hlavní sloupce + 1 pro ikony */
+                            grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr) 20px minmax(100px, 2fr) auto;
+                            align-items: start;
+                            gap: $gap-8;
+                            width: 100%;
+
+                            /* PŘIDÁNO: Grid speciálně pro kvantifikátor (6 sloupců) */
+                            &.has-quantifier {
+                                grid-template-columns: minmax(110px, auto) minmax(130px, 1fr) minmax(130px, 1fr) 20px minmax(100px, 2fr) auto;
+                            }
+
+                            /* PŘIDÁNO: Styly štítku kvantifikátoru */
+                            .col-quantifier {
+                                .quantifier-badge {
+                                    color: $text-tertiary;
+                                    background: rgba($color-day-brand-50, 0.1);
+                                    padding: 2px 6px;
+                                    border-radius: 4px;
+                                    white-space: nowrap;
+                                    /* Zabrání zalamování textu kvantifikátoru */
+                                }
+                            }
+                        }
+
+                        .rule-grid-kramerius {
+                            display: grid;
+                            /* Kramerius nemá podpole, takže jen 3 hlavní sloupce + ikony */
+                            grid-template-columns: minmax(160px, 1fr) 20px minmax(100px, 2fr) auto;
+                            align-items: start;
+                            gap: $gap-8;
+                            width: 100%;
+                        }
+
+                        /* Stylování buněk a disablovaných řádků */
+                        .rule-grid-marc,
+                        .rule-grid-kramerius {
+                            &.is-disabled {
+                                opacity: 0.4;
+
+                            }
+
+                            .col-field {
+                                color: $text-secondary;
+                                line-height: $gap-20;
+                                min-height: $gap-20;
+                            }
+
+                            .col-subfield {
+                                color: $text-secondary;
+                                line-height: $gap-20;
+                                min-height: $gap-20;
+                            }
+
+                            .col-operator {
+                                color: $text-base;
+                                text-align: center;
+                                line-height: $gap-20;
+                                min-height: $gap-20;
+
+                                &.not-eq {
+                                    color: $color-day-red-500;
+                                }
+                            }
+
+                            .value-and-icons {
+                                display: flex;
+                                flex-direction: row;
+                                align-items: start;
+                                gap: $gap-4;
+                                min-height: $gap-20;
+                                line-height: $gap-20;
+
+                                .col-value {
+                                    color: $text-secondary;
+                                    background-color: $bg-main-light;
+                                    padding: 2px 6px;
+                                    border-radius: 4px;
+                                    word-break: break-word;
+                                    min-height: $gap-20;
+                                    flex: 1;
+
+                                    display: flex;
+                                    flex-direction: column;
+                                    gap: 2px;
+                                }
+
+                                .col-icons {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: $gap-4;
+
+
+                                    .icon-badge-wrapper {
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        padding: 2px 4px;
+                                        background-color: $bg-main-light;
+                                        border-radius: $border-radius;
+                                        height: $gap-20;
+
+
+                                        .icon-badge {
+                                            font-size: 10px;
+                                            font-weight: bold;
+                                            color: $text-secondary;
+                                            user-select: none;
+                                        }
+
+                                        .icon-badge-svg {
+                                            width: 14px;
+                                            height: 14px;
+                                            font-size: 14px;
+                                            color: $text-secondary;
+                                        }
+                                    }
+                                }
+                            }
+
+
+                        }
+                    }
+
+                    .group-operator {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background-color: $bg-main-primary-default;
+                        color: $text-on-color;
+                        width: $gap-48;
+                        min-width: $gap-48;
+                        font-size: 0.875rem;
+                        font-weight: 500;
+                    }
+                }
+
+                .main-operator {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    background-color: $bg-main-primary-default;
+                    color: $text-on-color;
+                    border-radius: $border-radius;
+                    width: $gap-48;
+                    min-width: $gap-48;
+                    font-size: 0.875rem;
+                    font-weight: 500;
+                }
+            }
+        }
+    }
+}

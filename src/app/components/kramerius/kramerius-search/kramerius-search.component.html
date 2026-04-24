@@ -163,73 +163,78 @@
                         {{ 'krameriusSearch.aggs' | translate }}
                     </h5>
                     <div class="aggs-list">
-
-                        <span class="label xs regular">
-                            {{ 'krameriusSearch.aggs_rows_label' | translate }}
-                        </span>
-
-                        <app-title-code-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
-                                       ? krameriusService.ruleKeyAggItemsWithoutKramerius 
-                                       : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
-                            [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krameriusService.query.rows || ''"
-                            [translateSelected]="krameriusService.query.showTranslatedRows"
-                            [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
-                            (selectionChange)="krameriusService.onChangeRows($event)"
-                            (clearSelection)="krameriusService.onClearRows()">
-                        </app-title-code-dropdown>
-
-                        <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
-                            class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                            <span class="text regular">
-                                {{ 'krameriusSearch.aggs_indexes_button_selected' | translate }}
+                        <div class="aggs-value">
+                            <span class="label xs regular">
+                                {{ 'krameriusSearch.aggs_rows_label' | translate }}
                             </span>
-                            <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                                {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
-                            </span>
-                            <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
-                                {{krameriusService.selectedLibrariesData.length}}
-                            </span>
-                        </button>
 
-                        <span class="label xs regular">
-                            {{ 'krameriusSearch.aggs_columns_label' | translate }}
-                        </span>
+                            <app-title-code-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
+                                ? krameriusService.ruleKeyAggItemsWithoutKramerius 
+                                : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                                [showCodesRight]="true" [displayCode]="false"
+                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                                [title]="krameriusService.query.rows || ''"
+                                [translateSelected]="krameriusService.query.showTranslatedRows"
+                                [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                (selectionChange)="krameriusService.onChangeRows($event)"
+                                (clearSelection)="krameriusService.onClearRows()">
+                            </app-title-code-dropdown>
 
-                        <app-title-code-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
-                                       ? krameriusService.ruleKeyAggItemsWithoutKramerius 
-                                       : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
-                            [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krameriusService.query.columns || ''"
-                            [translateSelected]="krameriusService.query.showTranslatedColumns"
-                            [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
-                            (selectionChange)="krameriusService.onChangeCols($event)"
-                            (clearSelection)="krameriusService.onClearCols()">
-                        </app-title-code-dropdown>
+                            <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
+                                class="btn-secondary btn-m indexes-btn"
+                                (click)="krameriusService.onShowLibrariesDialog()">
+                                <span class="text regular">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected' | translate }}
+                                </span>
+                                <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
+                                </span>
+                                <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
+                                    {{krameriusService.selectedLibrariesData.length}}
+                                </span>
+                            </button>
 
-                        <button *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName"
-                            class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                            <span class="text regular">
-                                {{ 'krameriusSearch.aggs_indexes_button_selected_indexes' | translate }}
-                            </span>
-                            <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                                {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
-                            </span>
-                            <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
-                                {{krameriusService.selectedLibrariesData.length}}
-                            </span>
-                        </button>
+                        </div>
 
+                        <div class="aggs-value">
+                            <span class="label xs regular">
+                                {{ 'krameriusSearch.aggs_columns_label' | translate }}
+                            </span>
+
+                            <app-title-code-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
+                            ? krameriusService.ruleKeyAggItemsWithoutKramerius 
+                            : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                                [showCodesRight]="true" [displayCode]="false"
+                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                                [title]="krameriusService.query.columns || ''"
+                                [translateSelected]="krameriusService.query.showTranslatedColumns"
+                                [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                (selectionChange)="krameriusService.onChangeCols($event)"
+                                (clearSelection)="krameriusService.onClearCols()">
+                            </app-title-code-dropdown>
+
+                            <button *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName"
+                                class="btn-secondary btn-m indexes-btn"
+                                (click)="krameriusService.onShowLibrariesDialog()">
+                                <span class="text regular">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected_indexes' | translate }}
+                                </span>
+                                <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
+                                </span>
+                                <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
+                                    {{krameriusService.selectedLibrariesData.length}}
+                                </span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div class="filters">
-                <div class="query">
+                <div class="query" *ngIf="krameriusService.query.groups.length > 0">
 
                     <div class="groups">
 
