@@ -318,14 +318,25 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterView
         const a = item?.a ?? item?.a_full;
         const z = item?.z ?? item?.z_full;
 
-        if (typeof a === 'string') rawVals.push(a);
-        if (typeof z === 'string') rawVals.push(z);
+        if (typeof a === 'string') {
+          rawVals.push(a);
+        } else if (Array.isArray(a)) {
+          rawVals.push(...a);
+        }
+
+        if (typeof z === 'string') {
+          rawVals.push(z);
+        } else if (Array.isArray(z)) {
+          rawVals.push(...z);
+        }
       }
     }
 
     const out: string[] = [];
     for (const v of rawVals) {
-      const s = (v || '').trim();
+      if (typeof v !== 'string') continue;
+
+      const s = v.trim();
       if (!s) continue;
 
       const m = s.match(/(cnb\d+)/i);
