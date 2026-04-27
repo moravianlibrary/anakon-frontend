@@ -1,4 +1,4 @@
-import { StructuredDropdownGroup } from "./structured-dropdown-group.model";
+import { StructuredDropdownGroup, TranslateDropdownItem } from "./structured-dropdown-group.model";
 
 export class KrameriusQuery {
     id: string;
@@ -13,6 +13,8 @@ export class KrameriusQuery {
     columns: string;
     tableFields: string[];
     modifiedAfterSearch: boolean;
+    showTranslatedColumns: boolean;
+    showTranslatedRows: boolean;
 
     constructor(
         id: string,
@@ -26,7 +28,9 @@ export class KrameriusQuery {
         librariesCodes: string[],
         columns: string,
         tableFields: string[],
-        modifiedAfterSearch: boolean = false
+        modifiedAfterSearch: boolean = false,
+        showTranslatedColumns: boolean = false,
+        showTranslatedRows: boolean = false
     ) {
         this.id = id;
         this.created = created;
@@ -40,6 +44,8 @@ export class KrameriusQuery {
         this.columns = columns;
         this.tableFields = tableFields;
         this.modifiedAfterSearch = modifiedAfterSearch;
+        this.showTranslatedColumns = showTranslatedColumns;
+        this.showTranslatedRows = showTranslatedRows;
     }
 
     static fromJson(json: any): KrameriusQuery {
@@ -70,7 +76,9 @@ export class KrameriusQuery {
             librariesCodes,
             parsed.columns ?? '',
             tableFields,
-            Boolean(parsed.modifiedAfterSearch)
+            Boolean(parsed.modifiedAfterSearch),
+            Boolean(parsed.showTranslatedColumns),
+            Boolean(parsed.showTranslatedRows)
         );
     }
 
@@ -114,8 +122,12 @@ export class KrameriusRule {
     value: any;
     input: string;
     comparison: 'equals' | 'not-equals';
+    regex: boolean;
     userSelected: boolean;
-    valueOptions?: StructuredDropdownGroup[];
+    disabled: boolean;
+    showTranslatedKey: boolean;
+    showTranslatedValue: boolean;
+    valueOptions?: TranslateDropdownItem[];
 
     constructor(
         id: string,
@@ -125,6 +137,10 @@ export class KrameriusRule {
         value: any,
         input: string,
         comparison: 'equals' | 'not-equals',
+        regex: boolean = false,
+        disabled: boolean = false,
+        showTranslatedKey = false,
+        showTranslatedValue = false,
         userSelected: boolean = false
     ) {
         this.id = id;
@@ -134,6 +150,10 @@ export class KrameriusRule {
         this.value = value;
         this.input = input;
         this.comparison = comparison;
+        this.regex = regex;
+        this.disabled = disabled;
+        this.showTranslatedKey = showTranslatedKey;
+        this.showTranslatedValue = showTranslatedValue;
         this.userSelected = userSelected;
     }
 
@@ -146,6 +166,10 @@ export class KrameriusRule {
             json?.value ?? '',
             json?.input ?? '',
             (json?.comparison as ('equals' | 'not-equals')) ?? 'equals',
+            (json?.regex === true || json?.regex === 'true') ? true : false,
+            (json?.disabled === true || json?.disabled === 'true') ? true : false,
+            (json?.showTranslatedKey === true || json?.showTranslatedKey === 'true') ? true : false,
+            (json?.showTranslatedValue === true || json?.showTranslatedValue === 'true') ? true : false,
             Boolean(json?.userSelected)
         );
     }
@@ -153,8 +177,6 @@ export class KrameriusRule {
 
 
 export interface RuleDefinition {
-    /** Zobrazovaný název (CZ) */
-    title: string;
     /** Typ vstupu, který se má po výběru klíče zobrazit */
     inputType: KrameriusInputType;
     /** Typ uložené hodnoty */
@@ -166,6 +188,14 @@ export interface RuleDefinition {
     isRange: boolean;
     /** Zda jdou hodnoty pole aggregovat */
     isAgg: boolean;
+    /** Je pole analyzované (text_*), tedy tokenizované? */
+    isAnalyzed?: boolean;
+    /** Zda překládat pole */
+    translate: boolean;
+    /** Nezobrazovat kód bez překladu (např. u Obsahuje souřadnice) */
+    hideAsCode?: boolean;
+    /** Dovoluje spolehlivě Solr wildcardy (*, ?) bez uvozovek? (typicky string) */
+    supportsWildcards?: boolean;
     /**
      * Zdroj hodnot pro následný dropdown / autocompleter
      *  - 'static'  … výčtové hodnoty jsou v paměti
@@ -173,8 +203,8 @@ export interface RuleDefinition {
      *  - 'none'    … klíč nevyžaduje seznam (např. free‑text)
      */
     valueSource: 'static' | 'dynamic' | 'none';
-    /** (volitelné) Statické položky pro dropdown – stejné schema jako StructuredDropdownGroup */
-    staticOptions?: StructuredDropdownGroup[];
+    /** (volitelné) Statické položky pro dropdown – stejné schema jako TranslateDropdownItem */
+    staticOptions?: TranslateDropdownItem[];
 }
 
 

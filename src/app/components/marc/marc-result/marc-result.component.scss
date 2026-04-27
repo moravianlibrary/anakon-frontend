@@ -98,7 +98,8 @@
                 padding: $gap-16;
 
 
-                .info-view {
+                .info-view,
+                .rdcz-view {
                     display: flex;
                     flex-direction: column;
                     gap: $gap-12;
@@ -133,6 +134,10 @@
                     width: 100%;
                     border-collapse: collapse;
                     color: $text-secondary;
+
+                    .cf-value {
+                        white-space: pre;
+                    }
 
                     td {
                         padding: $gap-12 $gap-4;

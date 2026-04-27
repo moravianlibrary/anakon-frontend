@@ -3,11 +3,11 @@ import { KrameriusSearchService } from '../../services/kramerius-search.service'
 import { KrameriusLibrary } from '../../models/kramerius-library.model';
 import { DropdownService } from '../../services/dropdown.service';
 import { ApiKrameriusService } from '../../services/kramerius-api.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { KrameriusTranslateService } from '../../services/kramerius-translate.service';
-import { StructuredDropdownGroup } from '../../models/structured-dropdown-group.model';
 import { KrameriusQuery } from '../../models/kramerius-query.model';
 import { SavedQueriesFacade } from '../../services/saved-queries-facade.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-kramerius',
@@ -25,6 +25,10 @@ export class KrameriusComponent implements OnInit {
   @ViewChild('saveQueryInput')
   set saveQueryInput(el: ElementRef<HTMLInputElement> | undefined) {
     if (el) {
+      if (this.krameriusService.activeSavedQueryLabel) {
+        this.queryName = this.krameriusService.activeSavedQueryLabel;
+      }
+
       setTimeout(() => {
         el.nativeElement.focus();
         el.nativeElement.select();
@@ -39,43 +43,59 @@ export class KrameriusComponent implements OnInit {
 
   trackLib = (_: number, lib: KrameriusLibrary) => lib.code;
 
-
-
-
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
     public apiKramerius: ApiKrameriusService,
     public krTranslate: KrameriusTranslateService,
     private route: ActivatedRoute,
-    private savedQueriesFacade: SavedQueriesFacade
+    private router: Router,
+    private savedQueriesFacade: SavedQueriesFacade,
+    public translate: TranslateService
   ) { }
 
   ngOnInit(): void {
     this.krameriusService.allLibrariesLoaded$.subscribe(() => {
       this.krameriusService.structuredLibraries =
-        this.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
+        this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
       this.krameriusService.initSelectedLibrariesFallback();
     });
 
+    this.translate.onLangChange.subscribe(() => {
+      this.krameriusService.structuredLibraries =
+        this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
+
+      if (this.showLibrariesDialog) {
+        this.filterLibrariesInLibraryDialog(this.librariesDialogFilterInput);
+      }
+    });
+
+
     this.krameriusService.structuredLibraries =
-      this.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
+      this.krTranslate.convertLibrariesToDropdownGroups(this.krameriusService.allLoadedLibraries);
 
     this.krameriusService.ruleKeyItems = this.krTranslate.getRuleKeyDropdownItems();
+
     this.krameriusService.ruleKeyAggItems = [
-      { groupItems: [{ groupItemTitle: this.krameriusService.krameriusIndexesName, groupItemCode: '', iconLeft: '' }] },
+      {
+        code: this.krameriusService.krameriusIndexesName,
+        iconLeft: '',
+        translate: false
+      },
       ...this.krTranslate.getRuleKeyDropdownItemsAgg()
     ];
+
     this.krameriusService.ruleKeyAggItemsWithoutKramerius =
       this.krTranslate.getRuleKeyDropdownItemsAgg();
 
     const keep = (t: string = '') =>
-      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t) && t.trim().toLowerCase() !== 'datum' && t.trim().toLowerCase() !== 'obsahuje souřadnice';
+      !/\(\s*OD\s*-\s*DO\s*\)/i.test(t)
+      && t.trim().toLowerCase() !== 'datum'
+      && t.trim().toLowerCase() !== 'obsahuje souřadnice';
 
     this.krameriusService.ruleKeyAddColumnItems =
       (this.krameriusService.ruleKeyItems || [])
-        .map(g => ({ ...g, groupItems: (g.groupItems || []).filter(it => keep(it.groupItemTitle || '')) }))
-        .filter(g => (g.groupItems?.length ?? 0) > 0);
+        .filter(it => keep(it.code || ''));
 
     this.route.url.subscribe(segments => {
       const path = segments.map(s => s.path).join('/');
@@ -92,6 +112,7 @@ export class KrameriusComponent implements OnInit {
     });
   }
 
+
   selectAll(event: Event) {
     (event.target as HTMLInputElement).select();
   }
@@ -105,38 +126,77 @@ export class KrameriusComponent implements OnInit {
     this.snackBarMessage = '';
   }
 
-  saveQuery() {
+  saveQueryAsNew() {
     const label = this.queryName.trim();
-    this.queryName = '';
     if (!label) {
-      alert('Prosím, zadejte název dotazu.');
+      this.snackBarMessage = this.translate.instant('kramerius.save_query.error_no_name');
+      this.snackBarVisible = true;
       return;
     }
 
-    const copy = this.krameriusService.deepCopyQuery(this.krameriusService.searchedQuery);
+    const copy = this.krameriusService.deepCopyQuery(this.krameriusService.queryForSaving);
 
     this.savedQueriesFacade.save<KrameriusQuery>(label, 'kramerius', copy).subscribe({
-      next: () => {
+      next: (savedItem) => {
         this.krameriusService.showSaveQueryDialog = false;
+        this.queryName = '';
+
+        if (savedItem) {
+          this.krameriusService.activeSavedQueryId = savedItem.id;
+          this.krameriusService.activeSavedQueryLabel = savedItem.label;
+
+          this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { saved: savedItem.id },
+            queryParamsHandling: 'merge'
+          });
+        }
+
         this.snackBarVisible = true;
-        this.snackBarMessage = 'Uloženo jako: ' + label;
+        this.snackBarMessage = this.translate.instant('kramerius.save_query.saved_as', { label });
         setTimeout(() => this.closeSnackBar(), 2000);
       },
       error: err => {
         console.error('Chyba při ukládání dotazu', err);
-        alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
+        alert(this.translate.instant('kramerius.save_query.save_failed'));
       }
     });
   }
 
-  convertLibrariesToDropdownGroups(libraries: KrameriusLibrary[]): StructuredDropdownGroup[] {
-    return [{
-      groupItems: libraries.map(lib => ({
-        groupItemTitle: lib.name,
-        groupItemCode: lib.code
-      }))
-    }];
+  updateExistingQuery() {
+    const label = this.queryName.trim();
+    const id = this.krameriusService.activeSavedQueryId;
+    if (!label || !id) return;
+
+    const copy = this.krameriusService.deepCopyQuery(this.krameriusService.queryForSaving);
+
+    this.savedQueriesFacade.update<KrameriusQuery>(id, label, 'kramerius', copy).subscribe({
+      next: (updatedItem) => {
+        this.krameriusService.showSaveQueryDialog = false;
+        this.queryName = '';
+
+        if (updatedItem) {
+          this.krameriusService.activeSavedQueryLabel = updatedItem.label;
+        }
+
+        this.snackBarVisible = true;
+        this.snackBarMessage = `Změny v dotazu "${label}" byly uloženy.`;
+        setTimeout(() => this.closeSnackBar(), 2000);
+      },
+      error: err => {
+        console.error('Chyba při aktualizaci dotazu', err);
+        alert('Chyba při ukládání změn.');
+      }
+    });
   }
+
+
+  closeAnyDialog() {
+    this.showLibrariesDialog = false;
+    this.krameriusService.showSaveQueryDialog = false;
+    this.queryName = '';
+  }
+
 
   isSelectedLibrary(library: KrameriusLibrary) {
     return this.libraryDialogSelectedLibrariesCopy.some(l => library.code === l.code);
@@ -154,15 +214,50 @@ export class KrameriusComponent implements OnInit {
   }
 
   filterLibrariesInLibraryDialog(input: string) {
-    const lower = input.toLowerCase().trim();
+    const q = this.norm(input);
+
     this.filteredLibraries = this.krameriusService.allLoadedLibraries
-      .filter(l =>
-        (l.name || '').toLowerCase().includes(lower) ||
-        (l.sigla || '').toLowerCase().includes(lower) ||
-        (l.code || '').toLowerCase().includes(lower)
-      )
-      .sort((a, b) => (a.name || '').toLowerCase().localeCompare((b.name || '').toLowerCase()));
+      .filter(l => {
+        const display = this.norm(this.getLibraryDisplayName(l));
+        const nameCs = this.norm(l.name);
+        const nameEn = this.norm(l.nameEn);
+        const sigla = this.norm(l.sigla);
+        const code = this.norm(l.code);
+
+        return (
+          display.includes(q) ||
+          nameCs.includes(q) ||
+          nameEn.includes(q) ||
+          sigla.includes(q) ||
+          code.includes(q)
+        );
+      })
+      .sort((a, b) =>
+        this.getLibraryDisplayName(a).localeCompare(this.getLibraryDisplayName(b), 'cs', { sensitivity: 'base' })
+      );
   }
+
+
+  private isEnglishUi(): boolean {
+    const lang = (this.translate.currentLang || '').toLowerCase();
+    return lang.startsWith('en');
+  }
+
+  getLibraryDisplayName(lib: KrameriusLibrary): string {
+    return this.isEnglishUi()
+      ? (lib.nameEn || lib.name || '')
+      : (lib.name || lib.nameEn || '');
+  }
+
+  private norm(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+
 
   dialogLibraryToggleAllClicked(): void {
     if (this.krameriusService.allDialogLibrariesSelected) {
@@ -192,16 +287,25 @@ export class KrameriusComponent implements OnInit {
     }
   }
 
-  closeAnyDialog() {
-    this.showLibrariesDialog = false;
-    this.krameriusService.showSaveQueryDialog = false;
-  }
-
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
     const el = event.target as HTMLElement;
     if (el.classList.contains('dialog-background') || el.classList.contains('dialog-background-library')) {
       this.closeAnyDialog();
+    }
+  }
+
+  @HostListener('document:keydown.enter', ['$event'])
+  onEnterKey(event: Event) {
+    this.dropdownService.isAnyDropdownOpen()
+    if (this.krameriusService.showSaveQueryDialog) {
+      if (!this.queryNameFilled()) return;
+
+      if (this.krameriusService.activeSavedQueryId) {
+        this.updateExistingQuery();
+      } else {
+        this.saveQueryAsNew();
+      }
     }
   }
 }

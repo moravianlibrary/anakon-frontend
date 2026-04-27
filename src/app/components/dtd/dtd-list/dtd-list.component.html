@@ -1,9 +1,53 @@
 <div class="container">
+
+    <div *ngIf="showLoadingDialog" class="dialog-background" (click)="closeAnyDialog()">
+        <div class="dialog" (click)="$event.stopPropagation()">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title m-small medium">
+                        <ng-container *ngIf="loadingInProgress">
+                            {{ 'dtdList.loading.title' | translate }}
+                        </ng-container>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value center">
+                        <ng-container *ngIf="!loadingInProgress">
+                            <mat-icon *ngIf="!loadingIsError" class="icon success" svgIcon="tick-circle"></mat-icon>
+                            <mat-icon *ngIf="loadingIsError" class="icon error" svgIcon="close-circle"></mat-icon>
+                        </ng-container>
+                    </div>
+
+                    <div class="value m-small regular extra-padding center">
+                        <ng-container *ngIf="loadingInProgress; else finishedState">
+                            <div class="loader-wrapper">
+                                <app-loader class="loader"></app-loader>
+                            </div>
+                        </ng-container>
+
+                        <ng-template #finishedState>
+                            <span [ngClass]="{ 'error-text': loadingIsError }">
+                                {{ loadingMessage }}
+                            </span>
+                        </ng-template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
     <div *ngIf="showDeleteDtdDialog" class="dialog-background" (click)="closeAnyDialog()">
         <div class="dialog" (click)="$event.stopPropagation()">
             <div class="dialog-header">
                 <div class="dialog-title">
-                    <div class="title m-small medium">Odstranit dotaz</div>
+                    <div class="title m-small medium">
+                        {{ 'dtdList.deleteDialog.title' | translate }}
+                    </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
             </div>
@@ -12,7 +56,7 @@
                 <div class="dialog-group">
                     <div class="value m-small regular extra-padding">
                         <span>
-                            Opravdu chcete odstranit
+                            {{ 'dtdList.deleteDialog.text_prefix' | translate }}
                             <span class="medium">{{ selectedDtd?.type }}</span>?
                         </span>
                     </div>
@@ -21,25 +65,69 @@
 
             <div class="dialog-btns">
                 <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                    <span>Zavřít</span>
+                    <span>{{ 'dtdList.buttons.close' | translate }}</span>
                 </button>
                 <button class="btn-accent btn-m" (click)="confirmDelete()" [disabled]="deleting">
-                    <span *ngIf="!deleting">Odstranit</span>
-                    <span *ngIf="deleting">Odstraňuji…</span>
+                    <span *ngIf="!deleting">
+                        {{ 'dtdList.deleteDialog.confirm' | translate }}
+                    </span>
+                    <span *ngIf="deleting">
+                        {{ 'dtdList.deleteDialog.confirm_in_progress' | translate }}
+                    </span>
                 </button>
             </div>
         </div>
     </div>
+
+    <div *ngIf="showKillDtdDialog" class="dialog-background" (click)="closeAnyDialog()">
+        <div class="dialog" (click)="$event.stopPropagation()">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title m-small medium">
+                        {{ 'dtdList.killDialog.title' | translate }}
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value m-small regular extra-padding">
+                        <span>
+                            {{ 'dtdList.killDialog.text_prefix' | translate }}
+                            <span class="medium">{{ selectedDtd?.type }}</span>?
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>{{ 'dtdList.buttons.close' | translate }}</span>
+                </button>
+                <button class="btn-accent btn-m" (click)="confirmKill()" [disabled]="killing">
+                    <span *ngIf="!killing">
+                        {{ 'dtdList.killDialog.confirm' | translate }}
+                    </span>
+                    <span *ngIf="killing">
+                        {{ 'dtdList.killDialog.confirm_in_progress' | translate }}
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
 
     <div class="actions">
         <div class="left">
             <button class="btn-primary btn-m" (click)="goNew()">
                 <mat-icon class="icon" svgIcon="timer-start"></mat-icon>
                 <span>
-                    Spustit nový dotaz
+                    {{ 'dtdList.buttons.new_query' | translate }}
                 </span>
                 <mat-icon class="icon" svgIcon="arrow-right-1"></mat-icon>
             </button>
+
         </div>
 
         <div class="right">
@@ -49,7 +137,8 @@
                 </label>
 
                 <input type="text" autocomplete="off" class="m-big regular" id="dtd-list-input" class="search"
-                    placeholder="Hledat" [(ngModel)]="searchInput">
+                    [placeholder]="'dtdList.search.placeholder' | translate" [(ngModel)]="searchInput">
+
             </div>
         </div>
     </div>
@@ -62,45 +151,59 @@
                         <th class="first">
                             <div class="main-header">
                                 <span class="header-text  s-small medium">
-                                    Název
+                                    {{ 'dtdList.table.header_name' | translate }}
+                                </span>
+                            </div>
+                        </th>
+                        <th>
+                            <div class="main-header">
+                                <span class="header-text s-small medium">
+                                    {{ 'dtdList.table.header_params' | translate }}
                                 </span>
                             </div>
                         </th>
                         <th>
                             <div class="main-header">
                                 <span class="header-text  s-small medium">
-                                    Vytvořeno
+                                    {{ 'dtdList.table.header_created' | translate }}
                                 </span>
                             </div>
-
                         </th>
                         <th>
                             <div class="main-header">
                                 <span class="header-text  s-small medium">
-                                    Dokončeno
+                                    {{ 'dtdList.table.header_finished' | translate }}
                                 </span>
                             </div>
-
                         </th>
                         <th>
                             <div class="main-header">
                                 <span class="header-text  s-small medium">
-                                    Stav
+                                    {{ 'dtdList.table.header_status' | translate }}
                                 </span>
                             </div>
-
                         </th>
-                        <th class=" small"></th>
                         <th class="last small"></th>
+                        <th class="scrollbar-spacer"></th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row">
-                        <td class="data clickable" (click)="open(d.id)">
-                            <div class="s-small regular cell">
+                <tbody class="table-body">
+                    <tr *ngFor="let d of filtered(dtds, searchInput)" class="table-row" (click)="open(d.id)">
+                        <td class="data clickable">
+                            <div [appSmartTooltip]="checkTextOverflow(textElement1) ? d.type : null"
+                                smartTooltipWrap="auto" #textElement1 class="s-small regular cell">
                                 {{ d.type }}
                             </div>
                         </td>
+
+                        <td>
+                            <div class="s-small regular cell"
+                                [appSmartTooltip]="checkTextOverflow(textElement2) ? formatParams(d.input_data) : null"
+                                smartTooltipWrap="auto" #textElement2>
+                                {{ formatParams(d.input_data) }}
+                            </div>
+                        </td>
+
                         <td>
                             <div class="s-small regular cell">
                                 {{ d.created | date:'d.M.yyyy HH:mm' }}
@@ -108,27 +211,34 @@
                         </td>
                         <td>
                             <div class="s-small regular cell">
-                                {{ d.started | date:'d.M.yyyy HH:mm' }}
+                                {{ d.finished| date:'d.M.yyyy HH:mm' }}
                             </div>
                         </td>
                         <td [ngClass]="d.status">
-                            <div class="s-small regular cell">
+                            <div class="s-small regular cell tag" [class.tag-grey]="d.status === 'CREATED'"
+                                [class.tag-blue]="d.status === 'RUNNING'" [class.tag-green]="d.status === 'COMPLETED'"
+                                [class.tag-yellow]="d.status === 'CANCELED'" [class.tag-red]="d.status === 'FAILED'">
                                 {{ d.status }}
                             </div>
                         </td>
-                        <td class="small clickable" (click)="open(d.id)">
 
-                            <mat-icon class="icon" svgIcon="export-3">
-                            </mat-icon>
-
-                        </td>
-                        <td *ngIf="d.status==='COMPLETED' || d.status==='FAILED' || d.status==='KILLED'"
-                            class="small clickable warn" (click)="openDeleteDialog($event, d)">
-
+                        <td *ngIf="d.status==='COMPLETED' || d.status==='FAILED' || d.status==='CANCELED'"
+                            class="small clickable warn" (click)="openDeleteDialog($event, d)"
+                            [appSmartTooltip]="'dtdList.table.tooltip_delete' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="140">
                             <mat-icon class="icon" svgIcon="trash"></mat-icon>
                         </td>
-                        <td *ngIf="d.status!=='COMPLETED' && d.status!=='FAILED' && d.status!=='KILLED'" class="small ">
 
+                        <td *ngIf="d.status==='RUNNING'" class="small clickable warn"
+                            (click)="openKillDialog($event, d)"
+                            [appSmartTooltip]="'dtdList.table.tooltip_kill' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon class="icon" svgIcon="cancel"></mat-icon>
+                        </td>
+
+
+                        <td *ngIf="d.status!=='RUNNING' && d.status!=='COMPLETED' && d.status!=='FAILED' && d.status!=='CANCELED'"
+                            class="small">
                         </td>
                     </tr>
                 </tbody>

@@ -176,7 +176,7 @@ ul {
 input {
     height: $gap-40;
     border-radius: $border-radius;
-    border: $border-primary-default 1px solid;
+    border: transparent 1px solid;
     background-color: $bg-main-light;
     color: $text-secondary;
     padding: $gap-8 $gap-12;
@@ -185,7 +185,11 @@ input {
     font-style: normal;
 
     &:focus {
-        border: $border-primary-pressed 1px solid;
+        border: $border-primary-default 1px solid;
+    }
+
+    &:disabled {
+        color: $text-btn-secondary-disable;
     }
 }
 
@@ -899,6 +903,19 @@ button {
     }
 }
 
+.btn-dropdown-secondary-no-change {
+    background-color: $bg-main-secondary-default;
+    box-shadow: inset 0 0 0 1px $border-secondary-default;
+
+    mat-icon {
+        color: $icon-secondary-default;
+    }
+
+    span {
+        color: $text-btn-secondary-default;
+    }
+}
+
 .dropdown-list-secondary {
     background-color: $bg-main-secondary-default;
     border: 1px solid $border-secondary-pressed;
@@ -1024,15 +1041,17 @@ button {
     }
 
     &:disabled {
-        background-color: transparent;
-        box-shadow: inset 0 0 0 1px $border-secondary-disable;
+        // background-color: transparent;
+        // box-shadow: inset 0 0 0 1px $border-secondary-disable;
+        color: $text-disable;
+
 
         mat-icon {
-            color: $icon-secondary-disable;
+            color: $text-disable;
         }
 
         span {
-            color: $text-btn-secondary-disable;
+            color: $text-disable;
         }
     }
 }
@@ -1552,7 +1571,7 @@ button {
         input {
             pointer-events: none;
             background-color: transparent;
-            color: $text-disable;
+            color: $text-btn-tertiary-disable;
         }
 
         .icon {
@@ -1753,6 +1772,46 @@ button {
         span {
             color: $text-btn-secondary-disable;
         }
+    }
+}
+
+/* TAG */
+
+.tag {
+    border-radius: 16px;
+    padding: $gap-2 $gap-8;
+    height: max-content;
+    width: max-content;
+    @include text-s-small;
+
+    &.tag-blue {
+        background-color: $bg-other-subdued-gray500-20;
+        color: $text-secondary;
+    }
+
+    &.tag-grey {
+        background-color: $bg-other-subdued-black500-20;
+        color: $text-secondary;
+    }
+
+    &.tag-green {
+        background-color: $bg-other-subdued-green500-20;
+        color: $text-secondary;
+    }
+
+    &.tag-yellow {
+        background-color: $bg-other-subdued-yellow500-20;
+        color: $text-secondary;
+    }
+
+    &.tag-red {
+        background-color: $bg-other-subdued-red500-20;
+        color: $text-secondary;
+    }
+
+    &.tag-red-accent {
+        background-color: $bg-other-subdued-gray500-20;
+        color: $text-tertiary;
     }
 }
 

@@ -66,9 +66,24 @@
             .table {
                 width: 100%;
                 border-collapse: collapse;
+                table-layout: fixed;
+                --sbw: 15px;
 
                 thead,
                 tbody {
+                    display: table;
+                    width: 100%;
+                    table-layout: fixed;
+                }
+
+                tbody {
+                    display: block;
+                    max-height: calc(100vh - 72px - 40.5px - 16px - 1px);
+                    overflow: auto;
+                    scrollbar-gutter: stable;
+                }
+
+                tbody tr {
                     display: table;
                     width: 100%;
                     table-layout: fixed;
@@ -79,14 +94,19 @@
                     width: $gap-40;
                 }
 
-                .main-head {
+                th.scrollbar-spacer,
+                td.scrollbar-spacer {
+                    width: var(--sbw);
+                    padding: 0;
+                }
+
+                thead.main-head {
                     tr {
                         th {
                             background-color: $bg-table-header;
                             position: sticky;
                             top: 0;
-                            z-index: 1;
-                            cursor: pointer;
+                            z-index: 2;
                             transition: background-color 0.2s ease;
                             border-bottom: 1px solid $border-light;
                             padding: $gap-12;
@@ -118,7 +138,18 @@
                             }
 
                             &.last {
+                                border-radius: 0 0 0 0;
+                            }
+
+                            &.scrollbar-spacer {
+                                background-color: $bg-table-header;
                                 border-radius: 0 $border-radius 0 0;
+                                border-bottom: 1px solid $border-light;
+                                padding: 0;
+
+                                &:hover {
+                                    background-color: $bg-table-header;
+                                }
                             }
                         }
                     }
@@ -126,6 +157,13 @@
 
                 .table-row {
                     border-bottom: 1px solid $border-light;
+                    cursor: pointer;
+
+                    &:has(td:not(.small):hover) {
+                        td {
+                            background-color: $bg-table-grey;
+                        }
+                    }
 
                     td {
                         color: $text-secondary;
@@ -145,8 +183,6 @@
                             .text-light {
                                 color: $text-light;
                             }
-
-
                         }
 
                         a {
@@ -171,35 +207,33 @@
                             }
 
                             &.clickable {
-
                                 &:hover {
                                     background-color: $bg-table-grey;
 
-                                    &.warn {
-                                        &:hover {
-                                            background-color: $color-day-red-50;
-                                        }
+                                    &.warn:hover {
+                                        background-color: $color-day-red-50;
                                     }
                                 }
                             }
-
                         }
                     }
 
-                    .data {
-                        &.clickable {
-                            cursor: pointer;
+                    td.small.clickable:hover {
+                        background-color: $bg-table-grey;
 
-                            &:hover {
-                                background-color: $bg-table-grey;
-                            }
+                        &.warn:hover {
+                            background-color: $color-day-red-50;
                         }
+                    }
+
+                    @at-root .table .table-row:has(td.small.clickable:hover) td:not(.small) {
+                        background-color: transparent;
                     }
                 }
             }
         }
-
     }
+
 }
 
 .dialog-background {
@@ -296,6 +330,24 @@
 
                     &.error {
                         color: $text-error;
+                    }
+
+                    &.center {
+                        text-align: center;
+                    }
+
+                    .icon {
+                        width: $gap-40;
+                        height: $gap-40;
+                        font-size: $gap-40;
+
+                        &.success {
+                            color: $text-success;
+                        }
+
+                        &.error {
+                            color: $text-error;
+                        }
                     }
                 }
             }

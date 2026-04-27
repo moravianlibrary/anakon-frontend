@@ -23,12 +23,17 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   @Input() styleClass: string;
   @Input() inputTerm: string = '';
 
+  @Input() disabled = false;
+  @Input() useRegex = false;
+
+  @Output() useRegexChange = new EventEmitter<boolean>();
   @Output() inputTermChange = new EventEmitter<string>();
   @Output() autocompleterTermEntered = new EventEmitter<string>();
 
   items: string[] = [];
   loading: boolean = false;
   isAutocompleteHovered = false;
+  activeIndex: number = -1;
 
   isOpen: boolean = false;
 
@@ -44,10 +49,17 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
-      console.log(state);
-
       this.isOpen = state;
+
+      if (this.isOpen) {
+        this.activeIndex = -1;
+        this.focusInput();
+        if (this.inputTerm.length >= this.threshold) {
+          this.fetchAutocomplete();
+        }
+      }
     });
+
 
     if (this.styleClass) {
       this.inputField.nativeElement.classList.add(this.styleClass);
@@ -99,6 +111,11 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     this.dropdownService.closeDropdown(this.id);
   }
 
+  onToggleUseRegex(): void {
+    this.useRegex = !this.useRegex;
+    this.useRegexChange.emit(this.useRegex);
+  }
+
 
   highlightMatch(text: string): { before: string, match: string, after: string } {
     const query = this.inputTerm?.toLowerCase() || '';
@@ -119,47 +136,13 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const baseDef = this.krTranslate.getDefinition(this.field);
+    const baseDef =
+      this.krTranslate.getDefinitionByCode(this.field) ??
+      this.krTranslate.getDefinition(this.field);
+
     if (!baseDef) return;
 
-    // Preferuj *.facet jen u "pojmenovaných" polí (kdy def.code není prázdné).
-    // Pokud je code prázdné (např. title: 'authors.search', code: ''), ber rovnou *.search.
-    const isUnnamed = !baseDef.code || baseDef.code.trim() === '';
-
-    const pickFacetDef = (def: any) => {
-      const raw = (def.code || def.title || '').trim();
-      if (!raw) return def;
-
-      // první kód (pro jistotu)
-      const first = raw.split(/\s*,\s*/)[0];
-
-      // už je to facet → vrať
-      const m = first.match(/^(.+?)\.(search|facet)$/);
-      if (m) {
-        const base = m[1];
-        const suffix = m[2];
-        if (suffix === 'facet') return def;
-
-        // jinak zkusit facet
-        const facetKey = `${base}.facet`;
-        const facetDef = this.krTranslate.getDefinition(facetKey);
-        return facetDef || def;
-      }
-
-      // fallback heuristika: nahraď poslední segment na '.facet'
-      if (first.includes('.')) {
-        const guess = first.replace(/\.[^.]+$/, '.facet');
-        const facetDef = this.krTranslate.getDefinition(guess);
-        return facetDef || def;
-      }
-
-      return def;
-    };
-
-    // pokud je „nepojmenované“ (code je prázdné), nedělej facet fallback
-    const effectiveDef = isUnnamed
-      ? { ...baseDef, code: (baseDef.title || '').trim() }
-      : pickFacetDef(baseDef);
+    const effectiveDef = baseDef;
 
     this.loading = true;
 
@@ -187,8 +170,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
         .getAutocompleteResults(inputTerm, library, effectiveDef)
         .pipe(catchError(() => of([])))
         .subscribe(results => {
-
-          // uživatel mezitím změnil vstup → tyto výsledky zahodíme
           if (this.inputTerm !== inputTerm) {
             this.loading = false;
             return;
@@ -212,8 +193,6 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
   }
 
 
-
-
   getFormattedResult(result: string): SafeHtml {
     if (!this.inputTerm || this.inputTerm.trim() === '') {
       return this.sanitizer.bypassSecurityTrustHtml(result);
@@ -231,6 +210,43 @@ export class AutocompleterComponent implements OnInit, OnDestroy {
     if (!clickedInside && this.isOpen && !(event.target as HTMLElement).closest('.autocompleter')) {
       this.dropdownService.closeDropdown(this.id);
     }
+  }
+
+  @HostListener('document:keydown.arrowdown', ['$event'])
+  onArrowDown(e: Event) {
+    if (!this.isOpen || !this.items.length) return;
+    e.preventDefault();
+    this.activeIndex = (this.activeIndex + 1) % this.items.length;
+  }
+
+  @HostListener('document:keydown.arrowup', ['$event'])
+  onArrowUp(e: Event) {
+    if (!this.isOpen || !this.items.length) return;
+    e.preventDefault();
+    this.activeIndex = this.activeIndex < 0 ? this.items.length - 1 : this.activeIndex - 1;
+  }
+
+
+  @HostListener('document:keydown.enter', ['$event'])
+  onEnterKey(event: Event) {
+    if (!this.isOpen) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.activeIndex >= 0 && this.activeIndex < this.items.length) {
+      const picked = this.items[this.activeIndex];
+      this.onClickSearchTerm(picked);
+      return;
+    }
+
+    const term = (this.inputTerm || '').trim();
+    if (term) {
+      this.onClickSearchTerm(term);
+      return;
+    }
+
+    this.dropdownService.closeDropdown(this.id);
   }
 
   ngOnDestroy(): void {

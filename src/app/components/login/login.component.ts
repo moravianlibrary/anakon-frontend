@@ -21,9 +21,6 @@ export class LoginComponent {
   onLogin() {
     this.message = '';
     this.state = 'loading';
-    console.log(this.email);
-    console.log(this.password);
-
 
     this.auth.login(this.email, this.password, (success: boolean, message) => {
       if (success) {

@@ -7,40 +7,51 @@
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
 
-                <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'" [placeholder]="'-'"
-                    [items]="krameriusService.structuredLibraries" [groupTitlesClickable]="true" [showIconsLeft]="false"
+                <app-title-code-dropdown class="field-dropdown" [id]="'kramerius-library-index'" [placeholder]="'-'"
+                    [items]="krameriusService.structuredLibraries" [showIconsLeft]="false" [showCodesRight]="true"
+                    [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="false"
+                    [title]="krameriusService.query.libraryCode || ''" [translationPrefix]="'krameriusData.'"
+                    [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event, true)">
+                </app-title-code-dropdown>
+
+
+                <app-title-code-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.ruleKeyAggItems"
+                    [placeholder]="'krameriusAggs.rows_placeholder' | translate" [showIconsLeft]="true"
                     [showCodesRight]="true" [displayCode]="false"
                     [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
-                    [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
-                    [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event, true)">
-                </app-structured-dropdown>
-
-                <app-structured-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.ruleKeyAggItems"
-                    [placeholder]="'Řádky'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
-                    [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
-                    [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true" [showDeleteIcon]="true"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                    [title]="krameriusService.query.rows || ''"
+                    [translateSelected]="krameriusService.query.showTranslatedRows"
+                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
                     (clearSelection)="krameriusService.onClearRows(true)"
-                    (selectionChangeTitle)="krameriusService.onChangeRows($event, true)">
-                </app-structured-dropdown>
+                    (selectionChange)="krameriusService.onChangeRows($event, true)">
+                </app-title-code-dropdown>
 
-                <app-structured-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.ruleKeyAggItems"
-                    [placeholder]="'Sloupce'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+
+                <app-title-code-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.ruleKeyAggItems"
+                    [placeholder]="'krameriusAggs.columns_placeholder' | translate" [showIconsLeft]="true"
+                    [showCodesRight]="true" [displayCode]="false"
                     [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
-                    [listStyleClasses]="['structured-dropdown-menu-primary']"
-                    [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true" [showDeleteIcon]="true"
+                    [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                    [title]="krameriusService.query.columns || ''"
+                    [translateSelected]="krameriusService.query.showTranslatedColumns"
+                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
                     (clearSelection)="krameriusService.onClearCols(true)"
-                    (selectionChangeTitle)="krameriusService.onChangeCols($event, true)">
-                </app-structured-dropdown>
+                    (selectionChange)="krameriusService.onChangeCols($event, true)">
+                </app-title-code-dropdown>
+
+                <span *ngIf="krameriusService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ krameriusService.activeSavedQueryLabel }}
+                </span>
             </div>
 
             <div class="right">
                 <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
-                    <span>Uložit</span>
+                    <span>{{ 'krameriusResults.button_save' | translate }}</span>
                 </button>
                 <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
-                    <span>Stáhnout CSV</span>
+                    <span>{{ 'krameriusResults.button_download_csv' | translate }}</span>
                 </button>
             </div>
 
@@ -49,14 +60,37 @@
     </div>
     <div class="tables-container">
 
-        <app-loader *ngIf="krameriusService.tableDoubleAggsLoading" class="loader"></app-loader>
-
-        <div [class.visible]="!krameriusService.tableDoubleAggsLoading" class="table-wrapper"
-            [class.scrolled]="tableScrolled">
+        <div class="table-wrapper" [class.scrolled]="tableScrolled">
 
             <div class="scroll-container" #sc (scroll)="onHScroll(sc)">
 
-                <table class="results-table">
+                <div class="alert alert-error"
+                    *ngIf="krameriusService.tableDoubleAggsError && !krameriusService.tableDoubleAggsNoResults && !krameriusService.tableDoubleAggsLoading">
+                    <span class="alert-title m-small">
+                        {{ 'krameriusAggs.error_loading' | translate }}
+                    </span>
+                    <span class="alert-message m-small">
+                        {{ krameriusService.tableDoubleAggsError }}
+                    </span>
+                </div>
+
+                <div class="alert alert-info" *ngIf="!krameriusService.tableDoubleAggsLoading
+    && !krameriusService.tableDoubleAggsError
+    && krameriusService.tableDoubleAggsNoResults">
+                    <span class="alert-title m-small">
+                        {{ 'krameriusAggs.no_results_title' | translate }}
+                    </span>
+                </div>
+
+
+                <app-loader
+                    *ngIf="krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError && !krameriusService.tableDoubleAggsNoResults"
+                    class="loader">
+                </app-loader>
+
+                <table
+                    *ngIf="!krameriusService.tableDoubleAggsLoading && !krameriusService.tableDoubleAggsError && !krameriusService.tableDoubleAggsNoResults"
+                    class="results-table">
                     <thead class="main-head">
                         <tr>
                             <th class="sortable first sticky-col">

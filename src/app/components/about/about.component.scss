@@ -1,0 +1,58 @@
+@import './../../../variables';
+
+.about-container {
+    display: flex;
+    width: calc(100vw - $left-menu-width - $gap-32);
+    flex-direction: column;
+    min-height: calc(100vh - $gap-32);
+    justify-content: space-between;
+    margin: $gap-16;
+    color: $text-secondary;
+    background-color: $bg-main-base;
+    border-radius: $border-radius;
+
+    .about {
+        display: flex;
+        flex-direction: column;
+
+        .title-1 {
+            color: $text-secondary;
+            padding: $gap-16 $gap-24;
+            border-bottom: 1px solid $border-bright;
+        }
+
+        .about-content {
+            display: flex;
+            flex-direction: column;
+            padding: $gap-24 ;
+            gap: $gap-32;
+
+            .about-group {
+                display: flex;
+                flex-direction: column;
+                gap: $gap-12;
+
+                .list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-8;
+
+                    .item {
+                        display: flex;
+                        flex-direction: row;
+                        gap: $gap-8;
+
+                        .label {
+                            color: $text-tertiary;
+                            width: 180px;
+                        }
+
+                        .value {
+                            color: $text-secondary;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

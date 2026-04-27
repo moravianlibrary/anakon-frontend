@@ -2,6 +2,10 @@ import { Component, HostListener, OnInit } from '@angular/core';
 import { User } from '../user.model';
 import { UserApiService } from '../user-api.service';
 import { AuthService } from '../../services/auth.service';
+import { TranslateService } from '@ngx-translate/core';
+import { MarcLibrariesService } from '../../services/marc-libraries.service';
+import { UsersService } from '../users.service';
+import { ScopedGroupConfig } from '../users-rights.model';
 
 @Component({
   selector: 'app-users',
@@ -17,7 +21,6 @@ export class UsersComponent implements OnInit {
   selectedUser: User;
   passwordUser: User;
 
-  showUserDialog = false;
   showEditUserDialog = false;
   showPasswordResetDialog = false;
   showPasswordChangedDialog = false;
@@ -30,38 +33,54 @@ export class UsersComponent implements OnInit {
 
   dialogErrorMessage: string = '';
 
-  sortingColumn: string | null = null;;
+  sortingColumn: string | null = null;
   sortingDirection: string | null = null;
 
   userInputTerm: string;
-  readInputTerm: string;
-  newUserReadInputTerm: string;
 
   filterArchived: string = "Aktivní";
   filterArchivedOptions = ["Archivovaní", "Aktivní", "Všichni"];
 
-  identityProviders: string[] = [];
-  filteredIdentityProviders: string[] = [];
-  libraries: string[] = [];
-  adminRights: string[] = ["MARC", "KRAMERIUS", "USERS", "DTD"];
+  adminRights: string[] = ["MARC", "KRAMERIUS", "DTD", "USERS"];
 
   newUserEmail: string = "";
   newUserName: string = "";
   newUserAccessRights: string[] = [];
 
+  private openGroups = new Set<string>();
+
+  rightGroups: ScopedGroupConfig[] = [];
+
+  selectedIndex = -1;
+  selectedUserLogin: string | null = null;
+  sidePanelOpen = false;
+
+
   constructor(
     private userApi: UserApiService,
-    public authService: AuthService
+    public authService: AuthService,
+    private translate: TranslateService,
+    private marcLibrariesService: MarcLibrariesService,
+    public usersService: UsersService
   ) { }
 
   ngOnInit(): void {
     this.loadUsers();
+
     this.sortingColumn = localStorage.getItem('sortingColumn');
     this.sortingDirection = localStorage.getItem('sortingDirection');
 
     if (this.usersLoaded) {
       this.filterByArchived();
     }
+
+    this.loadRightGroups();
+  }
+
+  private loadRightGroups() {
+    this.marcLibrariesService.getLibrariesWithBases().subscribe(map => {
+      this.rightGroups = this.usersService.buildRightGroupsFromLibrariesMap(map || {});
+    });
   }
 
   loadUsers() {
@@ -107,8 +126,29 @@ export class UsersComponent implements OnInit {
     else if (this.sortingColumn === "lastModified") {
       this.sortByLastModified();
     }
+    else if (this.sortingColumn === "marcQueriesCount") {
+      this.sortByNumber("marcQueriesCount");
+    }
+    else if (this.sortingColumn === "krameriusQueriesCount") {
+      this.sortByNumber("krameriusQueriesCount");
+    }
+    else if (this.sortingColumn === "marcHistoryCount") {
+      this.sortByNumber("marcHistoryCount");
+    }
+    else if (this.sortingColumn === "krameriusHistoryCount") {
+      this.sortByNumber("krameriusHistoryCount");
+    }
     else {
       this.changeSorting('lastModified');
+    }
+    this.restoreSelection();
+  }
+
+  sortByNumber(column: keyof User) {
+    if (this.sortingDirection === 'asc') {
+      this.sortedUsers = [...this.sortedUsers].sort((a: any, b: any) => (a[column] || 0) - (b[column] || 0));
+    } else if (this.sortingDirection === 'desc') {
+      this.sortedUsers = [...this.sortedUsers].sort((a: any, b: any) => (b[column] || 0) - (a[column] || 0));
     }
   }
 
@@ -130,11 +170,50 @@ export class UsersComponent implements OnInit {
 
   sortByLastModified() {
     if (this.sortingDirection === 'asc') {
-      this.sortedUsers = [...this.sortedUsers].sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
-    } else if (this.sortingDirection === 'desc') {
       this.sortedUsers = [...this.sortedUsers].sort((a, b) => new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime());
+    } else if (this.sortingDirection === 'desc') {
+      this.sortedUsers = [...this.sortedUsers].sort((a, b) => new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime());
+
     }
   }
+
+  onRowClick(user: User, index: number) {
+    this.selectedIndex = index;
+    this.selectedUserLogin = user.login;
+    this.selectedUser = structuredClone(user);
+    this.sidePanelOpen = true;
+  }
+
+  selectByIndex(index: number) {
+    if (index < 0 || index >= this.sortedUsers.length) return;
+
+    const user = this.sortedUsers[index];
+    this.selectedIndex = index;
+    this.selectedUserLogin = user.login;
+    this.selectedUser = structuredClone(user);
+    this.sidePanelOpen = true;
+
+    setTimeout(() => {
+      const rows = document.querySelectorAll('.table-body .table-row');
+      const el = rows.item(index) as HTMLElement | null;
+      el?.scrollIntoView({ block: 'nearest' });
+    }, 0);
+  }
+
+  closeSidePanel() {
+    this.sidePanelOpen = false;
+    this.selectedUserLogin = null;
+  }
+
+
+  onEditUserFromPanel() {
+    this.onEditUserClicked();
+  }
+
+  onResetPasswordFromPanel() {
+    this.onResetPasswordClicked();
+  }
+
 
   editUser() {
     let updatePromises = [];
@@ -158,7 +237,6 @@ export class UsersComponent implements OnInit {
           this.saveChangedUsersInLists(this.selectedUser);
           this.showLoadingDialog = false;
           this.showEditUserDialog = false;
-          this.showUserDialog = true;
           this.newUserEmail = '';
           this.newUserName = '';
           this.newUserAccessRights = [];
@@ -166,22 +244,21 @@ export class UsersComponent implements OnInit {
         .catch(error => {
           this.showLoadingDialog = false;
           this.showErrorDialog = true;
-          this.dialogErrorMessage = error.error?.error || 'An error occurred while saving the changes. Please try again.';
+          this.dialogErrorMessage =
+            error.error?.error || this.translate.instant('users.errors.save_changes');
         });
     } else {
-      this.showUserDialog = true;
       this.showEditUserDialog = false;
     }
   }
 
   arraysEqual(a: string[], b: string[]): boolean {
-    return a.length === b.length && a.every((val, index) => val === b[index]);
+    const A = [...(a || [])].map(x => (x || '').toUpperCase()).sort();
+    const B = [...(b || [])].map(x => (x || '').toUpperCase()).sort();
+    return A.length === B.length && A.every((v, i) => v === B[i]);
   }
 
-
   closeAnyDialog() {
-    // this.selectedUser = undefined;
-    this.showUserDialog = false;
     this.showEditUserDialog = false;
     this.showPasswordResetDialog = false;
     this.showPasswordChangedDialog = false;
@@ -197,23 +274,15 @@ export class UsersComponent implements OnInit {
     this.newUserAccessRights = [];
   }
 
-  closeInformationDialogs() {
-    this.showUserDialog = false;
-  }
-
   selectAll(event: any) {
     event.target.select();
   }
 
-
-
   onUserClick(user: User) {
     this.selectedUser = structuredClone(user);
-    this.showUserDialog = true;
   }
 
   onEditUserClicked() {
-    this.showUserDialog = false;
     this.newUserName = this.selectedUser.name;
     this.newUserAccessRights = [...this.selectedUser.accessRights];
     this.showEditUserDialog = true;
@@ -240,18 +309,6 @@ export class UsersComponent implements OnInit {
     }
   }
 
-  onReadInputChange() {
-    if (this.readInputTerm !== '') {
-      this.filterByReadInput(this.readInputTerm);
-    }
-  }
-
-  onNewUserReadInputChange() {
-    if (this.newUserReadInputTerm !== '') {
-      this.filterByReadInput(this.newUserReadInputTerm);
-    }
-  }
-
   newUserRequiredFilled() {
     return this.newUserEmail.length !== 0 && this.newUserName.length !== 0;
   }
@@ -260,21 +317,19 @@ export class UsersComponent implements OnInit {
     return this.newUserName.length !== 0;
   }
 
-  filterByReadInput(input: string) {
-    this.filteredIdentityProviders = this.identityProviders.filter(provider =>
-      provider.toLowerCase().includes(input.toLowerCase())
-    );
-  }
 
   filterByUserInput(input: string) {
-    const lowercasedInput = input.toLowerCase();
+    const lowercasedInput = (input || '').toLowerCase();
+
     this.sortedUsers = this.users.filter(user =>
-      user.email.toLowerCase().includes(lowercasedInput) ||
-      user.name.toLowerCase().includes(lowercasedInput) ||
-      user.accessRights.some(right => right.toLowerCase().includes(lowercasedInput))
+      (user.email || '').toLowerCase().includes(lowercasedInput) ||
+      (user.name || '').toLowerCase().includes(lowercasedInput) ||
+      this.usersService.getMainRights(user.accessRights).some(r => r.toLowerCase().includes(lowercasedInput))
     );
+
     this.sort();
   }
+
 
   selectArchivedOption(option: string) {
     this.filterArchived = option;
@@ -283,14 +338,10 @@ export class UsersComponent implements OnInit {
 
   filterByArchived() {
     if (this.filterArchived === 'Archivovaní') {
-      this.sortedUsers = this.users.filter(user =>
-        user.archived
-      );
+      this.sortedUsers = this.users.filter(user => user.archived);
     }
     else if (this.filterArchived === 'Aktivní') {
-      this.sortedUsers = this.users.filter(user =>
-        !user.archived
-      );
+      this.sortedUsers = this.users.filter(user => !user.archived);
     }
     else if (this.filterArchived === 'Všichni') {
       this.sortedUsers = this.users;
@@ -298,30 +349,32 @@ export class UsersComponent implements OnInit {
     this.sort();
   }
 
-  hasUserRight(userRights: string[], right: string) {
-    return userRights.includes(right);
+  isGroupOpen(key: string): boolean {
+    return this.openGroups.has(key);
   }
 
-  toggleUserRight(right: string) {
-    const index = this.selectedUser.accessRights.indexOf(right);
-    if (index === -1) {
-      this.selectedUser.accessRights.push(right);
+  toggleGroupOpen(key: string, ev?: Event) {
+    ev?.stopPropagation();
+    if (this.openGroups.has(key)) {
+      this.openGroups.delete(key);
     } else {
-      this.selectedUser.accessRights.splice(index, 1);
+      this.openGroups.add(key);
     }
   }
 
-  toggleNewUserRight(right: string) {
-    const index = this.newUserAccessRights.indexOf(right);
-    if (index === -1) {
-      this.newUserAccessRights.push(right);
-    } else {
-      this.newUserAccessRights.splice(index, 1);
+  private restoreSelection() {
+    if (!this.selectedUserLogin) return;
+    const idx = this.sortedUsers.findIndex(u => u.login === this.selectedUserLogin);
+    if (idx === -1) {
+      this.selectedIndex = -1;
+      this.sidePanelOpen = false;
+      return;
     }
+    this.selectedIndex = idx;
   }
+
 
   onResetPasswordClicked() {
-    this.showUserDialog = false;
     this.showPasswordResetDialog = true;
   }
 
@@ -330,7 +383,6 @@ export class UsersComponent implements OnInit {
     this.showLoadingDialog = true;
     this.userApi.resetUserPassword(this.selectedUser.id).subscribe((user) => {
       this.showLoadingDialog = false;
-      // this.selectedUser = undefined;
       this.passwordUser = user;
       this.showPasswordChangedDialog = true;
     });
@@ -363,28 +415,57 @@ export class UsersComponent implements OnInit {
       (error) => {
         this.showLoadingDialog = false;
         this.showErrorDialog = true;
-        this.dialogErrorMessage = error.error.error || 'An error occurred while creating the user. Please try again.';
+        this.dialogErrorMessage =
+          error.error?.error || this.translate.instant('users.errors.create_user');
         console.error(error);
       }
     );
-  }
-
-  getVisibleRights(accessRights: string[]): string[] {
-    return accessRights.length > 5 ? accessRights.slice(0, 5) : accessRights;
   }
 
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
     const clickedElement = event.target as HTMLElement;
     if (clickedElement.classList.contains('dialog-background')) {
-      this.closeInformationDialogs();
+      this.closeAnyDialog();
     }
   }
 
   @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      this.closeAnyDialog();
+  handleKeyboard(event: KeyboardEvent) {
+    const anyDialogOpen =
+      this.showEditUserDialog ||
+      this.showPasswordResetDialog ||
+      this.showPasswordChangedDialog ||
+      this.showCreateUserDialog ||
+      this.showUserCreatedDialog ||
+      this.showLoadingDialog ||
+      this.showErrorDialog;
+
+    if (anyDialogOpen) return;
+
+    const ae = document.activeElement as HTMLElement | null;
+    const isTyping =
+      ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable);
+
+    if (isTyping) return;
+
+    if (this.sidePanelOpen) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        const next = this.selectedIndex === -1 ? 0 : Math.min(this.selectedIndex + 1, this.sortedUsers.length - 1);
+        this.selectByIndex(next);
+      }
+
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prev = this.selectedIndex === -1 ? 0 : Math.max(this.selectedIndex - 1, 0);
+        this.selectByIndex(prev);
+      }
+    }
+
+    if (event.key === 'Escape' && this.sidePanelOpen) {
+      this.closeSidePanel();
     }
   }
+
 }

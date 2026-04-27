@@ -72,7 +72,7 @@
                 height: max-content;
                 max-height: calc(80vh - 52px - 80px - 73px);
                 overflow: auto;
-                gap: $gap-16;
+                gap: $gap-24;
 
                 .loader-wrapper {
                     padding-bottom: $gap-32;
@@ -84,11 +84,41 @@
                     width: 100%;
                     gap: $gap-8;
 
-                    .subtitle {
+                    .title {
                         display: flex;
                         flex-direction: row;
                         justify-content: space-between;
                         color: $text-secondary;
+                    }
+
+                    .subtitle {
+                        display: flex;
+                        flex-direction: row;
+                        align-items: center;
+                        color: $text-secondary;
+                        gap: $gap-8;
+                        margin-top: $gap-8;
+
+
+                        .icon-bg {
+                            background-color: $color-day-gray-200;
+                            border-radius: $border-radius;
+                            padding: $gap-2;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+
+                        .icon {
+                            color: $text-secondary;
+                            width: $gap-16;
+                            height: $gap-16;
+                            min-width: $gap-16;
+                            text-align: center;
+                            user-select: none;
+                            font-weight: $font-weight-medium;
+
+                        }
                     }
 
                     .value {
@@ -99,6 +129,15 @@
                         .paragraph {
                             color: $text-tertiary;
                         }
+
+                        .image-text {
+                            display: flex;
+                            flex-direction: column;
+                            width: 100%;
+                            gap: $gap-4;
+                            margin: $gap-4 0;
+                        }
+
                     }
 
                 }
@@ -124,15 +163,15 @@
         background-color: $bg-main-base;
         border-radius: $border-radius;
         width: 100%;
-        height: calc(100% - 2* $gap-32);
-        margin: $gap-32 $gap-16;
+        height: calc(100% - 2* $gap-16);
+        margin: $gap-16;
 
         &__header {
             display: flex;
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
-            padding: $gap-16;
+            padding: $gap-16 $gap-24;
             border-bottom: 1px solid $border-bright;
 
             .title {
@@ -156,6 +195,10 @@
                 flex-direction: row;
                 gap: $gap-8;
 
+
+                .saved-queries {
+                    width: 220px;
+                }
             }
         }
 
@@ -171,6 +214,8 @@
                 width: 100%;
                 gap: $gap-40;
                 border-right: 1px solid $border-bright;
+                overflow: auto;
+                height: calc(100vh - 2* $gap-16 - 2* 73px);
 
                 .library {
                     display: flex;
@@ -194,6 +239,13 @@
                         display: flex;
                         flex-direction: column;
                         gap: $gap-16;
+
+                        .aggs-value {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-8;
+
+                        }
 
                         .indexes-btn {
                             display: flex;
@@ -233,10 +285,10 @@
             .filters {
                 display: flex;
                 flex-direction: column;
-                padding: $gap-20;
+                padding: $gap-16 $gap-24;
                 gap: $gap-16;
                 overflow: auto;
-                height: calc(100vh - 2* $gap-32 - 2* 73px);
+                height: calc(100vh - 2* $gap-16 - 2* 73px);
 
                 .query {
                     display: flex;
@@ -423,7 +475,7 @@
             align-items: center;
             justify-content: flex-end;
             gap: $gap-8;
-            padding: $gap-16;
+            padding: $gap-16 $gap-24;
             border-top: 1px solid $border-bright;
         }
     }

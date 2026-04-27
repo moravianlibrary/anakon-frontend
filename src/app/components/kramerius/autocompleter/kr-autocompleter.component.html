@@ -1,13 +1,24 @@
 <div class="autocompleter" [class.focus]="isOpen">
 
-    <div class="dropdown-trigger" [class.open]="isOpen" (click)="onClickInput()">
-        <input #inputField class="m-big regular" [class.open]="isOpen" id="kr-autocompleter-input-{{ id }}"
-            autocomplete="off" type="text" [ngModel]="inputTerm" (ngModelChange)="onChangeInputModel($event)"
-            name="inputTerm" tabindex="-1" />
+    <div class="dropdown-trigger" [class.open]="isOpen" [class.disabled]="disabled">
+        <input #inputField class="m-big regular" (click)="onClickInput()" [class.open]="isOpen"
+            id="kr-autocompleter-input-{{ id }}" autocomplete="off" type="text" [ngModel]="inputTerm"
+            (ngModelChange)="onChangeInputModel($event)" name="inputTerm" tabindex="-1" />
 
         <div class="actions">
-            <button [class.visible]="inputTerm.length > 0" type="button" class="btn-tertiary btn-s-icon-only toggle"
-                title="Smazat" (click)="onCleanInput()">
+
+            <button type="button" [disabled]="disabled" class="btn-tertiary btn-s-icon-only toggle"
+                [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
+                (mousedown)="$event.preventDefault(); $event.stopPropagation()"
+                [title]="'krAutocompleter.tooltip_regex' | translate">
+                <span>
+                    .*
+                </span>
+            </button>
+
+            <button [disabled]="disabled" [class.visible]="inputTerm.length > 0" type="button"
+                class="btn-tertiary btn-s-icon-only toggle" [title]="'krAutocompleter.tooltip_clear' | translate"
+                (click)="onCleanInput()">
                 <mat-icon svgIcon="x"></mat-icon>
             </button>
         </div>
@@ -16,13 +27,14 @@
     <div class="dropdown-menu" *ngIf="isOpen">
         <ul (mouseover)="isAutocompleteHovered = true" (mouseleave)="isAutocompleteHovered = false">
             <ng-container *ngIf="!loading">
-                <li class="item" *ngFor="let result of items; let i = index" (click)="onClickSearchTerm(result)">
+                <li class="item" *ngFor="let result of items; let i = index" (mouseenter)="activeIndex = i"
+                    [class.active]="i === activeIndex" (click)="onClickSearchTerm(result)">
                     <ng-container *ngIf="highlightMatch(result) as parts">
                         {{ parts.before }}<b>{{ parts.match }}</b>{{ parts.after }}
                     </ng-container>
                 </li>
                 <li class="placeholder" *ngIf="items.length === 0">
-                    Žádné výsledky
+                    {{ 'krAutocompleter.no_results' | translate }}
                 </li>
             </ng-container>
             <div *ngIf="loading" class="loader-row">

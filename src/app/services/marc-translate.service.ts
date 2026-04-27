@@ -1,85 +1,19 @@
 import { Injectable } from '@angular/core';
-import { StructuredDropdownGroup, StructuredDropdownItem } from '../models/structured-dropdown-group.model';
-import { determineFieldType, extractFieldCode } from '../utils/marc-utils';
-
-interface MARCDefinition {
-  [key: string]: {
-    field: string;
-    [subfield: string]: string;
-  };
-}
+import { StructuredDropdownGroup, StructuredDropdownItem, TranslateDropdownItem } from '../models/structured-dropdown-group.model';
+import { TranslateService } from '@ngx-translate/core';
+import { MARC_VALUE_DEFINITIONS } from '../models/marc-value-definitions.model';
+import { determineFieldType, extractFieldCode, extractSubfieldCode } from '../utils/marc-utils';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MARCTranslateService {
-  public marcData: MARCDefinition = {
-    "001": {
-      "field": "ID"
-    },
-    "008": {
-      "field": "008",
-      "0-5": "Datum souboru",
-      '6': 'Typ data',
-      '7-10': 'Datum 1',
-      '11-14': 'Datum 2',
-      '15-17': 'Místo',
-      '18-34': 'Specifikace dokumentu',
-      '35-37': 'Jazyk',
-      '38': 'Změněný záznam',
-      '39': 'Zdroj katalogizace'
-    },
-    "100": {
-      "field": "Autor",
-      "a": "jméno",
-      "d": "datum",
-      "4": "role",
-      "7": "číslo autority",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "700": {
-      "field": "Vedlejší autor",
-      "a": "jméno",
-      "d": "datum",
-      "4": "role",
-      "7": "číslo autority",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "245": {
-      "field": "Titul",
-      "a": "název",
-      "b": "vedlejší název",
-      "n": "číslo části",
-      "p": "název části",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "910": {
-      "field": "Lokační údaje",
-      "a": "sigla",
-      "b": "signatura",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "856": {
-      "field": "Elektronická lokace",
-      "u": "URL",
-      "y": "popisek odkazu",
-      "z": "poznámka",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    },
-    "260": {
-      "field": "Nakladatelské údaje",
-      "a": "místo vydání",
-      "b": "nakladatel",
-      "c": "datum vydání",
-      "ind_1": "indikátor 1",
-      "ind_2": "indikátor 2"
-    }
-  };
+
+  private staticItemsCache = new Map<string, TranslateDropdownItem[]>();
+
+  constructor(private translate: TranslateService) {
+    this.translate.onLangChange.subscribe(() => this.staticItemsCache.clear());
+  }
 
   parseFullCode(fullCode: string): { fieldCode: string, subfieldCode?: string } {
     const parts = fullCode.split('.');
@@ -89,81 +23,195 @@ export class MARCTranslateService {
     };
   }
 
-  getFieldName(fullCode: string, returnCode: boolean): string {
-    const { fieldCode } = this.parseFullCode(fullCode);
-    if (returnCode) {
-      return fieldCode || '';
+  getFieldName(fullCode: string, showCodes: boolean): string {
+    const fieldCode = (fullCode || '').split('.')[0].trim();
+
+    if (!fieldCode) return '';
+
+    if (showCodes) {
+      return fieldCode;
     }
-    return this.marcData[fieldCode]?.field || fieldCode || '';
+
+    const key = `marc.${fieldCode}.field`;
+    const translated = this.translate.instant(key);
+
+    if (translated && translated !== key) {
+      return translated;
+    }
+
+    return fieldCode;
   }
 
-  getSubfieldName(fullCode: string, returnCode: boolean): string {
-    const fieldType = determineFieldType((extractFieldCode(fullCode)));
-    const { fieldCode, subfieldCode } = this.parseFullCode(fullCode);
 
-    if (fieldType && fieldType === 'df' && subfieldCode) {
-      if (returnCode) {
-        return `$${subfieldCode}`;
-      }
-      if (subfieldCode === 'ind_1') {
-        return 'indikátor 1'
-      }
-      if (subfieldCode === 'ind_2') {
-        return 'indikátor 2'
-      }
-      return this.marcData[fieldCode]?.[subfieldCode] || `$${subfieldCode}`;
-    }
-    else if (fieldType && fieldType === 'cf') {
+  getSubfieldName(fullCode: string, showCodes: boolean): string {
+    const fieldCode = extractFieldCode(fullCode);
+    const subfieldCode = extractSubfieldCode(fullCode);
+    const fieldType = determineFieldType(fieldCode);
 
-      if (subfieldCode) {
-        if (returnCode) {
-          return subfieldCode;
-        }
-        return this.marcData[fieldCode]?.[subfieldCode] || subfieldCode;
-      } else {
-        return '';
-      }
-    }
+    if (!fieldCode || !subfieldCode) return '';
 
-    if (!subfieldCode) return '';
-    if (returnCode) {
+
+    if (showCodes) {
+      if (fieldType === 'cf') {
+        return `${subfieldCode}`;
+      }
       return `$${subfieldCode}`;
     }
-    return this.marcData[fieldCode]?.[subfieldCode] || `$${subfieldCode}`;
+
+    if (subfieldCode.startsWith('ind')) {
+      const keyField = `marc.${fieldCode}.${subfieldCode}`;
+      const tField = this.translate.instant(keyField);
+      if (tField && tField !== keyField) return tField;
+
+      const keyGlobal = `marc.indicators.${subfieldCode}`;
+      const tGlobal = this.translate.instant(keyGlobal);
+      if (tGlobal && tGlobal !== keyGlobal) return tGlobal;
+
+      const num = subfieldCode.replace('ind_', '');
+      return `indikátor ${num}`;
+    }
+
+    const key = `marc.${fieldCode}.${subfieldCode}`;
+    const translated = this.translate.instant(key);
+
+    if (translated && translated !== key) {
+      return translated;
+    }
+
+    if (fieldType === 'cf') {
+      return `${subfieldCode}`;
+    }
+    return `$${subfieldCode}`;
   }
 
-  getCombinedName(fullCode: string, returnCode: boolean): string {
-    const fieldName = this.getFieldName(fullCode, returnCode);
-    const subfieldName = this.getSubfieldName(fullCode, returnCode);
-    if (subfieldName.length === 0 || subfieldName === '+') {
-      return fieldName;
+  getFieldKey(fullCode: string): string {
+    const { fieldCode } = this.parseFullCode(fullCode);
+    return fieldCode ? `marc.${fieldCode}.field` : '';
+  }
+
+  getSubfieldKey(fullCode: string): string {
+    const { fieldCode, subfieldCode } = this.parseFullCode(fullCode);
+    if (!subfieldCode) return '';
+    return `marc.${fieldCode}.${subfieldCode}`;
+  }
+
+
+  getHeaderLabel(fullCodeWithType: string, showCodes: boolean): string {
+    const fullCode = this.deleteFieldTypePrefix(fullCodeWithType) || '';
+
+    const fieldForName = fullCode.split('.')[0] || fullCode;
+
+    const fieldKeyOrCode = this.getFieldName(fieldForName, showCodes);
+    const subKeyOrCode = this.getSubfieldName(fullCode, showCodes);
+
+    if (showCodes) {
+      return [fieldKeyOrCode, subKeyOrCode]
+        .filter(Boolean)
+        .join(' ');
     }
-    return fieldName + ' ' + subfieldName;
+
+    const fieldLabel = fieldKeyOrCode
+      ? this.translate.instant(fieldKeyOrCode)
+      : '';
+
+    const subLabel = subKeyOrCode
+      ? this.translate.instant(subKeyOrCode)
+      : '';
+
+    return [fieldLabel, subLabel]
+      .filter(Boolean)
+      .join(' ');
   }
 
   deleteFieldTypePrefix(fullCode: string): string {
     return fullCode.replace(/^(df_|cf_)/, '');
   }
 
+  getIndicatorOptions(fieldCode: string, subfieldCode: string): string[] {
+    const field = (fieldCode || '').trim().toUpperCase();
+    const sub = (subfieldCode || '').trim();
+
+    const options: string[] = [];
+
+    for (let i = 0; i <= 9; i++) {
+      const v = String(i);
+
+      const key = `marc.${field}.${sub}_values.${v}`;
+      const t = this.translate.instant(key);
+
+      if (t && t !== key) {
+        options.push(`${v}     ${t}`);
+      } else {
+        options.push(v);
+      }
+    }
+
+    return options;
+  }
+
+
   generateStructuredGroups(codes: { field: string; subfields: string[] }[]): StructuredDropdownGroup[] {
     return codes.map(({ field, subfields }) => {
-      const groupTitle = this.marcData[field]?.field || field;
+      const groupTitleKey = `marc.${field}.field`;
 
       const groupItems: StructuredDropdownItem[] = subfields.map(subfieldCode => {
-        const itemTitle = this.marcData[field]?.[subfieldCode] || `$${subfieldCode}`;
+        const itemTitleKey = `marc.${field}.${subfieldCode}`;
         return {
-          groupItemTitle: itemTitle,
-          groupItemCode: subfieldCode,
-          iconLeft: ''
+          title: itemTitleKey,
+          code: subfieldCode,
+          iconLeft: '',
+          translate: true
         };
       });
 
       return {
-        groupTitle: groupTitle,
+        groupTitle: groupTitleKey,
         groupCode: field,
         iconLeft: '',
-        groupItems: groupItems
+        groupItems,
+        translate: true
       };
     });
   }
+
+  getMarcStaticValueDefinition(fullCode: string) {
+    const norm = (fullCode || '').trim().replace(/\.$/, '');
+    return MARC_VALUE_DEFINITIONS.find(d => d.fullCode === norm) ?? null;
+  }
+
+  getMarcStaticValueItems(fullCode: string): TranslateDropdownItem[] {
+    const def = this.getMarcStaticValueDefinition(fullCode);
+    if (!def) return [];
+
+    const items = def.options.map(code => {
+      const key = `${def.translationPrefix}${code}`;
+      const t = this.translate.instant(key);
+
+      const hasTranslation = !!t && t !== key;
+
+      return {
+        code,
+        translatedLabel: hasTranslation ? t : undefined,
+        translate: false
+      } as TranslateDropdownItem;
+    });
+
+    return items.sort((a, b) => {
+      const aT = !!a.translatedLabel;
+      const bT = !!b.translatedLabel;
+
+      if (aT !== bT) return aT ? -1 : 1;
+
+      const aKey = (a.translatedLabel ?? a.code ?? '').toLowerCase();
+      const bKey = (b.translatedLabel ?? b.code ?? '').toLowerCase();
+
+      return aKey.localeCompare(bKey, 'cs');
+    });
+  }
+
+  isMarcStaticDropdown(fullCode: string): boolean {
+    return !!this.getMarcStaticValueDefinition(fullCode);
+  }
+
+
 }

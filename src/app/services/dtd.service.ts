@@ -80,7 +80,7 @@ export class DtdService {
         // backend může vracet různé tvary: {userQueries:[...]}, {dtds:[...]}, nebo přímo pole
         const raw: any[] = Array.isArray(res)
           ? res
-          : (res?.dtds ?? res?.userQueries ?? res?.queries ?? []);
+          : (res?.dtds ?? []);
         return raw.map(this.normalizeDtd);
       })
     );
@@ -145,7 +145,7 @@ export interface Dtd {
   owner_login: string;
   type: string;
   input_data: any;
-  status: 'CREATED' | 'COMPLETED' | 'FAILED' | 'KILLED';
+  status: 'CREATED' | 'COMPLETED' | 'FAILED' | 'CANCELED' | 'RUNNING';
   created: string;
   started?: string;
   finished?: string;

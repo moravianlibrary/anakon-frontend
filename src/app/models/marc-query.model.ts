@@ -5,7 +5,7 @@ export class MARCQuery {
     label: string;
     groups: MARCGroup[];
     operator: 'AND' | 'OR' | undefined;
-    base: string;
+    bases: string[];
     library: string;
     aggregation1: MarcAggregation;
     aggregation2: MarcAggregation;
@@ -20,7 +20,7 @@ export class MARCQuery {
         label: string,
         groups: MARCGroup[],
         operator: 'AND' | 'OR' | undefined,
-        base: string,
+        bases: string[],
         library: string,
         aggregation1: MarcAggregation,
         aggregation2: MarcAggregation,
@@ -34,7 +34,7 @@ export class MARCQuery {
         this.label = label;
         this.groups = groups;
         this.operator = operator;
-        this.base = base;
+        this.bases = bases;
         this.library = library;
         this.aggregation1 = aggregation1;
         this.aggregation2 = aggregation2;
@@ -43,11 +43,26 @@ export class MARCQuery {
         this.modifiedAfterSearch = modifiedAfterSearch;
     }
     static normalizeBase(raw: any): string {
-        const s = (raw ?? '').toString().trim().toLowerCase();
+        const s = (raw ?? '').toString().trim();
         if (!s) return 'ALL';
-        if (['všechny báze', 'vše', 'vse', 'all', '*'].includes(s)) return 'ALL';
-        return (raw ?? '').toString();
+
+        const low = s.toLowerCase();
+        if (['všechny báze', 'vše', 'vse', 'all', '*'].includes(low)) return 'ALL';
+
+        return s.toUpperCase();
     }
+
+    static normalizeBases(raw: any): string[] {
+        if (Array.isArray(raw)) {
+            return raw
+                .map(x => MARCQuery.normalizeBase(x))
+                .filter(x => !!x);
+        }
+
+        const one = MARCQuery.normalizeBase(raw);
+        return one ? [one] : [];
+    }
+
 
     static fromJson(json: any): MARCQuery {
         const parsed = typeof json?.query === 'string' ? JSON.parse(json.query) : (json?.query ?? {});
@@ -59,6 +74,9 @@ export class MARCQuery {
         const agg2 = MarcAggregation.fromJson(q.aggregation2 ?? { id: 'agg-2', fieldCode: '', subfieldCode: '', userSelected: false });
         const agg3 = MarcAggregation.fromJson(q.aggregation3 ?? { id: 'agg-3', fieldCode: '', subfieldCode: '', userSelected: false });
 
+        const basesRaw = (q.bases !== undefined) ? q.bases : q.base;
+        const bases = MARCQuery.normalizeBases(basesRaw);
+
         return new MARCQuery(
             json.id ?? q.id ?? 'new-query',
             json.created ?? q.created ?? '',
@@ -66,7 +84,7 @@ export class MARCQuery {
             json.label ?? q.label ?? '',
             groups,
             (q.operator as ('AND' | 'OR' | undefined)) ?? undefined,
-            MARCQuery.normalizeBase(q.base),
+            bases,
             q.library ?? 'mzk',
             agg1, agg2, agg3,
             Array.isArray(q.tableFields) ? q.tableFields : [],
@@ -83,16 +101,28 @@ export class MARCGroup {
     id: string;
     fields: MARCField[];
     operator: 'AND' | 'OR' | undefined;
+    isQuantifierGroup?: boolean;
 
-    constructor(id: string, fields: MARCField[], operator: 'AND' | 'OR' | undefined) {
+    constructor(
+        id: string,
+        fields: MARCField[],
+        operator: 'AND' | 'OR' | undefined,
+        isQuantifierGroup: boolean = false
+    ) {
         this.id = id;
         this.fields = fields;
         this.operator = operator;
+        this.isQuantifierGroup = isQuantifierGroup;
     }
 
     static fromJson(json: any): MARCGroup {
         const fields = json.fields ? json.fields.map((field: any) => MARCField.fromJson(field)) : [];
-        return new MARCGroup(json.id, fields, json.operator);
+        return new MARCGroup(
+            json.id,
+            fields,
+            json.operator,
+            json.isQuantifierGroup ?? false
+        );
     }
 
     static fromJsonArray(jsonArray: any[]): MARCGroup[] {
@@ -105,17 +135,23 @@ export class MARCField {
     fieldCode: string;
     fieldUserSelected: boolean;
     rules: MarcRule[];
+    quantifierType?: MarcQuantifierType;
+    quantifierValue?: number | null;
 
     constructor(
         id: string,
         fieldCode: string,
         fieldUserSelected = false,
-        rules: MarcRule[] = []
+        rules: MarcRule[] = [],
+        quantifierType?: MarcQuantifierType,
+        quantifierValue: number | null = null
     ) {
         this.id = id;
         this.fieldCode = fieldCode;
         this.fieldUserSelected = fieldUserSelected;
         this.rules = MarcRule.fromJsonArray(rules);
+        this.quantifierType = quantifierType;
+        this.quantifierValue = quantifierValue;
     }
 
     static fromJson(json: any): MARCField {
@@ -123,10 +159,21 @@ export class MARCField {
             json.id,
             json.fieldCode,
             json.fieldUserSelected,
-            json.rules
+            json.rules,
+            json.quantifierType,
+            json.quantifierValue ?? null
         );
     }
 }
+
+export type MarcQuantifierType =
+    | 'exists'
+    | 'at-least-one'
+    | 'greater-than'
+    | 'less-than'
+    | 'exactly'
+    | 'all';
+
 
 export class MarcRule {
     id: string;
@@ -137,6 +184,7 @@ export class MarcRule {
     expanded: boolean = false;
     regex: boolean = false;
     matchCase: boolean = false;
+    disabled = false
 
     constructor(
         id: string,
@@ -146,7 +194,8 @@ export class MarcRule {
         subfieldUserSelected = false,
         expanded = false,
         regex = false,
-        matchCase = false
+        matchCase = false,
+        disabled = false
     ) {
         this.id = id;
         this.subfieldCode = subfieldCode;
@@ -156,6 +205,7 @@ export class MarcRule {
         this.expanded = expanded;
         this.regex = regex;
         this.matchCase = matchCase;
+        this.disabled = disabled;
     }
 
     static fromJson(json: any): MarcRule {
@@ -167,7 +217,8 @@ export class MarcRule {
             json.subfieldUserSelected,
             json.expanded ?? false,
             json.regex ?? false,
-            json.matchCase ?? false
+            json.matchCase ?? false,
+            json.disabled ?? false
         );
     }
 
@@ -208,3 +259,10 @@ export class MarcAggregation {
 }
 
 export interface BaseOption { code: string; label: string; }
+
+export interface IndicatorOption {
+    value: string;
+    label: string;
+}
+
+

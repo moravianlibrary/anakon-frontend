@@ -21,6 +21,35 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap"
     rel="stylesheet">
 
+  <script>
+    (function () {
+      var hostname = window.location.hostname;
+      var gId;
+
+      if (hostname.endsWith('anakon.test.trinera.cloud')) {
+        gId = 'G-QMFRZRDE97';
+      } else if (hostname.endsWith('anakon.cz')) {
+        gId = 'G-8Q5PJ72632';
+      } else {
+        return;
+      }
+
+      var script = document.createElement('script');
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + gId;
+      script.async = true;
+      document.head.appendChild(script);
+
+      script.onload = function () {
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', gId);
+      };
+    })();
+  </script>
 
 </head>
 

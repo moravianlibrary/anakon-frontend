@@ -6,21 +6,24 @@
                     <mat-icon svgIcon="arrow-left"></mat-icon>
                 </button>
                 <div class="add-column-dropdown-wrapper">
-                    <app-structured-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
-                        [items]="krameriusService.ruleKeyAddColumnItems" [placeholder]="'Přidat sloupec'"
-                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                    <app-title-code-dropdown class="add-col-dropdown" [id]="'kramerius-add-table-col'"
+                        [items]="krameriusService.ruleKeyAddColumnItems"
+                        [placeholder]="'krameriusResults.add_column' | translate" [showIconsLeft]="true"
+                        [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
-                        [listStyleClasses]="['structured-dropdown-menu-secondary']" [title]="'Přidat sloupec'"
+                        [listStyleClasses]="['structured-dropdown-menu-secondary']"
+                        [title]="'krameriusResults.add_column' | translate" [translationPrefix]="'krameriusData.'"
                         [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
                         (selectionChangeTitle)="onAddTableField($event)">
-                    </app-structured-dropdown>
+                    </app-title-code-dropdown>
+
                 </div>
             </div>
 
             <div class="right">
-                <!-- <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
-                    <span>Stáhnout</span>
-                </button> -->
+                <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
+                    <span>{{'krameriusResults.button_download_csv' | translate}}</span>
+                </button>
             </div>
         </div>
     </div>
@@ -68,7 +71,7 @@
                     </thead>
                 </table>
 
-                <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                <cdk-virtual-scroll-viewport #resultsScroller [itemSize]="40" class="scroll-container">
                     <table class="results-table">
                         <tbody>
                             <tr class="table-row"

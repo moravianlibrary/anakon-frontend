@@ -6,6 +6,9 @@ import { ApiKrameriusService } from '../../../services/kramerius-api.service';
 import { KrameriusLibrary } from '../../../models/kramerius-library.model';
 import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
 import { PersistedQuery, SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { combineLatest } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-kramerius-search',
@@ -31,23 +34,51 @@ export class KrameriusSearchComponent implements OnInit {
   savedKramQueries$ = this.savedQueriesFacade.savedQueries$('kramerius');
   savedLoaded$ = this.savedQueriesFacade.loaded$;
 
+  shiftDown = false;
+
+  selectedSavedQuery: PersistedQuery<KrameriusQuery> | null = null;
 
   constructor(
     public krameriusService: KrameriusSearchService,
     public dropdownService: DropdownService,
     public apiKramerius: ApiKrameriusService,
     public krTranslate: KrameriusTranslateService,
-    public savedQueriesFacade: SavedQueriesFacade
-
+    public savedQueriesFacade: SavedQueriesFacade,
+    private router: Router,
+    private route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
     if (!this.savedLoaded$.value) {
       this.savedQueriesFacade.load().subscribe();
     }
+
+    combineLatest([
+      this.route.queryParams,
+      this.savedLoaded$.pipe(filter(loaded => loaded))
+    ]).pipe(take(1)).subscribe(([params, _]) => {
+      const savedId = params['saved'];
+
+      if (savedId) {
+        this.savedKramQueries$.pipe(take(1)).subscribe(queries => {
+          const item = queries.find(q => q.id === savedId);
+          if (item && this.krameriusService.activeSavedQueryId !== savedId) {
+            this.onChooseSavedQuery(item, false);
+          }
+        });
+      } else {
+        this.krameriusService.clearActiveSavedQuery();
+        this.selectedSavedQuery = null;
+      }
+    });
   }
 
-  onChooseSavedQuery(item: PersistedQuery<KrameriusQuery>) {
+  onChooseSavedQuery(item: PersistedQuery<KrameriusQuery>, updateUrl = true) {
+    this.selectedSavedQuery = item;
+
+    this.krameriusService.activeSavedQueryId = item.id;
+    this.krameriusService.activeSavedQueryLabel = item.label;
+
     const hydrated = KrameriusQuery.fromJson({
       id: item.id,
       created: item.created,
@@ -56,6 +87,14 @@ export class KrameriusSearchComponent implements OnInit {
       query: item.query
     });
     this.krameriusService.processSelectedQuery(hydrated);
+
+    if (updateUrl) {
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { saved: item.id },
+        queryParamsHandling: 'merge'
+      });
+    }
   }
 
   get lastGroupHasNoRules(): boolean {
@@ -64,8 +103,6 @@ export class KrameriusSearchComponent implements OnInit {
     const last = groups[groups.length - 1];
     return (last?.rules?.length ?? 0) === 0;
   }
-
-
 
   onDateRangeChanged(event: { from: number | null; to: number | null; }) {
     // this.krameriusService.dateRangeChanged(event, 'year');
@@ -138,7 +175,7 @@ export class KrameriusSearchComponent implements OnInit {
 
     if (openDropdown) {
       setTimeout(() => {
-        this.dropdownService.openDropdown(ruleId);
+        this.dropdownService.openDropdown("kramerius-rule-key-" + ruleId);
       }, 0);
     }
   }
@@ -152,6 +189,19 @@ export class KrameriusSearchComponent implements OnInit {
       rule.userSelected = true;
       rule.key = value;
     }
+  }
+
+  onRemoveOrToggleRule(groupId: string, ruleId: string, ev: MouseEvent) {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    if (this.shiftDown || rule.disabled) {
+      rule.disabled = !rule.disabled;
+      this.krameriusService.query.modifiedAfterSearch = true;
+      return;
+    }
+
+    this.onRemoveRule(groupId, ruleId);
   }
 
   onRemoveRule(groupId: string, ruleId: string) {
@@ -179,15 +229,6 @@ export class KrameriusSearchComponent implements OnInit {
   }
 
   onEnterAutocompleterTerm(inputTerm: string, ruleId: string) {
-    this.krameriusService.query.modifiedAfterSearch = true;
-    const rule = this.findRuleById(ruleId);
-
-    if (rule) {
-      rule.input = inputTerm;
-    }
-  }
-
-  onEnterDropdownTerm(inputTerm: string, ruleId: string) {
     this.krameriusService.query.modifiedAfterSearch = true;
     const rule = this.findRuleById(ruleId);
 
@@ -231,6 +272,14 @@ export class KrameriusSearchComponent implements OnInit {
 
 
   onCancelQuery() {
+    this.krameriusService.clearActiveSavedQuery();
+    this.selectedSavedQuery = null;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { saved: null },
+      queryParamsHandling: 'merge'
+    });
+
     this.krameriusService.query = {
       id: 'new-query',
       created: '',
@@ -243,7 +292,9 @@ export class KrameriusSearchComponent implements OnInit {
       librariesCodes: [],
       columns: '',
       tableFields: [],
-      modifiedAfterSearch: false
+      modifiedAfterSearch: false,
+      showTranslatedColumns: false,
+      showTranslatedRows: false
     };
 
     this.krameriusService.searchedQuery = {
@@ -258,44 +309,137 @@ export class KrameriusSearchComponent implements OnInit {
       librariesCodes: [],
       columns: '',
       tableFields: [],
-      modifiedAfterSearch: false
+      modifiedAfterSearch: false,
+      showTranslatedColumns: false,
+      showTranslatedRows: false
     };
   }
 
   onSearch() {
-    this.krameriusService.resetTableColumns();
     this.krameriusService.searchQuery();
   }
 
-  onRuleKeySelected(value: any, ruleId: string): void {
-    const rule = this.findRuleById(ruleId);
-    const def = this.krTranslate.getDefinition(value.itemTitle);
+  private hasNonEmptyValue(v: any): boolean {
+    if (v === null || v === undefined) return false;
+    if (typeof v === 'boolean') return true;
+    if (typeof v === 'number') return !Number.isNaN(v);
+    if (typeof v === 'string') return v.trim().length > 0;
+    if (Array.isArray(v)) return v.length > 0;
+    if (typeof v === 'object') return Object.keys(v).length > 0;
+    return !!v;
+  }
 
-    if (!rule || !def) { return; }
+  private focusRuleValueControl(ruleId: string, inputType: string): void {
+    const componentIdMap: Record<string, string> = {
+      'dropdown': `rule-value-dropdown-${ruleId}`,
+      'autocompleter': `rule-auto-${ruleId}`,
+    };
+
+    if (inputType === 'dropdown' || inputType === 'autocompleter') {
+      const compId = componentIdMap[inputType];
+      if (compId) {
+        setTimeout(() => {
+          this.dropdownService.openDropdown(compId)
+            , 0
+        })
+      }
+      return;
+    }
+
+    if (inputType === 'text') {
+      const hostId = `rv-${ruleId}-text`;
+      setTimeout(() => {
+        const host = document.getElementById(hostId);
+        const innerInput = host?.querySelector('input') as (HTMLInputElement | null);
+        innerInput?.focus?.();
+      }, 0);
+      return;
+    }
+
+    const elementIdMap: Record<string, string> = {
+      'number': `rv-${ruleId}-number`,
+      'toggle': `rv-${ruleId}-toggle`,
+      'date': `rv-${ruleId}-date`,
+      'range:number': `rv-${ruleId}-range-from-number`,
+      'range:date': `rv-${ruleId}-range-from-date`,
+    };
+
+    const elId = elementIdMap[inputType];
+    if (!elId) return;
+
+    setTimeout(() => {
+      const el = document.getElementById(elId) as (HTMLElement | null);
+      el?.focus?.();
+    });
+  }
+
+  onChangeRegex(regex: boolean, ruleId: string) {
+    this.krameriusService.query.modifiedAfterSearch = true;
+    const rule = this.findRuleById(ruleId);
+
+    if (rule) {
+      rule.regex = regex;
+    }
+  }
+
+  onRuleKeySelected(ev: { code: string; translate: boolean }, ruleId: string): void {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    const def = this.krTranslate.getDefinition(ev.code);
+    if (!def) {
+      rule.key = ev.code || '';
+      rule.showTranslatedKey = false;
+      return;
+    }
 
     const prevDef = this.krTranslate.getDefinition(rule.key);
 
-    rule.key = value.itemTitle;
+    rule.key = def.code;
     rule.inputType = def.inputType;
     rule.isRange = def.isRange;
     rule.comparison = 'equals';
     rule.userSelected = true;
 
+    rule.showTranslatedKey = ev.translate;
+
     if (prevDef?.valueType !== def.valueType) {
       rule.value = null;
-
-      if (def.valueType === 'boolean') {
-        rule.value = true;
-      }
+      rule.regex = false;
+      if (def.valueType === 'boolean') rule.value = true;
     }
 
-
-    /* Dropdown – předehraj dostupné hodnoty */
     if (def.valueSource === 'static') {
-      this.krTranslate
-        .loadValueOptions(def.code || def.title)
-        .subscribe(opts => rule.valueOptions = opts || []);
+      this.krTranslate.loadValueOptions(def.code).subscribe(opts => rule.valueOptions = opts || []);
     }
+
+    const hasValue = this.hasNonEmptyValue(rule.value);
+    const sameType = prevDef?.valueType === def.valueType;
+    if (!(sameType && hasValue)) this.focusRuleValueControl(rule.id, def.inputType);
+  }
+
+  /** výběr položky z dropdownu – do value jde vždy kód */
+  onRuleValueSelected(
+    ev: { code: string; title?: string; translate: boolean },
+    ruleId: string
+  ): void {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+
+    const code = ev.code || ev.title || '';
+
+    rule.value = code;
+
+    rule.showTranslatedValue = ev.translate;
+  }
+
+
+  /** smazání hodnoty */
+  onClearRuleValue(ruleId: string): void {
+    const rule = this.findRuleById(ruleId);
+    if (!rule) return;
+    rule.value = '';
+    rule.showTranslatedValue = false;
   }
 
   onOpenHelpDialog() {
@@ -316,12 +460,29 @@ export class KrameriusSearchComponent implements OnInit {
   }
 
   @HostListener('document:keydown', ['$event'])
-  handleKeyboardEvent(event: KeyboardEvent): void {
-    if (this.showHelpDialog && event.key === 'Escape') {
+  handleKeyboardEvents(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
       this.closeAnyDialog();
+      return;
+    }
+
+    if (event.key === 'Shift') {
+      this.shiftDown = true;
+      return;
+    }
+
+    if (event.key === 'Enter' && event.shiftKey) {
+      event.preventDefault();
+      this.onSearch();
     }
   }
 
+  @HostListener('document:keyup', ['$event'])
+  handleKeyUpEvents(event: KeyboardEvent): void {
+    if (event.key === 'Shift') {
+      this.shiftDown = false;
+    }
+  }
 
   @HostListener('click', ['$event'])
   handleClick(event: MouseEvent) {
@@ -330,5 +491,4 @@ export class KrameriusSearchComponent implements OnInit {
       this.closeAnyDialog();
     }
   }
-
 }

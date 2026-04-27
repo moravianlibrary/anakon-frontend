@@ -4,7 +4,9 @@
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title l medium">Nápověda k vyhledávání</div>
+                        <div class="title l medium">
+                            {{ 'krameriusSearch.help.title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -12,151 +14,227 @@
 
             <div class="dialog-content">
                 <div class="dialog-group">
-                    <div class="subtitle ">
-                        <span class="m-big medium">Kramerius</span>
+                    <div class="title ">
+                        <span class="l medium">
+                            {{ 'krameriusSearch.help.sections.kramerius.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-small regular">
-                            Vyberte, pokud chcete vyhledávat pouze v jednom indexu.
+                            {{ 'krameriusSearch.help.sections.kramerius.text' | translate }}
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
-                    <div class="subtitle ">
-                        <span class="m-big medium">Četnosti</span>
+                    <div class="title ">
+                        <span class="l medium">
+                            {{ 'krameriusSearch.help.sections.aggs.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-small regular">
-                            Vybrané hodnoty se zobrazí v tabulce četností.
-                            Pokud je zvolen jeden kramerius nahoře, do sloupců i řádků lze zvolit libovolné hodnoty.
+                            {{ 'krameriusSearch.help.sections.aggs.text' | translate }}
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
-                    <div class="subtitle ">
-                        <span class="m-big medium">Filtry</span>
+                    <div class="title l ">
+                        <span class="m-big medium">
+                            {{ 'krameriusSearch.help.sections.filters.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-small regular">
-                            Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete
-                            seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět
-                            pomocí logického AND nebo OR.
+                            {{ 'krameriusSearch.help.sections.filters.text_1' | translate }}
                         </p>
                         <p class="paragraph s-small regular">
-                            V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula)
-                            znaků.
+                            {{ 'krameriusSearch.help.sections.filters.text_2' | translate }}
+                        </p>
+                    </div>
+
+                    <div class="subtitle">
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.disable_condition_title' | translate }}
+                        </span>
+                        <span class="icon-bg">
+                            <span class=" xs" style="font-size: 10px; font-weight: bold;">
+                                SHIFT
+                            </span>
+                        </span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.disable_condition_text' | translate">
+                        </p>
+                    </div>
+                    <div class="subtitle">
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.search_shift_enter_title' | translate }}
+                        </span>
+                        <span class="icon-bg">
+                            <span class=" xs" style="font-size: 10px; font-weight: bold;">
+                                SHIFT
+                            </span>
+                        </span>
+
+                        <span>+</span>
+
+                        <span class="icon-bg">
+                            <span class=" xs" style="font-size: 10px; font-weight: bold;">
+                                ENTER
+                            </span>
+                        </span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.search_shift_enter_text' | translate">
                         </p>
                     </div>
                 </div>
             </div>
 
             <div class="dialog-btns">
-
                 <button class="btn-primary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'krameriusSearch.help.buttons.close' | translate }}
                     </span>
                 </button>
-
             </div>
+
         </div>
     </div>
     <div class="search-window">
         <div class="search-window__header">
-            <div class="title">
-                <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
-                <h3 class="title-text medium l">Hledání</h3>
+            <div class="title" style="display: flex; align-items: center; gap: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
+                    <h3 class="title-text medium l">
+                        {{ 'krameriusSearch.title' | translate }}
+                    </h3>
+                </div>
+
+                <span *ngIf="krameriusService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ krameriusService.activeSavedQueryLabel }}
+                </span>
             </div>
             <div class="selection-container">
 
                 <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
                     <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
-                    <span>Nápověda k vyhledávání</span>
+                    <span>{{ 'krameriusSearch.help_button' | translate }}</span>
                 </button>
-                <div class="saved-queries">
-                    <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']" [alignRight]="true"
-                        [listStyleClasses]="['dropdown-list-secondary']" [items]="(savedKramQueries$ | async) ?? []"
-                        [displayWith]="displaySavedQuery" [loading]="!(savedQueriesFacade.loaded$ | async)"
-                        (selectionChange)="onChooseSavedQuery($event)">
-                    </app-dropdown>
 
+                <div class="saved-queries">
+                    <app-input-dropdown [id]="'kramerius-saved-queries'"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
+                        [inputStyleClasses]="['s-small','medium']"
+                        [listStyleClasses]="['dropdown-list-secondary','s-big', 'align-right']" [showDefaultIcon]="true"
+                        [disabled]="false" [placeholder]="'krameriusSearch.saved_queries' | translate"
+                        [items]="(savedKramQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
+                        [selectedItem]="selectedSavedQuery" [showSelectedItem]="false" [changeTitle]="false"
+                        (selectionChange)="onChooseSavedQuery($event)">
+                    </app-input-dropdown>
                 </div>
+
             </div>
         </div>
+
         <div class="search-window__query">
             <div class="properties">
                 <div class="library">
-                    <h5 class="medium m-small">Kramerius</h5>
+                    <h5 class="medium m-small">
+                        {{ 'krameriusSearch.library' | translate }}
+                    </h5>
                     <div class="dropdowns">
-
-                        <app-structured-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
-                            [placeholder]="'-'" [items]="krameriusService.structuredLibraries"
-                            [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
-                            [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [showDeleteIcon]="true" [listStyleClasses]="['structured-dropdown-menu-primary']"
-                            [title]="krameriusService.query.libraryCode || ''" [groupTitlesClickable]="false"
-                            [showDefaultIcon]="true" (selectionChange)="krameriusService.onChangeIndex($event)"
+                        <app-title-code-dropdown class="field-dropdown" [id]="'kramerius-library-index'"
+                            [placeholder]="'-'" [items]="krameriusService.structuredLibraries" [showIconsLeft]="false"
+                            [showCodesRight]="true" [displayCode]="false"
+                            [btnStyleClasses]="['structured-dropdown-trigger-primary']" [showDeleteIcon]="true"
+                            [listStyleClasses]="['structured-dropdown-menu-primary']"
+                            [title]="krameriusService.query.libraryCode || ''" [showDefaultIcon]="true"
+                            (selectionChange)="krameriusService.onChangeIndex($event)"
                             (clearSelection)="krameriusService.onClearIndex()">
-                        </app-structured-dropdown>
-
+                        </app-title-code-dropdown>
                     </div>
                 </div>
 
                 <div class="aggs">
-                    <h5 class="medium m-small">Četnosti</h5>
+                    <h5 class="medium m-small">
+                        {{ 'krameriusSearch.aggs' | translate }}
+                    </h5>
                     <div class="aggs-list">
-
-                        <span class="label xs regular">řádky</span>
-                        <app-structured-dropdown [id]="'kramerius-rows-dropdown'"
-                            [items]="krameriusService.query.libraryCode !== ''? krameriusService.ruleKeyAggItemsWithoutKramerius : krameriusService.ruleKeyAggItems"
-                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
-                            (selectionChangeTitle)="krameriusService.onChangeRows($event)"
-                            (clearSelection)="krameriusService.onClearRows()">
-                        </app-structured-dropdown>
-
-                        <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
-                            class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                            <span class="text regular">Vybrané</span>
-                            <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                                vše
+                        <div class="aggs-value">
+                            <span class="label xs regular">
+                                {{ 'krameriusSearch.aggs_rows_label' | translate }}
                             </span>
-                            <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
-                                {{krameriusService.selectedLibrariesData.length}}
+
+                            <app-title-code-dropdown [id]="'kramerius-rows-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
+                                ? krameriusService.ruleKeyAggItemsWithoutKramerius 
+                                : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                                [showCodesRight]="true" [displayCode]="false"
+                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                                [title]="krameriusService.query.rows || ''"
+                                [translateSelected]="krameriusService.query.showTranslatedRows"
+                                [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                (selectionChange)="krameriusService.onChangeRows($event)"
+                                (clearSelection)="krameriusService.onClearRows()">
+                            </app-title-code-dropdown>
+
+                            <button *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName"
+                                class="btn-secondary btn-m indexes-btn"
+                                (click)="krameriusService.onShowLibrariesDialog()">
+                                <span class="text regular">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected' | translate }}
+                                </span>
+                                <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
+                                </span>
+                                <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
+                                    {{krameriusService.selectedLibrariesData.length}}
+                                </span>
+                            </button>
+
+                        </div>
+
+                        <div class="aggs-value">
+                            <span class="label xs regular">
+                                {{ 'krameriusSearch.aggs_columns_label' | translate }}
                             </span>
-                        </button>
 
-                        <span class="label xs regular">sloupce</span>
+                            <app-title-code-dropdown [id]="'kramerius-cols-dropdown'" [items]="krameriusService.query.libraryCode !== '' 
+                            ? krameriusService.ruleKeyAggItemsWithoutKramerius 
+                            : krameriusService.ruleKeyAggItems" [placeholder]="'-'" [showIconsLeft]="true"
+                                [showCodesRight]="true" [displayCode]="false"
+                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
+                                [title]="krameriusService.query.columns || ''"
+                                [translateSelected]="krameriusService.query.showTranslatedColumns"
+                                [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                (selectionChange)="krameriusService.onChangeCols($event)"
+                                (clearSelection)="krameriusService.onClearCols()">
+                            </app-title-code-dropdown>
 
-                        <app-structured-dropdown [id]="'kramerius-cols-dropdown'"
-                            [items]="krameriusService.query.libraryCode !== ''? krameriusService.ruleKeyAggItemsWithoutKramerius : krameriusService.ruleKeyAggItems"
-                            [placeholder]="'-'" [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
-                            [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                            [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                            [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
-                            (selectionChangeTitle)="krameriusService.onChangeCols($event)"
-                            (clearSelection)="krameriusService.onClearCols()">
-                        </app-structured-dropdown>
-
-                        <button *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName"
-                            class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                            <span class="text regular">Vybrané indexy</span>
-                            <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                                vše
-                            </span>
-                            <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
-                                {{krameriusService.selectedLibrariesData.length}}
-                            </span>
-                        </button>
-
+                            <button *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName"
+                                class="btn-secondary btn-m indexes-btn"
+                                (click)="krameriusService.onShowLibrariesDialog()">
+                                <span class="text regular">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected_indexes' | translate }}
+                                </span>
+                                <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
+                                    {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
+                                </span>
+                                <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
+                                    {{krameriusService.selectedLibrariesData.length}}
+                                </span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
+
             <div class="filters">
-                <div class="query">
+                <div class="query" *ngIf="krameriusService.query.groups.length > 0">
 
                     <div class="groups">
 
@@ -169,18 +247,23 @@
                                         <div class="rule-row-wrapper">
 
                                             <div class="field-dropdown-wrapper">
-                                                <app-structured-dropdown [id]="'kramerius-rule-key-' + rule.id"
+                                                <app-title-code-dropdown [id]="'kramerius-rule-key-' + rule.id"
                                                     [items]="krameriusService.ruleKeyItems"
-                                                    [placeholder]="'Vyberte pole'" [showIconsLeft]="true"
-                                                    [showCodesRight]="true" [displayCode]="false"
+                                                    [placeholder]="'krameriusSearch.field_placeholder' | translate"
+                                                    [showIconsLeft]="true" [showCodesRight]="true"
+                                                    [displayCode]="!rule.showTranslatedKey"
                                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                                    [title]="rule.key" [showDefaultIcon]="true"
-                                                    (selectionChangeTitle)="onRuleKeySelected($event, rule.id)">
-                                                </app-structured-dropdown>
+                                                    [title]="rule.key || ''"
+                                                    [translateSelected]="rule.showTranslatedKey"
+                                                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                                    [disabled]="rule.disabled"
+                                                    (selectionChange)="onRuleKeySelected($event, rule.id)">
+                                                </app-title-code-dropdown>
                                             </div>
 
                                             <button class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                [disabled]="rule.disabled"
                                                 [class.red]="rule.comparison === 'not-equals'"
                                                 (click)="onChangeComparison(rule.id)">
                                                 <mat-icon
@@ -190,69 +273,86 @@
 
                                             <div class="input-wrapper" [ngSwitch]="rule.inputType">
 
-                                                <!-- text ---------------------------------------------------------->
-                                                <input *ngSwitchCase="'text'" class="input m-big regular" type="text"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+                                                <!-- text -->
+                                                <app-text-input *ngSwitchCase="'text'" [attr.id]="'rv-'+rule.id+'-text'"
+                                                    [disabled]="rule.disabled" [useRegex]="rule.regex"
+                                                    (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                    [inputTerm]="rule.value || ''"
+                                                    (inputTermChange)="rule.value = $event">
+                                                </app-text-input>
 
-                                                <!-- number -------------------------------------------------------->
-                                                <input *ngSwitchCase="'number'" class="input m-big regular"
-                                                    type="number" [ngModel]="rule.value"
-                                                    (ngModelChange)="rule.value = $event" />
+                                                <!-- number -->
+                                                <input *ngSwitchCase="'number'" [disabled]="rule.disabled"
+                                                    class="input m-big regular" type="number" [ngModel]="rule.value"
+                                                    (ngModelChange)="rule.value = $event"
+                                                    [attr.id]="'rv-'+rule.id+'-number'" />
 
-                                                <!-- toggle -------------------------------------------------------->
-                                                <button *ngSwitchCase="'toggle'"
+                                                <!-- toggle -->
+                                                <button *ngSwitchCase="'toggle'" [disabled]="rule.disabled"
                                                     class="btn-tertiary btn-m btn-width-fill regular"
-                                                    (click)="rule.value = !rule.value">
-                                                    <span class="m-small">
-                                                        {{ rule.value.toString().toUpperCase() }}
-                                                    </span>
+                                                    (click)="rule.value = !rule.value"
+                                                    [attr.id]="'rv-'+rule.id+'-toggle'">
+                                                    <span class="m-small">{{ rule.value.toString().toUpperCase()
+                                                        }}</span>
                                                 </button>
 
-                                                <!-- date (jedno) --------------------------------------------------->
-                                                <input *ngSwitchCase="'date'" class="input m-big regular" type="date"
-                                                    [ngModel]="rule.value" (ngModelChange)="rule.value = $event" />
+                                                <!-- date (jedno) -->
+                                                <input *ngSwitchCase="'date'" [disabled]="rule.disabled"
+                                                    class="input m-big regular" type="date" [ngModel]="rule.value"
+                                                    (ngModelChange)="rule.value = $event"
+                                                    [attr.id]="'rv-'+rule.id+'-date'" />
 
-                                                <!-- range:number --------------------------------------------------->
+                                                <!-- range:number  -->
                                                 <div *ngSwitchCase="'range:number'" class="range">
-                                                    <input class="input m-big regular" type="number"
-                                                        [ngModel]="rule.value?.from"
-                                                        (ngModelChange)="rule.value.from = $event" />
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="number" [ngModel]="rule.value?.from"
+                                                        (ngModelChange)="rule.value.from = $event"
+                                                        [attr.id]="'rv-'+rule.id+'-range-from-number'" />
                                                     <span>-</span>
-                                                    <input class="input m-big regular" type="number"
-                                                        [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="number" [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
-                                                <!-- range:date ----------------------------------------------------->
-
+                                                <!-- range:date  -->
                                                 <div *ngSwitchCase="'range:date'" class="range">
-                                                    <input class="input m-big regular" type="date"
-                                                        [ngModel]="rule.value?.from"
-                                                        (ngModelChange)="rule.value.from = $event" />
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="date" [ngModel]="rule.value?.from"
+                                                        (ngModelChange)="rule.value.from = $event"
+                                                        [attr.id]="'rv-'+rule.id+'-range-from-date'" />
                                                     <span>-</span>
-                                                    <input class="input m-big regular" type="date"
-                                                        [ngModel]="rule.value?.to"
+                                                    <input class="input m-big regular" [disabled]="rule.disabled"
+                                                        type="date" [ngModel]="rule.value?.to"
                                                         (ngModelChange)="rule.value.to = $event" />
                                                 </div>
 
-
-                                                <!-- dropdown (statický/dynamický) --------------------------------->
-                                                <app-structured-dropdown *ngSwitchCase="'dropdown'"
+                                                <!-- dropdown -->
+                                                <app-title-code-dropdown *ngSwitchCase="'dropdown'"
                                                     [id]="'rule-value-dropdown-' + rule.id"
-                                                    [items]="rule.valueOptions || []" [placeholder]="'Vyberte hodnotu'"
-                                                    [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="true"
+                                                    [items]="rule.valueOptions || []"
+                                                    [placeholder]="'krameriusSearch.value_placeholder' | translate"
+                                                    [showIconsLeft]="true" [showCodesRight]="true"
+                                                    [displayCode]="!rule.showTranslatedValue"
                                                     [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                     [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                     [showDeleteIcon]="true" [showSelectedItem]="true"
-                                                    [title]="rule.value" [showDefaultIcon]="true"
-                                                    (selectionChangeTitle)="rule.value = $event.itemTitle"
-                                                    (clearSelection)="rule.value = ''">
-                                                </app-structured-dropdown>
+                                                    [deletePreviousInputValue]="false" [toggleDropdown]="false"
+                                                    [title]="rule.value || ''"
+                                                    [translateSelected]="rule.showTranslatedValue"
+                                                    [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                                                    [disabled]="rule.disabled" [showRegexIcon]="true"
+                                                    [useRegex]="rule.regex"
+                                                    (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                    (selectionChange)="onRuleValueSelected($event, rule.id)"
+                                                    (clearSelection)="onClearRuleValue(rule.id)" [attr.tabindex]="0">
+                                                </app-title-code-dropdown>
 
                                                 <!-- autocompleter -------------------------------------------------->
                                                 <app-kr-autocompleter *ngSwitchCase="'autocompleter'"
                                                     [id]="'rule-auto-' + rule.id" [field]="rule.key"
                                                     [libraryScope]="getAutocompleteLibraries()"
+                                                    [disabled]="rule.disabled" [useRegex]="rule.regex"
+                                                    (useRegexChange)="onChangeRegex($event, rule.id)"
                                                     [inputTerm]="rule.value || ''"
                                                     (inputTermChange)="rule.value = $event">
                                                 </app-kr-autocompleter>
@@ -261,24 +361,28 @@
 
 
                                             <button class="btn-tertiary btn-m-icon-only"
-                                                (click)="onRemoveRule(group.id, rule.id)">
-                                                <mat-icon svgIcon="trash"></mat-icon>
+                                                (click)="onRemoveOrToggleRule(group.id, rule.id, $event)">
+                                                <mat-icon *ngIf="!rule.disabled"
+                                                    [svgIcon]="(shiftDown) ? 'eye' : 'trash'">
+                                                </mat-icon>
+                                                <mat-icon *ngIf="rule.disabled" [svgIcon]="'eye-slash'">
+                                                </mat-icon>
                                             </button>
                                         </div>
                                         <div *ngIf="rule.isRange" class="range-toggle-row">
                                             <div></div>
                                             <div></div>
                                             <div class="range-toggle">
-                                                <app-toggle [checked]="rule.inputType.includes('range')"
+                                                <app-toggle [disabled]="rule.disabled"
                                                     (checkedChange)="onToggleRuleRange($event, rule.id)">
                                                 </app-toggle>
                                                 <span class="xs regular">
-                                                    Změnit na rozpětí (od-do)
+                                                    {{ 'krameriusSearch.range_toggle_label' | translate }}
                                                 </span>
                                             </div>
                                             <div></div>
-
                                         </div>
+
                                     </div>
 
                                 </div>
@@ -287,11 +391,15 @@
                                     <a class="link-black link-s" [class.invisible]="group.rules.length === 0"
                                         (click)="onAddRule(group.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                                        <span>Další podmínka</span>
+                                        <span>
+                                            {{ 'krameriusSearch.add_condition' | translate }}
+                                        </span>
                                     </a>
                                     <a class="link-black link-s" (click)="onRemoveGroup(group.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
-                                        <span>Smazat skupinu</span>
+                                        <span>
+                                            {{ 'krameriusSearch.delete_group' | translate }}
+                                        </span>
                                     </a>
                                 </div>
 
@@ -315,24 +423,36 @@
                 <button class="add-group-btn" [class.invisible]="lastGroupHasNoRules" (click)="onAddGroup()">
                     <div class="link-black link-s add-group-btn-text">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-
                         <span>
-                            {{ krameriusService.query.groups.length === 0? 'Přidat podmínku' : 'Přidat skupinu'}}
+                            {{
+                            krameriusService.query.groups.length === 0
+                            ? ('krameriusSearch.add_condition_first' | translate)
+                            : ('krameriusSearch.add_group' | translate)
+                            }}
                         </span>
                     </div>
-
                 </button>
+
             </div>
         </div>
         <div class="search-window__actions">
+
+            <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
+                <span>
+                    {{ 'marcSearch.save' | translate }}
+                </span>
+            </button>
+
             <button class="btn-secondary btn-m" (click)="onCancelQuery()">
-                <span>Smazat vše</span>
+                <mat-icon class="icon" aria-hidden="true" [svgIcon]="'rotate-left'"></mat-icon>
+
+                <span>{{ 'krameriusSearch.button_clear_all' | translate }}</span>
             </button>
 
             <button class="btn-primary btn-m" (click)="onSearch()">
-                <span>Hledat</span>
+                <span>{{ 'krameriusSearch.button_search' | translate }}</span>
             </button>
-
         </div>
+
     </div>
 </section>

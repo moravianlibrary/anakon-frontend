@@ -5,7 +5,7 @@
         <div class="dialog-header">
             <div class="dialog-title">
                 <div class="dialog-title">
-                    <div class="title m-small medium">Uložit vyhledávání</div>
+                    <div class="title m-small medium">{{ 'kramerius.save_query.title' | translate }}</div>
                 </div>
             </div>
             <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -14,30 +14,36 @@
         <div class="dialog-content">
             <div class="dialog-group ">
                 <div class="label s-small medium required-label">
-                    <span>Zadejte název uloženého dotazu</span>
+                    <span>
+                        {{ ('marcResults.dialog.name_label' | translate) }}
+                    </span>
                 </div>
                 <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
                     [(ngModel)]="queryName" (focus)="selectAll($event)">
             </div>
-
         </div>
+
         <div class="dialog-btns">
             <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
-                <span>
-                    Zrušit
-                </span>
+                <span>{{ 'common.cancel' | translate }}</span>
             </button>
 
-            <button class="btn-primary btn-m" (click)="saveQuery()" [disabled]="!queryNameFilled()">
-                <span>
-                    Uložit dotaz
-                </span>
+            <button *ngIf="!marcSearchService.activeSavedQueryId" class="btn-primary btn-m" (click)="saveQueryAsNew()"
+                [disabled]="!queryNameFilled()">
+                <span>{{ 'marcResults.dialog.button_save' | translate }}</span>
             </button>
+
+            <ng-container *ngIf="marcSearchService.activeSavedQueryId">
+                <button class="btn-secondary btn-m" (click)="saveQueryAsNew()" [disabled]="!queryNameFilled()">
+                    <span>{{ 'marcResults.dialog.button_save_as_new' | translate }}</span>
+                </button>
+                <button class="btn-primary btn-m" (click)="updateExistingQuery()" [disabled]="!queryNameFilled()">
+                    <span>{{ 'marcResults.dialog.button_changes' | translate }}</span>
+                </button>
+            </ng-container>
         </div>
     </div>
 </div>
-
-
 <div class="results">
 
     <div class="table-actions">
@@ -48,17 +54,20 @@
                 </button>
                 <div *ngIf="marcSearchService.visibleView === 'results'" class="add-column-dropdown-wrapper">
                     <app-structured-dropdown class="field-dropdown" [id]="'add-marc-table-column-dropdown'"
-                        [placeholder]="'Přidat sloupec'" [items]="marcSearchService.structuredAllFields"
-                        [groupTitlesClickable]="true" [showIconsLeft]="false" [showCodesRight]="true"
-                        [displayCode]="false" [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
-                        [title]="'Přidat sloupec'" [listStyleClasses]="['structured-dropdown-menu-secondary']"
-                        [showDefaultIcon]="false" [showInputIcon]="true" [inputIcon]="'add-square'"
-                        [isMarcDropdown]="true" (selectionChange)="onAddTableField($event)">
+                        [placeholder]="'table.add_column' | translate"
+                        [items]="marcSearchService.getAddColumnDropdownItems()" [groupTitlesClickable]="'yes'"
+                        [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
+                        [btnStyleClasses]="['structured-dropdown-trigger-secondary']"
+                        [title]="'table.add_column' | translate"
+                        [listStyleClasses]="['structured-dropdown-menu-secondary']" [showDefaultIcon]="false"
+                        [showInputIcon]="true" [inputIcon]="'add-square'" [isMarcDropdown]="true"
+                        (selectionChange)="onAddTableField($event)">
                     </app-structured-dropdown>
                 </div>
-
+                <span *ngIf="marcSearchService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ marcSearchService.activeSavedQueryLabel }}
+                </span>
             </div>
-
 
             <div class="agg">
                 <ng-container
@@ -78,8 +87,6 @@
                         (selectionChange)="onChangeAggResult($event)">
                     </app-dropdown>
 
-
-
                     <button class="btn-secondary btn-m-icon-only" (click)="onClickNextAggResult()"
                         [class.active]="marcSearchService.canGoNextInAggOrigin()"
                         [disabled]="!marcSearchService.canGoNextInAggOrigin()">
@@ -90,11 +97,18 @@
 
 
             <div class="right">
+                <button class="btn-secondary btn-m" (click)="onConnectRegister()" [disabled]="rdczLoading">
+                    <span>
+                        {{ rdczLoading ? ('Načítám… ' + rdczProgressText) : ('marcResults.buttons.connect_register' |
+                        translate) }}
+                    </span>
+                </button>
+
                 <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
-                    <span>Uložit</span>
+                    <span>{{ 'marcResults.buttons.save' | translate }}</span>
                 </button>
                 <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
-                    <span>Stáhnout CSV</span>
+                    <span>{{ 'marcResults.buttons.download_csv' | translate }}</span>
                 </button>
             </div>
 
@@ -102,9 +116,12 @@
     </div>
     <div class="tables-container">
 
-        <app-loader *ngIf="marcSearchService.isLoading"></app-loader>
         <div *ngIf="marcSearchService.visibleView === 'agg'">
-            <div class="table-wrapper">
+            <div class="table-wrapper agg-table-wrapper">
+
+                <div class="loader-overlay" *ngIf="marcSearchService.isLoading">
+                    <app-loader class="loader"></app-loader>
+                </div>
 
                 <table class="results-table">
                     <thead class="main-head">
@@ -114,9 +131,10 @@
                                 (click)="onSortAgg(aggKey)">
                                 <div class="main-header">
                                     <span class="header-text s-small medium">
-                                        {{marcTranslateService.getCombinedName(marcTranslateService.deleteFieldTypePrefix(aggKey),
-                                        marcSearchService.showCodes) }}
+                                        {{ marcTranslateService.getHeaderLabel(aggKey, marcSearchService.showCodes) }}
                                     </span>
+
+
                                     <mat-icon class="col-icon" *ngIf="marcSearchService.sortAggField === aggKey"
                                         [svgIcon]="marcSearchService.sortAggOrder === 'asc'? 'arrow-up' : 'arrow-down'"></mat-icon>
                                 </div>
@@ -135,11 +153,27 @@
                         </tr>
                     </thead>
                 </table>
-                <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                <cdk-virtual-scroll-viewport [itemSize]="40" class="scroll-container">
+                    <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
+                        <span class="alert-title m-small">
+                            {{ 'marcResults.alerts.load_error' | translate }}
+                        </span>
+                        <span class="alert-message s-small">
+                            {{ marcSearchService.tableRecordsError }}
+                        </span>
+                    </div>
+
+                    <div class="alert alert-info" *ngIf="!marcSearchService.tableRecordsError
+                                  && !marcSearchService.isLoading
+                                  && marcSearchService.aggResults.length === 0">
+                        <span class="alert-title m-small">
+                            {{ 'marcResults.alerts.no_results' | translate }}
+                        </span>
+                    </div>
                     <table class="results-table">
+
                         <tbody>
-                            <ng-container
-                                *cdkVirtualFor="let row of marcSearchService.getAggPageSlice(); let i = index">
+                            <ng-container *cdkVirtualFor=" let row of marcSearchService.getAggPageSlice(); let i=index">
                                 <tr class="table-row"
                                     (click)="onClickAggRow(row, i + marcSearchService.aggPageStart())">
                                     <td *ngFor="let key of marcSearchService.searchedAggKeys">
@@ -164,115 +198,90 @@
         </div>
 
         <div *ngIf="marcSearchService.visibleView === 'results'">
-            <div class="table-wrapper">
+            <div class="table-wrapper results-table-wrapper">
 
-                <table class="results-table">
-                    <thead class="main-head">
-                        <tr>
-                            <th *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
-                                [class.first]="i === 0"
-                                [class.last]="i === marcSearchService.searchedQuery.tableFields.length - 1"
-                                (click)="toggleTools(i, $event)" [class.open]="openHeaderIndex === i">
-                                <div class="main-header">
-                                    <span class="header-text s-small medium">
-                                        {{
-                                        marcTranslateService.getCombinedName(marcTranslateService.deleteFieldTypePrefix(field),
-                                        marcSearchService.showCodes) }}
-                                    </span>
-                                    <mat-icon class="col-icon"
-                                        *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
-                                        svgIcon="split">
-                                    </mat-icon>
+                <div class="loader-overlay" *ngIf="marcSearchService.isLoading">
+                    <app-loader class="loader"></app-loader>
+                </div>
 
-                                    <mat-icon class="col-icon" *ngIf="marcSearchService.sortFieldFullCode === field"
-                                        [svgIcon]="marcSearchService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
-                                    </mat-icon>
+                <div class="results-header">
+                    <div class="results-header-inner" #resultsHeaderInner>
 
-                                    <mat-icon class="col-icon" *ngIf="columnRegexes[field]" svgIcon="filter-edit">
-                                    </mat-icon>
+                        <table class="results-table">
+                            <thead class="main-head">
+                                <tr>
+                                    <th *ngFor="let field of marcSearchService.searchedQuery.tableFields; let i = index"
+                                        [class.first]="i === 0"
+                                        [class.last]="i === marcSearchService.searchedQuery.tableFields.length - 1"
+                                        (click)="toggleTools(i, field, $event)" [class.open]="openHeaderIndex === i">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">
+                                                {{ marcTranslateService.getHeaderLabel(field,
+                                                marcSearchService.showCodes) }}
+                                            </span>
 
-                                </div>
+                                            <mat-icon class="col-icon"
+                                                *ngIf="marcSearchService.splitByFullCode.split('.')[0] === field.split('.')[0]"
+                                                svgIcon="split">
+                                            </mat-icon>
 
-                                <div class="tools" [class.visible]="openHeaderIndex === i"
-                                    (click)="$event.stopPropagation()">
-                                    <div *ngIf="editingField === field" class="regex-edit-container">
-                                        <input [id]="'marc-input-col-' + field" type="text"
-                                            class="text-input s-big regular" placeholder="Upravit obsah"
-                                            [(ngModel)]="writingRegex" (click)="$event.stopPropagation()" />
-                                        <button class="btn-primary btn-s-icon-only"
-                                            (click)="confirmRegexChange(field);$event.stopPropagation()">
-                                            <mat-icon svgIcon="check"></mat-icon>
-                                        </button>
-                                    </div>
-                                    <ng-container *ngIf="editingField !== field">
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onMoveFieldLeft(i);$event.stopPropagation()"
-                                            [class.disabled]="i === 0">
-                                            <mat-icon svgIcon="arrow-left-1"></mat-icon>
-                                        </button>
+                                            <mat-icon class="col-icon"
+                                                *ngIf="marcSearchService.sortFieldFullCode === field"
+                                                [svgIcon]="marcSearchService.sortOrder === 'asc'? 'arrow-up' : 'arrow-down'">
+                                            </mat-icon>
 
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleEditField(field);$event.stopPropagation()">
-                                            <mat-icon svgIcon="filter-edit"></mat-icon>
-                                        </button>
+                                            <mat-icon class="col-icon" *ngIf="columnRegexes[field]"
+                                                svgIcon="filter-edit"></mat-icon>
+                                        </div>
+                                    </th>
 
-                                        <button *ngIf="marcSearchService.splitByFullCode === field"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onMergeValues();$event.stopPropagation()">
-                                            <mat-icon svgIcon="merge"></mat-icon>
-                                        </button>
+                                    <th *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">Odkaz do RD</span>
+                                        </div>
+                                    </th>
 
-                                        <button *ngIf="marcSearchService.splitByFullCode !== field"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onSplitValues(i, field);$event.stopPropagation()">
-                                            <mat-icon svgIcon="split"></mat-icon>
-                                        </button>
+                                    <th *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">RD URL</span>
+                                        </div>
+                                    </th>
 
-                                        <button *ngIf="field === 'df_856.u' && !marcSearchService.showFullUrl"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleShowFullUrl(true);$event.stopPropagation()">
-                                            <mat-icon svgIcon="text"></mat-icon>
-                                        </button>
+                                    <th *ngIf="rdczColumnsVisible" class="rdcz-col last">
+                                        <div class="main-header">
+                                            <span class="header-text s-small medium">RD vlastník</span>
+                                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
 
-                                        <button *ngIf="field === 'df_856.u' && marcSearchService.showFullUrl"
-                                            class="btn-secondary btn-s-icon-only"
-                                            (click)="onToggleShowFullUrl(false);$event.stopPropagation()">
-                                            <mat-icon svgIcon="text"></mat-icon>
-                                        </button>
-
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onSort(field);$event.stopPropagation()">
-                                            <mat-icon
-                                                [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
-                                        </button>
-
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onRemoveTableField(field);$event.stopPropagation()">
-                                            <mat-icon svgIcon="trash"></mat-icon>
-                                        </button>
-
-                                        <button class="btn-secondary btn-s-icon-only"
-                                            (click)="onMoveFieldRight(i);$event.stopPropagation()"
-                                            [class.disabled]="i === marcSearchService.searchedQuery.tableFields.length - 1">
-                                            <mat-icon svgIcon="arrow-right-1"></mat-icon>
-                                        </button>
-
-                                    </ng-container>
-
-                                </div>
-                            </th>
-                        </tr>
-                    </thead>
-                </table>
-
-                <cdk-virtual-scroll-viewport [itemSize]="35" class="scroll-container">
+                <cdk-virtual-scroll-viewport #resultsScroller [itemSize]="40" class="scroll-container">
                     <table class="results-table">
+                        <div class="alert alert-error" *ngIf="marcSearchService.tableRecordsError">
+                            <span class="alert-title m-small">
+                                {{ 'marcResults.alerts.load_error' | translate }}
+                            </span>
+                            <span class="alert-message s-small">
+                                {{ marcSearchService.tableRecordsError }}
+                            </span>
+                        </div>
 
-                        <tbody>
+                        <div class="alert alert-info" *ngIf="!marcSearchService.tableRecordsError
+                                      && !marcSearchService.isLoading
+                                      && marcSearchService.resultsCount === 0">
+                            <span class="alert-title m-small">
+                                {{ 'marcResults.alerts.no_results' | translate }}
+                            </span>
+                        </div>
+
+                        <tbody *ngIf="!marcSearchService.tableRecordsError && marcSearchService.resultsCount > 0">
                             <tr *cdkVirtualFor="let result of marcSearchService.filteredResults" class="table-row"
                                 [class.even]="(result.index  % 2 === 0) && marcSearchService.splitByFullCode"
                                 [class.odd]="(result.index % 2 !== 0) && marcSearchService.splitByFullCode"
-                                [class.active]="marcSearchService.getCurrentIndex() === result.index && modalOpen"
+                                [class.active]="marcSearchService.getCurrentIndex() === (result.index + marcSearchService.searchFrom()) && modalOpen"
                                 (click)="onOpenMarcModal(result.index, $event)">
                                 <td *ngFor="let field of marcSearchService.searchedQuery.tableFields">
                                     <span #textElement1 *ngIf="field !== 'df_856.u'" class="s-small regular cell"
@@ -286,7 +295,8 @@
                                         <span class="link-cell">
                                             <a *ngFor="let link of getLinksValue(result[field]); let i = index"
                                                 class="link s-small regular" [href]="sanitizeUrl(link)" target="_blank"
-                                                [title]="link">
+                                                [appSmartTooltip]="link" [smartTooltipWrap]="'hard'"
+                                                [smartTooltipMinWidth]="300">
                                                 {{'[' + (i + 1) + ']'}}
                                             </a>
                                         </span>
@@ -298,7 +308,8 @@
                                             class="link-container  s-small regular">
                                             <span class="link-cell">
                                                 <a class="link " [href]="sanitizeUrl(link)" target="_blank"
-                                                    [title]="link">
+                                                    [appSmartTooltip]="link" [smartTooltipWrap]="'hard'"
+                                                    [smartTooltipMinWidth]="300">
                                                     {{ formatLink(link) }}
                                                 </a>
                                             </span>
@@ -307,10 +318,150 @@
 
                                     </ng-container>
                                 </td>
+                                <td *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                    <ng-container *ngIf="getRdcz(result.index) as rd">
+                                        <span class="link-cell">
+                                            <a *ngIf="rd.uiUrl" class="link s-small regular"
+                                                [href]="sanitizeUrl(rd.uiUrl)" target="_blank"
+                                                [appSmartTooltip]="rd.uiUrl" [smartTooltipWrap]="'hard'"
+                                                [smartTooltipMinWidth]="300">
+                                                [1]
+                                            </a>
+                                        </span>
+                                        <span *ngIf="!rd.uiUrl" class="s-small regular cell">—</span>
+                                    </ng-container>
+
+                                    <span *ngIf="!getRdcz(result.index)"
+                                        [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
+                                        [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)"
+                                        class="s-small regular cell">{{ (rdczLookupDone ? (hasNoCcnb(result.index) ?
+                                        '' :
+                                        '-') : '')
+                                        }}</span>
+                                </td>
+
+                                <td *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                    <ng-container *ngIf="getRdcz(result.index) as rd">
+                                        <span class="link-cell">
+                                            <a *ngIf="rd.url" class="link s-small regular" [href]="sanitizeUrl(rd.url)"
+                                                target="_blank" [appSmartTooltip]="rd.url" [smartTooltipWrap]="'hard'"
+                                                [smartTooltipMinWidth]="300">
+                                                [1]
+                                            </a>
+                                        </span>
+                                        <span *ngIf="!rd.url" class="s-small regular cell">—</span>
+                                    </ng-container>
+                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell"
+                                        [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
+                                        [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)">{{(rdczLookupDone
+                                        ? (hasNoCcnb(result.index) ? '' :
+                                        '-') : '')
+                                        }}</span>
+                                </td>
+
+                                <td *ngIf="rdczColumnsVisible" class="rdcz-col">
+                                    <ng-container *ngIf="getRdcz(result.index) as rd">
+                                        <span class="s-small regular cell">{{ rd.owner || '—' }}</span>
+                                    </ng-container>
+                                    <span *ngIf="!getRdcz(result.index)" class="s-small regular cell"
+                                        [class.no-ccnb]="rdczLookupDone && hasNoCcnb(result.index)"
+                                        [class.not-found]="rdczLookupDone && !hasNoCcnb(result.index)">{{
+                                        (rdczLookupDone ? (hasNoCcnb(result.index) ? '' :
+                                        '-') : '') | translate
+                                        }}</span>
+                                </td>
+
                             </tr>
                         </tbody>
                     </table>
                 </cdk-virtual-scroll-viewport>
+                <div class="tools-overlay" *ngIf="openHeaderIndex !== -1 && openField" #toolsOverlay
+                    (click)="$event.stopPropagation()" [style.left.px]="toolsPos.left" [style.top.px]="toolsPos.top">
+
+                    <div *ngIf="editingField === openField" class="regex-edit-container">
+                        <input [id]="'marc-input-col-' + openField" type="text" class="text-input s-big regular"
+                            [placeholder]="'marcResults.input_edit_placeholder' | translate"
+                            [(ngModel)]="writingRegex" />
+                        <button class="btn-primary btn-s-icon-only"
+                            (click)="confirmRegexChange(openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.confirm_filter' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="check"></mat-icon>
+                        </button>
+                    </div>
+
+                    <ng-container *ngIf="editingField !== openField">
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onMoveFieldLeft(openHeaderIndex);$event.stopPropagation()"
+                            [class.disabled]="openHeaderIndex === 0"
+                            [appSmartTooltip]="'marcResults.tooltip.move_left' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="arrow-left-1"></mat-icon>
+                        </button>
+
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onToggleEditField(openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.filter_regex' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="filter-edit"></mat-icon>
+                        </button>
+
+                        <button *ngIf="marcSearchService.splitByFullCode === openField"
+                            class="btn-secondary btn-s-icon-only" (click)="onMergeValues();$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.merge' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="merge"></mat-icon>
+                        </button>
+
+                        <button *ngIf="marcSearchService.splitByFullCode !== openField"
+                            class="btn-secondary btn-s-icon-only"
+                            (click)="onSplitValues(openHeaderIndex, openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.split' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="split"></mat-icon>
+                        </button>
+
+                        <button *ngIf="openField === 'df_856.u' && !marcSearchService.showFullUrl"
+                            class="btn-secondary btn-s-icon-only"
+                            (click)="onToggleShowFullUrl(true);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.show_full_url' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="text"></mat-icon>
+                        </button>
+
+                        <button *ngIf="openField === 'df_856.u' && marcSearchService.showFullUrl"
+                            class="btn-secondary btn-s-icon-only"
+                            (click)="onToggleShowFullUrl(false);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.shorten_url' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="text"></mat-icon>
+                        </button>
+
+                        <button *ngIf="canSort(openField)" class="btn-secondary btn-s-icon-only"
+                            (click)="onSort(openField);$event.stopPropagation()" [appSmartTooltip]="marcSearchService.sortOrder === 'asc'
+                ? ('marcResults.tooltip.sort_desc' | translate)
+                : ('marcResults.tooltip.sort_asc' | translate)" smartTooltipWrap="auto" [smartTooltipMinWidth]="200">
+                            <mat-icon
+                                [svgIcon]="marcSearchService.sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'"></mat-icon>
+                        </button>
+
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onRemoveTableField(openField);$event.stopPropagation()"
+                            [appSmartTooltip]="'marcResults.tooltip.remove_column' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="trash"></mat-icon>
+                        </button>
+
+                        <button class="btn-secondary btn-s-icon-only"
+                            (click)="onMoveFieldRight(openHeaderIndex);$event.stopPropagation()"
+                            [class.disabled]="openHeaderIndex === marcSearchService.searchedQuery.tableFields.length - 1"
+                            [appSmartTooltip]="'marcResults.tooltip.move_right' | translate" smartTooltipWrap="auto"
+                            [smartTooltipMinWidth]="200">
+                            <mat-icon svgIcon="arrow-right-1"></mat-icon>
+                        </button>
+                    </ng-container>
+                </div>
+
             </div>
 
         </div>
@@ -323,25 +474,33 @@
 
                 <div *ngIf="marcSearchService.visibleView === 'results'" class="results-count xs regular">
                     <span>
-                        {{ (marcSearchService.resultsCount === 0? 0 :
-                        (marcSearchService.searchFrom() + 1) | formatNumber) + " - " +
-                        (marcSearchService.resultsCount < (marcSearchService.searchFrom() +
-                            marcSearchService.itemsPerPage)? (marcSearchService.resultsCount | formatNumber) :
-                            ((marcSearchService.searchFrom() + marcSearchService.itemsPerPage)) | formatNumber) + " / "
-                            + ( marcSearchService.resultsCount | formatNumber )}} </span>
+                        {{ marcSearchService.getDisplayFrom() | formatNumber }}
+                        -
+                        {{ marcSearchService.getDisplayTo() | formatNumber }}
+                        /
+                        {{ marcSearchService.resultsCount | formatNumber }}
+                    </span>
                 </div>
+
 
                 <div *ngIf="marcSearchService.results.length && marcSearchService.visibleView === 'results' && marcSearchService.splitByFullCode !== ''"
                     class="results-info xs regular">
-                    <span>{{ marcSearchService.filteredResults.length + " řádků" }}</span>
+                    <span>
+                        <span>
+                            {{
+                            'marcResults.rows_count' | translate:{ count: marcSearchService.filteredResults.length }
+                            }}
+                        </span>
+                    </span>
                 </div>
             </div>
 
-            <div *ngIf="marcSearchService.visibleView === 'results'" class="paginator">
-                <app-paginator [page]="marcSearchService.page" [batch]="marcSearchService.itemsPerPage"
-                    [mode]="'finite'" [total]="marcSearchService.resultsCount" (change)="onPageChanged($event)">
-                </app-paginator>
-            </div>
+            <app-paginator *ngIf="marcSearchService.visibleView === 'results'" [page]="marcSearchService.page"
+                [batch]="marcSearchService.itemsPerPage" [mode]="'finite'"
+                [total]="marcSearchService.getPaginatorTotal()" (change)="onPageChanged($event)">
+            </app-paginator>
+
+
 
             <div *ngIf="marcSearchService.visibleView === 'agg'" class="paginator">
                 <app-paginator [mode]="'infinite'" [page]="marcSearchService.pageAgg"
@@ -351,14 +510,12 @@
             </div>
 
 
-
-
             <div class="items-per-page-dropdown">
                 <app-dropdown [id]="'marc-results-count-dropdown'"
                     [title]="marcSearchService.visibleView === 'agg'? marcSearchService.itemsPerPageAgg.toString() : marcSearchService.itemsPerPage.toString()"
                     [selectedItem]="marcSearchService.visibleView === 'agg'? marcSearchService.itemsPerPageAgg.toString() : marcSearchService.itemsPerPage.toString()"
                     [showSelectedItem]="true" [showDefaultIcon]="true" [alignTop]="true" [alignRight]="true"
-                    [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
+                    [formatNumbers]="true" [btnStyleClasses]="['btn-dropdown-secondary', 'btn-s']"
                     [listStyleClasses]="['dropdown-list-secondary']" [items]="itemsPerPageList"
                     (selectionChange)="onChangeItemsPerPage($event)">
                 </app-dropdown>
@@ -369,7 +526,7 @@
 
     <app-marc-result #marcResultComponent [result]="marcSearchService.getCurrentRecord()"
         [index]="marcSearchService.getCurrentIndex()" [resultsCount]="marcSearchService.resultsCount"
-        (changePageClicked)="onPageChange($event)" (modalClosed)="onCloseMarcModal()">
+        [rdczInfo]="getCurrentRdczInfo()" [rdczEnabled]="rdczLookupDone" (changePageClicked)="onChangeResult($event)"
+        (modalClosed)="onCloseMarcModal()">
     </app-marc-result>
-
 </div>

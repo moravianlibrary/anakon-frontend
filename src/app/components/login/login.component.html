@@ -2,27 +2,31 @@
     <img src="/assets/logo/logo-anakon.svg" alt="Anakon" />
     <div class="window">
 
-        <div class="title m-small medium">{{ "common.login" | translate }}</div>
+        <div class="title m-small medium">
+            {{ "common.login" | translate }}
+        </div>
 
         <div class="content">
-            <div *ngIf="state === 'failure'" class="error">{{ message }}</div>
-
-            <div class="group ">
-                <div class="label s-small medium">
-                    <span>E-mail</span>
-                </div>
-                <input type="email" [disabled]="state == 'loading'" id="user-login-email"
-                    class="text-input m-big regular" [(ngModel)]="email" [placeholder]="'Zadejte e-mail'" name="email">
-
+            <div *ngIf="state === 'failure'" class="error">
+                {{ message }}
             </div>
 
-            <div class="group ">
+            <div class="group">
                 <div class="label s-small medium">
-                    <span>Heslo</span>
+                    <span>{{ "login.label_email" | translate }}</span>
+                </div>
+                <input type="email" [disabled]="state == 'loading'" id="user-login-email"
+                    class="text-input m-big regular" [(ngModel)]="email"
+                    [placeholder]="'login.placeholder_email' | translate" name="email" />
+            </div>
+
+            <div class="group">
+                <div class="label s-small medium">
+                    <span>{{ "login.label_password" | translate }}</span>
                 </div>
                 <input type="password" id="user-login-name" class="text-input m-big regular"
-                    [disabled]="state == 'loading'" [(ngModel)]="password" [placeholder]="'common.password' | translate"
-                    name="password">
+                    [disabled]="state == 'loading'" [(ngModel)]="password"
+                    [placeholder]="'login.placeholder_password' | translate" name="password" />
             </div>
         </div>
 
@@ -36,5 +40,4 @@
         </div>
 
     </div>
-
 </div>

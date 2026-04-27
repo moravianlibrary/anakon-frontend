@@ -7,6 +7,7 @@ import { MarcSearchService } from '../../../services/marc-search.service';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { KrameriusQuery } from '../../../models/kramerius-query.model';
 import { MARCQuery } from '../../../models/marc-query.model';
+import { TranslateService } from '@ngx-translate/core';
 
 type AnyQuery = MARCQuery | KrameriusQuery;
 
@@ -41,17 +42,21 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   shareUrl = '';
 
-
-
-
   private sub?: Subscription;
+
+  // Přidat do vlastností třídy:
+  showPreviewPanel = false;
+  previewTemplate?: PersistedQuery<AnyQuery>;
+
+
 
   constructor(
     private savedQueriesFacade: SavedQueriesFacade,
     private router: Router,
     private route: ActivatedRoute,
     private marcSearchService: MarcSearchService,
-    private krameriusSearchService: KrameriusSearchService
+    private krameriusSearchService: KrameriusSearchService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -77,6 +82,45 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+  }
+
+
+  // Původní metoda onOpenTemplateClicked se přejmenuje a upraví se její funkčnost
+  onRowClicked(tpl: PersistedQuery<AnyQuery>) {
+    this.previewTemplate = tpl;
+    this.showPreviewPanel = true;
+  }
+
+  executeSearchFromPreview(tpl: PersistedQuery<AnyQuery>) {
+    this.showPreviewPanel = false;
+    this.navigateToSearchWithSavedId(tpl);
+  }
+
+  onOpenTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
+    this.navigateToSearchWithSavedId(tpl);
+  }
+
+  private navigateToSearchWithSavedId(tpl: PersistedQuery<AnyQuery>) {
+    const route = this.isMarcType() ? '/marc/search' : '/kramerius/search';
+
+    this.router.navigate([route], { queryParams: { saved: tpl.id } }).then(() => {
+
+      if (this.isMarcType()) {
+        this.marcSearchService.activeSavedQueryId = tpl.id;
+        this.marcSearchService.activeSavedQueryLabel = tpl.label;
+
+        if ((this.marcSearchService as any).setQueryFromTemplate) {
+          (this.marcSearchService as any).setQueryFromTemplate(tpl.query);
+        } else {
+          this.marcSearchService.processSelectedQuery(tpl.query as MARCQuery);
+        }
+      } else {
+        this.krameriusSearchService.activeSavedQueryId = tpl.id;
+        this.krameriusSearchService.activeSavedQueryLabel = tpl.label;
+        this.krameriusSearchService.processSelectedQuery(tpl.query as KrameriusQuery);
+      }
+
+    });
   }
 
   closeSnackBar() {
@@ -140,17 +184,34 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
 
   editTemplateNameClicked(tpl: PersistedQuery<AnyQuery>) {
     this.selectedTemplate = tpl;
-    this.editingTemplateName = tpl.label;
+    this.editingTemplateName = this.isHistoryType() ? '' : tpl.label;
     this.showEditDialog = true;
   }
 
   changeTemplateName() {
     if (!this.selectedTemplate) return;
-    const id = this.selectedTemplate.id;
+
     const newLabel = this.editingTemplateName.trim();
     if (!newLabel) return;
 
-    this.savedQueriesFacade.update(id, newLabel, this.type, this.selectedTemplate.query).subscribe({
+    if (this.isHistoryType()) {
+      const targetType = this.baseSavedType();
+      const query = this.selectedTemplate.query;
+
+      this.savedQueriesFacade.save(newLabel, targetType, query as any).subscribe({
+        next: () => {
+          this.closeAnyDialog();
+          this.selectedTemplate = undefined;
+        },
+        error: (error) => this.handleUpdateError(error)
+      });
+
+      return;
+    }
+
+    const id = this.selectedTemplate.id;
+
+    this.savedQueriesFacade.update(id, newLabel, this.type, this.selectedTemplate.query as any).subscribe({
       next: () => {
         this.closeAnyDialog();
         this.selectedTemplate = undefined;
@@ -158,6 +219,7 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
       error: (error) => this.handleUpdateError(error)
     });
   }
+
 
 
   onDeleteTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
@@ -184,16 +246,34 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
     ).subscribe();
   }
 
-  onOpenTemplateClicked(tpl: PersistedQuery<AnyQuery>) {
-    const route = this.type === 'marc' ? '/marc/search' : '/kramerius/search';
-    this.router.navigate([route]).then(() => {
-      if (this.type === 'marc') {
-        (this.marcSearchService as any).setQueryFromTemplate?.(tpl.query) ?? this.marcSearchService.processSelectedQuery(tpl.query as MARCQuery);
-      } else {
-        this.krameriusSearchService.processSelectedQuery(tpl.query as KrameriusQuery);
-      }
-    });
+  private isMarcType(): boolean {
+    return (this.type || '').startsWith('marc');
   }
+
+  private isHistoryType(): boolean {
+    return (this.type || '').endsWith('-history');
+  }
+
+  private baseSavedType(): QueryType {
+    return this.isMarcType() ? 'marc' : 'kramerius';
+  }
+
+
+
+  navigatePreview(direction: number) {
+    if (!this.sortedTemplates || this.sortedTemplates.length === 0 || !this.previewTemplate) return;
+
+    const currentIndex = this.sortedTemplates.findIndex(t => t.id === this.previewTemplate!.id);
+    let newIndex = currentIndex + direction;
+
+    if (newIndex < 0) newIndex = 0;
+    if (newIndex >= this.sortedTemplates.length) newIndex = this.sortedTemplates.length - 1;
+
+    this.previewTemplate = this.sortedTemplates[newIndex];
+  }
+
+
+
 
   openShareDialog(tpl: PersistedQuery<AnyQuery>) {
     this.selectedTemplate = tpl;
@@ -204,7 +284,7 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
   copyShareUrl() {
     if (!this.shareUrl) return;
     navigator.clipboard.writeText(this.shareUrl).then(() => {
-      this.snackBarMessage = 'Odkaz zkopírován do schránky';
+      this.snackBarMessage = this.translate.instant('savedQueries.copy_success');
       this.snackBarVisible = true;
       setTimeout(() => this.closeSnackBar(), 2000);
     });
@@ -219,30 +299,62 @@ export class SavedQueriesComponent implements OnInit, OnDestroy {
   }
 
   private handleDeleteError(error: any): void {
+    let key = 'savedQueries.delete_error_default';
+
     switch (error?.status) {
-      case 403: alert('Nemáte oprávnění smazat tento dotaz.'); break;
-      case 404: alert('Dotaz nebyl nalezen.'); break;
-      case 500: alert('Nastala interní chyba serveru.'); break;
-      default: alert('Nastala neočekávaná chyba. Kontaktujte podporu.'); break;
+      case 403:
+        key = 'savedQueries.delete_error_403';
+        break;
+      case 404:
+        key = 'savedQueries.delete_error_404';
+        break;
+      case 500:
+        key = 'savedQueries.delete_error_500';
+        break;
     }
+
+    alert(this.translate.instant(key));
     console.error('Delete error:', error);
   }
 
   private handleUpdateError(error: any): void {
+    let key = 'savedQueries.update_error_default';
+
     switch (error?.status) {
-      case 400: alert('Nesprávná data pro aktualizaci.'); break;
-      case 403: alert('Nemáte oprávnění aktualizovat tento dotaz.'); break;
-      case 404: alert('Dotaz nebyl nalezen.'); break;
-      case 500: alert('Nastala interní chyba serveru.'); break;
-      default: alert('Nastala neočekávaná chyba. Kontaktujte podporu.'); break;
+      case 400:
+        key = 'savedQueries.update_error_400';
+        break;
+      case 403:
+        key = 'savedQueries.update_error_403';
+        break;
+      case 404:
+        key = 'savedQueries.update_error_404';
+        break;
+      case 500:
+        key = 'savedQueries.update_error_500';
+        break;
     }
+
+    alert(this.translate.instant(key));
     console.error('Update error:', error);
   }
+
 
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       this.closeAnyDialog();
+      this.showPreviewPanel = false;
+    }
+
+    if (this.showPreviewPanel) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.navigatePreview(1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.navigatePreview(-1);
+      }
     }
   }
 

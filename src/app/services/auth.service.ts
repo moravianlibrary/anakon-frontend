@@ -14,7 +14,26 @@ export class AuthService {
   public user: User | undefined;
 
   constructor(private envService: EnvironmentService, private http: HttpClient, private router: Router) {
+    this.initStorageListener();
   }
+
+  private initStorageListener() {
+    window.addEventListener('storage', (event: StorageEvent) => {
+      if (event.key === 'username' || event.key === 'password') {
+        const username = localStorage.getItem('username');
+        const password = localStorage.getItem('password');
+
+        if (!username || !password) {
+          this.user = undefined;
+
+          if (this.router.url !== '/login') {
+            this.router.navigate(['/login']);
+          }
+        }
+      }
+    });
+  }
+
 
 
   isLoggedIn(): boolean {
@@ -89,7 +108,7 @@ export class AuthService {
         error => {
           this.logout();
           if (error.status === 401) {
-            callback(false, "Neplatné přihlašovací údaje");
+            callback(false, "Neplatné přihlašovací údaje, kontaktujte administrátora.");
           } else if (error.status === 403) {
             callback(false, "Účet byl zablokován");
           } else {
@@ -115,4 +134,57 @@ export class AuthService {
     return this.user?.accessRights.includes("DTD");
   }
 
+  hasMarcLibraryAllRight(lib: string): boolean {
+    const L = (lib || '').toUpperCase();
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+    return set.has(`MARC_${L}_ALL`);
+  }
+
+  hasMarcAllRight(): boolean {
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+    return set.has('MARC_ALL');
+  }
+
+  hasMarcScopedRights(): boolean {
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+    return Array.from(set).some(r =>
+      r.startsWith('MARC_') && r !== 'MARC_ALL'
+    );
+  }
+
+
+  getMarcAllowedLibraries(): string[] {
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+
+    if (set.has('MARC_ALL')) return [];
+
+    const libs = Array.from(set)
+      .filter(r => r.startsWith('MARC_'))
+      .map(r => r.split('_'))
+      .filter(parts => parts.length >= 3)
+      .map(parts => parts[1])
+      .filter(Boolean);
+
+    return Array.from(new Set(libs)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
+  }
+
+  getMarcAllowedBasesForLibrary(lib: string): string[] {
+    const set = new Set((this.user?.accessRights ?? []).map(r => (r || '').toUpperCase()));
+
+    if (set.has('MARC_ALL')) return [];
+
+    const L = (lib || '').toUpperCase();
+    if (!L) return [];
+
+    if (set.has(`MARC_${L}_ALL`) || set.has(`${L}_ALL`)) {
+      return [];
+    }
+
+    const bases = Array.from(set)
+      .filter(r => r.startsWith(`MARC_${L}_`) && r.split('_').length === 3)
+      .map(r => r.split('_')[2])
+      .filter(Boolean);
+
+    return Array.from(new Set(bases)).sort((a, b) => a.localeCompare(b, 'cs', { sensitivity: 'base' }));
+  }
 }

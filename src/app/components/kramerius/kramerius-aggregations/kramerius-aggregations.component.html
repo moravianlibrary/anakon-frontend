@@ -9,56 +9,69 @@
 
                 <ng-container *ngIf="krameriusService.query.rows === krameriusService.krameriusIndexesName">
                     <button class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                        <span class="text regular">Vybrané indexy</span>
+                        <span class="text regular">{{ 'krameriusSearch.aggs_indexes_button_selected_indexes' | translate
+                            }}</span>
                         <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                            vše
+                            {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
                         </span>
                         <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
-                            {{krameriusService.selectedLibrariesData.length}}
+                            {{ krameriusService.selectedLibrariesData.length }}
                         </span>
                     </button>
 
-                    <app-structured-dropdown [id]="'kramerius-cols-dropdown'"
-                        [items]="krameriusService.ruleKeyAggItemsWithoutKramerius" [placeholder]="'Sloupce'"
-                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+
+                    <app-title-code-dropdown [id]="'kramerius-cols-dropdown'"
+                        [items]="krameriusService.ruleKeyAggItemsWithoutKramerius"
+                        [placeholder]="'krameriusAggs.columns_placeholder' | translate" [showIconsLeft]="true"
+                        [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                         [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                        [title]="krameriusService.query.columns || ''" [showDefaultIcon]="true"
-                        (selectionChangeTitle)="krameriusService.onChangeCols($event, true)"
+                        [title]="krameriusService.query.columns || ''"
+                        [translateSelected]="krameriusService.query.showTranslatedColumns"
+                        [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                        (selectionChange)="krameriusService.onChangeCols($event, true)"
                         (clearSelection)="krameriusService.onClearCols(true)">
-                    </app-structured-dropdown>
+                    </app-title-code-dropdown>
+
                 </ng-container>
 
                 <ng-container *ngIf="krameriusService.query.columns === krameriusService.krameriusIndexesName">
-                    <app-structured-dropdown [id]="'kramerius-rows-dropdown'"
-                        [items]="krameriusService.ruleKeyAggItemsWithoutKramerius" [placeholder]="'Řádky'"
-                        [showIconsLeft]="true" [showCodesRight]="true" [displayCode]="false"
+                    <app-title-code-dropdown [id]="'kramerius-rows-dropdown'"
+                        [items]="krameriusService.ruleKeyAggItemsWithoutKramerius"
+                        [placeholder]="'krameriusAggs.rows_placeholder' | translate" [showIconsLeft]="true"
+                        [showCodesRight]="true" [displayCode]="false"
                         [btnStyleClasses]="['structured-dropdown-trigger-primary', 'white']"
                         [listStyleClasses]="['structured-dropdown-menu-primary']" [showDeleteIcon]="true"
-                        [title]="krameriusService.query.rows || ''" [showDefaultIcon]="true"
-                        (selectionChangeTitle)="krameriusService.onChangeRows($event, true)"
+                        [title]="krameriusService.query.rows || ''"
+                        [translateSelected]="krameriusService.query.showTranslatedRows"
+                        [translationPrefix]="'krameriusData.'" [showDefaultIcon]="true"
+                        (selectionChange)="krameriusService.onChangeRows($event, true)"
                         (clearSelection)="krameriusService.onClearRows(true)">
-                    </app-structured-dropdown>
+                    </app-title-code-dropdown>
+
 
                     <button class="btn-secondary btn-m indexes-btn" (click)="krameriusService.onShowLibrariesDialog()">
-                        <span class="text regular">Vybrané indexy</span>
+                        <span class="text regular">{{ 'krameriusSearch.aggs_indexes_button_selected_indexes' | translate
+                            }}</span>
                         <span class="text regular" *ngIf="krameriusService.allDialogLibrariesSelected">
-                            vše
+                            {{ 'krameriusSearch.aggs_indexes_button_selected_all' | translate }}
                         </span>
                         <span *ngIf="!krameriusService.allDialogLibrariesSelected" class="number xs regular">
-                            {{krameriusService.selectedLibrariesData.length}}
+                            {{ krameriusService.selectedLibrariesData.length }}
                         </span>
                     </button>
                 </ng-container>
+                <span *ngIf="krameriusService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ krameriusService.activeSavedQueryLabel }}
+                </span>
 
             </div>
-
             <div class="right">
                 <button class="btn-secondary btn-m" (click)="krameriusService.onShowSaveQueryDialog()">
-                    <span>Uložit</span>
+                    <span>{{ 'krameriusResults.button_save' | translate }}</span>
                 </button>
                 <button class="btn-secondary btn-m" (click)="onDownloadTableAsCSV()">
-                    <span>Stáhnout CSV</span>
+                    <span>{{ 'krameriusResults.button_download_csv' | translate }}</span>
                 </button>
             </div>
 
@@ -70,6 +83,10 @@
 
         <div class="table-wrapper" [class.scrolled]="tableScrolled" [class.past-firstcol]="pastFirstCol"
             [class.libs-in-columns]="krameriusService.libsInColumns">
+
+            <ng-template #aggErrorDash>
+                <span class="error-dash" aria-label="Chyba při načítání">—</span>
+            </ng-template>
 
             <div class="scroll-container #sc" #sc (scroll)="onHScroll(sc)">
 
@@ -115,35 +132,42 @@
                         <tbody>
                             <tr *ngFor="let library of krameriusService.selectedLibrariesData" class="table-row">
                                 <td class="row-head sticky-col">
-                                    <div class=" s-small regular cell">
+                                    <div class="s-small regular cell">
                                         <img [src]="library.logo" [appSmartTooltip]="library.name"
                                             [smartTooltipWrap]="'nowrap'" (load)="recalcFirstColWidth()" />
                                         <span class="lib-name">{{ library.name }}</span>
                                     </div>
                                 </td>
 
-                                <td class="cell" (click)="openRecords(library, '', '')">
+                                <td class="cell" [class.has-error]="library.aggError"
+                                    (click)="!library.aggError && openRecords(library, '', '')">
+
                                     <app-loader *ngIf="library.loadingAggs" class="loader"></app-loader>
+
                                     <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
-                                        <span>
+                                        <span *ngIf="!library.aggError; else aggErrorDash">
                                             {{ library.pageCount | formatNumber }}
                                         </span>
                                     </div>
                                 </td>
 
+
                                 <ng-container *ngFor="let column of krameriusService.colsFacetValues">
                                     <td *ngIf="!isColumnHidden(column)" class="cell"
-                                        (click)="openRecords(library, krameriusService.colsFacetName, column)">
+                                        [class.has-error]="library.aggError"
+                                        (click)="!library.aggError && openRecords(library, krameriusService.colsFacetName, column)">
+
                                         <div class="monospace s-small regular cell" *ngIf="!library.loadingAggs">
-                                            <span>
+                                            <span *ngIf="!library.aggError; else aggErrorDash">
                                                 {{
-                                                (library.aggregations?.[krameriusService.colsFacetName]?.[column]
-                                                || 0)
-                                                | formatNumber}}
+                                                (library.aggregations?.[krameriusService.colsFacetName]?.[column] || 0)
+                                                | formatNumber
+                                                }}
                                             </span>
                                         </div>
                                     </td>
                                 </ng-container>
+
 
                             </tr>
                         </tbody>
@@ -185,39 +209,35 @@
                                 <td class="row-head sticky-col">
                                     <div class="s-small regular cell">
                                         <span class="header-text s-small medium">{{ "common.total" | translate }}</span>
-
                                     </div>
                                 </td>
+
                                 <td class="cell" *ngFor="let lib of krameriusService.selectedLibrariesData"
-                                    (click)="openRecords(lib, '', '')">
+                                    [class.has-error]="lib.aggError"
+                                    (click)="!lib.aggError && openRecords(lib, '', '')">
+
                                     <app-loader *ngIf="lib.loadingAggs" class="loader"></app-loader>
+
                                     <div class="monospace s-small regular cell" *ngIf="!lib.loadingAggs">
-                                        <span>
+                                        <span *ngIf="!lib.aggError; else aggErrorDash">
                                             {{ lib.pageCount | formatNumber }}
                                         </span>
                                     </div>
                                 </td>
-
-
                             </tr>
+
                             <tr *ngFor="let row of krameriusService.rowsFacetValues" class="table-row">
-                                <!-- název řádku -->
                                 <td class="sticky-col">
                                     <div class="s-small regular cell">
-                                        <span class="header-text s-small medium">
-                                            {{ row }}
-
-                                        </span>
-
+                                        <span class="header-text s-small medium">{{ row }}</span>
                                     </div>
-
                                 </td>
 
-                                <!-- hodnoty -->
                                 <ng-container *ngFor="let lib of krameriusService.selectedLibrariesData">
-                                    <td class="cell" (click)="openRecords(lib, krameriusService.rowsFacetName, row)">
+                                    <td class="cell" [class.has-error]="lib.aggError"
+                                        (click)="!lib.aggError && openRecords(lib, krameriusService.rowsFacetName, row)">
                                         <div class="monospace s-small regular cell">
-                                            <span>
+                                            <span *ngIf="!lib.aggError; else aggErrorDash">
                                                 {{
                                                 (lib.code === row
                                                 ? lib.pageCount
@@ -226,10 +246,10 @@
                                                 }}
                                             </span>
                                         </div>
-
                                     </td>
                                 </ng-container>
                             </tr>
+
                         </tbody>
                     </table>
                 </ng-template>

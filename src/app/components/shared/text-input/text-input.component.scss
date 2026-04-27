@@ -1,0 +1,146 @@
+@import './../../../../variables';
+
+
+.input-trigger {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: $gap-8;
+    background-color: $bg-main-light;
+    border-radius: $border-radius;
+    cursor: text;
+    box-shadow: inset 0 0 0 1px transparent;
+    width: 100%;
+
+    &.open {
+        box-shadow: inset 0 0 0 1px $border-primary-default;
+    }
+
+    &:focus-within .icon-btn.toggle {
+        opacity: 1;
+        display: flex;
+    }
+
+    input {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        cursor: text;
+        color: $text-base;
+        padding: $gap-8 $gap-12;
+        height: unset;
+    }
+
+    &.disabled {
+        cursor: auto;
+        opacity: 0.6;
+
+        input {
+            pointer-events: none;
+            background-color: transparent;
+            color: $text-btn-tertiary-disable;
+        }
+
+        .icon {
+            color: $text-disable;
+        }
+    }
+
+    .actions {
+        flex: 0 0 auto;
+    }
+
+    .icon {
+        width: $gap-16;
+        height: $gap-16;
+        cursor: pointer;
+    }
+
+}
+
+.actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-right: $gap-4;
+    gap: 1px;
+
+    .btn-s-icon-only {
+        padding: 10px 6px;
+        width: 28px;
+
+        &.toggle {
+            display: none;
+            transition: opacity .2s ease-in-out;
+        }
+
+        &.active {
+            display: flex;
+        }
+
+        &.visible {
+            display: flex;
+
+        }
+    }
+
+    .btn-tertiary {
+        background-color: transparent;
+
+        &:hover {
+            background-color: $bg-main-tertiary-hover;
+
+            mat-icon {
+                color: $icon-tertiary-hover;
+            }
+
+            span {
+                color: $text-btn-tertiary-hover;
+            }
+        }
+
+        &:active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &.active {
+            background-color: $bg-main-tertiary-pressed;
+
+            mat-icon {
+                color: $icon-tertiary-pressed;
+            }
+
+            span {
+                color: $text-btn-tertiary-pressed;
+            }
+        }
+
+        &:disabled {
+            background-color: transparent;
+
+            mat-icon {
+                color: $icon-tertiary-disable;
+            }
+
+            span {
+                color: $text-btn-tertiary-disable;
+            }
+        }
+    }
+
+}
+
+.input-trigger:focus-within .toggle {
+    display: flex;
+}

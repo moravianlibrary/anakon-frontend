@@ -9,7 +9,9 @@ export class CacheInterceptor implements HttpInterceptor {
 
   private readonly noCachePatterns = [
     /\/user(\/|$)/,
-    /\/user-queries(\/|$)/
+    /\/user-queries(\/|$)/,
+    /\/dtds(\/|$)/,
+    /\/dtds\/.+/
   ];
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {

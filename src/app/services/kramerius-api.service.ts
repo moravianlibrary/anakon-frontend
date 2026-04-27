@@ -1,7 +1,7 @@
 
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { FieldMetadata } from '../models/kramerius-active-filter.model';
 
@@ -711,18 +711,15 @@ export class ApiKrameriusService {
         map(res => ({
           docs: res.response?.docs ?? [],
           numFound: res.response?.numFound ?? 0
-        })),
-        catchError(() => of({ docs: [], numFound: 0 }))
+        }))
       );
   }
 
-
-
   /* ------------------------------------------------------------------ */
-  /*  AGGREGACE – viz návrh v předchozí odpovědi                         */
+  /*  AGGREGACE                                                         */
   /* ------------------------------------------------------------------ */
 
-  /** Jednorozměrná agregace (facet.field) */
+  /** Jednorozměrná agregace */
   searchLibraryAgg(
     baseUrl: string,
     fqs: string[],
@@ -746,12 +743,11 @@ export class ApiKrameriusService {
             ? { [facetField]: this.parseFacetWithCounts(res, facetField) }
             : {};
           return { total, aggs };
-        }),
-        catchError(() => of({ total: 0, aggs: {} }))
+        })
       );
   }
 
-  /** Dvourozměrná agregace (facet.pivot) */
+  /** Dvourozměrná agregace  */
   searchDoubleAgg(
     baseUrl: string,
     fqs: string[],
@@ -763,7 +759,9 @@ export class ApiKrameriusService {
     const isRowsOnly = !!rowsField && !colsField;
     const isColsOnly = !rowsField && !!colsField;
 
-    const pivot = `${rowsField || ''},${colsField || ''}`;
+    // ✅ jen neprázdné části, bez "field," nebo ",field"
+    const pivotParts = [rowsField, colsField].filter(Boolean);
+    const pivot = pivotParts.join(',');
 
     let p = new HttpParams()
       .set('q', '*:*')
@@ -780,20 +778,15 @@ export class ApiKrameriusService {
         const table: Record<string, Record<string, number>> = {};
 
         if (isRowsOnly) {
-          // pivot: "rowsField," → 1D seznam hodnot rows
-          // Výstup: { rowValue: { __TOTAL__: count } }
           for (const row of pivotData) {
             const rowKey = row?.value ?? '';
             const cnt = Number(row?.count ?? 0);
-            if (!table[rowKey]) table[rowKey] = {};
-            table[rowKey][TOTAL_KEY] = cnt;
+            (table[rowKey] ||= {})[TOTAL_KEY] = cnt;
           }
           return table;
         }
 
         if (isColsOnly) {
-          // pivot: ",colsField" → 1D seznam hodnot cols
-          // Výstup: { __TOTAL__: { colValue: count } }
           table[TOTAL_KEY] = {};
           for (const col of pivotData) {
             const colKey = col?.value ?? '';
@@ -803,7 +796,6 @@ export class ApiKrameriusService {
           return table;
         }
 
-        // 2D varianta (oba fiely vyplněné)
         for (const row of pivotData) {
           const rowKey = row?.value ?? '';
           table[rowKey] = table[rowKey] || {};
@@ -815,10 +807,10 @@ export class ApiKrameriusService {
           }
         }
         return table;
-      }),
-      catchError(() => of({}))
+      })
     );
   }
+
 
 
   /* ------------------------------------------------------------------ */

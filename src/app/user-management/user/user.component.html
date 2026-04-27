@@ -1,0 +1,109 @@
+<div class="user-panel" [class.visible]="visible">
+    <div class="user-panel-content">
+
+        <div class="user-panel-top">
+            <div class="user-panel-tools">
+
+                <button class="close-btn" (click)="close.emit()">
+                    <mat-icon svgIcon="x"></mat-icon>
+                </button>
+
+                <div class="login">
+                    <span class="value m-big medium">{{ user?.login }}</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="user-panel-body">
+            <div class="info-block">
+                <span class="label xs regular">{{ 'users.dialog.email' | translate }}</span>
+                <span class="value m-big regular">{{ user?.login }}</span>
+            </div>
+            <div class="info-block">
+                <span class="label xs regular">{{ 'users.dialog.name' | translate }}</span>
+                <span class="value m-big regular">{{ user?.name }}</span>
+            </div>
+
+            <div class="info-block">
+                <span class="label xs regular">{{ 'users.dialog.last_modified' | translate }}</span>
+                <span class="value m-big regular">{{ user?.lastModified | date:'d.M.yyyy HH:mm:ss' }}</span>
+            </div>
+
+            <div class="info-block">
+                <span class="label xs regular">{{ 'users.dialog.access_rights' | translate }}</span>
+
+                <div class="read-rights" *ngIf="user?.accessRights?.length; else noRights">
+                    <div class="rights-group" *ngFor="let g of usersService.getReadOnlyRightsView(user!.accessRights)">
+
+                        <ng-container *ngIf="{
+                        globalAll: (g.key === 'MARC' && g.allSelected && g.sections?.length === 1 && g.sections && g.sections[0]?.items?.length === 1 && g.sections[0].items[0] === 'Vše')
+                      } as st">
+
+                            <div class="group-header">
+                                <span class="material-symbols-outlined checkbox checked">check_box</span>
+                                <span class="group-title s-big medium">{{ g.key }}</span>
+
+                                <span class="counter xs regular" *ngIf="g.key === 'MARC'">
+                                    {{ g.allSelected ? 'Vše' : (g.selectedCount + '/' + g.totalCount) }}
+                                </span>
+                            </div>
+
+                            <div class="group-items" *ngIf="g.sections?.length && !st.globalAll">
+                                <div class="scoped-content">
+                                    <div class="section-block" *ngFor="let s of g.sections">
+
+                                        <div class="line section-line" *ngIf="s.label">
+                                            <div class="item">
+                                                <span class="material-symbols-outlined checkbox"
+                                                    [class.checked]="s.allSelected || s.indeterminate">
+                                                    {{ s.allSelected ? 'check_box' : (s.indeterminate ?
+                                                    'indeterminate_check_box' : 'check_box_outline_blank') }}
+                                                </span>
+                                                <span class="label s-big regular">{{ s.label }}</span>
+                                            </div>
+
+                                            <span class="counter xs regular">
+                                                {{ s.allSelected ? 'Vše' : (s.selectedCount + '/' + s.totalCount) }}
+                                            </span>
+                                        </div>
+
+                                        <div class="items"
+                                            *ngIf="s.items.length && !(s.items.length === 1 && s.items[0] === 'Vše')">
+                                            <div class="line item-line" *ngFor="let item of s.items">
+                                                <div class="item">
+                                                    <span
+                                                        class="material-symbols-outlined checkbox checked">check_box</span>
+                                                    <span class="label s-big regular">{{ item }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </ng-container>
+                    </div>
+                </div>
+
+
+                <ng-template #noRights>
+                    <div class="value m-small regular">—</div>
+                </ng-template>
+            </div>
+
+        </div>
+
+        <div class="user-panel-actions">
+            <button class="btn-secondary btn-m" (click)="resetPassword.emit()">
+                <span>{{ 'users.dialog.reset_password' | translate }}</span>
+            </button>
+
+            <button class="btn-secondary btn-m" (click)="edit.emit()">
+                <span>{{ 'users.dialog.edit' | translate }}</span>
+            </button>
+        </div>
+
+    </div>
+</div>

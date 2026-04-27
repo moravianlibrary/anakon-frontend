@@ -161,15 +161,15 @@
         background-color: $bg-main-base;
         border-radius: $border-radius;
         width: 100%;
-        height: calc(100% - 2* $gap-32);
-        margin: $gap-32 $gap-16;
+        height: calc(100% - 2* $gap-16);
+        margin: $gap-16;
 
         &__header {
             display: flex;
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
-            padding: $gap-16;
+            padding: $gap-16 $gap-24;
             border-bottom: 1px solid $border-bright;
 
             .title {
@@ -193,51 +193,110 @@
                 flex-direction: row;
                 gap: $gap-8;
 
-                .switch {
-                    display: flex;
-                    flex-direction: row;
-                    align-items: center;
-                    background-color: $bg-main-light;
-                    padding: $gap-4;
-                    border-radius: $border-radius;
+                .settings-dropdown {
+                    position: relative;
 
-                    .switch-btn {
+                    .settings-menu {
+                        position: absolute;
+                        top: calc(100% + #{$gap-4});
+                        right: 0;
+                        background-color: $bg-main-base;
+                        border: 1px solid $border-bright;
+                        border-radius: $border-radius;
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                        padding: $gap-16;
                         display: flex;
-                        flex-direction: row;
-                        align-items: center;
-                        gap: $gap-8;
-                        border-radius: 2px;
+                        flex-direction: column;
+                        gap: $gap-20;
+                        z-index: 1000;
+                        min-width: 280px;
 
-                        .icon {
-                            width: $gap-16;
-                            height: $gap-16;
-                            color: $icon-tertiary-default;
-                        }
+                        .menu-group {
+                            display: flex;
+                            flex-direction: column;
+                            gap: $gap-8;
 
-                        .text {
-                            color: $text-tertiary;
-                        }
+                            .toggle-line {
+                                display: flex;
+                                flex-direction: row;
+                                align-items: flex-start;
+                                gap: $gap-8;
+                                cursor: pointer;
 
-                        &.active {
-                            background-color: $bg-main-base;
+                                span {
+                                    user-select: none;
+                                }
 
-                            .icon {
-                                color: $icon-secondary-default;
+                                .checkbox {
+                                    font-size: $gap-20;
+                                    width: $gap-20;
+                                    height: $gap-20;
+                                    color: $border-contrast;
+
+                                    &.checked {
+                                        color: $icon-secondary-default;
+                                    }
+                                }
                             }
 
-                            .text {
-                                color: $text-btn-secondary-default;
+                            .group-label {
+                                color: $text-tertiary;
                             }
+                        }
 
+                        .switch {
+                            display: flex;
+                            flex-direction: row;
+                            align-items: center;
+                            background-color: $bg-main-light;
+                            padding: $gap-4;
+                            border-radius: $border-radius;
+
+                            .switch-btn {
+                                display: flex;
+                                flex-direction: row;
+                                justify-content: center;
+                                flex: 1;
+                                align-items: center;
+                                gap: $gap-8;
+                                border-radius: 2px;
+
+                                .icon {
+                                    width: $gap-16;
+                                    height: $gap-16;
+                                    color: $icon-tertiary-default;
+                                }
+
+                                .text {
+                                    color: $text-tertiary;
+                                }
+
+                                &.active {
+                                    background-color: $bg-main-base;
+                                    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+                                    .icon {
+                                        color: $icon-secondary-default;
+                                    }
+
+                                    .text {
+                                        color: $text-btn-secondary-default;
+                                    }
+                                }
+                            }
                         }
                     }
+                }
+
+                .saved-queries {
+                    width: 220px;
                 }
             }
         }
 
         &__query {
             display: grid;
-            grid-template-columns: 1fr 3fr;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
             flex: 1 1 auto;
 
             .properties {
@@ -247,7 +306,14 @@
                 width: 100%;
                 gap: $gap-40;
                 border-right: 1px solid $border-bright;
-                overflow: auto;
+                overflow-x: auto;
+                height: calc(100vh - 2* $gap-16 - 2* 73px);
+
+                .libraries {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-24;
+                }
 
                 .library {
                     display: flex;
@@ -260,27 +326,109 @@
                         width: 100%;
                         gap: $gap-8;
                     }
+
+                    .base-header {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 12px;
+
+                        .base-toggle {
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 8px;
+                            border: 1px solid rgba(0, 0, 0, 0.15);
+                            background: transparent;
+                            border-radius: 999px;
+                            padding: 4px 10px;
+                            cursor: pointer;
+                            user-select: none;
+
+                            .dot {
+                                width: 14px;
+                                height: 14px;
+                                border-radius: 999px;
+                                border: 2px solid rgba(0, 0, 0, 0.35);
+                                position: relative;
+                                display: inline-block;
+                            }
+
+                            &.on {
+                                border-color: rgba(0, 0, 0, 0.25);
+
+                                .dot {
+                                    border-color: rgba(0, 0, 0, 0.5);
+
+                                    &::after {
+                                        content: "";
+                                        position: absolute;
+                                        inset: 3px;
+                                        border-radius: 999px;
+                                        background: rgba(0, 0, 0, 0.7);
+                                    }
+                                }
+                            }
+
+                            &:focus-visible {
+                                outline: 2px solid rgba(0, 0, 0, 0.35);
+                                outline-offset: 2px;
+                            }
+                        }
+                    }
+
+
+
                 }
 
                 .aggs {
                     display: flex;
                     flex-direction: column;
-                    gap: $gap-16;
+
+
+                    .agg-title {
+                        display: flex;
+                        align-items: center;
+                        gap: $gap-8;
+
+                    }
 
                     .aggs-list {
                         display: flex;
                         flex-direction: column;
-                        gap: $gap-16;
 
                         .agg {
                             display: flex;
                             flex-direction: column;
+                            align-items: flex-start;
+                            width: 100%;
                             gap: $gap-8;
+                            padding-top: $gap-16;
+
+                            .agg-label {
+                                display: flex;
+                                flex-direction: row;
+                                width: 100%;
+                                align-items: center;
+                                justify-content: space-between;
+                            }
+
 
                             .label {
                                 color: $text-tertiary;
                             }
+
+                            .dropdown-wrapper {
+                                width: 100%;
+                            }
                         }
+                    }
+
+                    .aggs-actions {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: $gap-8;
+                        margin-top: $gap-16;
                     }
                 }
             }
@@ -288,10 +436,221 @@
             .filters {
                 display: flex;
                 flex-direction: column;
-                padding: $gap-20;
+                padding: $gap-16 $gap-24;
                 gap: $gap-16;
                 overflow: auto;
-                height: calc(100vh - 2* $gap-32 - 2* 73px);
+                height: calc(100vh - 2* $gap-16 - 2* 73px);
+
+                .group {
+                    display: flex;
+                    flex-direction: row;
+                    border: 1px solid $border-primary-default;
+                    border-radius: $border-radius;
+                    min-width: 100%;
+
+                    &.quantifier-group {
+                        // background-color: rgba($color-day-brand-50, 0.1);
+
+                    }
+
+                    .group-filters {
+                        display: flex;
+                        flex-direction: column;
+                        padding: $gap-20;
+                        gap: $gap-16;
+                        width: 100%;
+
+                        .field {
+                            display: flex;
+                            flex-direction: row;
+                            gap: $gap-8;
+
+                            &.invisible {
+                                display: none;
+                            }
+
+                            .field-dropdown-wrapper {
+                                min-width: 230px;
+                                max-width: 230px;
+
+
+                            }
+
+                            @media (max-width: 1620px) {
+                                .field-dropdown-wrapper {
+                                    min-width: 180px;
+                                    max-width: 180px;
+                                }
+                            }
+
+                            @media (max-width: 1410px) {
+                                .field-dropdown-wrapper {
+                                    min-width: 150px;
+                                    max-width: 150px;
+                                }
+                            }
+
+                            @media (max-width: 1270px) {
+                                .field-dropdown-wrapper {
+                                    min-width: 120px;
+                                    max-width: 120px;
+                                }
+                            }
+
+
+                            .rule-rows {
+                                display: flex;
+                                flex-direction: column;
+                                gap: $gap-8;
+                                width: 100%;
+                                align-items: flex-start;
+
+                                .rule-row {
+                                    display: flex;
+                                    flex-direction: row;
+                                    align-items: flex-start;
+                                    gap: $gap-8;
+                                    width: 100%;
+
+                                    .subfield-dropdown-wrapper {
+                                        min-width: 230px;
+                                        max-width: 230px;
+
+                                        &.invalid {
+
+
+                                            .error-msg {
+                                                color: #d32f2f;
+                                                font-size: 12px;
+                                                margin-top: 4px;
+                                                line-height: 1.3;
+                                            }
+
+                                        }
+                                    }
+
+                                    .btn-equals {
+                                        height: $gap-40;
+                                    }
+
+
+                                    .input-wrapper {
+                                        flex: 1 1 0;
+                                        min-width: 230px;
+                                        width: 100%;
+
+                                    }
+
+                                    @media (max-width: 1620px) {
+                                        .input-wrapper {
+                                            min-width: 180px;
+                                        }
+
+                                        .subfield-dropdown-wrapper {
+                                            min-width: 180px;
+                                            max-width: 180px;
+
+                                        }
+                                    }
+
+                                    @media (max-width: 1410px) {
+                                        .input-wrapper {
+                                            min-width: 150px;
+                                        }
+
+                                        .subfield-dropdown-wrapper {
+                                            min-width: 150px;
+                                            max-width: 150px;
+
+                                        }
+                                    }
+
+                                    @media (max-width: 1270px) {
+                                        .input-wrapper {
+                                            min-width: 120px;
+                                        }
+
+                                        .subfield-dropdown-wrapper {
+                                            min-width: 120px;
+                                            max-width: 120px;
+
+                                        }
+                                    }
+                                }
+                            }
+
+                            .field-quatifier {
+                                display: flex;
+                                align-items: center;
+                                gap: $gap-8;
+
+                                button.btn-tertiary {
+                                    padding: 0 $gap-4;
+                                    min-width: 0;
+                                    height: $gap-16;
+                                    display: inline-flex;
+                                    align-items: center;
+                                    justify-content: center;
+
+                                    span {
+                                        font-weight: $font-weight-medium;
+                                    }
+                                }
+
+                                .field-quatifier-open {
+                                    display: flex;
+                                    flex-direction: row;
+                                    align-items: center;
+                                    gap: $gap-8;
+                                    width: 100%;
+
+                                    .quantifier {
+                                        min-width: max-content;
+                                    }
+
+                                    .quantifier-value {
+                                        display: flex;
+
+                                        .input-quantifier {
+                                            width: 100%;
+                                            height: $gap-32;
+                                            padding: 0 $gap-8;
+                                        }
+                                    }
+                                }
+                            }
+
+                        }
+
+                        .add-rule {
+                            max-width: max-content;
+
+
+                        }
+
+
+                        .group-actions {
+                            display: flex;
+                            flex-direction: row;
+                            gap: $gap-24;
+                        }
+                    }
+
+                    .group-operator {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background-color: $bg-main-primary-default;
+                        padding: $gap-12 $gap-16;
+                        color: $text-on-color;
+                        height: 100%;
+                        width: $gap-64;
+                        min-width: $gap-64;
+                        max-width: $gap-64;
+                        user-select: none;
+                        cursor: pointer;
+                    }
+                }
 
                 .query {
                     display: flex;
@@ -304,184 +663,7 @@
                         flex-direction: column;
                         gap: $gap-16;
 
-                        .group {
-                            display: flex;
-                            flex-direction: row;
-                            border: 1px solid $border-primary-default;
-                            border-radius: $border-radius;
-                            min-width: 100%;
 
-                            .group-filters {
-                                display: flex;
-                                flex-direction: column;
-                                padding: $gap-20;
-                                gap: $gap-16;
-                                width: 100%;
-
-                                .field {
-                                    display: flex;
-                                    flex-direction: row;
-                                    gap: $gap-8;
-
-                                    .field-dropdown-wrapper {
-                                        min-width: 230px;
-                                        max-width: 230px;
-
-
-                                    }
-
-                                    @media (max-width: 1620px) {
-                                        .field-dropdown-wrapper {
-                                            min-width: 180px;
-                                            max-width: 180px;
-                                        }
-                                    }
-
-                                    @media (max-width: 1410px) {
-                                        .field-dropdown-wrapper {
-                                            min-width: 150px;
-                                            max-width: 150px;
-                                        }
-                                    }
-
-                                    @media (max-width: 1270px) {
-                                        .field-dropdown-wrapper {
-                                            min-width: 120px;
-                                            max-width: 120px;
-                                        }
-                                    }
-
-
-                                    .rule-rows {
-                                        display: flex;
-                                        flex-direction: column;
-                                        gap: $gap-8;
-                                        width: 100%;
-                                        align-items: flex-start;
-
-                                        .rule-row {
-                                            display: flex;
-                                            flex-direction: row;
-                                            align-items: flex-start;
-                                            gap: $gap-8;
-                                            width: 100%;
-
-                                            .subfield-dropdown-wrapper {
-                                                min-width: 230px;
-                                                max-width: 230px;
-
-                                                &.invalid {
-
-
-                                                    .error-msg {
-                                                        color: #d32f2f;
-                                                        font-size: 12px;
-                                                        margin-top: 4px;
-                                                        line-height: 1.3;
-                                                    }
-
-                                                }
-                                            }
-
-
-                                            .input-wrapper {
-                                                flex: 1 1 0;
-                                                min-width: 230px;
-                                                width: 100%;
-
-                                            }
-
-                                            @media (max-width: 1620px) {
-                                                .input-wrapper {
-                                                    min-width: 180px;
-                                                }
-
-                                                .subfield-dropdown-wrapper {
-                                                    min-width: 180px;
-                                                    max-width: 180px;
-
-                                                }
-                                            }
-
-                                            @media (max-width: 1410px) {
-                                                .input-wrapper {
-                                                    min-width: 150px;
-                                                }
-
-                                                .subfield-dropdown-wrapper {
-                                                    min-width: 150px;
-                                                    max-width: 150px;
-
-                                                }
-                                            }
-
-                                            @media (max-width: 1270px) {
-                                                .input-wrapper {
-                                                    min-width: 120px;
-                                                }
-
-                                                .subfield-dropdown-wrapper {
-                                                    min-width: 120px;
-                                                    max-width: 120px;
-
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                .add-rule {
-                                    margin-left: calc(230px + $gap-8);
-                                    max-width: max-content;
-
-                                    &.invisible {
-                                        display: none;
-                                    }
-                                }
-
-                                @media (max-width: 1620px) {
-                                    .add-rule {
-                                        margin-left: calc(180px + $gap-8);
-                                        max-width: max-content;
-                                    }
-                                }
-
-                                @media (max-width: 1410px) {
-                                    .add-rule {
-                                        margin-left: calc(150px + $gap-8);
-                                        max-width: max-content;
-                                    }
-                                }
-
-                                @media (max-width: 1270px) {
-                                    .add-rule {
-                                        margin-left: calc(120px + $gap-8);
-                                        max-width: max-content;
-                                    }
-                                }
-
-                                .group-actions {
-                                    display: flex;
-                                    flex-direction: row;
-                                    gap: $gap-24;
-                                }
-                            }
-
-                            .group-operator {
-                                display: flex;
-                                align-items: center;
-                                justify-content: center;
-                                background-color: $bg-main-primary-default;
-                                padding: $gap-12 $gap-16;
-                                color: $text-on-color;
-                                height: 100%;
-                                width: $gap-64;
-                                min-width: $gap-64;
-                                max-width: $gap-64;
-                                user-select: none;
-                                cursor: pointer;
-                            }
-                        }
                     }
 
                     .query-operator {
@@ -530,7 +712,7 @@
             align-items: center;
             justify-content: flex-end;
             gap: $gap-8;
-            padding: $gap-16;
+            padding: $gap-16 $gap-24;
             border-top: 1px solid $border-bright;
         }
     }

@@ -1,0 +1,32 @@
+@import './../../../../variables';
+
+:host {
+    position: fixed;
+    bottom: calc(100% + #{$gap-4});
+    left: 0;
+    z-index: 2003;
+}
+
+.keyboard-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $gap-4;
+    padding: $gap-8;
+    width: max-content;
+    max-width: 300px;
+
+    background-color: $bg-main-base;
+    border: 1px solid $border-bright;
+    border-radius: $border-radius;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+
+}
+
+.key-btn {
+    min-width: $gap-32;
+    height: $gap-32;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}

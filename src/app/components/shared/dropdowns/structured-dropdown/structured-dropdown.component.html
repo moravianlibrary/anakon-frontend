@@ -1,16 +1,18 @@
-<div class="dropdown">
+<div class="dropdown" #trigger>
 
     <div *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger" (click)="onToggleDropdown($event)"
         [class.open]="isOpen">
 
         <button *ngIf="showInputIcon" type="button" class=" btn-s-icon-only" (click)="onClearSelection($event)">
-            <mat-icon class="icon" [svgIcon]="inputIcon">
-            </mat-icon>
+            <mat-icon class="icon" [svgIcon]="inputIcon"></mat-icon>
         </button>
 
-        <div class="trigger-value" *ngIf="!isOpen">
-            <span class="title-span" *ngIf="title">{{ title }}</span>
-            <span class="code-span" *ngIf="displayCode && code">{{ code }}</span>
+        <div #triggerVal class="trigger-value" *ngIf="!isOpen"
+            [appSmartTooltip]="getTooltipText(triggerVal, title ? (title | translate) : '', (displayCode && code) ? (code | translate) : '', placeholder)"
+            [smartTooltipWrap]="'nowrap'">
+
+            <span class="title-span" *ngIf="title">{{ title | translate}}</span>
+            <span class="code-span" *ngIf="displayCode && code">{{ code | translate }}</span>
             <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>
         </div>
 
@@ -18,73 +20,90 @@
             [(ngModel)]="inputText" [placeholder]="placeholder" (input)="filterItems()" [class.open]="isOpen"
             class="m-big regular" />
 
+        <button *ngIf="showRegexIcon" type="button" class="btn-tertiary btn-s-icon-only toggle"
+            [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
+            (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
+            <span>.*</span>
+        </button>
+
         <button *ngIf="showDeleteIcon && title" type="button" class="btn-tertiary btn-s-icon-only"
             (click)="onClearSelection($event)">
-            <mat-icon class="icon" svgIcon="x">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="x"></mat-icon>
         </button>
 
         <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" type="button"
             class=" btn-s-icon-only">
-            <mat-icon class="icon" svgIcon="arrow-down-1">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="arrow-down-1"></mat-icon>
         </button>
 
         <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" type="button" class=" btn-s-icon-only">
-            <mat-icon class="icon" svgIcon="arrow-up-1">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="arrow-up-1"></mat-icon>
         </button>
-
     </div>
 
-    <div [ngClass]="btnStyleClasses" class="dropdown-trigger disabled" *ngIf="disabled">
+    <div *ngIf="disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger disabled">
         <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
+        <div #triggerValDisabled class="trigger-value" *ngIf="!isOpen"
+            [appSmartTooltip]="getTooltipText(triggerValDisabled, title ? (title | translate) : '', (displayCode && code) ? (code | translate) : '', placeholder)"
+            [smartTooltipWrap]="'nowrap'">
 
-        <input #inputField type="text" [placeholder]="placeholder" autocomplete="off" class="m-big" [disabled]="true" />
-
+            <span class="title-span" *ngIf="title">{{ title | translate}}</span>
+            <span class="code-span" *ngIf="displayCode && code">{{ code | translate}}</span>
+            <span class="placeholder-span" *ngIf="!title && !code">{{ placeholder }}</span>
+        </div>
         <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only " disabled
             (click)="onClearSelection($event)">
-            <mat-icon class="icon" svgIcon="arrow-down-1">
-            </mat-icon>
+            <mat-icon class="icon" svgIcon="arrow-down-1"></mat-icon>
         </button>
-
     </div>
 
-
-    <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen">
+    <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen" #menu>
         <ul class="list">
             <li *ngIf="filteredItems.length === 0" class="item-placeholder">
                 <span class="item-title s-big">
-                    <span class="medium">Enter</span>
-                    {{ itemPlaceholder}}
+                    <span class="medium">Enter</span> {{ itemPlaceholder}}
                 </span>
             </li>
             <ng-container *ngFor="let group of filteredItems; let groupIdx = index">
                 <li #groupTitle class="group-title" *ngIf="group.groupTitle || group.groupCode"
-                    [class.clickable]="groupTitlesClickable"
+                    [class.clickable]="isGroupTitleClickable(group)"
                     [class.active]="flatIndexMap[groupIdx].groupTitle === activeFlatIndex"
-                    (click)="groupTitlesClickable && onSelectGroup(group, $event)">
-                    <mat-icon *ngIf="showIconsLeft && group.iconLeft" class="icon-left"
-                        [svgIcon]="group.iconLeft"></mat-icon>
-                    <span class="group-text m-small medium">
-                        {{ group.groupTitle }}
-                    </span>
-                    <span *ngIf="showCodesRight && group.groupCode" class="code-right m-small">
-                        {{ group.groupCode }}
-                    </span>
+                    [class.selected]="isSelected(group)"
+                    (click)="isGroupTitleClickable(group) && onSelectGroup(group, $event)">
+
+                    <div class="info-wrapper">
+                        <mat-icon *ngIf="showIconsLeft && group.iconLeft" class="icon-left"
+                            [svgIcon]="group.iconLeft"></mat-icon>
+                        <span class="group-text m-small medium">
+                            {{ group.groupTitle || '' | translate }}
+                        </span>
+                        <mat-icon *ngIf="isSelected(group)" class="icon check-icon" svgIcon="check"></mat-icon>
+
+                        <span *ngIf="showCodesRight && group.groupCode" class="code-right m-small">
+                            {{ group.groupCode | translate }}
+                        </span>
+                    </div>
+
                 </li>
 
                 <li #groupItem class="item" *ngFor="let item of group.groupItems; let itemIdx = index"
                     [class.active]="flatIndexMap[groupIdx].items[itemIdx] === activeFlatIndex"
-                    (click)="onSelectItem(group, item, $event)">
-                    <mat-icon *ngIf="showIconsLeft && item.iconLeft" class="icon-left"
-                        [svgIcon]="item.iconLeft"></mat-icon>
-                    <span class="item-title m-big">
-                        {{ item.groupItemTitle }}
-                    </span>
-                    <span *ngIf="showCodesRight && item.groupItemCode" class="code-right m-big">
-                        {{ item.groupItemCode }}
-                    </span>
+                    [class.selected]="isSelected(group, item)"
+                    (mousedown)="$event.preventDefault(); $event.stopPropagation(); onSelectItem(group, item, $event)">
+
+                    <div class="info-wrapper">
+                        <mat-icon *ngIf="showIconsLeft && item.iconLeft" class="icon-left"
+                            [svgIcon]="item.iconLeft"></mat-icon>
+                        <span class="item-title m-big">
+                            {{ item.title || '' | translate }}
+                        </span>
+                        <mat-icon *ngIf="isSelected(group, item)" class="icon check-icon" svgIcon="check"></mat-icon>
+
+                        <span *ngIf="showCodesRight && item.code" class="code-right m-big">
+                            {{ item.code || '' | translate }}
+                        </span>
+                    </div>
+
                 </li>
             </ng-container>
         </ul>

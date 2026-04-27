@@ -3,6 +3,8 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { EnvironmentService } from '../../services/environment.service';
+import { TranslateService } from '@ngx-translate/core';
+import { LocalStorage } from '../../utils/local-storage.service';
 
 @Component({
   selector: 'app-menu-left',
@@ -13,8 +15,14 @@ export class MenuLeftComponent {
 
   url = '';
 
-  constructor(private router: Router, public auth: AuthService,
-    private envService: EnvironmentService) {
+
+
+  constructor(
+    private router: Router,
+    public auth: AuthService,
+    private envService: EnvironmentService,
+    private translate: TranslateService
+  ) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -28,6 +36,8 @@ export class MenuLeftComponent {
   }
 
 
+
+
   logDevInfo(): void {
     const devInfo = {
       useStaticRuntimeConfig: this.envService.get('useStaticRuntimeConfig'),
@@ -35,7 +45,7 @@ export class MenuLeftComponent {
       environmentCode: this.envService.get('environmentCode'),
       environmentName: this.envService.get('environmentName'),
 
-      anakonApiServiceBaseUrl: this.envService.get('anakonApiServiceBaseUrl'),    
+      anakonApiServiceBaseUrl: this.envService.get('anakonApiServiceBaseUrl'),
 
       gitCommitHash: this.envService.get('git_commit_hash'),
       gitTag: this.envService.get('git_tag'),

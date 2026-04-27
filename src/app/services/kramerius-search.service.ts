@@ -8,7 +8,7 @@ import { KrameriusGroup, KrameriusQuery, KrameriusRule, RuleDefinition } from '.
 import { ApiKrameriusService } from './kramerius-api.service';
 import { LocalStorage } from '../utils/local-storage.service';
 import { KrameriusTranslateService } from './kramerius-translate.service';
-import { StructuredDropdownGroup } from '../models/structured-dropdown-group.model';
+import { TranslateDropdownItem } from '../models/structured-dropdown-group.model';
 import { SaveQueryService } from './save-query.service';
 
 @Injectable({
@@ -33,6 +33,9 @@ export class KrameriusSearchService {
   private allLibrariesDataLoadedSubject = new Subject<void>();
   allLibrariesDataLoaded$ = this.allLibrariesDataLoadedSubject.asObservable();
 
+  private aggLibraryLoadedSubject = new Subject<void>();
+  aggLibraryLoaded$ = this.aggLibraryLoadedSubject.asObservable();
+
   rowsFacetName: string = '';
   rowsFacetValues: string[] = [];
   colsFacetName: string = '';
@@ -46,7 +49,6 @@ export class KrameriusSearchService {
 
   public diagnosticsRawFq: string | null = null;
 
-
   libsInColumns = false;
   multiAggData: Record<string, Record<string, number>> = {};
 
@@ -59,13 +61,17 @@ export class KrameriusSearchService {
   tableRecordsLoading: boolean = false;
   tableDoubleAggsLoading: boolean = false;
 
+  tableRecordsError: string | null = null;
+  tableDoubleAggsError: string | null = null;
+  tableDoubleAggsNoResults = false;
+
   solrDataForTable: any[] = [];
   solrResults: any[] = [];
   solrFamilyResults: any[] = [];
   doubleAggsData: Record<string, Record<string, number>> = {};
 
   page: number = 1;
-  itemsPerPage: number = 50;
+  itemsPerPage: number = 100;
   resultsCount: number = 0;
 
   currentRecordIndex: number = 0;
@@ -78,15 +84,20 @@ export class KrameriusSearchService {
   previousView: 'search' | 'aggs-multi' | 'aggs-double' = 'search';
 
   krameriusIndexesName: string = 'Kramerius';
-  ruleKeyItems: StructuredDropdownGroup[] = [];
-  ruleKeyAddColumnItems: StructuredDropdownGroup[] = [];
-  ruleKeyAggItems: StructuredDropdownGroup[] = [];
-  ruleKeyAggItemsWithoutKramerius: StructuredDropdownGroup[] = [];
-  structuredLibraries: StructuredDropdownGroup[] = [];
+  ruleKeyItems: TranslateDropdownItem[] = [];
+  ruleKeyAddColumnItems: TranslateDropdownItem[] = [];
+  ruleKeyAggItems: TranslateDropdownItem[] = [];
+  ruleKeyAggItemsWithoutKramerius: TranslateDropdownItem[] = [];
+  structuredLibraries: TranslateDropdownItem[] = [];
 
   showGridView: boolean = false;
 
-  private valueOptionsCache = new Map<string, StructuredDropdownGroup[]>();
+  activeSavedQueryId: string | null = null;
+  activeSavedQueryLabel: string | null = null;
+
+
+
+  private valueOptionsCache = new Map<string, TranslateDropdownItem[]>();
 
 
   public pendingLibrariesCodes: string[] | null = null;
@@ -116,8 +127,10 @@ export class KrameriusSearchService {
     rows: this.krameriusIndexesName,
     librariesCodes: [],
     columns: '',
-    tableFields: [],
-    modifiedAfterSearch: false
+    tableFields: [...this.DEFAULT_TABLE_COLUMNS],
+    modifiedAfterSearch: false,
+    showTranslatedColumns: false,
+    showTranslatedRows: false
   };
 
   searchedQuery: KrameriusQuery = {
@@ -131,8 +144,27 @@ export class KrameriusSearchService {
     rows: this.krameriusIndexesName,
     librariesCodes: [],
     columns: '',
-    tableFields: [],
-    modifiedAfterSearch: false
+    tableFields: [...this.DEFAULT_TABLE_COLUMNS],
+    modifiedAfterSearch: false,
+    showTranslatedColumns: false,
+    showTranslatedRows: false
+  };
+
+  queryForSaving: KrameriusQuery = {
+    id: 'searched-kr-query',
+    created: '',
+    lastModified: '',
+    label: '',
+    groups: [],
+    operator: undefined,
+    libraryCode: '',
+    rows: this.krameriusIndexesName,
+    librariesCodes: [],
+    columns: '',
+    tableFields: [...this.DEFAULT_TABLE_COLUMNS],
+    modifiedAfterSearch: false,
+    showTranslatedColumns: false,
+    showTranslatedRows: false
   };
 
 
@@ -143,7 +175,7 @@ export class KrameriusSearchService {
     private http: HttpClient,
     public apiKramerius: ApiKrameriusService,
     private krTranslate: KrameriusTranslateService,
-    public saveQueryService: SaveQueryService) { }
+    private saveQueryService: SaveQueryService) { }
 
 
   loadAllLibraries(): Observable<any[]> {
@@ -225,19 +257,13 @@ export class KrameriusSearchService {
     }
   }
 
-  /** Sestaví URL na thumbnail pro daný PID */
   private buildThumbUrl(pid: string, lib?: KrameriusLibrary): string {
     const L = lib || this.recordsLibrary;
     if (!L?.url || !pid) return '';
     const base = L.url.replace(/\/+$/, '');
-    // např. https://api.kramerius.mzk.cz/search/api/client/v7.0/items/uuid:....../image/thumb
     return `${base}/search/api/client/v7.0/items/${pid}/image/thumb`;
   }
 
-  /** Vrátí dvojici URL: primary + fallback (root), podle pravidla:
-   *  - pokud je to strana (model === 'page'), primárně zobraz 'pid', fallback je 'root.pid'
-   *  - jinak primární je 'root.pid'
-   */
   getThumbnailPair(result: any): { primary: string; fallback?: string } {
     const model = (result?.model || '').toString().toLowerCase();
     const pid = result?.pid || result?.doc?.pid;
@@ -250,19 +276,32 @@ export class KrameriusSearchService {
       };
     }
 
-    // není strana → primárně root.pid
     return {
       primary: rootPid ? this.buildThumbUrl(rootPid) : this.buildThumbUrl(pid),
-      // (fallback nedává smysl, ale můžeš klidně přidat fallback na pid)
       fallback: pid ? this.buildThumbUrl(pid) : undefined
     };
   }
 
-  /** (Ponecháš si, pokud chceš jednoduché API) – vrátí jen primární thumb */
   getThumbnail(result: any): string {
     return this.getThumbnailPair(result).primary;
   }
 
+  clearActiveSavedQuery() {
+    this.activeSavedQueryId = null;
+    this.activeSavedQueryLabel = null;
+  }
+
+  onShowSaveQueryDialog() {
+
+    this.queryForSaving = this.deepCopyQuery(this.query);
+    this.showSaveQueryDialog = true;
+  }
+
+  private historyLabelNow(): string {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
 
 
   private hydrateRuleUIMetadata(q: KrameriusQuery): void {
@@ -276,24 +315,24 @@ export class KrameriusSearchService {
       raw: any,
       kind: 'number' | 'date'
     ): { from: number | string | null; to: number | string | null } => {
-      // už je to {from,to}?
+
       if (raw && typeof raw === 'object' && ('from' in raw || 'to' in raw)) {
         return kind === 'number'
           ? { from: toNum(raw.from), to: toNum(raw.to) }
           : { from: raw.from ?? null, to: raw.to ?? null };
       }
-      // pole [from,to]
+
       if (Array.isArray(raw)) {
         const [a, b] = raw;
         return kind === 'number'
           ? { from: toNum(a), to: toNum(b) }
           : { from: a ?? null, to: b ?? null };
       }
-      // prázdno
+
       if (raw === null || raw === undefined || raw === '') {
         return { from: null, to: null };
       }
-      // primitivum → přesný den/číslo (from = to)
+
       return kind === 'number'
         ? { from: toNum(raw), to: toNum(raw) }
         : { from: String(raw), to: String(raw) };
@@ -306,18 +345,15 @@ export class KrameriusSearchService {
         const def = this.krTranslate.getDefinition(r.key);
         if (!def) continue;
 
-        // --- 1) Odvoď cílový inputType a isRange ------------------------------
         let inputType = def.inputType || r.inputType;
         const code = (def.code ?? '').toString();
-        const title = (def.title ?? '').toString();
 
-        // heuristika pro "range" (kromě explicitního def.isRange):
-        const looksRangeByCode = /\b(start|min|end|max)\b/i.test(code) || code.includes(',');
-        const looksRangeByTitle = /\(\s*OD\s*-\s*DO\s*\)/i.test(title);
+        const looksRangeByCode =
+          /\b(start|min|end|max)\b/i.test(code) ||
+          code.includes(',');
 
-        const defIsRange = !!def.isRange || looksRangeByCode || looksRangeByTitle;
+        const defIsRange = !!def.isRange || looksRangeByCode;
 
-        // zachovej již uložený range:* pokud byl
         if (r.inputType === 'range:number' || r.inputType === 'range:date') {
           inputType = r.inputType;
         } else {
@@ -328,13 +364,12 @@ export class KrameriusSearchService {
         r.inputType = inputType as any;
         r.isRange = (inputType?.startsWith('range:') ?? false) || !!def.isRange;
         r.userSelected = r.userSelected ?? true;
+        r.regex = (r.regex === true || r.regex.toString() === 'true') ? true : false;
 
-        // --- 2) Comparison default --------------------------------------------
         if (r.comparison !== 'equals' && r.comparison !== 'not-equals') {
           r.comparison = 'equals';
         }
 
-        // --- 3) Normalizuj hodnotu podle typu ---------------------------------
         switch (r.inputType) {
           case 'toggle': {
             if (r.value === null || r.value === undefined) r.value = true;
@@ -350,13 +385,11 @@ export class KrameriusSearchService {
             break;
           }
           case 'number': {
-            // nerange číslo
             const n = toNum(r.value);
             r.value = n ?? null;
             break;
           }
           case 'date': {
-            // legacy {from,to} → zploštit na jeden den (vezmeme from nebo to)
             if (r.value && typeof r.value === 'object') {
               const v = (r.value.from ?? r.value.to ?? '').toString();
               r.value = v;
@@ -366,13 +399,11 @@ export class KrameriusSearchService {
             break;
           }
           default: {
-            // text/dropdown/autocompleter
             if (r.value === null || r.value === undefined) r.value = '';
             r.value = String(r.value);
           }
         }
 
-        // --- 4) Statické dropdowny – hydrace options s cache -------------------
         if (def.valueSource === 'static' && def.code) {
           const cached = this.valueOptionsCache.get(def.code);
           if (cached) {
@@ -385,14 +416,10 @@ export class KrameriusSearchService {
             });
           }
         } else {
-          r.valueOptions = undefined as any;
+          r.valueOptions = undefined;
         }
       }
     }
-  }
-
-  onShowSaveQueryDialog() {
-    this.showSaveQueryDialog = true;
   }
 
   processSelectedQuery(query: KrameriusQuery) {
@@ -419,198 +446,308 @@ export class KrameriusSearchService {
     this.idRuleCounter = maxRuleId + 1;
   }
 
+  private splitCodes(codesOrEmpty: string | undefined | null): string[] {
+    return (codesOrEmpty ?? '')
+      .split(/\s*,\s*/)
+      .map(x => x.trim())
+      .filter(Boolean);
+  }
 
-  private buildSolrFilterStrings(src: KrameriusQuery): string[] {
-
-    const splitCodes = (s: string | undefined | null): string[] =>
-      (s ?? '').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
-
-    const toStartEnd = (codes: string[]): { start: string, end: string } | null => {
-      if (codes.length < 2) return null;
-      const by = (re: RegExp) => codes.find(c => re.test(c));
-      const s = by(/\b(start|min)\b/i);
-      const e = by(/\b(end|max)\b/i);
-      if (s && e) return { start: s, end: e };
-      const [c0, c1] = codes;            // fallback: "end, start"
-      return { start: c1, end: c0 };
-    };
-
-    const isBlank = (v: any) => v === null || v === undefined || v === '';
-    const isNum = (v: any) => typeof v === 'number' && isFinite(v);
-    const toNum = (v: any): number | null => {
-      if (isNum(v)) return v as number;
-      const n = Number(v);
-      return isFinite(n) ? n : null;
-    };
-
-    const negate = (expr: string) => `*:* AND -(${expr})`;
-    const exists = (field: string) => `${field}:[* TO *]`;
-    const toQuoted = (s: string) => `"${this.escapeSolrQuery(s)}"`;
-
-    const fieldRange = (field: string, from: string | number | null, to: string | number | null): string | null => {
-      if (from == null && to == null) return null;
-      if (from != null && to != null) return `${field}:[${from} TO ${to}]`;
-      if (from != null) return `${field}:[${from} TO *]`;
-      return `${field}:[* TO ${to}]`;
-    };
-
-    // === DATE helpery ===
-    const isISODateOnly = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
-    const toDayStartZ = (s: string) => isISODateOnly(s) ? `${s}T00:00:00Z` : s;
-    const toDayEndZ = (s: string) => isISODateOnly(s) ? `${s}T23:59:59.999Z` : s;
-
-    const toFq = (r: KrameriusRule): string | null => {
-      const def = this.krTranslate.getDefinition(r.key);
-      const fieldRaw = def ? (def.code || def.title || r.key) : r.key;
-      if (!fieldRaw) return null;
-
-      const codes = splitCodes(fieldRaw);
-      const singleField = codes[0];
-      const se = toStartEnd(codes);
-
-      // === STRINGY ===
-      if (r.inputType === 'text' || r.inputType === 'dropdown' || r.inputType === 'autocompleter') {
-        const raw = r.value as string | null | undefined;
-        const val = (raw ?? '');
-        if (val === '') {
-          const ex = exists(singleField);
-          return r.comparison === 'equals' ? ex : negate(ex);
-        }
-        let finalVal = val;
-        if (def) {
-          const defItems = def.staticOptions?.flatMap((g: any) => g.groupItems) ?? [];
-          const byDef = defItems.find((i: any) => i?.groupItemTitle === val);
-          if (byDef?.groupItemCode) {
-            finalVal = byDef.groupItemCode;
-          } else {
-            const ruleItems = (r as any)?.valueOptions?.flatMap((g: any) => g.groupItems) ?? [];
-            const byRule = ruleItems.find((i: any) => i?.groupItemTitle === val);
-            if (byRule?.groupItemCode) {
-              finalVal = byRule.groupItemCode;
-            } else if (def.code === 'languages.facet') {
-              const langCode = this.krTranslate.toLanguageCode(val);
-              if (langCode) finalVal = langCode;
-            }
-          }
-        }
-        const term = `${singleField}:${toQuoted(finalVal)}`;
-        return r.comparison === 'equals' ? term : `-${term}`;
-      }
-
-      // === TOGGLE ===
-      if (r.inputType === 'toggle') {
-        const b = (typeof r.value === 'boolean') ? r.value
-          : (typeof r.value === 'string') ? (r.value === 'true') : null;
-        if (b === null) {
-          const ex = exists(singleField);
-          return r.comparison === 'equals' ? ex : negate(ex);
-        }
-        const term = `${singleField}:${b ? 'true' : 'false'}`;
-        return r.comparison === 'equals' ? term : `-${term}`;
-      }
-
-      // === NUMBER ===
-      if (r.inputType === 'number') {
-        const n = toNum(r.value);
-        if (n == null) return null;
-        if (!se) {
-          const term = `${singleField}:${n}`;
-          return r.comparison === 'equals' ? term : `-${term}`;
-        }
-        const positive = `(${se.start}:[* TO ${n}] AND ${se.end}:[${n} TO *])`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
-
-      // === DATE (single) – **opraveno na ISO s časem** ===
-      if (r.inputType === 'date') {
-        const raw = (r.value ?? '') as string;
-        const v = raw.trim();
-        if (!v) return null;
-
-        if (!se) {
-          // jediné pole: den jako uzavřený interval
-          const expr = fieldRange(singleField, toDayStartZ(v), toDayEndZ(v));
-          if (!expr) return null;
-          return r.comparison === 'equals' ? expr : negate(expr);
-        }
-        // dvě pole (min/max) – membership do intervalu dokumentu
-        const positive = `(${se.start}:[* TO ${toDayEndZ(v)}] AND ${se.end}:[${toDayStartZ(v)} TO *])`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
-
-      // === RANGE: NUMBER ===
-      if (r.inputType === 'range:number') {
-        const from = toNum(r.value?.from);
-        const to = toNum(r.value?.to);
-        if (!se) {
-          const expr = fieldRange(singleField, from, to);
-          if (!expr) return null;
-          return r.comparison === 'equals' ? expr : negate(expr);
-        }
-        if (from == null && to == null) return null;
-        const condA = (to != null) ? `${se.start}:[* TO ${to}]` : null;
-        const condB = (from != null) ? `${se.end}:[${from} TO *]` : null;
-        const parts = [condA, condB].filter(Boolean) as string[];
-        const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
-
-      // === RANGE: DATE – **opraveno na ISO s časem** ===
-      if (r.inputType === 'range:date') {
-        const fromRaw: string = (r.value?.from || '').trim();
-        const toRaw: string = (r.value?.to || '').trim();
-        const fromZ = fromRaw ? toDayStartZ(fromRaw) : null;
-        const toZ = toRaw ? toDayEndZ(toRaw) : null;
-
-        if (!se) {
-          const expr = fieldRange(singleField, fromZ, toZ);
-          if (!expr) return null;
-          return r.comparison === 'equals' ? expr : negate(expr);
-        }
-        if (!fromZ && !toZ) return null;
-        const condA = toZ ? `${se.start}:[* TO ${toZ}]` : null;
-        const condB = fromZ ? `${se.end}:[${fromZ} TO *]` : null;
-        const parts = [condA, condB].filter(Boolean) as string[];
-        const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
-        return r.comparison === 'equals' ? positive : negate(positive);
-      }
-
-      // fallback
-      const raw = String(r.value ?? '');
-      if (raw === '') {
-        const ex = exists(singleField);
-        return r.comparison === 'equals' ? ex : negate(ex);
-      }
-      const term = `${singleField}:${toQuoted(raw)}`;
-      return r.comparison === 'equals' ? term : `-${term}`;
-    };
-
-    const evalGroup = (g: KrameriusGroup): string | null => {
-      const parts = g.rules.map(toFq).filter(Boolean) as string[];
-      if (!parts.length) return null;
-      if (parts.length === 1) return parts[0];
-      const joiner = ` ${g.operator ?? 'AND'} `;
-      return `(${parts.join(joiner)})`;
-    };
-
-    const groupFilters = src.groups.map(evalGroup).filter(Boolean) as string[];
-    if (!groupFilters.length) return [];
-    if (groupFilters.length === 1) return [groupFilters[0]];
-    const joiner = ` ${src.operator ?? 'AND'} `;
-    return [`(${groupFilters.join(joiner)})`];
+  private toNumber(v: any): number | null {
+    if (v === null || v === undefined) return null;
+    const s = String(v).trim();
+    if (s === '') return null;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
   }
 
 
+  private negate(expr: string) { return `*:* AND -(${expr})`; }
 
+  private exists(field: string) { return `${field}:[* TO *]`; }
+
+  private quote(s: string) { return `"${this.escapeSolrQuery(s)}"`; }
+
+  private isQuoted(raw: string): boolean {
+    return raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"');
+  }
+
+  private stripOuterQuotes(raw: string): string {
+    return this.isQuoted(raw) ? raw.slice(1, -1) : raw;
+  }
+
+  private escapeSolrKeepWildcards(s: string): string {
+    return s.replace(/([+\-!(){}\[\]^"~:\\/]|&&|\|\|)/g, '\\$1');
+  }
+
+  private wildcardToRegex(raw: string): string {
+    const escaped = raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return '/' + escaped.replace(/\\\*/g, '.*').replace(/\\\?/g, '.') + '/';
+  }
+
+  private toStartEnd(codes: string[]): { start: string; end: string } | null {
+    if (codes.length < 2) return null;
+    const findBy = (re: RegExp) => codes.find(c => re.test(c));
+    const start = findBy(/\b(start|min)\b/i);
+    const end = findBy(/\b(end|max)\b/i);
+    if (start && end) return { start, end };
+    const [first, second] = codes;
+    return { start: second, end: first };
+  }
+
+  private numericOrDateRangeExpr(field: string, from: string | number | null, to: string | number | null): string | null {
+    if (from == null && to == null) return null;
+    if (from != null && to != null) return `${field}:[${from} TO ${to}]`;
+    if (from != null) return `${field}:[${from} TO *]`;
+    return `${field}:[* TO ${to}]`;
+  }
+
+  // ======== datum helpery ========
+  private isISODateOnly(s: string) { return /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  private toDayStartZ(s: string) { return this.isISODateOnly(s) ? `${s}T00:00:00Z` : s; }
+
+  private toDayEndZ(s: string) { return this.isISODateOnly(s) ? `${s}T23:59:59.999Z` : s; }
+
+  private mapDisplayToCodeIfPossible(rule: KrameriusRule, definition: any, value: string): string {
+    const options = rule.valueOptions ?? [];
+    const lower = value.toLowerCase();
+    const hit = options.find(i => i?.code?.toLowerCase() === lower);
+
+    if (hit?.code) {
+      return hit.code;
+    }
+
+    if (definition?.code === 'languages.facet') {
+      const m = /^krameriusLanguages\.(.+)$/.exec(value);
+      if (m && m[1]) {
+        return m[1];
+      }
+    }
+
+    return value;
+  }
+
+
+  // ======== handler pro rule ========
+  private buildFilterForRule(rule: KrameriusRule): string | null {
+    const definition = this.krTranslate.getDefinition(rule.key);
+    const fieldRaw = definition ? (definition.code || rule.key) : rule.key;
+
+    if (!fieldRaw) return null;
+
+    const fieldCodes = this.splitCodes(fieldRaw);
+    const singleField = fieldCodes[0];
+    const startEnd = this.toStartEnd(fieldCodes);
+
+    if (rule.inputType === 'text' || rule.inputType === 'dropdown' || rule.inputType === 'autocompleter') {
+      const rawUserValue = (rule.value ?? '') as string;
+
+      if (rawUserValue === '') {
+        const existsExpr = this.exists(singleField);
+        return rule.comparison === 'equals' ? existsExpr : this.negate(existsExpr);
+      }
+
+      if (rule.regex) {
+        const luceneRegex = rawUserValue.startsWith('/') && rawUserValue.endsWith('/') ? rawUserValue : `/${rawUserValue}/`;
+        const regexExpr = `${singleField}:${luceneRegex}`;
+        return rule.comparison === 'equals' ? regexExpr : `-(${regexExpr})`;
+      }
+
+      const definition = this.krTranslate.getDefinition(rule.key);
+      const supportsWildcards = !!(definition as any)?.supportsWildcards;
+
+      const isUserQuoted = this.isQuoted(rawUserValue);
+      const userCore = this.stripOuterQuotes(rawUserValue);
+
+      const containsWildcard = /[*?]/.test(userCore);
+
+      if (!containsWildcard || isUserQuoted) {
+        const mapped = definition ? this.mapDisplayToCodeIfPossible(rule, definition, userCore) : userCore;
+        const termExpr = `${singleField}:${this.quote(mapped)}`;
+        return rule.comparison === 'equals' ? termExpr : `-(${termExpr})`;
+      }
+
+      if (containsWildcard && supportsWildcards) {
+        const safe = this.escapeSolrKeepWildcards(userCore);
+        const mapped = definition ? this.mapDisplayToCodeIfPossible(rule, definition, safe) : safe;
+        const expr = `${singleField}:${mapped}`;
+        return rule.comparison === 'equals' ? expr : `-(${expr})`;
+      } else {
+        const mappedCore = definition ? this.mapDisplayToCodeIfPossible(rule, definition, userCore) : userCore;
+        const regex = this.wildcardToRegex(mappedCore);
+        const expr = `${singleField}:${regex}`;
+        return rule.comparison === 'equals' ? expr : `-(${expr})`;
+      }
+    }
+
+
+    if (rule.inputType === 'toggle') {
+      let boolVal: boolean | null = null;
+      if (typeof rule.value === 'boolean') boolVal = rule.value;
+      else if (typeof rule.value === 'string') boolVal = (rule.value === 'true');
+
+      if (boolVal === null) {
+        const expr = this.exists(singleField);
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
+      }
+      const term = `${singleField}:${boolVal ? 'true' : 'false'}`;
+      return rule.comparison === 'equals' ? term : `-${term}`;
+    }
+
+    if (rule.inputType === 'number') {
+      const numberValue = this.toNumber(rule.value);
+      if (numberValue == null) return null;
+
+      if (!startEnd) {
+        const term = `${singleField}:${numberValue}`;
+        return rule.comparison === 'equals' ? term : `-${term}`;
+      }
+      const positive = `(${startEnd.start}:[* TO ${numberValue}] AND ${startEnd.end}:[${numberValue} TO *])`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
+
+    if (rule.inputType === 'date') {
+      const raw = `${rule.value ?? ''}`.trim();
+      if (!raw) return null;
+
+      if (!startEnd) {
+        const expr = this.numericOrDateRangeExpr(singleField, this.toDayStartZ(raw), this.toDayEndZ(raw));
+        if (!expr) return null;
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
+      }
+      const positive = `(${startEnd.start}:[* TO ${this.toDayEndZ(raw)}] AND ${startEnd.end}:[${this.toDayStartZ(raw)} TO *])`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
+
+    if (rule.inputType === 'range:number') {
+      const from = this.toNumber(rule.value?.from);
+      const to = this.toNumber(rule.value?.to);
+
+      if (!startEnd) {
+        const expr = this.numericOrDateRangeExpr(singleField, from, to);
+        if (!expr) return null;
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
+      }
+      if (from == null && to == null) return null;
+
+      const condA = (to != null) ? `${startEnd.start}:[* TO ${to}]` : null;
+      const condB = (from != null) ? `${startEnd.end}:[${from} TO *]` : null;
+      const parts = [condA, condB].filter(Boolean) as string[];
+      const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
+
+    if (rule.inputType === 'range:date') {
+      const fromRaw: string = (rule.value?.from || '').trim();
+      const toRaw: string = (rule.value?.to || '').trim();
+      const fromZ = fromRaw ? this.toDayStartZ(fromRaw) : null;
+      const toZ = toRaw ? this.toDayEndZ(toRaw) : null;
+
+      if (!startEnd) {
+        const expr = this.numericOrDateRangeExpr(singleField, fromZ, toZ);
+        if (!expr) return null;
+        return rule.comparison === 'equals' ? expr : this.negate(expr);
+      }
+      if (!fromZ && !toZ) return null;
+
+      const condA = toZ ? `${startEnd.start}:[* TO ${toZ}]` : null;
+      const condB = fromZ ? `${startEnd.end}:[${fromZ} TO *]` : null;
+      const parts = [condA, condB].filter(Boolean) as string[];
+      const positive = parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`;
+      return rule.comparison === 'equals' ? positive : this.negate(positive);
+    }
+
+    const raw = String(rule.value ?? '');
+    if (raw === '') {
+      const expr = this.exists(singleField);
+      return rule.comparison === 'equals' ? expr : this.negate(expr);
+    }
+
+    const term = `${singleField}:${this.quote(raw)}`;
+    return rule.comparison === 'equals' ? term : `-${term}`;
+  }
+
+  // ======== zpracování skupin ========
+  private buildFilterForGroup(group: KrameriusGroup): string | null {
+    const parts = group.rules.map(r => this.buildFilterForRule(r)).filter(Boolean) as string[];
+
+    if (!parts.length) return null;
+    if (parts.length === 1) return parts[0]!;
+    const joiner = ` ${group.operator ?? 'AND'} `;
+    return `(${parts.join(joiner)})`;
+  }
+
+  // ======== hlavní skládání ========
+  private buildSolrFilterStrings(query: KrameriusQuery): string[] {
+    const groupFilters = query.groups.map(g => this.buildFilterForGroup(g)).filter(Boolean) as string[];
+    if (!groupFilters.length) return [];
+    if (groupFilters.length === 1) return [groupFilters[0]!];
+    const joiner = ` ${query.operator ?? 'AND'} `;
+    return [`(${groupFilters.join(joiner)})`];
+  }
+
+  private pruneDisabled(q: KrameriusQuery): KrameriusQuery {
+    const groups = (q.groups || [])
+      .map(g => ({
+        ...g,
+        rules: (g.rules || []).filter(r => !r.disabled)
+      }))
+      .filter(g => g.rules.length > 0);
+
+    return {
+      ...q,
+      groups,
+      operator: groups.length > 1 ? q.operator : undefined
+    };
+  }
+
+  resetResults() {
+    this.recordsTableColumns = [...this.DEFAULT_TABLE_COLUMNS];
+    this.query.tableFields = [...this.recordsTableColumns];
+    this.persistColumns();
+    this.recordsLibrary.aggError = false;
+
+    this.selectedLibrariesData.forEach(lib => {
+      lib.loadingAggs = false;
+      lib.aggError = false;
+      lib.pageCount = 0;
+      lib.aggregations = {};
+    });
+
+    this.rowsFacetValues = [];
+    this.colsFacetValues = [];
+    this.doubleAggsData = {};
+
+    this.solrDataForTable = [];
+    this.tableRecordsError = null;
+    this.solrResults = [];
+    this.resultsCount = 0;
+    this.tableRecordsLoading = false;
+
+    this.sortOrder = undefined;
+    this.itemsPerPage = 50;
+
+    this.page = 1;
+  }
 
 
   searchQuery(): void {
-    /* 1. Ulož kopii pro případné „Zpět“ a pro „uložené dotazy“ */
     this.searchedQuery = JSON.parse(JSON.stringify(this.query));
 
-    /* 2. Vygeneruj FQ filtry */
-    const fqs = this.buildSolrFilterStrings(this.query);
-    /* ---- překlad řádků & sloupců na facet‑field ----------------- */
+    this.queryForSaving = JSON.parse(JSON.stringify(this.query));
+
+    const label = this.historyLabelNow();
+    this.saveQueryService.saveQuery(label, 'kramerius-history', this.queryForSaving).pipe(
+      catchError(() => of(null))
+    ).subscribe();
+
+
+    this.recordsTableColumns = this.query.tableFields;
+
+    const activeQuery = this.pruneDisabled(this.query);
+    const fqs = this.buildSolrFilterStrings(activeQuery);
+
     const rowsFacet = this.getFacetField(this.query.rows);
     const colsFacet = this.getFacetField(this.query.columns);
 
@@ -619,15 +756,20 @@ export class KrameriusSearchService {
 
     this.libsInColumns = this.query.columns === this.krameriusIndexesName;
 
+    console.log(this.query);
+
+
     /* 3. Scénář  A  – více knihoven (rows = Indexy krameriů) */
     if (!this.query.libraryCode) {
       this.setVisibleView('aggs-multi');
       this.colsFacetName = colsFacet;
       this.rowsFacetName = rowsFacet;
 
-      /* iterace přes vybrané knihovny zůstává, pouze se předá nové ˙fqs˙ */
       this.selectedLibrariesData.forEach(lib => {
         lib.loadingAggs = true;
+        lib.aggError = false;
+        lib.pageCount = 0;
+        lib.aggregations = {};
 
         this.apiKramerius
           .searchLibraryAgg(lib.url,
@@ -645,8 +787,16 @@ export class KrameriusSearchService {
               }
               this.checkIfAllLibrariesDataLoaded();
             },
-            error: () => {
+            error: (err) => {
+              console.error(
+                `Chyba při načítání agregací pro knihovnu ${lib.code}`,
+                err
+              );
+              lib.aggError = true;
+              lib.pageCount = 0;
+              lib.aggregations = {};
               lib.loadingAggs = false;
+
               this.checkIfAllLibrariesDataLoaded();
             }
           });
@@ -659,6 +809,8 @@ export class KrameriusSearchService {
       this.setVisibleView('aggs-double');
       this.doubleAggsLibrary = this.allLoadedLibraries.find(l => l.code === this.query.libraryCode)!;
       this.tableDoubleAggsLoading = true;
+      this.tableDoubleAggsError = null;
+      this.tableDoubleAggsNoResults = false;
 
       const rowsFacet = this.getFacetField(this.query.rows);
       const colsFacet = this.getFacetField(this.query.columns);
@@ -691,9 +843,35 @@ export class KrameriusSearchService {
               this.colsFacetName = colsFacet;
               this.colsFacetValues = Object.keys(res[this.TOTAL_KEY] || {}).sort((a, b) => a.localeCompare(b, 'cs'));
             }
+
+            if (rowsFacet && colsFacet) {
+              this.tableDoubleAggsNoResults =
+                (this.rowsFacetValues?.length ?? 0) === 0 ||
+                (this.colsFacetValues?.length ?? 0) === 0;
+
+            } else if (rowsFacet && !colsFacet) {
+              this.tableDoubleAggsNoResults =
+                (this.rowsFacetValues?.length ?? 0) === 0;
+
+            } else if (!rowsFacet && colsFacet) {
+              const totalRow = res?.[this.TOTAL_KEY] ?? {};
+              this.tableDoubleAggsNoResults =
+                Object.keys(totalRow).length === 0;
+
+            } else {
+              this.tableDoubleAggsNoResults = true;
+            }
             this.tableDoubleAggsLoading = false;
           },
-          error: () => this.tableDoubleAggsLoading = false
+          error: (err) => {
+            console.error('Chyba při načítání dvoj-agregací', err);
+            this.tableDoubleAggsLoading = false;
+            this.doubleAggsData = {};
+            this.rowsFacetValues = [];
+            this.colsFacetValues = [];
+            this.tableDoubleAggsNoResults = false;
+            this.tableDoubleAggsError = this.buildTableErrorMessage(err);
+          }
         });
 
       return;
@@ -708,6 +886,71 @@ export class KrameriusSearchService {
     this.recordsTableSortingColumn = '';
 
     this.startSearchTableRecords();
+  }
+
+  startSearchTableRecords() {
+    this.tableRecordsLoading = true;
+
+    const fqs = this.buildSolrFilterStrings(this.query);
+
+    const extra: string[] = [];
+
+    if (this.doubleAggRowFilter) {
+      const r = this.doubleAggRowFilter;
+      extra.push(`${r.filterName}:"${r.filterValue}"`);
+    }
+
+    if (this.doubleAggColFilter) {
+      const c = this.doubleAggColFilter;
+      extra.push(`${c.filterName}:"${c.filterValue}"`);
+    }
+
+    if (extra.length === 1) {
+      fqs.push(extra[0]);
+    } else if (extra.length === 2) {
+      fqs.push(`(${extra[0]} AND ${extra[1]})`);
+    }
+
+    if (this.diagnosticsRawFq && this.diagnosticsRawFq.trim() !== '') {
+      fqs.push(this.diagnosticsRawFq);
+    }
+
+    this.apiKramerius.searchResults(this.recordsLibrary?.url,
+      fqs,
+      this.recordsTableSortingColumn,
+      this.sortOrder,
+      this.itemsPerPage,
+      this.page - 1).subscribe({
+        next: (response: any) => {
+          this.solrDataForTable = response.docs.map((doc: any) => {
+            const url = this.getPublicItemUrl(doc['pid'], this.recordsLibrary);
+
+            return {
+              pid: doc.pid,
+              rootTitle: doc['root.title'],
+              titleSearch: doc['title.search'],
+              dateStr: doc['date.str'],
+              model: doc.model,
+              url,
+              rootPid: doc['root.pid'],
+              doc
+            };
+          });
+
+          this.tableRecordsError = null;
+          this.solrResults = response.docs;
+          this.resultsCount = response.numFound;
+          this.tableRecordsLoading = false;
+        },
+        error: (err) => {
+          console.error('Chyba při načítání výsledků ', err);
+          this.tableRecordsError = this.buildTableErrorMessage(err);
+          this.solrResults = [];
+          this.solrDataForTable = [];
+          this.resultsCount = 0;
+          this.tableRecordsLoading = false;
+        }
+      });
   }
 
   deepCopyQuery(query: KrameriusQuery): KrameriusQuery {
@@ -731,6 +974,10 @@ export class KrameriusSearchService {
           cloneValue(r.value),
           r.input,
           r.comparison,
+          r.regex,
+          r.disabled,
+          r.showTranslatedKey,
+          r.showTranslatedValue,
           r.userSelected
         )),
         g.operator
@@ -741,12 +988,16 @@ export class KrameriusSearchService {
       [...(query.librariesCodes ?? [])],
       query.columns,
       [...(query.tableFields ?? [])],
-      false
+      false,
+      query.showTranslatedColumns,
+      query.showTranslatedRows
     );
   }
 
 
   checkIfAllLibrariesDataLoaded() {
+    this.aggLibraryLoadedSubject.next();
+
     const allLoaded = this.selectedLibrariesData.every((library) => !library.loadingAggs);
 
     if (allLoaded) {
@@ -756,7 +1007,8 @@ export class KrameriusSearchService {
 
   onChangeRows(value: any, search: boolean = false) {
     this.query.modifiedAfterSearch = true;
-    this.query.rows = value.itemTitle;
+    this.query.rows = value.code;
+    this.query.showTranslatedRows = value.translate;
 
     if (this.query.columns === this.krameriusIndexesName && this.query.rows === this.krameriusIndexesName) {
       this.query.columns = '';
@@ -774,6 +1026,8 @@ export class KrameriusSearchService {
   onClearRows(search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.rows = '';
+    this.query.showTranslatedRows = false;
+
 
     if (this.query.columns !== this.krameriusIndexesName && this.query.libraryCode === '') {
       this.query.columns = this.krameriusIndexesName;
@@ -786,7 +1040,8 @@ export class KrameriusSearchService {
 
   onChangeCols(value: any, search: boolean = false) {
     this.query.modifiedAfterSearch = true;
-    this.query.columns = value.itemTitle;
+    this.query.columns = value.code;
+    this.query.showTranslatedColumns = value.translate;
 
     if (this.query.columns === this.krameriusIndexesName && this.query.rows === this.krameriusIndexesName) {
       this.query.rows = '';
@@ -805,6 +1060,7 @@ export class KrameriusSearchService {
   onClearCols(search: boolean = false) {
     this.query.modifiedAfterSearch = true;
     this.query.columns = '';
+    this.query.showTranslatedColumns = false;
 
     if (this.query.rows !== this.krameriusIndexesName && this.query.libraryCode === '') {
       this.query.rows = this.krameriusIndexesName;
@@ -815,24 +1071,35 @@ export class KrameriusSearchService {
     }
   }
 
-  onChangeIndex(value: any, search: boolean = false) {
+  onChangeIndex(
+    ev: { code: string; translate: boolean } | string,
+    search: boolean = false
+  ) {
+    const chosenCode =
+      typeof ev === 'string'
+        ? ev
+        : (ev.code || '');
+
+    if (!chosenCode) return;
+
     if (this.visibleView === 'records') {
-      this.recordsLibrary = this.allLoadedLibraries.find(l => l.code === value.itemCode)!;
+      this.recordsLibrary = this.allLoadedLibraries.find(l => l.code === chosenCode)!;
+
       if (this.previousView === 'search') {
         this.searchedQuery.libraryCode = this.recordsLibrary.code;
       }
+
       this.page = 1;
       this.startSearchTableRecords();
       return;
     }
 
     this.query.modifiedAfterSearch = true;
-
-    const chosenCode = value.itemCode !== '' ? value.itemCode : value.groupCode;
     this.query.libraryCode = chosenCode;
 
-    if (value.itemCode) {
-      LocalStorage.setStringProperty(this.SELECTED_LIBRARY_CODE_LS_KEY, value.itemCode);
+    // persist jen když je to reálný výběr (ne ruční Enter)
+    if (typeof ev !== 'string' && ev.code) {
+      LocalStorage.setStringProperty(this.SELECTED_LIBRARY_CODE_LS_KEY, ev.code);
       LocalStorage.setStringProperty(this.LAST_PICK_MODE_LS_KEY, 'single');
     }
 
@@ -847,6 +1114,7 @@ export class KrameriusSearchService {
       this.searchQuery();
     }
   }
+
 
 
   onClearIndex(search: boolean = false) {
@@ -933,7 +1201,8 @@ export class KrameriusSearchService {
     const def = this.krTranslate.getDefinition(title);
     if (!def) { return title; }
 
-    let field = def.code || def.title;
+    let field = def.code || title;
+
     if (field.includes(', ')) {
       const parts = field.split(/,\s*/);
       const facet = parts.find(p => p.includes('.facet'));
@@ -941,6 +1210,7 @@ export class KrameriusSearchService {
     }
     return field;
   }
+
 
   private buildPublicItemUrl(lib: KrameriusLibrary, pid: string): string {
     const fallback = `https://dk.kramerius.org/${lib.code}/uuid/${pid}`;
@@ -959,69 +1229,30 @@ export class KrameriusSearchService {
     return this.buildPublicItemUrl(L, pid);
   }
 
-
-  startSearchTableRecords() {
-    this.tableRecordsLoading = true;
-
-    const fqs = this.buildSolrFilterStrings(this.query);
-
-    const extra: string[] = [];
-
-    if (this.doubleAggRowFilter) {
-      const r = this.doubleAggRowFilter;
-      extra.push(`${r.filterName}:${r.filterValue}`);
+  private buildTableErrorMessage(error: any): string {
+    if (!error) {
+      return 'Nastala neznámá chyba při načítání záznamů.';
     }
 
-    if (this.doubleAggColFilter) {
-      const c = this.doubleAggColFilter;
-      extra.push(`${c.filterName}:${c.filterValue}`);
+    const status = error.status;
+    const msg = (error.error?.message || error.message || '').toString();
+
+    switch (status) {
+      case 0:
+        return 'Server není dostupný (síťová chyba nebo CORS).';
+      case 400:
+        return 'Server odmítl dotaz jako neplatný (400).';
+      case 403:
+        return 'Nemáte oprávnění k zobrazení těchto dat (403).';
+      case 404:
+        return 'Služba nebyla nalezena (404).';
+      case 500:
+        return 'Na serveru došlo k interní chybě (500).';
+      default:
+        return `Server vrátil chybu${status ? ' ' + status : ''}${msg ? ` – ${msg}` : '.'}`;
     }
-
-    if (extra.length === 1) {
-      fqs.push(extra[0]);
-    } else if (extra.length === 2) {
-      fqs.push(`(${extra[0]} AND ${extra[1]})`);
-    }
-
-    if (this.diagnosticsRawFq && this.diagnosticsRawFq.trim() !== '') {
-      fqs.push(this.diagnosticsRawFq);
-    }
-
-    this.apiKramerius
-      .searchResults(this.recordsLibrary?.url,
-        fqs,
-        this.recordsTableSortingColumn,
-        this.sortOrder,
-        this.itemsPerPage,
-        this.page - 1)
-      .subscribe({
-        next: (response: any) => {
-          this.solrDataForTable = response.docs.map((doc: any) => {
-            const url = this.getPublicItemUrl(doc['pid'], this.recordsLibrary);
-
-            return {
-              pid: doc.pid,
-              rootTitle: doc['root.title'],
-              titleSearch: doc['title.search'],
-              dateStr: doc['date.str'],
-              model: doc.model,
-              url,
-              rootPid: doc['root.pid'],
-              doc
-            };
-          });
-
-          this.solrResults = response.docs;
-          this.resultsCount = response.numFound;
-          this.tableRecordsLoading = false;
-        },
-        error: () => {
-          console.error('Chyba při načítání výsledků.');
-          this.tableRecordsLoading = false;
-        }
-      });
-
   }
+
 
   searchTableRecordsFrom(): number {
     return (this.page - 1) * this.itemsPerPage;
@@ -1043,7 +1274,7 @@ export class KrameriusSearchService {
     }
 
     const responseTypeMap: any = {
-      údaje: 'json',
+      data: 'json',
       mods: 'text',
       solr: 'json',
       ocr: 'text',
@@ -1079,7 +1310,7 @@ export class KrameriusSearchService {
         }
         else {
           responseModified = response;
-          if (type === 'solr' || type === 'údaje') {
+          if (type === 'solr' || type === 'data') {
             responseModified = response.response.docs;
           }
         }
@@ -1095,7 +1326,7 @@ export class KrameriusSearchService {
     const baseUrl = this.recordsLibrary.url;
 
     const urlMap: any = {
-      údaje: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
+      data: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
       image: `${baseUrl}/search/api/client/v7.0/items/${pid}/image`,
       mods: `${baseUrl}/search/api/client/v7.0/items/${pid}/metadata/mods`,
       solr: `${baseUrl}/search/api/client/v7.0/search?q=pid:"${pid}"`,
@@ -1165,12 +1396,12 @@ export class KrameriusSearchService {
 
     /* ---------- 1) vyber pole ------------------------------------------------ */
     const field = (() => {
-      if (!ruleDef.code || ruleDef.code.trim() === '') {
-        return (ruleDef.title || '').trim();
-      }
-      const parts = ruleDef.code.split(/,\s*/).map(p => p.trim()).filter(Boolean);
+      const raw = (ruleDef.code || '').trim();
+      if (!raw) return '';
+
+      const parts = raw.split(/,\s*/).map(p => p.trim()).filter(Boolean);
       const facetPart = parts.find(p => p.includes('facet'));
-      return (facetPart ?? parts[0]);
+      return facetPart ?? parts[0];
     })();
 
     if (!field) return of([]);
@@ -1267,12 +1498,12 @@ export class KrameriusSearchService {
       this.recordsTableColumns = [...this.recordsTableColumns, code];
       this.persistColumns();
       this.query.tableFields = [...this.recordsTableColumns];
+      this.queryForSaving.tableFields = [...this.recordsTableColumns];
       this.page = 1;
       this.startSearchTableRecords();
     }
   }
 
-  /** odeber sloupec (pokud je), ulož a refreshni data */
   removeTableColumn(fieldCode: string) {
     const code = (fieldCode || '').trim();
     if (!code) return;
@@ -1287,7 +1518,6 @@ export class KrameriusSearchService {
     }
   }
 
-  /** přesuň sloupec podle indexů (ohraničení safe), ulož a volitelně refresh */
   moveTableColumn(fromIndex: number, toIndex: number, refresh = true) {
     const arr = [...this.recordsTableColumns];
     if (fromIndex === toIndex) return;
@@ -1308,7 +1538,6 @@ export class KrameriusSearchService {
     }
   }
 
-  /** rychlé posuny (pro tlačítka „vlevo/vpravo“ v UI) */
   moveColumnLeft(code: string) {
     const idx = this.recordsTableColumns.indexOf(code);
     if (idx > 0) this.moveTableColumn(idx, idx - 1);
@@ -1318,16 +1547,6 @@ export class KrameriusSearchService {
     if (idx !== -1 && idx < this.recordsTableColumns.length - 1) this.moveTableColumn(idx, idx + 1);
   }
 
-  /** reset na výchozí pořadí/obsah, ulož a refresh */
-  resetTableColumns() {
-    this.recordsTableColumns = [...this.DEFAULT_TABLE_COLUMNS];
-    this.persistColumns();
-    this.query.tableFields = [...this.recordsTableColumns];
-    this.page = 1;
-    this.startSearchTableRecords();
-  }
-
-  /** helper: načti uložené sloupce (JSON string) nebo vrať default */
   private loadColumnsFromStorageOrDefault(): string[] {
     try {
       const raw = LocalStorage.getStringProperty(this.COLUMNS_LS_KEY);
@@ -1335,7 +1554,6 @@ export class KrameriusSearchService {
 
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        // očisti: jen neprázdné unikátní stringy
         const uniq = Array.from(new Set(parsed.filter(x => typeof x === 'string' && x.trim() !== '').map(x => x.trim())));
         return uniq.length ? uniq : [...this.DEFAULT_TABLE_COLUMNS];
       }
@@ -1343,14 +1561,12 @@ export class KrameriusSearchService {
     return [...this.DEFAULT_TABLE_COLUMNS];
   }
 
-  /** helper: ulož aktuální pořadí do LS */
   private persistColumns() {
     try {
       LocalStorage.setStringProperty(this.COLUMNS_LS_KEY, JSON.stringify(this.recordsTableColumns));
     } catch { }
   }
 
-  /** čtení hodnoty buňky pro libovolné pole (aliasy i raw Solr doc) */
   getCell(row: any, field: string): any {
     if (field === 'pid') return row.pid ?? '';
     if (field === 'root.title') return row.rootTitle ?? '';
@@ -1359,7 +1575,6 @@ export class KrameriusSearchService {
     if (field === 'model') return row.model ?? '';
     if (field === 'url') return row.url ?? '';
 
-    // ostatní pole z raw dokumentu
     const v = row?.doc?.[field];
     if (Array.isArray(v)) return v.join('; ');
     return v ?? '';

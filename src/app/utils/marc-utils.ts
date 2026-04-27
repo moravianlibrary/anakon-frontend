@@ -1,9 +1,9 @@
-export function determineFieldType(code: string): 'df' | 'cf' {
-    const raw = (code ?? '').toString().trim();
+export function determineFieldType(fieldCode: string): 'df' | 'cf' {
+    const raw = (fieldCode ?? '').toString().trim();
     if (!raw) return 'df';
 
     const upper = raw.toUpperCase();
-    if (upper === 'LDR' || upper === 'LEADER') return 'cf';
+    if (upper === 'LDR' || upper === 'LEADER' || upper === 'BASE' || upper === 'FMT') return 'cf';
 
     if (/^\d+$/.test(raw)) {
         const n = Number(raw);

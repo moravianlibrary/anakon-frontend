@@ -1,10 +1,13 @@
+<app-snack-bar [isVisible]="snackBarVisible" [message]="snackBarMessage" (close)="closeSnackBar()"></app-snack-bar>
 <section class="content">
     <div *ngIf="showHelpDialog" class="dialog-background">
         <div class="dialog">
             <div class="dialog-header">
                 <div class="dialog-title">
                     <div class="dialog-title">
-                        <div class="title l medium">Nápověda k vyhledávání</div>
+                        <div class="title l medium">
+                            {{ 'marcSearch.help.title' | translate }}
+                        </div>
                     </div>
                 </div>
                 <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
@@ -13,94 +16,92 @@
             <div class="dialog-content">
                 <div class="dialog-group">
                     <div class="title ">
-                        <span class="l medium">Knihovna</span>
+                        <span class="l medium">
+                            {{ 'marcSearch.help.sections.library.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-big regular">
-                            Vyberte knihovnu pro vyhledávání. Pokud má daná knihovna bázi, můžete zvolit i bázi nebo
-                            vyhledávat ve všech bázích knihovny.
+                            {{ 'marcSearch.help.sections.library.text' | translate }}
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
                     <div class="title ">
-                        <span class="l medium">Četnosti</span>
+                        <span class="l medium">
+                            {{ 'marcSearch.help.sections.aggs.title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
                         <p class="paragraph s-big regular">
-                            Můžete zvolit až 3 sloupce, podle kterých se zobrazí tabulka četností. Tabulka četností
-                            zobrazuje počet záznamů obsahující kombinaci pro dané hodnoty polí.
+                            {{ 'marcSearch.help.sections.aggs.text' | translate }}
                         </p>
                     </div>
                 </div>
                 <div class="dialog-group">
                     <div class="title ">
-                        <span class="l medium">Filtry</span>
+                        <span class="l medium">
+                            {{ 'marcSearch.help.sections.filters.title' | translate }}
+                        </span>
                     </div>
                     <div class="subtitle ">
-                        <span class="m-big medium">Podmínky</span>
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.conditions_title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
-                        <p class="paragraph s-big regular">
-                            Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete
-                            <span class="bold">seskupit do skupin</span> pomocí logického <span class="bold">AND</span>
-                            nebo <span class="bold">OR</span>. Tyto skupiny můžete dále <span
-                                class="bold">slučovat</span> opět
-                            pomocí logického <span class="bold">AND</span>
-                            nebo <span class="bold">OR</span>.
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.conditions_text_1' | translate">
                         </p>
-                        <p class="paragraph s-big regular">
-                            Můžete také přidávat <span class="bold">vnořené podmínky</span> k vybranému poli a vybrat
-                            podpole, které odkazuje na
-                            <span class="bold">stejný objekt v záznamu</span>.
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.conditions_text_2' | translate">
                         </p>
                     </div>
                     <div class="subtitle ">
-                        <span class="m-big medium">Existence/neexistence polí a podpolí</span>
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.existence_title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
-                        <p class="paragraph s-big regular">
-                            Existence se zadá jako podmínka, která má <span class="bold">prázdný</span> zadaný text a
-                            vybraný
-                            operátor je <span class="bold">"rovná se"</span>. U neexistence je to potom operátor <span
-                                class="bold">"nerovná se"</span>.
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.existence_text_1' | translate">
                         </p>
 
                         <div class="image-text">
-                            <img src="/assets/img/100e.jpg" alt="">
-                            <p class="paragraph s-big regular">
-                                Podmínka 100= se interpretuje jako: <span class="bold">existuje pole 100</span>.
+                            <img src="/assets/img/700e.jpg" alt="">
+                            <p class="paragraph s-big regular"
+                                [innerHTML]="'marcSearch.help.sections.filters.existence_700_eq' | translate">
                             </p>
                         </div>
 
 
                         <div class="image-text">
-                            <img src="/assets/img/100ae.jpg" alt="">
-                            <p class="paragraph s-big regular">
-                                Podmínka 100.a= se interpretuje jako: <span class="bold">existuje pole 100 a zároveň v
-                                    něm existuje podpole a</span>.
+                            <img src="/assets/img/700ae.jpg" alt="">
+                            <p class="paragraph s-big regular"
+                                [innerHTML]="'marcSearch.help.sections.filters.existence_700a_eq' | translate">
                             </p>
                         </div>
 
                         <div class="image-text">
-                            <img src="/assets/img/100n.jpg" alt="">
-                            <p class="paragraph s-big regular">
-                                Podmínka 100≠ se interpretuje jako: <span class="bold">neexistuje pole 100</span>.
+                            <img src="/assets/img/700n.jpg" alt="">
+                            <p class="paragraph s-big regular"
+                                [innerHTML]="'marcSearch.help.sections.filters.existence_700_neq' | translate">
                             </p>
                         </div>
 
                         <div class="image-text">
-                            <img src="/assets/img/100an.jpg" alt="">
-                            <p class="paragraph s-big regular">
-                                Podmínka 100.a≠ se interpretuje jako: <span class="bold">neexistuje pole 100 nebo
-                                    (existuje pole 100 a zároveň v něm existuje podpole a)</span>.
+                            <img src="/assets/img/700an.jpg" alt="">
+                            <p class="paragraph s-big regular"
+                                [innerHTML]="'marcSearch.help.sections.filters.existence_700a_neq' | translate">
                             </p>
                         </div>
 
 
                     </div>
                     <div class="subtitle ">
-                        <span class="m-big medium">Přepínač case sensitive</span>
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.case_title' | translate }}
+                        </span>
                         <span class="icon-bg">
                             <span class="icon xs">
                                 aA
@@ -109,17 +110,14 @@
 
                     </div>
                     <div class="value">
-                        <p class="paragraph s-big regular">
-                            <span class="bold">Výchozí nastavení</span> hledání je, že na velikosti písmen v zadaném
-                            textu nezáleží - <span class="bold">case insensitive</span>, ale funguje to jen pro základní
-                            znaky abecedy (a=A), pro písmenka s
-                            diakritikou to nefunguje (č≠Č). <span class="bold">Zakliknutím přepínače</span> nastavíte
-                            hledání na <span class="bold">case sensitive</span>, tedy že na velikosti písmen záleží (a≠A
-                            a č≠Č).
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.case_text' | translate">
                         </p>
                     </div>
                     <div class="subtitle ">
-                        <span class="m-big medium">Přepínač regulárního výrazu</span>
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.regex_title' | translate }}
+                        </span>
                         <div class="icon-bg">
                             <span class="icon xs">
                                 .*
@@ -129,40 +127,38 @@
                     </div>
                     <div class="value">
                         <p class="paragraph s-big regular">
-                            V podmínce u textového pole můžete zakliknout přepínač regulárního výrazu, potom bude
-                            zadaný text interpretován jako regulární výraz. Tady je pár tipů k tvorbě regulárního
-                            výrazu:
+                            {{ 'marcSearch.help.sections.filters.regex_intro' | translate }}
                         </p>
                         <p class="paragraph s-big regular">
-                            {{
-                            'Základní operátory: . (libovolný znak), ? (0–1×), * (0+×), + (1+×), {n}, {n,}, {n,m}.'
-                            }}
+                            {{ 'marcSearch.help.sections.filters.regex_basic' | translate }}
                         </p>
                         <p class="paragraph s-big regular">
-                            {{'Znakové třídy: [abc], [a-z], negace [^...]. '}}
+                            {{ 'marcSearch.help.sections.filters.regex_classes' | translate }}
                         </p>
                         <p class="paragraph s-big regular">
-                            {{' Kotvy ^ a $ nejsou podporované.'}}
+                            {{ 'marcSearch.help.sections.filters.regex_anchors' | translate }}
                         </p>
-                        <p class="paragraph s-big regular">
-                            Obsahuje a: <span class="bold">.*a.*</span>
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.regex_example_contains_a' | translate">
                         </p>
-                        <p class="paragraph s-big regular">
-                            Začíná na AB: <span class="bold">AB.*</span>
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.regex_example_starts_ab' | translate">
                         </p>
-                        <p class="paragraph s-big regular">
-                            Končí na .pdf: <span class="bold">.*\.pdf</span>
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.regex_example_ends_pdf' | translate">
                         </p>
-                        <p class="paragraph s-big regular">
-                            Obsahuje znak hvězdičky *: <span class="bold">.*\*.*</span>
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.regex_example_star' | translate">
                         </p>
-                        <p class="paragraph s-big regular">
-                            Končí na jedno z jpg|png|gif: <span class="bold">.*\.(jpg|png|gif)</span>
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.regex_example_extensions' | translate">
                         </p>
 
                     </div>
                     <div class="subtitle ">
-                        <span class="m-big medium">Přepínač zadávání více hodnot</span>
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.multi_value_title' | translate }}
+                        </span>
                         <span class="icon-bg">
                             <mat-icon class="icon" svgIcon="expand">
                             </mat-icon>
@@ -170,48 +166,67 @@
 
                     </div>
                     <div class="value">
-                        <p class="paragraph s-big regular">
-                            Můžete zadávat více hodnot pro jedno pole rozbalením inputu pomocí přepínače,
-                            <span class="bold">hodnoty oddělujte pomocí Enteru</span>. Hodnoty oddělené Enterem mají
-                            mezi sebou logický
-                            operátor
-                            <span class="bold">OR</span>.
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.multi_value_text' | translate">
                         </p>
                     </div>
-
-
 
                     <div class="subtitle ">
-                        <span class="m-big medium">Speciální symboly</span>
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.special_title' | translate }}
+                        </span>
                     </div>
                     <div class="value">
-                        <p class="paragraph s-big regular">
-                            V textovém poli můžete využít <span class="bold">speciální symbol *</span>, který nahrazuje
-                            <span class="bold">libovolný počet</span> (i nula)
-                            <span class="bold">znaků</span>. Výchozí nastavení je, že pokud uživatel do podmínky nezadá
-                            žádnou
-                            hvězdičku, tak se
-                            hvězdička přidá na konec a na začátek a hledá se pole obsahující zadaný text. Pokud
-                            uživatel do textu zadá hvězdičku, žádné další hvězdičky se do
-                            hledáného textu nepřidávají a znaky se nahrazují jen na
-                            místech vybraných uživatelem.
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.special_text_1' | translate">
                         </p>
 
-                        <p class="paragraph s-big regular">
-                            V textovém poli můžete využít <span class="bold">speciální symboly ""</span>, pro nalezení
-                            <span class="bold">přesné shody</span>. Aby podmínka
-                            vyhledávala přesnou shodu na poli, musí být celý zadaný text obalený jednou uvozovkou na
-                            začátku
-                            a jednou uvozovkou na konci.
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.special_text_2' | translate">
                         </p>
-                        <p class="paragraph s-big regular">
-                            Příklady zadání textu podmínky: <span class="bold">Karel</span> (obsahuje Karel), <span
-                                class="bold">"Karel"</span> (rovná se Karel), <span class="bold">Karel*</span>
-                            (začíná na Karel), <span class="bold">*Karel</span> (končí na Karel)
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.special_text_3' | translate">
                         </p>
-                        <p class="paragraph s-big regular">
-                            Pro hledání speciálních znaků hvězdičky nebo uvozovek v poli lze využít zadání podmínky
-                            pomocí regulárního výrazu. </p>
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.special_text_4' | translate">
+                    </div>
+                    <div class="subtitle">
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.disable_condition_title' | translate }}
+                        </span>
+                        <span class="icon-bg">
+                            <span class=" xs" style="font-size: 10px; font-weight: bold;">
+                                SHIFT
+                            </span>
+                        </span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.disable_condition_text' | translate">
+                        </p>
+                    </div>
+                    <div class="subtitle">
+                        <span class="m-big medium">
+                            {{ 'marcSearch.help.sections.filters.search_shift_enter_title' | translate }}
+                        </span>
+                        <span class="icon-bg">
+                            <span class=" xs" style="font-size: 10px; font-weight: bold;">
+                                SHIFT
+                            </span>
+                        </span>
+
+                        <span>+</span>
+
+                        <span class="icon-bg">
+                            <span class=" xs" style="font-size: 10px; font-weight: bold;">
+                                ENTER
+                            </span>
+                        </span>
+                    </div>
+                    <div class="value">
+                        <p class="paragraph s-big regular"
+                            [innerHTML]="'marcSearch.help.sections.filters.search_shift_enter_text' | translate">
+                        </p>
                     </div>
                 </div>
 
@@ -221,10 +236,55 @@
 
                 <button class="btn-primary btn-m" (click)="closeAnyDialog()">
                     <span>
-                        Zavřít
+                        {{ 'marcSearch.help.buttons.close' | translate }}
                     </span>
                 </button>
 
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="showSaveQueryDialog" class="dialog-background">
+        <div class="dialog">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="dialog-title">
+                        <div class="title m-small medium">{{ 'kramerius.save_query.title' | translate }}</div>
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group ">
+                    <div class="label s-small medium required-label">
+                        <span>
+                            {{ ('marcResults.dialog.name_label' | translate) }}
+                        </span>
+                    </div>
+                    <input #saveQueryInput type="text" id="save-new-query-name" class="text-input m-big regular"
+                        [(ngModel)]="queryName" (focus)="selectAll($event)">
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>{{ 'common.cancel' | translate }}</span>
+                </button>
+
+                <button *ngIf="!marcSearchService.activeSavedQueryId" class="btn-primary btn-m"
+                    (click)="saveQueryAsNew()" [disabled]="!queryNameFilled()">
+                    <span>{{ 'marcResults.dialog.button_save' | translate }}</span>
+                </button>
+
+                <ng-container *ngIf="marcSearchService.activeSavedQueryId">
+                    <button class="btn-secondary btn-m" (click)="saveQueryAsNew()" [disabled]="!queryNameFilled()">
+                        <span>{{ 'marcResults.dialog.button_save_as_new' | translate }}</span>
+                    </button>
+                    <button class="btn-primary btn-m" (click)="updateExistingQuery()" [disabled]="!queryNameFilled()">
+                        <span>{{ 'marcResults.dialog.button_changes' | translate }}</span>
+                    </button>
+                </ng-container>
             </div>
         </div>
     </div>
@@ -232,106 +292,428 @@
         <div class="search-window__header">
             <div class="title">
                 <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon>
-                <h3 class="title-text medium l">Hledání</h3>
-            </div>
-            <div class="selection-container">
-                <div class="switch">
-                    <button class="switch-btn left" [class.active]="!marcSearchService.showCodes"
-                        (click)="marcSearchService.onViewChange('name')">
-                        <mat-icon class="icon" aria-hidden="true" svgIcon="text"></mat-icon>
-                        <span class="text s-small">Název</span>
-                    </button>
-                    <button class="switch-btn right" [class.active]="marcSearchService.showCodes"
-                        (click)="marcSearchService.onViewChange('code')">
-                        <mat-icon class="icon" aria-hidden="true" svgIcon="code-1"></mat-icon>
-                        <span class="text s-small">Kód</span>
-                    </button>
-                </div>
-                <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
-                    <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
-                    <span>Nápověda k vyhledávání</span>
-                </button>
-                <div class="saved-queries">
-                    <app-dropdown [id]="'marc-saved-queries'" [title]="'Uložené dotazy'" [showDefaultIcon]="true"
-                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m']" [alignRight]="true"
-                        [itemsAreEmptyMessage]="'Žádné uložené dotazy'" [listStyleClasses]="['dropdown-list-secondary']"
-                        [items]="(savedMarcQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
-                        [loading]="!(savedQueriesFacade.loaded$ | async)"
-                        (selectionChange)="onChooseSavedQuery($event)">
-                    </app-dropdown>
-                </div>
-            </div>
-        </div>
-        <div class="search-window__query">
-            <div class="properties">
-                <div class="library">
-                    <h5 class="medium m-small">Knihovna</h5>
-                    <div class="dropdowns">
-                        <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
-                            [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
-                            [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
-                            [title]="(marcSearchService.query.library || '').toUpperCase()"
-                            [selectedItem]="(marcSearchService.query.library || '').toUpperCase()"
-                            [displayWith]="displayLibrary" [showSelectedItem]="true"
-                            [items]="marcSearchService.libraries" (selectionChange)="onChangeLibrary($event)">
-                        </app-dropdown>
 
-                        <app-dropdown *ngIf="marcSearchService.bases.length > 1" [id]="'marc-bases'"
-                            [title]="getSelectedBase() ? displayBase(getSelectedBase()!) : ''"
-                            [selectedItem]="getSelectedBase()" [displayWith]="displayBase" [showSelectedItem]="true"
-                            [showDefaultIcon]="true"
-                            [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']" [alignRight]="true"
-                            [listStyleClasses]="['dropdown-list-secondary']" [items]="marcSearchService.bases"
-                            (selectionChange)="onChangeBase($event)">
-                        </app-dropdown>
+                <h3 class="title-text medium l">
+                    {{ 'marcSearch.title' | translate }}
+                </h3>
+
+                <span *ngIf="marcSearchService.activeSavedQueryLabel" class="tag tag-blue">
+                    {{ marcSearchService.activeSavedQueryLabel }}
+                </span>
+
+            </div>
+
+            <div class="selection-container">
+
+                <div class="settings-dropdown">
+                    <button class="btn-secondary btn-m" (click)="isSettingsOpen = !isSettingsOpen">
+                        <mat-icon class="icon" aria-hidden="true" svgIcon="setting-4"></mat-icon>
+                        <span>{{ 'marcSearch.settings' | translate}}</span>
+                    </button>
+
+                    <div class="settings-menu" *ngIf="isSettingsOpen">
+                        <div class="menu-group">
+
+                            <span class="group-label xs medium">{{ ('marcSearch.display' |
+                                translate).toUpperCase()}}</span>
+
+                            <div class="group-label toggle-line" (click)="marcSearchService.toggleKeyboard()">
+                                <span class="material-symbols-outlined icon checkbox"
+                                    [class.checked]="marcSearchService.isKeyboardEnabled">
+                                    {{ marcSearchService.isKeyboardEnabled ? 'check_box' : 'check_box_outline_blank' }}
+                                </span>
+                                <span class="s-big">
+                                    {{ 'marcSearch.show_keyboard' | translate
+                                    }}
+                                </span>
+
+                            </div>
+                            <div class="switch">
+                                <button class="switch-btn left" [class.active]="!marcSearchService.showCodes"
+                                    (click)="marcSearchService.onViewChange('name')">
+                                    <mat-icon class="icon" aria-hidden="true" svgIcon="text"></mat-icon>
+                                    <span class="text s-small">
+                                        {{ 'marcSearch.switch_name' | translate }}
+                                    </span>
+                                </button>
+                                <button class="switch-btn right" [class.active]="marcSearchService.showCodes"
+                                    (click)="marcSearchService.onViewChange('code')">
+                                    <mat-icon class="icon" aria-hidden="true" svgIcon="code-1"></mat-icon>
+                                    <span class="text s-small">
+                                        {{ 'marcSearch.switch_code' | translate }}
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="menu-group">
+                            <span class="group-label xs medium">{{ ('marcSearch.help.help' |
+                                translate).toUpperCase()}}</span>
+
+                            <button class="btn-secondary btn-m" (click)="onOpenHelpDialog()">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="question"></mat-icon>
+                                <span>{{ 'marcSearch.help_button' | translate }}</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
+
+                <div class="saved-queries">
+                    <app-input-dropdown [id]="'marc-saved-queries'"
+                        [btnStyleClasses]="['btn-dropdown-secondary','btn-m', 'btn-width-fill']" [changeTitle]="false"
+                        [inputStyleClasses]="['s-small', 'medium']"
+                        [listStyleClasses]="['dropdown-list-secondary', 's-big', 'align-right']"
+                        [showDefaultIcon]="true" [disabled]="false"
+                        [placeholder]="'marcSearch.saved_queries' | translate"
+                        [items]="(savedMarcQueries$ | async) ?? []" [displayWith]="displaySavedQuery"
+                        [selectedItem]="selectedSavedQuery" [showSelectedItem]="false"
+                        (selectionChange)="onChooseSavedQuery($event)">
+                    </app-input-dropdown>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-window__query">
+            <div class="properties">
+                <div class="libraries">
+                    <div class="library">
+                        <h5 class="medium m-small">
+                            {{ 'marcSearch.library' | translate }}
+                        </h5>
+                        <div class="dropdowns">
+                            <ng-container *ngIf="showLibraryDropdown; else libraryStatic">
+                                <app-dropdown [id]="'marc-libraries'" [showDefaultIcon]="true"
+                                    [btnStyleClasses]="['btn-dropdown-secondary', 'btn-m', 'btn-width-fill']"
+                                    [alignRight]="true" [listStyleClasses]="['dropdown-list-secondary']"
+                                    [title]="(marcSearchService.query.library || '').toUpperCase()"
+                                    [selectedItem]="(marcSearchService.query.library || '').toUpperCase()"
+                                    [displayWith]="displayLibrary" [showSelectedItem]="true" [items]="visibleLibraries"
+                                    (selectionChange)="onChangeLibrary($event)">
+                                </app-dropdown>
+                            </ng-container>
+
+                            <ng-template #libraryStatic>
+                                <app-dropdown [id]="'marc-libraries-static'" [showDefaultIcon]="false"
+                                    [btnStyleClasses]="['btn-dropdown-secondary-no-change', 'btn-m', 'btn-width-fill']"
+                                    [title]="(marcSearchService.query.library || '').toUpperCase()" [noHover]="true">
+                                </app-dropdown>
+                            </ng-template>
+                        </div>
+
+                    </div>
+                    <div class="library" *ngIf="shouldShowBaseBlock">
+                        <div class="base-header">
+                            <h5 class="medium m-small" [class.active]="marcSearchService.basesMultiEnabled">
+                                {{ 'marcSearch.base' | translate }}
+                            </h5>
+
+                        </div>
+                        <ng-container *ngIf="showBaseDropdown; else baseStaticOrHidden">
+                            <app-multi-toggle-dropdown [id]="'marc-bases'" [title]="getBasesTitle()"
+                                [items]="visibleBases" [displayWith]="displayBase"
+                                [btnStyleClasses]="['btn-dropdown-secondary','btn-m','btn-width-fill']"
+                                [listStyleClasses]="['dropdown-list-secondary']" [showDefaultIcon]="true"
+                                [showDeleteIcon]="false" [(multiEnabled)]="marcSearchService.basesMultiEnabled"
+                                (multiEnabledChange)="onToggleBasesMulti($event)" [selectedItems]="selectedBaseOptions"
+                                (selectionsChange)="onChangeBases($event)" (clearSelection)="onClearBaseSelection()">
+                            </app-multi-toggle-dropdown>
+
+                        </ng-container>
+
+                        <ng-template #baseStaticOrHidden>
+                            <ng-container *ngIf="showBaseStatic">
+                                <app-dropdown [id]="'marc-bases-static'" [showDefaultIcon]="false"
+                                    [btnStyleClasses]="['btn-dropdown-secondary-no-change','btn-m','btn-width-fill']"
+                                    [title]="staticBaseOption ? displayBase(staticBaseOption) : ''" [noHover]="true">
+                                </app-dropdown>
+                            </ng-container>
+                        </ng-template>
+                    </div>
+
+                </div>
+
                 <div class="aggs">
-                    <h5 class="medium m-small">Četnosti</h5>
+                    <div class="agg-title">
+                        <h5 class="medium m-small">
+                            {{ 'marcSearch.aggs' | translate }}
+                        </h5>
+                    </div>
+
                     <div class="aggs-list">
                         <ng-container
                             *ngFor="let agg of [marcSearchService.query.aggregation1, marcSearchService.query.aggregation2, marcSearchService.query.aggregation3]; let i = index">
-                            <div class="agg">
-                                <span class="label xs regular">{{ i + 1 }}. sloupec</span>
-                                <app-structured-dropdown [id]="agg.id"
-                                    [placeholder]="isAggregationDisabled(i)? '-' : 'Vyberte pole'"
-                                    [items]="marcSearchService.structuredDataFields" [groupTitlesClickable]="false"
-                                    [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="true"
-                                    [btnStyleClasses]="['structured-dropdown-trigger-primary']"
-                                    [listStyleClasses]="['structured-dropdown-menu-primary']"
-                                    [title]="marcTranslateService.getFieldName(agg.fieldCode + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
-                                    [code]="marcTranslateService.getSubfieldName(agg.fieldCode  + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
-                                    [showDefaultIcon]="true" [disabled]="isAggregationDisabled(i)"
-                                    [showDeleteIcon]="true" (clearSelection)="onClearAgg(agg)"
-                                    [resetKey]="resetKeys['aggregation' + (i + 1)]" [isMarcDropdown]="true"
-                                    (selectionChange)="onChangeAgg($event, agg)">
-                                </app-structured-dropdown>
+                            <div class="agg" *ngIf="i < marcSearchService.visibleAggsCount">
+                                <div class="agg-label">
+                                    <span class="label xs regular">
+                                        {{ 'marcSearch.agg_column_label' | translate:{ index: i + 1 } }}
+                                    </span>
+                                    <a *ngIf="marcSearchService.visibleAggsCount > 0" class="link-black link-s"
+                                        (click)="onRemoveAggSlot(i)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
+                                        <span>{{'marcSearch.delete_col' | translate}}</span>
+                                    </a>
+                                </div>
+                                <div class="dropdown-wrapper">
+                                    <app-structured-dropdown [id]="agg.id"
+                                        [placeholder]="('marcSearch.agg_placeholder' | translate)"
+                                        [items]="marcSearchService.structuredAggFields"
+                                        [groupTitlesClickable]="'onlyControl'" [showIconsLeft]="false"
+                                        [showCodesRight]="true" [displayCode]="true"
+                                        [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                        [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                        [title]="marcTranslateService.getFieldName(agg.fieldCode + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
+                                        [code]="marcTranslateService.getSubfieldName(agg.fieldCode  + '.' +  agg.subfieldCode, marcSearchService.showCodes)"
+                                        [selectedGroupCode]="agg.fieldCode" [selectedItemCode]="agg.subfieldCode"
+                                        [showDefaultIcon]="true" [disabled]="false" [showSelectedItem]="true"
+                                        [showDeleteIcon]="true" [resetKey]="resetKeys['aggregation' + (i + 1)]"
+                                        [isMarcDropdown]="true" (clearSelection)="onClearAgg(agg)"
+                                        (selectionChange)="onChangeAgg($event, agg)">
+                                    </app-structured-dropdown>
+                                </div>
+
                             </div>
+
                         </ng-container>
+                    </div>
+                    <div class="aggs-actions">
+
+                        <a *ngIf="marcSearchService.visibleAggsCount < 3" class="link-black link-s"
+                            (click)="onAddAggSlot()">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                            <span>{{'marcSearch.add_col' | translate }}</span>
+                        </a>
+
                     </div>
                 </div>
             </div>
             <div class="filters">
-                <div class="query">
+
+                <div *ngIf="quantifierGroup as qGroup" class="group quantifier-group">
+
+                    <div class="group-filters">
+                        <ng-container *ngFor="let field of qGroup.fields">
+                            <div class="field">
+                                <div class="field-dropdown-wrapper">
+                                    <app-structured-dropdown class="field-dropdown" [id]="field.id"
+                                        [placeholder]="'marcSearch.field_placeholder' | translate"
+                                        [items]="marcSearchService.structuredDataFields" [groupTitlesClickable]="'yes'"
+                                        [showIconsLeft]="false" [showCodesRight]="true" [displayCode]="false"
+                                        [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                        [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                        [title]="marcTranslateService.getFieldName(field.fieldCode + '.', marcSearchService.showCodes)"
+                                        [showDefaultIcon]="true" [disabled]="allRulesDisabled(field.rules)"
+                                        [isMarcDropdown]="true" [showDeleteIcon]="true"
+                                        (clearSelection)="onClearField(field.id)"
+                                        (selectionChange)="onChangeField($event, field.id)">
+                                    </app-structured-dropdown>
+                                </div>
+                                <div class="rule-rows">
+                                    <div *ngFor="let rule of field.rules" class="rule-row">
+                                        <div class="subfield-dropdown-wrapper" [class.invalid]="hasRuleError(rule.id)">
+                                            <app-structured-dropdown class="subfield-dropdown"
+                                                [id]="rule.id + '-subfield'"
+                                                [placeholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_placeholder_cf' | translate): ('marcSearch.subfield_placeholder_df' | translate)"
+                                                [itemPlaceholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_item_placeholder_cf' | translate) : ('marcSearch.subfield_item_placeholder_df' | translate)"
+                                                [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
+                                                [groupTitlesClickable]="'no'" [showIconsLeft]="false"
+                                                [showCodesRight]="true" [displayCode]="false"
+                                                [btnStyleClasses]="['structured-dropdown-trigger-primary']"
+                                                [listStyleClasses]="['structured-dropdown-menu-primary']"
+                                                [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
+                                                [disabled]="rule.disabled" [showDefaultIcon]="true"
+                                                [isMarcDropdown]="true" [isMarcSubfieldDropdown]="true"
+                                                [showDeleteIcon]="true"
+                                                (clearSelection)="onClearSubfield(field.id, rule.id)"
+                                                (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
+                                            </app-structured-dropdown>
+
+                                            <div class="error-msg" *ngIf="hasRuleError(rule.id)">
+                                                {{ 'marcSearch.error_subfield_required' | translate }}
+                                            </div>
+                                        </div>
+
+                                        <button [disabled]="rule.disabled"
+                                            class="btn-no-bg-accent btn-slim-m-icon-only btn-equals"
+                                            [class.red]="rule.comparison === 'not-equals'"
+                                            (click)="onChangeComparison(rule.id)">
+                                            <mat-icon
+                                                [svgIcon]="rule.comparison === 'not-equals'? 'not-equals' : 'equals'"></mat-icon>
+                                        </button>
+
+                                        <div class="input-wrapper">
+                                            <ng-container *ngIf="!isIndicatorSubfield(rule.subfieldCode); else indTpl">
+                                                <ng-container
+                                                    *ngIf="marcTranslateService.getMarcStaticValueDefinition(field.fieldCode + '.' + rule.subfieldCode) as def; else dyn">
+
+                                                    <app-marc-autocompleter class="input here"
+                                                        [id]="'autocompleter-' + rule.id"
+                                                        [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                        [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                        [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                        [useRegex]="rule.regex"
+                                                        (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                        (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                        (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                        [staticOptions]="marcTranslateService.getMarcStaticValueItems(field.fieldCode + '.' + rule.subfieldCode)"
+                                                        [preferLabels]="true" [showCodesRight]="!!def.showCodesRight">
+                                                    </app-marc-autocompleter>
+
+                                                </ng-container>
+
+                                                <ng-template #dyn>
+                                                    <app-marc-autocompleter class="input"
+                                                        [id]="'autocompleter-' + rule.id"
+                                                        [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                        [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                        [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                        [useRegex]="rule.regex"
+                                                        (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                        (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                        (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                        [staticOptions]="null" [preferLabels]="false"
+                                                        [showCodesRight]="false">
+                                                    </app-marc-autocompleter>
+                                                </ng-template>
+                                            </ng-container>
+
+                                            <ng-template #indTpl>
+                                                <app-input-dropdown [id]="'indicator-' + rule.id"
+                                                    [showDefaultIcon]="true" [disabled]="rule.disabled"
+                                                    [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
+                                                    [inputStyleClasses]="['m-big', 'regular']"
+                                                    [listStyleClasses]="['dropdown-list-tertiary']" [changeTitle]="true"
+                                                    [(inputTerm)]="rule.input" [selectedItem]="rule.input"
+                                                    [showSelectedItem]="true" [enableFilter]="false"
+                                                    [isKeyboardEnabled]="marcSearchService.isKeyboardEnabled"
+                                                    [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
+                                                    (selectionChange)="onChangeRuleInput($event, rule.id)">
+                                                </app-input-dropdown>
+                                            </ng-template>
+                                        </div>
+
+
+                                        <button class="btn-tertiary btn-m-icon-only"
+                                            (click)="onRemoveOrToggleRule(qGroup.id, field.id, rule.id, $event)">
+                                            <mat-icon *ngIf="!rule.disabled" [svgIcon]="(shiftDown) ? 'eye' : 'trash'">
+                                            </mat-icon>
+                                            <mat-icon *ngIf="rule.disabled" [svgIcon]="'eye-slash'">
+                                            </mat-icon>
+                                        </button>
+
+                                    </div>
+                                    <button class="btn-tertiary btn-m-icon-only" *ngIf="field.rules.length === 0"
+                                        (click)="onRemoveField(qGroup.id, field.id)">
+                                        <mat-icon svgIcon="trash"></mat-icon>
+                                    </button>
+                                </div>
+
+                            </div>
+                            <div class="field"
+                                [class.invisible]=" !field.fieldUserSelected || determineFieldType(field.fieldCode) === 'cf'">
+                                <div class=" field-dropdown-wrapper">
+                                    <div class="field-quatifier">
+
+                                        <div class="field-quatifier-open">
+                                            <div class="quantifier">
+                                                <app-dropdown [id]="'quantifier-' + field.id"
+                                                    [title]="displayQuantifier(field.quantifierType)"
+                                                    [selectedItem]="field.quantifierType"
+                                                    [displayWith]="displayQuantifier" [showSelectedItem]="true"
+                                                    [showDefaultIcon]="true" [disabled]="allRulesDisabled(field.rules)"
+                                                    [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-s', 'regular']"
+                                                    [listStyleClasses]="['dropdown-list-tertiary']"
+                                                    [items]="quantifierValues"
+                                                    (selectionChange)="onChangeFieldQuantifier($event, field.id)">
+                                                </app-dropdown>
+                                            </div>
+
+                                            <div class="quantifier-value"
+                                                *ngIf="quantifierRequiresValue(field.quantifierType)">
+                                                <input #qVal type="text" inputmode="numeric" pattern="[0-9]*"
+                                                    [disabled]="allRulesDisabled(field.rules)" class="input-quantifier"
+                                                    [value]="field.quantifierValue ?? ''"
+                                                    (input)="onChangeFieldQuantifierValue(field.id, qVal.value)" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="rule-rows">
+                                    <button class="link-black link-s add-rule"
+                                        [disabled]="allRulesDisabled(field.rules)"
+                                        [class.disabled]="allRulesDisabled(field.rules)"
+                                        (click)="onAddRuleToField(qGroup.id, field.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                        <span class="regular">
+                                            {{
+                                            'marcSearch.add_to_field' | translate:{
+                                            field: marcTranslateService.getFieldName(field.fieldCode + '.',
+                                            marcSearchService.showCodes) }
+                                            }}
+                                        </span>
+                                    </button>
+                                </div>
+
+                            </div>
+
+                        </ng-container>
+
+                        <div class="group-actions">
+                            <a class="link-black link-s" [class.invisible]="qGroup.fields.at(-1)?.rules?.length === 0"
+                                (click)="onAddField(qGroup.id)">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
+                                <span>
+                                    {{ 'marcSearch.add_condition' | translate }}
+                                </span>
+                            </a>
+                            <a class="link-black link-s" *ngIf="!hasQuantifierGroup || qGroup.isQuantifierGroup"
+                                (click)="onChangeToQuantifierGroup(qGroup.id)">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="edit"></mat-icon>
+                                <span>
+                                    {{ qGroup.isQuantifierGroup
+                                    ? ('marcSearch.quantifier_group_disable' | translate)
+                                    : ('marcSearch.quantifier_group_enable' | translate) }}
+                                </span>
+                            </a>
+
+                            <a class="link-black link-s" (click)="onRemoveGroup(qGroup.id)">
+                                <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
+                                <span>
+                                    {{ 'marcSearch.delete_group' | translate }}
+                                </span>
+                            </a>
+
+                        </div>
+
+                    </div>
+                    <div *ngIf="qGroup.operator !== undefined" class="group-operator">
+                        <span class="s-small medium">
+                            {{qGroup.operator}}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="query" *ngIf="normalGroups.length > 0">
 
                     <div class="groups">
 
-                        <div class="group" *ngFor="let group of marcSearchService.query.groups">
+                        <div class="group" *ngFor="let group of normalGroups">
                             <div class="group-filters">
                                 <ng-container *ngFor="let field of group.fields">
                                     <div class="field">
-
                                         <div class="field-dropdown-wrapper">
                                             <app-structured-dropdown class="field-dropdown" [id]="field.id"
-                                                [placeholder]="'Vyberte pole'"
+                                                [placeholder]="'marcSearch.field_placeholder' | translate"
                                                 [items]="marcSearchService.structuredAllFields"
-                                                [groupTitlesClickable]="true" [showIconsLeft]="false"
+                                                [groupTitlesClickable]="'yes'" [showIconsLeft]="false"
                                                 [showCodesRight]="true" [displayCode]="false"
                                                 [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                 [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                 [title]="marcTranslateService.getFieldName(field.fieldCode + '.', marcSearchService.showCodes)"
-                                                [showDefaultIcon]="true" [isMarcDropdown]="true" [showDeleteIcon]="true"
+                                                [showDefaultIcon]="true" [disabled]="allRulesDisabled(field.rules)"
+                                                [isMarcDropdown]="true" [showDeleteIcon]="true"
                                                 (clearSelection)="onClearField(field.id)"
                                                 (selectionChange)="onChangeField($event, field.id)">
                                             </app-structured-dropdown>
@@ -342,27 +724,29 @@
                                                     [class.invalid]="hasRuleError(rule.id)">
                                                     <app-structured-dropdown class="subfield-dropdown"
                                                         [id]="rule.id + '-subfield'"
-                                                        [placeholder]="determineFieldType(field.fieldCode) === 'cf'? 'Zadejte indexy' : 'Vyberte podpole'"
-                                                        [itemPlaceholder]="determineFieldType(field.fieldCode) === 'cf'? 'přidá zadané indexy' : 'přidá zadaný kód'"
+                                                        [placeholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_placeholder_cf' | translate): ('marcSearch.subfield_placeholder_df' | translate)"
+                                                        [itemPlaceholder]="determineFieldType(field.fieldCode) === 'cf'? ('marcSearch.subfield_item_placeholder_cf' | translate) : ('marcSearch.subfield_item_placeholder_df' | translate)"
                                                         [items]="marcSearchService.getDropdownGroupItemsList(field.fieldCode)"
-                                                        [groupTitlesClickable]="false" [showIconsLeft]="false"
+                                                        [groupTitlesClickable]="'yes'" [showIconsLeft]="false"
                                                         [showCodesRight]="true" [displayCode]="false"
                                                         [btnStyleClasses]="['structured-dropdown-trigger-primary']"
                                                         [listStyleClasses]="['structured-dropdown-menu-primary']"
                                                         [title]="marcTranslateService.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode , marcSearchService.showCodes)"
-                                                        [showDefaultIcon]="true" [isMarcDropdown]="true"
-                                                        [isMarcSubfieldDropdown]="true" [showDeleteIcon]="true"
+                                                        [disabled]="rule.disabled" [showDefaultIcon]="true"
+                                                        [isMarcDropdown]="true" [isMarcSubfieldDropdown]="true"
+                                                        [showDeleteIcon]="true"
                                                         (clearSelection)="onClearSubfield(field.id, rule.id)"
                                                         (selectionChange)="onChangeSubfield($event, field.id, rule.id)">
                                                     </app-structured-dropdown>
 
                                                     <div class="error-msg" *ngIf="hasRuleError(rule.id)">
-                                                        Vyberte podpole.
+                                                        {{ 'marcSearch.error_subfield_required' | translate }}
                                                     </div>
                                                 </div>
 
 
-                                                <button class="btn-no-bg-accent btn-slim-m-icon-only"
+                                                <button [disabled]="rule.disabled"
+                                                    class="btn-no-bg-accent btn-slim-m-icon-only btn-equals"
                                                     [class.red]="rule.comparison === 'not-equals'"
                                                     (click)="onChangeComparison(rule.id)">
                                                     <mat-icon
@@ -370,36 +754,74 @@
                                                 </button>
 
                                                 <div class="input-wrapper">
+                                                    <ng-container
+                                                        *ngIf="!isIndicatorSubfield(rule.subfieldCode); else indTpl">
+                                                        <ng-container
+                                                            *ngIf="marcTranslateService.getMarcStaticValueDefinition(field.fieldCode + '.' + rule.subfieldCode) as def; else dyn">
 
+                                                            <app-marc-autocompleter class="input"
+                                                                [id]="'autocompleter-' + rule.id"
+                                                                [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                                [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                                [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                                [useRegex]="rule.regex"
+                                                                (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                                (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                                (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                                [staticOptions]="marcTranslateService.getMarcStaticValueItems(field.fieldCode + '.' + rule.subfieldCode)"
+                                                                [preferLabels]="true"
+                                                                [showCodesRight]="!!def.showCodesRight">
+                                                            </app-marc-autocompleter>
 
-                                                    <app-marc-autocompleter class="input"
-                                                        *ngIf="!rule.subfieldCode.startsWith('ind')"
-                                                        [id]="'autocompleter-' + rule.id"
-                                                        [fullCode]=" field.fieldCode + '.' + rule.subfieldCode"
-                                                        [(inputTerm)]="rule.input" [expanded]="rule.expanded"
-                                                        [matchCase]="rule.matchCase"
-                                                        (matchCaseChange)="onChangeMatchCase($event, rule.id)"
-                                                        [useRegex]="rule.regex"
-                                                        (useRegexChange)="onChangeRegex($event, rule.id)"
-                                                        (expandedChange)="changeRuleExpanded($event, rule.id)"
-                                                        (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)">
-                                                    </app-marc-autocompleter>
+                                                        </ng-container>
 
-                                                    <app-input-dropdown *ngIf="rule.subfieldCode.startsWith('ind')"
-                                                        [id]="'indicator-' + rule.id" [showDefaultIcon]="true"
-                                                        [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
-                                                        [listStyleClasses]="['dropdown-list-tertiary']"
-                                                        [(inputTerm)]="rule.input" [inputTerm]="rule.input"
-                                                        [selectedItem]="rule.input" [showSelectedItem]="true"
-                                                        [items]="marcSearchService.indicatorValues"
-                                                        (selectionChange)="onChangeRuleInput($event, rule.id)">
-                                                    </app-input-dropdown>
+                                                        <ng-template #dyn>
+                                                            <app-marc-autocompleter class="input"
+                                                                [id]="'autocompleter-' + rule.id"
+                                                                [fullCode]="field.fieldCode + '.' + rule.subfieldCode"
+                                                                [(inputTerm)]="rule.input" [expanded]="rule.expanded"
+                                                                [disabled]="rule.disabled" [matchCase]="rule.matchCase"
+                                                                [useRegex]="rule.regex"
+                                                                (matchCaseChange)="onChangeMatchCase($event, rule.id)"
+                                                                (useRegexChange)="onChangeRegex($event, rule.id)"
+                                                                (expandedChange)="changeRuleExpanded($event, rule.id)"
+                                                                (autocompleterTermEntered)="onEnterAutocompleterTerm($event, rule.id)"
+                                                                [staticOptions]="null" [preferLabels]="false"
+                                                                [showCodesRight]="false">
+                                                            </app-marc-autocompleter>
+                                                        </ng-template>
+                                                    </ng-container>
+
+                                                    <ng-template #indTpl>
+                                                        <app-input-dropdown [id]="'indicator-' + rule.id"
+                                                            [showDefaultIcon]="true" [disabled]="rule.disabled"
+                                                            [btnStyleClasses]="['btn-dropdown-tertiary', 'btn-width-fill']"
+                                                            [inputStyleClasses]="['m-big', 'regular']"
+                                                            [listStyleClasses]="['dropdown-list-tertiary']"
+                                                            [changeTitle]="true" [(inputTerm)]="rule.input"
+                                                            [selectedItem]="rule.input" [showSelectedItem]="true"
+                                                            [enableFilter]="false"
+                                                            [isKeyboardEnabled]="marcSearchService.isKeyboardEnabled"
+                                                            [items]="marcTranslateService.getIndicatorOptions(field.fieldCode, rule.subfieldCode)"
+                                                            (selectionChange)="onChangeRuleInput($event, rule.id)">
+                                                        </app-input-dropdown>
+                                                    </ng-template>
                                                 </div>
 
+
+
                                                 <button class="btn-tertiary btn-m-icon-only"
-                                                    (click)="onRemoveRule(group.id, field.id, rule.id)">
-                                                    <mat-icon svgIcon="trash"></mat-icon>
+                                                    (click)="onRemoveOrToggleRule(group.id, field.id, rule.id, $event)">
+
+                                                    <mat-icon *ngIf="rule.disabled" svgIcon="eye-slash"></mat-icon>
+
+                                                    <ng-container *ngIf="!rule.disabled">
+                                                        <mat-icon *ngIf="shiftDown" svgIcon="eye"></mat-icon>
+                                                        <mat-icon *ngIf="!shiftDown" svgIcon="trash"></mat-icon>
+                                                    </ng-container>
                                                 </button>
+
                                             </div>
                                             <button class="btn-tertiary btn-m-icon-only"
                                                 *ngIf="field.rules.length === 0"
@@ -409,15 +831,33 @@
                                         </div>
 
                                     </div>
-                                    <a class="link-black link-s add-rule"
-                                        [class.invisible]="!field.fieldUserSelected || determineFieldType(field.fieldCode) === 'cf'"
-                                        (click)="onAddRuleToField(group.id, field.id)">
-                                        <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                                        <span>
-                                            {{ 'Přidat k "' + marcTranslateService.getFieldName(field.fieldCode +
-                                            '.', marcSearchService.showCodes) + '"'}}
-                                        </span>
-                                    </a>
+                                    <div class="field" [class.invisible]=" !field.fieldUserSelected
+                                     || determineFieldType(field.fieldCode) === 'cf'">
+                                        <div class=" field-dropdown-wrapper">
+
+                                        </div>
+                                        <div class="rule-rows">
+                                            <button class="link-black link-s add-rule"
+                                                [disabled]="allRulesDisabled(field.rules)"
+                                                [class.disabled]="allRulesDisabled(field.rules)"
+                                                (click)="onAddRuleToField(group.id, field.id)">
+                                                <mat-icon class="icon" aria-hidden="true"
+                                                    svgIcon="add-square"></mat-icon>
+                                                <span class="regular">
+                                                    {{
+                                                    'marcSearch.add_to_field' | translate:{field:
+                                                    (marcSearchService.showCodes?
+                                                    marcTranslateService.getFieldName(field.fieldCode + '.', true):
+                                                    (marcTranslateService.getFieldName(field.fieldCode + '.', false) |
+                                                    translate))}
+                                                    }}
+                                                </span>
+
+                                            </button>
+                                        </div>
+
+                                    </div>
+
                                 </ng-container>
 
                                 <div class="group-actions">
@@ -425,11 +865,25 @@
                                         [class.invisible]="group.fields.at(-1)?.rules?.length === 0"
                                         (click)="onAddField(group.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
-                                        <span>Další podmínka</span>
+                                        <span>
+                                            {{ 'marcSearch.add_condition' | translate }}
+                                        </span>
                                     </a>
+                                    <a class="link-black link-s" *ngIf="!hasQuantifierGroup || group.isQuantifierGroup"
+                                        (click)="onChangeToQuantifierGroup(group.id)">
+                                        <mat-icon class="icon" aria-hidden="true" svgIcon="edit"></mat-icon>
+                                        <span>
+                                            {{ group.isQuantifierGroup
+                                            ? ('marcSearch.quantifier_group_disable' | translate)
+                                            : ('marcSearch.quantifier_group_enable' | translate) }}
+                                        </span>
+                                    </a>
+
                                     <a class="link-black link-s" (click)="onRemoveGroup(group.id)">
                                         <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon>
-                                        <span>Smazat skupinu</span>
+                                        <span>
+                                            {{ 'marcSearch.delete_group' | translate }}
+                                        </span>
                                     </a>
                                 </div>
 
@@ -443,8 +897,8 @@
                         </div>
 
                     </div>
-                    <div *ngIf="marcSearchService.query.operator !== undefined" (click)="onChangeQueryOperator()"
-                        class="query-operator">
+                    <div *ngIf="marcSearchService.query.operator !== undefined  && normalGroups.length > 1"
+                        (click)="onChangeQueryOperator()" class="query-operator">
                         <span class="s-small medium">
                             {{marcSearchService.query.operator}}
                         </span>
@@ -456,24 +910,39 @@
                     <div class="link-black link-s add-group-btn-text">
                         <mat-icon class="icon" aria-hidden="true" svgIcon="add-square"></mat-icon>
                         <span>
-                            {{ marcSearchService.query.groups.length === 0? 'Přidat podmínku' : 'Přidat skupinu'}}
+                            <span>
+                                {{
+                                marcSearchService.query.groups.length === 0?
+                                ('marcSearch.add_condition_first' | translate):
+                                ('marcSearch.add_group' | translate)
+                                }}
+                            </span>
                         </span>
                     </div>
 
                 </button>
             </div>
         </div>
+
         <div class="search-window__actions">
+
+            <button class="btn-secondary btn-m" (click)="onOpenSaveQueryDialog()">
+                <span>
+                    {{ 'marcSearch.save' | translate }}
+                </span>
+            </button>
+
             <button class="btn-secondary btn-m" (click)="onCancelSearch()">
-                <!-- <mat-icon class="icon" aria-hidden="true" svgIcon="trash"></mat-icon> -->
-                <span>Smazat vše</span>
+                <mat-icon class="icon" aria-hidden="true" [svgIcon]="'rotate-left'"></mat-icon>
+                <span>
+                    {{ 'marcSearch.button_clear_all' | translate }}
+                </span>
             </button>
 
             <button class="btn-primary btn-m" (click)="onSearch()">
-                <!-- <mat-icon class="icon" aria-hidden="true" svgIcon="search-status"></mat-icon> -->
-                <span>Hledat</span>
+                <span>{{ 'marcSearch.button_search' | translate }}</span>
             </button>
-
         </div>
+
     </div>
 </section>

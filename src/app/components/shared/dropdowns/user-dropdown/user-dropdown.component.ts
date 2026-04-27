@@ -1,6 +1,9 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
+import { LocalStorage } from '../../../../utils/local-storage.service';
+import { TranslateService } from '@ngx-translate/core';
+import { UserPreferencesService } from '../../../../services/user-preferences.service';
 
 @Component({
   selector: 'app-user-dropdown',
@@ -21,15 +24,47 @@ export class UserDropdownComponent implements OnInit, OnDestroy {
   activeIndex: number = -1;
   initials: string = '';
 
+  currentLang: 'cs' | 'en' = 'cs';
+
+  csvDivider = '';
+
   constructor(
     private dropdownService: DropdownService,
-    private elementRef: ElementRef) { }
+    private elementRef: ElementRef,
+    private translate: TranslateService,
+    private preferencesService: UserPreferencesService
+  ) { }
 
   ngOnInit() {
     this.initials = this.getInitials(this.name);
     this.subscription = this.dropdownService.registerDropdown(this.id).subscribe((state) => {
       this.isOpen = state;
     });
+
+    const stored = LocalStorage.getStringProperty('lang');
+
+    const initial: 'cs' | 'en' =
+      stored === 'en' ? 'en' : 'cs';
+
+    this.currentLang = initial;
+    this.translate.use(initial);
+
+    this.csvDivider = this.preferencesService.getCsvDelimiter();
+  }
+
+  setCSVDelimiter(divider: string) {
+    if (this.csvDivider === divider) return;
+
+    this.csvDivider = divider;
+    LocalStorage.setStringProperty('csv_delimiter', divider);
+  }
+
+  setLang(lang: 'cs' | 'en'): void {
+    if (this.currentLang === lang) return;
+
+    this.currentLang = lang;
+    this.translate.use(lang);
+    LocalStorage.setStringProperty('lang', lang);
   }
 
   private getInitials(name: string): string {

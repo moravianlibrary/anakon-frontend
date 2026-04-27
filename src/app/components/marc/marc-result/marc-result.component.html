@@ -31,20 +31,24 @@
                 </div>
             </div>
             <div class="view-switcher">
-
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'info'"
                     (click)="switchView('info')">
-                    <span>INFO</span>
+                    <span>{{ 'marcResult.tab_info' | translate }}</span>
                 </button>
 
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'marc'"
                     (click)="switchView('marc')">
-                    <span>MARC</span>
+                    <span>{{ 'marcResult.tab_marc' | translate }}</span>
                 </button>
 
                 <button class="btn-tab btn-tab-primary" [class.current]="currentView === 'json'"
                     (click)="switchView('json')">
-                    <span>JSON</span>
+                    <span>{{ 'marcResult.tab_json' | translate }}</span>
+                </button>
+
+                <button *ngIf="canShowRdczTab" class="btn-tab btn-tab-primary" [class.current]="currentView === 'rdcz'"
+                    (click)="switchView('rdcz')">
+                    <span>{{ 'marcResult.tab_rdcz' | translate }}</span>
                 </button>
             </div>
         </div>
@@ -60,7 +64,12 @@
 
                             <tr>
                                 <td class="s-big bold">LEADER</td>
-                                <td class="s-big regular" colspan="3">{{ result._source?.leader}}</td>
+                                <td class="s-big regular" colspan="3">{{ result?._source?.leader}}</td>
+                            </tr>
+                            <tr *ngIf="result?._source?.cf_FMT">
+                                <td class="marc-tag s-big bold">FMT</td>
+                                <td colspan="3" class="marc-ind s-big regular cf-value">{{ result?._source?.cf_FMT }}
+                                </td>
                             </tr>
                             <ng-container *ngFor="let data of marcResult">
                                 <tr *ngIf="data.dataType === 'df'">
@@ -68,17 +77,27 @@
                                     <td class="marc-ind s-big regular">{{ data.ind1 }}</td>
                                     <td class="marc-ind s-big regular">{{ data.ind2 }}</td>
                                     <td>
-
                                         <ng-container *ngFor="let subfield of data.subfields">
-                                            <span class="s-big bold subfield-code">{{ '|' + subfield.code }}</span>
-                                            <span class="subfield-value s-big regular">{{ subfield.value }}</span>
-                                        </ng-container>
 
+                                            <ng-container *ngIf="asArray(subfield.value) as values; else singleValue">
+                                                <ng-container *ngFor="let val of values">
+                                                    <span class="s-big bold subfield-code">{{ '|' + subfield.code }}
+                                                    </span>
+                                                    <span class="subfield-value s-big regular">{{ val }} </span>
+                                                </ng-container>
+                                            </ng-container>
+
+                                            <ng-template #singleValue>
+                                                <span class="s-big bold subfield-code">{{ '|' + subfield.code }} </span>
+                                                <span class="subfield-value s-big regular">{{ subfield.value }} </span>
+                                            </ng-template>
+
+                                        </ng-container>
                                     </td>
                                 </tr>
-                                <tr *ngIf="data.dataType === 'cf'">
+                                <tr *ngIf="data.dataType === 'cf' && data.code !== 'FMT'">
                                     <td class="marc-tag s-big bold">{{ data.code }}</td>
-                                    <td colspan="3" class="marc-ind s-big regular">{{ data.cfValue }}</td>
+                                    <td colspan="3" class="marc-ind s-big regular cf-value">{{ data.cfValue }}</td>
 
                                 </tr>
                             </ng-container>
@@ -88,93 +107,163 @@
 
 
                 <div *ngIf="currentView === 'info'" class="info-view">
-                    <div class="info-wrapper">
-                        <span class="label xs regular">
-                            Název
-                        </span>
+                    <div class="info-wrapper" *ngIf="hasDf245a()">
+                        <span class="label xs regular">{{ 'marcResult.label_title' | translate }}</span>
                         <span class="l medium value">
-                            <span *ngFor="let title of result?._source?.df_245">{{ title?.a || '-' }}</span>
+                            <ng-container *ngFor="let title of df245">
+                                <ng-container *ngIf="hasValue(title?.a)">
+                                    {{ title?.a }}
+                                </ng-container>
+                            </ng-container>
                         </span>
                     </div>
 
-                    <div class="info-wrapper">
+
+                    <div class="info-wrapper" *ngIf="hasDf245b()">
+                        <span class="label xs regular">{{ 'marcResult.label_subtitle' | translate }}</span>
+                        <span class="m-big regular value">
+                            <ng-container *ngFor="let subtitle of df245">
+                                <ng-container *ngIf="hasValue(subtitle?.b)">
+                                    {{ subtitle?.b }}
+                                </ng-container>
+                            </ng-container>
+                        </span>
+                    </div>
+
+
+                    <div class="info-wrapper" *ngIf="hasDf100a()">
+                        <span class="label xs regular">{{ 'marcResult.label_author' | translate }}</span>
+                        <span class="m-big regular value">
+                            <ng-container *ngFor="let author of df100">
+                                <ng-container *ngIf="hasValue(author?.a)">
+                                    {{ author?.a }}
+                                </ng-container>
+                            </ng-container>
+                        </span>
+                    </div>
+
+
+                    <div class="info-wrapper" *ngIf="hasDf700b()">
                         <span class="label xs regular">
-                            Podtitul
+                            {{ 'marcResult.label_other_authors' | translate }}
                         </span>
                         <span class="m-big regular value">
-                            <span *ngFor="let subtitle of result?._source?.df_245">{{ subtitle?.b || '-' }}</span>
+                            <ng-container *ngFor="let other of df700">
+                                <ng-container *ngIf="hasValue(other?.b)">
+                                    {{ other?.b }}
+                                </ng-container>
+                            </ng-container>
                         </span>
                     </div>
 
-                    <div class="info-wrapper">
+                    <div class="info-wrapper" *ngIf="hasDf260b()">
                         <span class="label xs regular">
-                            Autor
+                            {{ 'marcResult.label_publisher' | translate }}
                         </span>
                         <span class="m-big regular value">
-                            <span *ngFor="let author of result?._source?.df_100">{{ author?.a }}</span>
+                            <ng-container *ngFor="let nakladatel of df260">
+                                <ng-container *ngIf="hasValue(nakladatel?.b)">
+                                    {{ nakladatel?.b }}
+                                </ng-container>
+                            </ng-container>
                         </span>
                     </div>
 
-                    <div class="info-wrapper">
+                    <div class="info-wrapper" *ngIf="hasDf260c()">
                         <span class="label xs regular">
-                            Další autoři
+                            {{ 'marcResult.label_publish_date' | translate }}
                         </span>
                         <span class="m-big regular value">
-                            <span *ngFor="let other of result?._source?.df_700">{{ other?.b }}</span>
+                            <ng-container *ngFor="let datum of df260">
+                                <ng-container *ngIf="hasValue(datum?.c)">
+                                    {{ datum?.c }}
+                                </ng-container>
+                            </ng-container>
                         </span>
                     </div>
 
-                    <div class="info-wrapper">
+                    <div class="info-wrapper" *ngIf="hasDf910a()">
                         <span class="label xs regular">
-                            Nakladatel
+                            {{ 'marcResult.label_sigla' | translate }}
                         </span>
                         <span class="m-big regular value">
-                            <span *ngFor="let nakladatel of result?._source?.df_260">{{ nakladatel?.b }}</span>
+                            <ng-container *ngFor="let sigla of df910">
+                                <ng-container *ngIf="hasValue(sigla?.a)">
+                                    {{ sigla?.a }}
+                                </ng-container>
+                            </ng-container>
                         </span>
                     </div>
 
-                    <div class="info-wrapper">
+                    <div class="info-wrapper" *ngIf="hasDf910b()">
                         <span class="label xs regular">
-                            Datum vydání
+                            {{ 'marcResult.label_signature' | translate }}
                         </span>
                         <span class="m-big regular value">
-                            <span *ngFor="let datum of result?._source?.df_260">{{ datum?.c }}</span>
+                            <ng-container *ngFor="let signatura of df910">
+                                <ng-container *ngIf="hasValue(signatura?.b)">
+                                    {{ signatura?.b }}
+                                </ng-container>
+                            </ng-container>
                         </span>
                     </div>
 
-                    <div class="info-wrapper">
+                    <div class="info-wrapper" *ngIf="hasValue(result?._source?.base)">
                         <span class="label xs regular">
-                            Sigla
+                            {{ 'marcResult.label_base' | translate }}
                         </span>
                         <span class="m-big regular value">
-                            <span *ngFor="let sigla of result?._source?.df_910">{{ sigla?.a }}</span>
-                        </span>
-                    </div>
-
-                    <div class="info-wrapper">
-                        <span class="label xs regular">
-                            Signatura
-                        </span>
-                        <span class="m-big regular value">
-                            <span *ngFor="let signatura of result?._source?.df_910">{{ signatura?.b }}</span>
+                            {{ result?._source?.base }}
                         </span>
                     </div>
 
 
-                    <div class="info-wrapper">
-                        <span class="label xs regular">
-                            Odkaz
-                        </span>
 
-                        <a *ngFor="let link of result?._source?.df_856" class="m-big regular link-value" [href]="link.u"
-                            target="_blank">{{ link.u }}</a>
+                    <div *ngIf="hasAny856u() || getVufindLink()" class="info-wrapper">
+                        <span class="label xs regular">{{ 'marcResult.label_link' | translate }}</span>
 
-                        <a class="m-big regular link-value" [href]="getVufindLink()" target="_blank">
+                        <ng-container *ngFor="let link of (result?._source?.df_856 || [])">
+                            <a *ngIf="hasValue(link?.u)" class="m-big regular link-value" [href]="link.u"
+                                target="_blank">
+                                {{ link.u }}
+                            </a>
+                        </ng-container>
+
+                        <a *ngIf="getVufindLink()" class="m-big regular link-value" [href]="getVufindLink()"
+                            target="_blank">
                             {{ getVufindLink() }}
                         </a>
                     </div>
+
                 </div>
 
+                <div *ngIf="currentView === 'rdcz'" class="rdcz-view">
+                    <div class="alert alert-info" *ngIf="rdczLoading">
+                        <span class="alert-title m-small">{{ 'common.loading' | translate }}</span>
+                    </div>
+
+                    <div class="alert alert-error" *ngIf="!rdczLoading && rdczError">
+                        <span class="alert-title m-small">{{ 'marcResults.alerts.load_error' | translate }}</span>
+                        <span class="alert-message s-small">{{ rdczError }}</span>
+                    </div>
+
+                    <div class="alert alert-info" *ngIf="!rdczLoading && !rdczError && !rdczPairs.length">
+                        <span class="alert-title m-small">{{ 'marcResult.rdcz.no_data' | translate }}</span>
+                    </div>
+
+                    <div class="info-wrapper" *ngFor="let p of rdczPairs">
+                        <span class="label xs regular">{{ p.label }}</span>
+
+                        <a *ngIf="p.isLink" class="m-big regular link-value" [href]="p.value" target="_blank"
+                            rel="noopener noreferrer">
+                            {{ p.value }}
+                        </a>
+
+                        <span *ngIf="!p.isLink && !p.isPre" class="m-big regular value">{{ p.value }}</span>
+
+                        <pre *ngIf="p.isPre" class="m-big regular value-pre">{{ p.value }}</pre>
+                    </div>
+                </div>
             </div>
         </div>
 

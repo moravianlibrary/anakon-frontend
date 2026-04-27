@@ -4,7 +4,7 @@ import { KrameriusQuery } from '../models/kramerius-query.model';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { CoreApiService } from './core-api.service';
-import { PersistedQuery } from './saved-queries-facade.service';
+import { PersistedQuery, QueryType } from './saved-queries-facade.service';
 
 @Injectable({ providedIn: 'root' })
 export class SaveQueryService {
@@ -13,20 +13,19 @@ export class SaveQueryService {
   private headers() { return this.core.authHeader; }
   private url(p: string) { return `${this.core.baseUrl}${p}`; }
 
-  saveQuery(label: string, type: 'marc' | 'kramerius', query: MARCQuery | KrameriusQuery) {
+  saveQuery(label: string, type: QueryType, query: MARCQuery | KrameriusQuery) {
     return this.http.post(`${this.url('/user-queries')}`, {
       label: `${type}::${label}`,
       query: JSON.stringify(query)
     }, { headers: this.headers() });
   }
 
-  updateQuery(id: string, label: string, type: 'marc' | 'kramerius', query: MARCQuery | KrameriusQuery) {
+  updateQuery(id: string, label: string, type: QueryType, query: MARCQuery | KrameriusQuery) {
     return this.http.patch(`${this.url(`/user-queries/${id}`)}`, {
       label: `${type}::${label}`,
       query: JSON.stringify(query)
     }, { headers: this.headers() });
   }
-
   deleteQuery(id: string) {
     return this.http.delete(`${this.url(`/user-queries/${id}`)}`, { headers: this.headers() });
   }
@@ -50,9 +49,10 @@ export class SaveQueryService {
         };
 
         const typedQuery =
-          type === 'marc' ? MARCQuery.fromJson(baseObj) :
-            type === 'kramerius' ? KrameriusQuery.fromJson(baseObj) :
+          type.startsWith('marc') ? MARCQuery.fromJson(baseObj) :
+            type.startsWith('kramerius') ? KrameriusQuery.fromJson(baseObj) :
               baseObj.query;
+
 
         return {
           id: baseObj.id,

@@ -7,10 +7,19 @@
     margin: 0;
 }
 
+::ng-deep .highlight {
+    background-color: $bg-other-subdued-yellow500-30 !important;
+}
+
+.monospace {
+    font-family: monospace;
+    text-align: end;
+}
+
 .container {
     display: flex;
     flex-direction: column;
-    width: 100%;
+    width: calc(100vw - $left-menu-width);
     height: 100vh;
 
     .info-container {
@@ -75,7 +84,6 @@
         .table-wrapper {
             background-color: $bg-main-base;
             border-radius: $border-radius;
-
             position: relative;
 
             .table {
@@ -93,6 +101,7 @@
                     display: block;
                     max-height: calc(100vh - 72px - 40.5px - 16px - 1px);
                     overflow: auto;
+                    scrollbar-gutter: stable;
                 }
 
                 tr {
@@ -111,6 +120,12 @@
                         align-items: center;
                         justify-content: center;
                     }
+                }
+
+                th.narrow,
+                td.narrow {
+                    width: 70px;
+
                 }
 
                 th.clickable {
@@ -137,9 +152,25 @@
                             border-bottom: $border-light 1px solid;
                             padding: $gap-12;
 
+                            &.scrollbar-spacer {
+                                width: var(--sbw, 15px);
+                                padding: 0;
+                                background-color: $bg-table-header;
+                                border-radius: 0 $border-radius 0 0;
+
+                                &:hover,
+                                &.open {
+                                    background-color: $bg-table-header;
+                                }
+                            }
+
                             .main-header {
                                 display: flex;
                                 gap: $gap-4;
+
+                                &.number-column {
+                                    justify-content: flex-end;
+                                }
 
                                 .header-text {
                                     color: $text-secondary;
@@ -204,6 +235,17 @@
 
                 .table-row {
                     border-bottom: $border-light 1px solid;
+                    cursor: pointer;
+
+                    &:hover {
+                        background-color: $bg-table-base-hover;
+                        font-weight: $font-weight-medium;
+                    }
+
+                    &.active {
+                        background-color: $bg-table-select;
+                        font-weight: $font-weight-medium;
+                    }
 
                     td {
                         color: $text-secondary;
@@ -224,23 +266,11 @@
                                 color: $text-light;
                             }
 
-
                             &.tags {
                                 display: flex;
                                 flex-direction: row;
                                 gap: 2px;
-
-                                .tag {
-                                    border-radius: 16px;
-                                    color: $text-tertiary;
-                                    padding: $gap-2 $gap-8;
-                                    background-color: $bg-other-subdued-gray500-10;
-                                    height: max-content;
-                                    width: max-content;
-                                }
                             }
-
-
                         }
 
                         a {
@@ -253,30 +283,7 @@
                             }
                         }
 
-                        &.small {
-                            cursor: pointer;
-                            padding: 0 5px;
-                            border-radius: 0px;
-
-                            mat-icon {
-                                width: $gap-16;
-                                height: $gap-16;
-                                color: $icon-secondary-default;
-                            }
-                        }
-
                     }
-
-                    &:hover {
-                        font-weight: $font-weight-medium;
-                    }
-
-                    &.active {
-                        background-color: $bg-table-select;
-                        font-weight: $font-weight-medium;
-                    }
-
-
                 }
             }
 
@@ -389,35 +396,198 @@
                     flex-direction: column;
                     gap: $gap-8;
 
-                    .tag {
+                    &.rights-tree {
                         display: flex;
-                        flex-direction: row;
-                        align-items: center;
-                        padding: $gap-4 $gap-8 $gap-4 6px;
-                        width: max-content;
+                        flex-direction: column;
                         gap: $gap-4;
+
+                        .value {
+                            white-space: pre-wrap;
+                        }
+                    }
+
+                }
+
+                .read-rights {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-12;
+
+                    .rights-group {
+                        border: 1px solid $border-light;
                         border-radius: $border-radius;
-                        border: 1px solid $border-bright;
-                        cursor: pointer;
+                        background: $bg-main-base;
 
-                        &.checked {
-                            border: 1px solid $border-tetriary-dark-default;
+                        .group-header {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            padding: $gap-4 $gap-12;
+                            background: $bg-table-grey;
+                            cursor: default;
                         }
 
-                        &:hover {
-                            border: 1px solid $border-tetriary-dark-default;
+                        .group-items {
+                            border-top: 1px solid $border-light;
+
+                            .line {
+                                display: flex;
+                                align-items: center;
+                                gap: $gap-8;
+                                padding: $gap-4 $gap-12;
+                                cursor: default;
+
+                                &:hover {
+                                    background: transparent;
+                                }
+                            }
+
+                            .scoped-content {
+                                .section-block {
+
+                                    .items {
+                                        display: flex;
+                                        flex-direction: column;
+
+                                        .item-line {
+                                            border-radius: $border-radius;
+                                            padding-left: $gap-32;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                .rights-groups {
+                    display: flex;
+                    flex-direction: column;
+                    gap: $gap-12;
+
+                    .rights-group {
+                        border: 1px solid $border-light;
+                        border-radius: $border-radius;
+                        background: $bg-main-base;
+
+                        .group-header {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: $gap-8;
+                            cursor: pointer;
+                            background: $bg-table-grey;
+                            padding-left: $gap-8;
+
+                            &:hover {
+                                background: $bg-table-grey-hover;
+                            }
+
+
+                            .checkbox {
+                                font-size: $gap-20;
+                                width: $gap-20;
+                                height: $gap-20;
+                                color: $border-contrast;
+
+                                &.checked {
+                                    color: $bg-main-primary-default;
+                                }
+                            }
+
+                            .group-title {
+                                color: $text-secondary;
+                                flex: 1 1 auto;
+                                padding: $gap-8 0;
+                            }
+
+                            .toggle-scope {
+                                background: transparent;
+                                border: none;
+                                padding: $gap-8 $gap-16;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                cursor: pointer;
+
+                                mat-icon {
+                                    width: $gap-16;
+                                    height: $gap-16;
+                                    color: $icon-secondary-default;
+                                }
+                            }
                         }
 
-                        .text {
-                            color: $text-base;
-                            user-select: none;
+                        .group-items {
+                            border-top: 1px solid $border-light;
+
+                            .line {
+                                display: flex;
+                                align-items: center;
+                                gap: $gap-8;
+                                padding: $gap-8 $gap-16;
+                                cursor: pointer;
+
+                                &:hover {
+                                    background: $bg-table-base-hover;
+                                }
+
+                                .item {
+                                    display: flex;
+                                    align-items: center;
+                                    gap: $gap-8;
+                                }
+
+                                .checkbox {
+                                    font-size: $gap-20;
+                                    width: $gap-20;
+                                    height: $gap-20;
+                                    color: $border-contrast;
+
+                                    &.checked {
+                                        color: $bg-main-primary-default;
+                                    }
+                                }
+
+                                .label {
+                                    color: $text-secondary;
+                                    white-space: nowrap;
+                                    overflow: hidden;
+                                    text-overflow: ellipsis;
+                                }
+
+                                .counter {
+                                    color: $text-tertiary;
+                                    white-space: nowrap;
+                                }
+                            }
+
+                            .scoped-content {
+
+                                .section-block {
+
+                                    .section-line {
+                                        padding-left: $gap-40;
+                                    }
+
+                                    .items {
+                                        display: flex;
+                                        flex-direction: column;
+
+                                        .item-line {
+                                            border-radius: $border-radius;
+                                            padding-left: $gap-72;
+
+                                        }
+                                    }
+
+                                }
+                            }
                         }
 
-                        .icon {
-                            color: $bg-main-tetriary-dark-hover;
-                            width: $gap-16;
-                            height: $gap-16;
-                            font-size: $gap-16;
+                        .group-items {
+                            display: flex;
+                            flex-direction: column;
                         }
                     }
                 }

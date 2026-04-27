@@ -1,0 +1,122 @@
+<div class="dropdown" #trigger>
+
+    <div *ngIf="!disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger" (click)="onToggleDropdown($event)"
+        [class.open]="isOpen">
+
+        <button *ngIf="showInputIcon" type="button" class="btn-s-icon-only" (click)="onClearSelection($event)">
+            <mat-icon class="icon" [svgIcon]="inputIcon"></mat-icon>
+        </button>
+
+        <div class="trigger-value" *ngIf="!isOpen">
+            <span class="title-span" *ngIf="title || selectedLabel; else ph">
+                <ng-container *ngIf="selectedLabel; else byCode">
+                    {{ selectedLabel | translate}}
+                </ng-container>
+
+                <ng-template #byCode>
+                    <ng-container *ngIf="translateSelected; else rawSelected">
+                        {{ (translationPrefix + title.toLocaleLowerCase()) | translate }}
+                    </ng-container>
+                    <ng-template #rawSelected>{{ title }}</ng-template>
+                </ng-template>
+            </span>
+
+            <ng-template #ph>
+                <span class="placeholder-span">{{ placeholder }}</span>
+            </ng-template>
+        </div>
+
+
+        <input *ngIf="isOpen" [id]="'dropdown-input-' + id" #inputField type="text" autocomplete="off"
+            [(ngModel)]="inputText" [placeholder]="placeholder" (input)="filterItems()" [class.open]="isOpen"
+            class="m-big regular" />
+
+        <button *ngIf="showRegexIcon" type="button" class="btn-tertiary btn-s-icon-only toggle"
+            [class.active]="useRegex" (click)="$event.stopPropagation(); onToggleUseRegex()"
+            (mousedown)="$event.preventDefault(); $event.stopPropagation()" title="Regulární výraz">
+            <span>.*</span>
+        </button>
+
+        <button *ngIf="showDeleteIcon && title" type="button" class="btn-tertiary btn-s-icon-only"
+            (click)="onClearSelection($event)">
+            <mat-icon class="icon" svgIcon="x"></mat-icon>
+        </button>
+
+        <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" type="button" class="btn-s-icon-only">
+            <mat-icon class="icon" svgIcon="arrow-down-1"></mat-icon>
+        </button>
+
+        <button *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" type="button" class="btn-s-icon-only">
+            <mat-icon class="icon" svgIcon="arrow-up-1"></mat-icon>
+        </button>
+    </div>
+
+    <div *ngIf="disabled" [ngClass]="btnStyleClasses" class="dropdown-trigger disabled">
+
+        <mat-icon class="icon" *ngIf="showInputIcon" [svgIcon]="inputIcon"></mat-icon>
+
+        <div class="trigger-value" *ngIf="!isOpen">
+            <span class="title-span" *ngIf="title || selectedLabel; else ph">
+                <ng-container *ngIf="selectedLabel; else byCode">
+                    {{ selectedLabel | translate}}
+                </ng-container>
+
+                <ng-template #byCode>
+                    <ng-container *ngIf="translateSelected; else rawSelected">
+                        {{ (translationPrefix + title) | translate }}
+                    </ng-container>
+                    <ng-template #rawSelected>{{ title }}</ng-template>
+                </ng-template>
+            </span>
+
+            <ng-template #ph>
+                <span class="placeholder-span">{{ placeholder }}</span>
+            </ng-template>
+        </div>
+
+        <button *ngIf="showDefaultIcon" type="button" class="btn-tertiary btn-s-icon-only" disabled
+            (click)="onClearSelection($event)">
+            <mat-icon class="icon" svgIcon="arrow-down-1"></mat-icon>
+        </button>
+    </div>
+
+    <div [ngClass]="listStyleClasses" class="dropdown-menu" *ngIf="isOpen" #menu>
+        <ul class="list">
+
+            <li *ngIf="filteredItems.length === 0" class="item-placeholder">
+                <span class="item-title s-big">
+                    <span class="medium">Enter</span>
+                    {{ itemPlaceholder }}
+                </span>
+            </li>
+
+            <li #itemRef class="item" *ngFor="let item of filteredItems; let i = index"
+                [class.active]="i === activeIndex" (click)="onSelectItem(item, $event)">
+
+                <mat-icon *ngIf="showIconsLeft && item.iconLeft" class="icon-left" [svgIcon]="item.iconLeft">
+                </mat-icon>
+
+                <span class="item-title m-big">
+                    <ng-container *ngIf="item.translatedLabel; else noLabel">
+                        {{ item.translatedLabel }}
+                    </ng-container>
+
+                    <ng-template #noLabel>
+                        <ng-container *ngIf="item.translate; else raw">
+                            {{ (translationPrefix + (item.code)) | translate }}
+                        </ng-container>
+                        <ng-template #raw>
+                            {{ item.code }}
+                        </ng-template>
+                    </ng-template>
+
+                </span>
+
+                <span *ngIf="item.translate" class="code-right m-big">
+                    {{ item.code }}
+                </span>
+
+            </li>
+        </ul>
+    </div>
+</div>

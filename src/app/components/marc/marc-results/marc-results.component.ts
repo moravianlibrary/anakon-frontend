@@ -1,4 +1,4 @@
-import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MarcSearchService } from '../../../services/marc-search.service';
 import { MarcResultComponent } from '../marc-result/marc-result.component';
 import { MARCTranslateService } from '../../../services/marc-translate.service';
@@ -8,13 +8,21 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { DropdownService } from '../../../services/dropdown.service';
 import { SavedQueriesFacade } from '../../../services/saved-queries-facade.service';
 import { MARCQuery } from '../../../models/marc-query.model';
+import { TranslateService } from '@ngx-translate/core';
+import { from, fromEvent, of, Subject } from 'rxjs';
+import { catchError, concatMap, defaultIfEmpty, filter, finalize, map, mergeMap, take, takeUntil, tap } from 'rxjs/operators'; import { RegistrDigitalizaceApiService } from '../../../services/registr-digitalizace-api.service';
+import { downloadCsv } from '../../../utils/csv-utils';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { ActivatedRoute, Router } from '@angular/router';
+
+type RdczInfo = { url: string; owner: string; ccnbs: string[]; uiUrl: string; titulId?: string | number };
 
 @Component({
   selector: 'app-marc-results',
   templateUrl: './marc-results.component.html',
   styleUrl: './marc-results.component.scss'
 })
-export class MarcResultsComponent implements AfterViewChecked, OnInit {
+export class MarcResultsComponent implements AfterViewChecked, OnInit, AfterViewInit, OnDestroy {
   @ViewChild('marcResultComponent', { static: false }) marcResultComponent: MarcResultComponent;
   @ViewChild('dialogInput') inputElement!: ElementRef;
 
@@ -28,6 +36,23 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }
   }
 
+  private _resultsScroller?: CdkVirtualScrollViewport;
+  private _resultsHeaderInner?: HTMLElement;
+  private resultsSyncInitialized = false;
+
+
+  @ViewChild('resultsScroller')
+  set resultsScroller(vp: CdkVirtualScrollViewport | undefined) {
+    this._resultsScroller = vp;
+    this.tryInitResultsSync();
+  }
+
+  @ViewChild('resultsHeaderInner', { read: ElementRef })
+  set resultsHeaderInner(el: ElementRef<HTMLElement> | undefined) {
+    this._resultsHeaderInner = el?.nativeElement;
+    this.tryInitResultsSync();
+  }
+
   columnCutStates: { [key: string]: boolean } = {};
 
   itemsPerPageList = [
@@ -37,6 +62,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     '200',
     '500',
     '1000',
+    '5000',
+    '10000',
     '20000'
   ];
   modalOpen = false;
@@ -62,35 +89,364 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   getAggLabel = (row: AggregationTableData | null | undefined): string =>
     row ? this.marcSearchService.getAggOptionLabel(row) : '';
 
+  rdczColumnsVisible = false;
+  rdczLoading = false;
+  rdczLookupDone = false;
+  rdczDoneCount = 0;
+  rdczTotalCount = 0;
+  private rdczNoCcnbMap: Record<number, boolean> = {};
+
+  private rdczMap: Record<number, RdczInfo> = {};
+  private destroy$ = new Subject<void>();
+
+  openField = '';
+
+
+  toolsPos = { left: 0, top: 0 };
+
+  private lastHeaderThEl: HTMLElement | null = null;
+
+
   constructor(
     public marcSearchService: MarcSearchService,
     public marcTranslateService: MARCTranslateService,
     private cdRef: ChangeDetectorRef,
     private savedQueriesFacade: SavedQueriesFacade,
     private sanitizer: DomSanitizer,
-    public dropdownService: DropdownService
-
+    public dropdownService: DropdownService,
+    private translate: TranslateService,
+    private rdApi: RegistrDigitalizaceApiService,
+    private router: Router,
+    private route: ActivatedRoute
   ) { }
-
-  ngAfterViewChecked(): void {
-    this.cdRef.detectChanges();
-  }
 
   ngOnInit(): void {
     this.prepareFilteredResults();
     this.marcSearchService.showResults$.subscribe((show) => {
       if (show) {
+        this.rdczColumnsVisible = false;
+        this.rdczLoading = false;
+        this.rdczLookupDone = false;
+        this.rdczMap = {};
+        this.rdczNoCcnbMap = {};
         this.prepareFilteredResults();
       }
     })
   }
 
+
+  ngAfterViewInit(): void {
+    this.initResultsHorizontalSync();
+  }
+
+  private tryInitResultsSync(): void {
+    // sync chceme jen ve view "results"
+    if (this.marcSearchService.visibleView !== 'results') {
+      this.resultsSyncInitialized = false; // při návratu do agg dovol znovu init
+      return;
+    }
+
+    const vp = this._resultsScroller;
+    const headerInner = this._resultsHeaderInner;
+    if (!vp || !headerInner) return;
+
+    if (this.resultsSyncInitialized) {
+      // i když už je init, po přepnutí view se hodí přepočítat šířky
+      this.recomputeScrollbarWidth(vp);
+      this.syncResultsHeader(vp.elementRef.nativeElement as HTMLElement, headerInner);
+      return;
+    }
+
+    this.resultsSyncInitialized = true;
+
+    this.recomputeScrollbarWidth(vp);
+    const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
+    this.syncResultsHeader(scrollerEl, headerInner);
+
+    vp.elementScrolled()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.syncResultsHeader(scrollerEl, headerInner);
+        if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+      });
+
+    requestAnimationFrame(() => {
+      vp.checkViewportSize();
+      this.recomputeScrollbarWidth(vp);
+      this.syncResultsHeader(scrollerEl, headerInner);
+    });
+  }
+
+  private recomputeScrollbarWidth(vp: CdkVirtualScrollViewport): void {
+    const el = vp.elementRef.nativeElement as HTMLElement;
+    const sbw = el.offsetWidth - el.clientWidth;
+    const wrapper = el.closest('.results-table-wrapper') as HTMLElement | null;
+    if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+  }
+
+
+  private initResultsHorizontalSync(): void {
+    const vp = this.resultsScroller;
+    const headerInner = this.resultsHeaderInner?.nativeElement;
+    if (!vp || !headerInner) return;
+
+    const scrollerEl = vp.elementRef.nativeElement as HTMLElement;
+
+    this.syncResultsHeader(scrollerEl, headerInner);
+
+    vp.elementScrolled()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.syncResultsHeader(scrollerEl, headerInner);
+        if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+      });
+  }
+
+
+  private syncResultsHeader(scrollerEl: HTMLElement, headerInner: HTMLElement): void {
+    headerInner.scrollLeft = scrollerEl.scrollLeft;
+
+    const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
+    const wrapper = headerInner.closest('.results-table-wrapper') as HTMLElement | null;
+    if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+  }
+
+
+  ngAfterViewChecked(): void {
+    this.cdRef.detectChanges();
+  }
+
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  onResultsScroll(viewport: CdkVirtualScrollViewport, headerEl: HTMLElement): void {
+    const scrollerEl = viewport.elementRef.nativeElement as HTMLElement;
+    headerEl.scrollLeft = scrollerEl.scrollLeft;
+
+    const sbw = scrollerEl.offsetWidth - scrollerEl.clientWidth;
+    const wrapper = headerEl.closest('.results-table-wrapper') as HTMLElement | null;
+    if (wrapper) wrapper.style.setProperty('--sbw', `${Math.max(0, sbw)}px`);
+  }
+
+
+
+  get rdczProgressText(): string {
+    if (!this.rdczTotalCount) return '';
+    return `${this.rdczDoneCount}/${this.rdczTotalCount}`;
+  }
+
+  getRdcz(idx: number): RdczInfo | null {
+    return this.rdczMap[idx] ?? null;
+  }
+
+  onConnectRegister(): void {
+    const hits = this.marcSearchService.results || [];
+    if (!hits.length) {
+      this.showSnackbar('Nejsou žádné načtené výsledky.', 'info');
+      return;
+    }
+
+    this.rdczColumnsVisible = true;
+    this.rdczLoading = true;
+    this.rdczLookupDone = false;
+    this.rdczDoneCount = 0;
+    this.rdczTotalCount = hits.length;
+    this.rdczMap = {};
+    this.rdczNoCcnbMap = {};
+
+    const indices = hits.map((_, i) => i);
+
+    from(indices).pipe(
+      mergeMap((idx) => this.lookupRdczForRecord(idx), 5),
+      tap(() => this.rdczDoneCount++),
+      finalize(() => {
+        this.rdczLoading = false;
+        this.rdczLookupDone = true;
+        this.showSnackbar('Propojení s registrem digitalizace dokončeno.', 'success');
+      }),
+      takeUntil(this.destroy$)
+    ).subscribe({
+      error: (err) => {
+        console.error('RD propojení chyba', err);
+        this.rdczLoading = false;
+        this.rdczLookupDone = true;
+        this.showSnackbar('Chyba při propojení s registrem digitalizace.', 'error');
+      }
+    });
+  }
+
+  private lookupRdczForRecord(recordIdx: number) {
+    const hit = this.marcSearchService.results?.[recordIdx];
+    const candidates = this.extractCcnbCandidatesFromHit(hit);
+
+    if (!candidates.length) {
+      this.rdczNoCcnbMap[recordIdx] = true;
+      return of(null);
+    }
+
+    return from(candidates).pipe(
+      concatMap((ccnb) =>
+        this.rdApi.searchByCcnb(ccnb, 1, 0).pipe(
+          map(res => this.extractRdczInfoFromSearch(res, candidates)),
+          catchError(() => of(null))
+        )
+      ),
+      filter((info): info is RdczInfo => !!info),
+      take(1),
+      defaultIfEmpty(null),
+      tap((info) => {
+        if (info) {
+          this.rdczMap[recordIdx] = info;
+        }
+      })
+    );
+  }
+
+  hasNoCcnb(idx: number): boolean {
+    return !!this.rdczNoCcnbMap[idx];
+  }
+
+  private extractCcnbCandidatesFromHit(hit: any): string[] {
+    const df015 = hit?._source?.df_015;
+    const rawVals: string[] = [];
+
+    if (Array.isArray(df015)) {
+      for (const item of df015) {
+        const a = item?.a ?? item?.a_full;
+        const z = item?.z ?? item?.z_full;
+
+        if (typeof a === 'string') {
+          rawVals.push(a);
+        } else if (Array.isArray(a)) {
+          rawVals.push(...a);
+        }
+
+        if (typeof z === 'string') {
+          rawVals.push(z);
+        } else if (Array.isArray(z)) {
+          rawVals.push(...z);
+        }
+      }
+    }
+
+    const out: string[] = [];
+    for (const v of rawVals) {
+      if (typeof v !== 'string') continue;
+
+      const s = v.trim();
+      if (!s) continue;
+
+      const m = s.match(/(cnb\d+)/i);
+      if (!m) continue;
+
+      const ccnb = m[1].toLowerCase();
+      if (!out.includes(ccnb)) out.push(ccnb);
+    }
+
+    return out;
+  }
+
+  private extractRdczInfoFromSearch(res: any, usedCcnbs: string[]): RdczInfo | null {
+    const doc = res?.response?.docs?.[0];
+    if (!doc) return null;
+
+    const url = (doc.url ?? '').toString().trim();
+    const owner = (doc.vlastnik ?? '').toString().trim();
+    const titulId = doc.titul_id;
+
+    if (!url && !owner) return null;
+
+    const uiUrl = this.buildRdczUiUrl(usedCcnbs);
+
+    return { url, owner, ccnbs: usedCcnbs, uiUrl, titulId };
+  }
+
+  private buildRdczUiUrl(ccnbs: string[]): string {
+    const uniq = Array.from(new Set((ccnbs || []).map(s => (s || '').trim().toLowerCase()).filter(Boolean)));
+    if (!uniq.length) return '';
+
+    const q = uniq.join(' OR ');
+    const adv = encodeURIComponent(JSON.stringify({ ccnb: q }));
+    return `https://registrdigitalizace.cz/results;adv=${adv}`;
+  }
+
+
+  testRd(): void {
+    this.rdApi.searchByCcnb('cnb000449620', 1).subscribe({
+      next: res => console.log('RD rdcz', res),
+      error: err => console.error('RD chyba', err),
+    });
+  }
+
   onOpenSaveQueryDialog() {
     this.showSaveQueryDialog = true;
+
+    this.queryName = this.marcSearchService.activeSavedQueryLabel || '';
 
     setTimeout(() => {
       this.inputElement.nativeElement.focus();
     }, 0);
+  }
+
+  saveQueryAsNew() {
+    const label = this.queryName.trim();
+    if (!label) return;
+
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
+
+    this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
+      next: (savedItem) => {
+        this.showSaveQueryDialog = false;
+
+        if (savedItem) {
+          this.marcSearchService.activeSavedQueryId = savedItem.id;
+          this.marcSearchService.activeSavedQueryLabel = savedItem.label;
+
+          this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { saved: savedItem.id },
+            queryParamsHandling: 'merge'
+          });
+        }
+
+        this.snackBarMessage = `Dotaz "${label}" byl uložen jako nový.`;
+        this.snackBarVisible = true;
+        setTimeout(() => this.closeSnackBar(), 3000);
+      },
+      error: err => {
+        console.error('Chyba při ukládání nového dotazu', err);
+        alert('Chyba při ukládání.');
+      }
+    });
+  }
+
+  updateExistingQuery() {
+    const label = this.queryName.trim();
+    const id = this.marcSearchService.activeSavedQueryId;
+    if (!label || !id) return;
+
+    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.query);
+
+    this.savedQueriesFacade.update<MARCQuery>(id, label, 'marc', copy).subscribe({
+      next: (updatedItem) => {
+        this.showSaveQueryDialog = false;
+
+        if (updatedItem) {
+          this.marcSearchService.activeSavedQueryLabel = updatedItem.label;
+        }
+
+        this.snackBarMessage = `Změny v dotazu "${label}" byly uloženy.`;
+        this.snackBarVisible = true;
+        setTimeout(() => this.closeSnackBar(), 3000);
+      },
+      error: err => {
+        console.error('Chyba při aktualizaci dotazu', err);
+        alert('Chyba při ukládání změn.');
+      }
+    });
   }
 
   closeAnyDialog() {
@@ -134,6 +490,13 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     }
   }
 
+  getCurrentRdczInfo(): RdczInfo | null {
+    if (!this.rdczLookupDone) return null;
+    const localIdx = (this.marcSearchService.getCurrentIndex() ?? 0) - (this.marcSearchService.searchFrom() ?? 0);
+    if (isNaN(localIdx) || localIdx < 0) return null;
+    return this.rdczMap?.[localIdx] ?? null;
+  }
+
   onOpenMarcModal(index: number, event: any) {
     const target = event.target as HTMLElement;
     if (target.tagName === 'A') {
@@ -146,6 +509,8 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
   onCloseMarcModal() {
     this.modalOpen = false;
   }
+
+
 
 
   getFormattedFieldValue(field: string, result: any): string {
@@ -207,9 +572,16 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
     const fullCode = `${fieldCode === 'LEADER' ? '' : fieldType + '_'}${fieldCode}${subfieldCode ? '.' + subfieldCode : ''}`;
 
+    console.log(fullCode);
+
     if (!this.marcSearchService.searchedQuery.tableFields.includes(fullCode)) {
       this.marcSearchService.searchedQuery.tableFields.push(fullCode);
       this.marcSearchService.searchedQuery.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
+    }
+
+    if (!this.marcSearchService.queryForSaving.tableFields.includes(fullCode)) {
+      this.marcSearchService.queryForSaving.tableFields.push(fullCode);
+      this.marcSearchService.queryForSaving.tableFields = this.marcSearchService.sortTableFields(this.marcSearchService.searchedQuery.tableFields);
     }
     this.prepareFilteredResults();
   }
@@ -220,21 +592,38 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     );
   }
 
-  onPageChange(newIndex: number) {
-    this.marcSearchService.setCurrentIndex(newIndex);
-  }
-
   onChangeItemsPerPage(value: string) {
     const count = Number(value.replace(/\s+/g, ''));
-    if (this.marcSearchService.visibleView === 'agg') {
-      this.marcSearchService.itemsPerPageAgg = count;
+
+    if (this.marcSearchService.previousView === 'agg'
+      && this.marcSearchService.visibleView === 'results') {
+      this.marcSearchService.itemsPerPage = count;
+      this.marcSearchService.page = 1;
+      this.marcSearchService
+        .searchInAgg(this.marcSearchService.currentAggResultRow,
+          this.marcSearchService.currentAggResultIndex)
+        .subscribe(() => {
+          requestAnimationFrame(() => this.tryInitResultsSync());
+        });
+    } else {
+      if (this.marcSearchService.visibleView === 'agg') {
+        this.marcSearchService.itemsPerPageAgg = count;
+        this.marcSearchService.pageAgg = 1;
+      } else {
+        this.marcSearchService.itemsPerPage = count;
+        this.marcSearchService.page = 1;
+      }
       this.marcSearchService.search(false).subscribe();
     }
-    else {
-      this.marcSearchService.itemsPerPage = count;
-      this.marcSearchService.searchInAgg(this.marcSearchService.currentAggResultRow, this.marcSearchService.currentAggResultIndex).subscribe(() => { });
-    }
   }
+
+
+  canSort(fieldCode: string) {
+    const fieldType = determineFieldType(extractFieldCode(fieldCode));
+
+    return !(fieldType === 'cf' && (this.marcTranslateService.parseFullCode(fieldCode).subfieldCode));
+  }
+
 
   onSort(sortField: string) {
     const fieldType = determineFieldType(extractFieldCode(sortField));
@@ -326,12 +715,12 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.marcSearchService.sortAggField = sortField;
       this.marcSearchService.sortAggOrder = 'asc';
     }
-    this.marcSearchService.search(false).subscribe(() => { });
+    this.marcSearchService.search(false).subscribe();
   }
 
 
   onPageChanged(index: number) {
-    this.marcSearchService.onPageChanged(index).subscribe(() => { });
+    this.marcSearchService.onPageChanged(index).subscribe();
   }
 
 
@@ -341,66 +730,65 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
 
 
   onDownloadTableAsCSV() {
-    const rows: string[] = [];
-
     if (this.marcSearchService.visibleView === 'agg') {
       const aggKeys = this.marcSearchService.searchedAggKeys;
-      const headers = [...aggKeys, 'count'].map(h => `"${h}"`);
-      rows.push(headers.join(','));
+      const lines: any[][] = [];
+
+      lines.push([...aggKeys, 'count']);
 
       const slice = this.marcSearchService.getAggPageSlice();
       slice.forEach(row => {
-        const cols = aggKeys.map(k => {
-          const val = (row.keyValuePairs?.[k] ?? 'NaN');
-          return `"${String(val).replace(/"/g, '""')}"`;
-        });
-        cols.push(`"${String(row.count).replace(/"/g, '""')}"`);
-        rows.push(cols.join(','));
+        const cols = aggKeys.map(k => row.keyValuePairs?.[k] ?? 'NaN');
+        cols.push(row.count.toString());
+        lines.push(cols);
       });
 
-      const csvContent = rows.join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', 'table-data.csv');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      downloadCsv('Marc-table.csv', lines, { bom: true });
       return;
     }
 
-    const headers = this.marcSearchService.searchedQuery.tableFields.map(field => `"${field}"`);
-    rows.push(headers.join(','));
+    const fields = this.marcSearchService.searchedQuery.tableFields;
+    const lines: any[][] = [];
+
+    const headerRow = [...fields];
+    if (this.rdczColumnsVisible) {
+      headerRow.push('Odkaz do RD', 'RD URL', 'RD vlastník');
+    }
+    lines.push(headerRow);
 
     this.marcSearchService.filteredResults.forEach(result => {
-      const rowData = this.marcSearchService.searchedQuery.tableFields.map(field => {
-        let value = result[field] ?? '';
+      const row = fields.map(field => {
+        const value = result[field] ?? '';
 
         if (field === 'df_856.u' && typeof value === 'string') {
-          const links = value
+          return value
             .split('|')
-            .map(link => `"${String(link).replace(/"/g, '""')}"`)
+            .map(s => s.trim())
+            .filter(Boolean)
             .join(' | ');
-          return links;
         }
 
-        return `"${String(value).replace(/"/g, '""')}"`;
+        return value;
       });
 
-      rows.push(rowData.join(','));
+      if (this.rdczColumnsVisible) {
+        const rdInfo = this.getRdcz(Number(result.index));
+
+        if (rdInfo) {
+          row.push(rdInfo.uiUrl || '');
+          row.push(rdInfo.url || '');
+          row.push(rdInfo.owner || '');
+        } else {
+          row.push('', '', '');
+        }
+      }
+
+      lines.push(row);
     });
 
-    const csvContent = rows.join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', 'table-data.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCsv('table-data.csv', lines, { bom: true });
   }
+
 
   showSnackbar(message: string, status: 'info' | 'success' | 'error') {
     this.snackbarMessage = message;
@@ -441,8 +829,14 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     ) {
       return `leader${suffix}`;
     }
+
+    if (mainLower === 'base' || mainLower === 'cf_base') {
+      return `base${suffix}`;
+    }
+
     return field;
   }
+
 
   private parseRegex(input: string): RegExp | { test: (value: string) => boolean } {
     if (!input) {
@@ -479,6 +873,10 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       const isLeader = !!fc && (fc.toUpperCase() === 'LDR' || fc.toUpperCase() === 'LEADER');
       if (isLeader) {
         return rawSub ? `leader.${rawSub}` : `leader.fullValue`;
+      }
+      const isBase = !!fc && (fc.toUpperCase() === 'BASE');
+      if (isBase) {
+        return `base.fullValue`;
       }
 
       const isCF = determineFieldType(fc) === 'cf';
@@ -728,33 +1126,42 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
     return rowCount;
   }
 
-  saveQuery() {
-    const label = this.queryName.trim();
-    if (label === '') {
-      alert('Prosím, zadejte název dotazu.');
+  toggleTools(idx: number, field: string, ev: MouseEvent): void {
+    ev.stopPropagation();
+
+    const th = ev.currentTarget as HTMLElement;
+
+    if (this.openHeaderIndex === idx) {
+      this.openHeaderIndex = -1;
+      this.openField = '';
+      this.lastHeaderThEl = null;
+      this.editingField = null;
       return;
     }
 
-    const copy = this.marcSearchService.deepCopyQuery(this.marcSearchService.searchedQuery);
+    this.openHeaderIndex = idx;
+    this.openField = field;
+    this.lastHeaderThEl = th;
 
-    this.savedQueriesFacade.save<MARCQuery>(label, 'marc', copy).subscribe({
-      next: () => {
-        this.showSaveQueryDialog = false;
-        this.snackBarVisible = true;
-        this.snackBarMessage = 'Uloženo jako: ' + label;
-        setTimeout(() => this.closeSnackBar(), 2000);
-      },
-      error: err => {
-        console.error('Chyba při ukládání dotazu', err);
-        alert('Dotaz se nepodařilo uložit. Zkuste to prosím znovu.');
-      }
-    });
+    this.positionToolsOverlay();
   }
 
-  toggleTools(idx: number, ev: MouseEvent): void {
-    ev.stopPropagation();
-    this.openHeaderIndex = this.openHeaderIndex === idx ? -1 : idx;
+
+  private positionToolsOverlay(): void {
+    if (!this.lastHeaderThEl) return;
+
+    const r = this.lastHeaderThEl.getBoundingClientRect();
+    const gap = 8;
+
+    this.toolsPos = {
+      left: Math.round(r.left + r.width / 2),
+      top: Math.round(r.top - gap)
+    };
+
+    this.cdRef.detectChanges();
   }
+
+
 
   @HostListener('document:click', ['$event'])
   handleClick(event: MouseEvent) {
@@ -764,21 +1171,95 @@ export class MarcResultsComponent implements AfterViewChecked, OnInit {
       this.closeAnyDialog();
     }
 
-    if (
-      this.openHeaderIndex !== -1 &&
-      !el.closest('.tools')
-    ) {
+    if (this.openHeaderIndex !== -1 && !el.closest('.tools-overlay')) {
       this.openHeaderIndex = -1;
+      this.openField = '';
+      this.lastHeaderThEl = null;
       this.editingField = null;
     }
   }
 
 
-  @HostListener('document:keydown.enter', ['$event']) onEnterKey(event: KeyboardEvent) {
-    this.dropdownService.isAnyDropdownOpen()
+  @HostListener('window:resize')
+  onResize() {
+    if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (this.openHeaderIndex !== -1) this.positionToolsOverlay();
+  }
+
+
+  @HostListener('document:keydown', ['$event'])
+  handleKeyboardEvents(event: KeyboardEvent) {
     if (this.showSaveQueryDialog) {
-      this.saveQuery()
+      if (event.key === 'Enter') {
+        if (!this.queryNameFilled()) return;
+
+        if (this.marcSearchService.activeSavedQueryId) {
+          this.updateExistingQuery();
+        } else {
+          this.saveQueryAsNew();
+        }
+      }
+    }
+
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT') return;
+
+    if (this.marcSearchService.visibleView === 'results' && this.modalOpen) {
+      const isPrev = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+      const isNext = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+
+      if (isPrev || isNext) {
+        event.preventDefault();
+        this.navigateResults(isPrev ? -1 : 1);
+      }
+    }
+
+    if (event.key === 'Escape') {
+      this.closeAnyDialog();
     }
   }
 
+  private navigateResults(direction: number) {
+    const currentIndex = this.marcSearchService.getCurrentIndex();
+    const newIndex = currentIndex + direction;
+    this.onChangeResult(newIndex);
+  }
+
+  onChangeResult(newIndex: number) {
+    const from = this.marcSearchService.searchFrom();
+    const count = this.marcSearchService.filteredResults.length;
+    const to = from + count - 1;
+
+    if (newIndex >= from && newIndex <= to) {
+      this.marcSearchService.setCurrentIndex(newIndex);
+
+      if (this.modalOpen && this.marcResultComponent) {
+        this.marcResultComponent.openModal(newIndex);
+      }
+
+      if (this._resultsScroller) {
+        const localTargetIndex = newIndex - from;
+        const itemSize = 40;
+
+        const itemTop = localTargetIndex * itemSize;
+        const itemBottom = itemTop + itemSize;
+
+        const scrollTop = this._resultsScroller.measureScrollOffset('top');
+        const viewportHeight = this._resultsScroller.getViewportSize();
+        const scrollBottom = scrollTop + viewportHeight;
+
+        if (itemTop < scrollTop) {
+          this._resultsScroller.scrollToOffset(itemTop, 'smooth');
+        } else if (itemBottom > scrollBottom) {
+          this._resultsScroller.scrollToOffset(itemBottom - viewportHeight, 'smooth');
+        }
+      }
+    } else {
+      console.log('Index je mimo aktuální stránku');
+    }
+  }
 }

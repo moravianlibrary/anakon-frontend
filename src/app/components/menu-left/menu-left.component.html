@@ -7,19 +7,19 @@
         </h1>
     </header>
 
-    <!-- <div class="side-nav__switcher">
-        <app-switcher-dropdown [id]="'dropdown-switcher'"></app-switcher-dropdown>
-    </div> -->
-
-    <ul class="side-nav__menu">
+    <div class="side-nav__menu">
         <div class="menu-list" *ngIf="auth.canMarc()">
-            <li class="menu-title s-small bold">Katalog</li>
+            <li class="menu-title s-small bold">
+                {{ 'nav.catalog.title' | translate }}
+            </li>
             <ul class="menu-items">
                 <li>
                     <a [routerLink]="['marc/search']" routerLinkActive="active">
                         <span class="nav">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="search-normal"></mat-icon>
-                            <span class="nav-text s-big">Vyhledávání</span>
+                            <span class="nav-text s-big">
+                                {{ 'nav.catalog.search' | translate }}
+                            </span>
                         </span>
                     </a>
                 </li>
@@ -27,25 +27,41 @@
                     <a [routerLink]="['marc/saved-queries']" routerLinkActive="active">
                         <span class="nav">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="directbox-receive"></mat-icon>
-                            <span class="nav-text s-big">Uložené dotazy</span>
+                            <span class="nav-text s-big">
+                                {{ 'nav.catalog.saved_queries' | translate }}
+                            </span>
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a [routerLink]="['marc/history']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-history"></mat-icon>
+                            <span class="nav-text s-big">
+                                {{ 'nav.catalog.history' | translate }}
+                            </span>
                         </span>
                     </a>
                 </li>
             </ul>
         </div>
 
-        <div class="divider" *ngIf="auth.canKramerius()">
+        <div class="divider" *ngIf="auth.canMarc()">
             <span></span>
         </div>
 
         <div class="menu-list" *ngIf="auth.canKramerius()">
-            <li class="menu-title s-small bold">Kramerius</li>
+            <li class="menu-title s-small bold">
+                {{ 'nav.kramerius.title' | translate }}
+            </li>
             <ul class="menu-items">
                 <li>
                     <a [routerLink]="['kramerius/search']" routerLinkActive="active">
                         <span class="nav">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="search-normal"></mat-icon>
-                            <span class="nav-text s-big">Vyhledávání</span>
+                            <span class="nav-text s-big">
+                                {{ 'nav.kramerius.search' | translate }}
+                            </span>
                         </span>
                     </a>
                 </li>
@@ -53,7 +69,19 @@
                     <a [routerLink]="['kramerius/saved-queries']" routerLinkActive="active">
                         <span class="nav">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="directbox-receive"></mat-icon>
-                            <span class="nav-text s-big">Uložené dotazy</span>
+                            <span class="nav-text s-big">
+                                {{ 'nav.kramerius.saved_queries' | translate }}
+                            </span>
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a [routerLink]="['kramerius/history']" routerLinkActive="active">
+                        <span class="nav">
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-history"></mat-icon>
+                            <span class="nav-text s-big">
+                                {{ 'nav.kramerius.history' | translate }}
+                            </span>
                         </span>
                     </a>
                 </li>
@@ -61,7 +89,9 @@
                     <a [routerLink]="['kramerius/diagnostics']" routerLinkActive="active">
                         <span class="nav">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="radar"></mat-icon>
-                            <span class="nav-text s-big">Diagnostika</span>
+                            <span class="nav-text s-big">
+                                {{ 'nav.kramerius.diagnostics' | translate }}
+                            </span>
                         </span>
                     </a>
                 </li>
@@ -73,17 +103,20 @@
         </div>
 
         <div class="menu-list" *ngIf="auth.canDtd()">
-            <li class="menu-title s-small bold">Procesy</li>
+            <li class="menu-title s-small bold">
+                {{ 'nav.processes.title' | translate }}
+            </li>
             <ul class="menu-items">
                 <li>
                     <a [routerLink]="['dtd']" routerLinkActive="active">
                         <span class="nav">
-                            <mat-icon class="icon" aria-hidden="true" svgIcon="search-history"></mat-icon>
-                            <span class="nav-text s-big">Dlouhotrvající dotazy</span>
+                            <mat-icon class="icon" aria-hidden="true" svgIcon="clock-1"></mat-icon>
+                            <span class="nav-text s-big">
+                                {{ 'nav.processes.long_running' | translate }}
+                            </span>
                         </span>
                     </a>
                 </li>
-
             </ul>
         </div>
 
@@ -92,22 +125,23 @@
         </div>
 
         <div class="menu-list" *ngIf="auth.canUsers()">
-            <li class="menu-title s-small bold">Administrace</li>
+            <li class="menu-title s-small bold">
+                {{ 'nav.admin.title' | translate }}
+            </li>
             <ul class="menu-items">
                 <li>
                     <a [routerLink]="['users']" routerLinkActive="active">
                         <span class="nav">
                             <mat-icon class="icon" aria-hidden="true" svgIcon="profile-2user"></mat-icon>
-                            <span class="nav-text s-big">Správa uživatelů</span>
+                            <span class="nav-text s-big">
+                                {{ 'nav.admin.users' | translate }}
+                            </span>
                         </span>
                     </a>
                 </li>
-
             </ul>
         </div>
-
-    </ul>
-
+    </div>
 
     <div class="side-nav__user">
         <app-user-dropdown id="user-dropdown" [listStyleClasses]="['dropdown-list-secondary']"

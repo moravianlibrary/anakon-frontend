@@ -7,6 +7,10 @@ export class User {
     lastModified: string;
     archived: boolean;
     password: string;
+    marcQueriesCount: number;
+    krameriusQueriesCount: number;
+    marcHistoryCount: number;
+    krameriusHistoryCount: number;
 
     static fromJson(json: any, password: string | null = null): User {
         const item = new User();
@@ -18,6 +22,10 @@ export class User {
         item.lastModified = json['last_modified'];
         item.archived = json['archived'];
         item.password = password || json['password'];
+        item.marcQueriesCount = json['queries']?.['marc'] || 0;
+        item.krameriusQueriesCount = json['queries']?.['kramerius'] || 0;
+        item.marcHistoryCount = json['queries']?.['marc-history'] || 0;
+        item.krameriusHistoryCount = json['queries']?.['kramerius-history'] || 0;
 
         return item;
     }

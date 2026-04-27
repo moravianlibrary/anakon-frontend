@@ -1,23 +1,34 @@
-<div class="dropdown">
-    <button [ngClass]="btnStyleClasses" class="dropdown-toggle-btn" (click)="onToggleDropdown($event)"
-        [class.open]="isOpen">
+<div class="dropdown" #trigger>
+    <button *ngIf="!disabled && !noHover" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn"
+        (click)="onToggleDropdown($event)" [class.open]="isOpen">
         <mat-icon *ngIf="showIcon" svgIcon="arrow-down-1"></mat-icon>
-        <span *ngIf="!formatNumbers"> {{ title }}</span>
-        <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
+        <span *ngIf="title && !formatNumbers"> {{ title }}</span>
+        <span class="monospace" *ngIf="title && formatNumbers"> {{ title | formatNumber }}</span>
+        <span class="placeholder-span" *ngIf="!title">{{ placeholder }}</span>
+
         <mat-icon class="icon" *ngIf="showDeleteIcon && title" svgIcon="x" (click)="onClearSelection($event)">
         </mat-icon>
         <mat-icon *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && !isOpen" svgIcon="arrow-down-1"></mat-icon>
         <mat-icon *ngIf="showDefaultIcon && (!showDeleteIcon || !title) && isOpen" svgIcon="arrow-up-1"></mat-icon>
-
     </button>
 
-    <div class="dropdown-menu" *ngIf="isOpen">
+    <button *ngIf="disabled" [ngClass]="btnStyleClasses" disabled class="dropdown-toggle-btn disabled">
+        <span *ngIf="!formatNumbers"> {{ title }}</span>
+        <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
+    </button>
+
+    <button *ngIf="noHover" [ngClass]="btnStyleClasses" class="dropdown-toggle-btn ">
+        <span *ngIf="!formatNumbers"> {{ title }}</span>
+        <span class="monospace" *ngIf="formatNumbers"> {{ title | formatNumber }}</span>
+    </button>
+
+    <div class="dropdown-menu" *ngIf="isOpen" #menu>
         <div *ngIf="loading" class="list">
-            <span>Načítám...</span>
+            <span>{{ 'dropdown.loading' | translate }}</span>
         </div>
         <div *ngIf="!loading && items.length === 0" class="list" [ngClass]="listStyleClasses"
             [class.align-right]="alignRight" [class.align-top]="alignTop" [class.text-right]="formatNumbers">
-            <span class="message s-big">{{ itemsAreEmptyMessage }}</span>
+            <span class="message s-big">{{ itemsAreEmptyMessage | translate }}</span>
         </div>
         <ul *ngIf="!loading && items.length > 0" [ngClass]="listStyleClasses" class="list"
             [class.align-right]="alignRight" [class.align-top]="alignTop" [class.text-right]="formatNumbers">
@@ -35,8 +46,5 @@
                     class="icon" svgIcon="check"></mat-icon>
             </li>
         </ul>
-
     </div>
-
-
 </div>

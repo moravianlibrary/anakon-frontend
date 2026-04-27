@@ -1,0 +1,1186 @@
+{
+    "marc": {
+        "base": {
+            "field": "Báze"
+        },
+        "001": {
+            "field": "ID"
+        },
+        "008": {
+            "field": "008",
+            "0-5": "Datum souboru",
+            "6": "Typ data",
+            "7-10": "Datum 1",
+            "11-14": "Datum 2",
+            "15-17": "Místo",
+            "18-34": "Specifikace dokumentu",
+            "35-37": "Jazyk",
+            "38": "Změněný záznam",
+            "39": "Zdroj katalogizace"
+        },
+        "015": {
+            "field": "čČNB",
+            "a": "Platné čČNB",
+            "z": "Neplatné čČNB"
+        },
+        "020": {
+            "field": "ISBN",
+            "a": "Platné ISBN",
+            "z": "Neplatné ISBN"
+        },
+        "100": {
+            "field": "Autor",
+            "a": "jméno",
+            "d": "datum",
+            "4": "role",
+            "7": "číslo autority",
+            "ind_1": "indikátor 1",
+            "ind_2": "indikátor 2"
+        },
+        "245": {
+            "field": "Titul",
+            "a": "název",
+            "b": "vedlejší název",
+            "n": "číslo části",
+            "p": "název části",
+            "ind_1": "indikátor 1",
+            "ind_2": "indikátor 2"
+        },
+        "260": {
+            "field": "Nakladatelské údaje (AACR2)",
+            "a": "místo vydání",
+            "b": "nakladatel",
+            "c": "datum vydání",
+            "ind_1": "indikátor 1",
+            "ind_2": "indikátor 2"
+        },
+        "264": {
+            "field": "Nakladatelské údaje (RDA)",
+            "a": "místo vydání",
+            "b": "nakladatel",
+            "c": "datum vydání",
+            "ind_1": "indikátor 1",
+            "ind_2": "indikátor 2",
+            "ind_2_values": {
+                "0": "Vytvoření/vznik",
+                "1": "Nakladatel",
+                "2": "Distributor",
+                "3": "Výrobce",
+                "4": "Údaje o autorských právech"
+            }
+        },
+        "600": {
+            "field": "Osobní jméno",
+            "a": "Osobní jméno"
+        },
+        "610": {
+            "field": "Jméno korporace",
+            "a": "Jméno korporace"
+        },
+        "648": {
+            "field": "Chronologický termín",
+            "a": "Chronologický termín"
+        },
+        "650": {
+            "field": "Věcné téma",
+            "a": "Věcné téma"
+        },
+        "651": {
+            "field": "Geografické jméno",
+            "a": "Geografické jméno"
+        },
+        "655": {
+            "field": "Žánr/forma",
+            "a": "Žánr/forma"
+        },
+        "700": {
+            "field": "Vedlejší autor",
+            "a": "jméno",
+            "d": "datum",
+            "4": "role",
+            "7": "číslo autority",
+            "ind_1": "indikátor 1",
+            "ind_2": "indikátor 2"
+        },
+        "Z30": {
+            "field": "Jednotka",
+            "6": "Čárový kód"
+        },
+        "856": {
+            "field": "Elektronická lokace",
+            "u": "URL",
+            "y": "popisek odkazu",
+            "z": "poznámka",
+            "ind_1": "indikátor 1",
+            "ind_2": "indikátor 2"
+        },
+        "910": {
+            "field": "Lokační údaje",
+            "a": "sigla",
+            "b": "signatura",
+            "ind_1": "indikátor 1",
+            "ind_2": "indikátor 2"
+        },
+        "indicators": {
+            "ind_1": "Indikátor 1",
+            "ind_2": "Indikátor 2"
+        }
+    },
+    "marcData": {
+        "100": {
+            "4": {
+                "aut": "Autor",
+                "edt": "Editor",
+                "ill": "Ilustrátor"
+            }
+        },
+        "008": {
+            "6": {
+                "c": "Pokračující zdroj – aktuálně vydáván",
+                "d": "Pokračující zdroj – vydávání ukončeno",
+                "e": "Podrobné datum",
+                "m": "Více dat",
+                "n": "Datum neznámé",
+                "p": "Datum distribuce/vydání a datum výroby/nahrávací relace (liší se)",
+                "q": "Nejisté datum",
+                "r": "Datum dotisku/reedice a původní datum",
+                "s": "Jedno známé datum / pravděpodobné datum",
+                "t": "Datum vydání a datum copyrightu",
+                "u": "Pokračující zdroj – stav neznámý",
+                "|": "Bez pokusu o kódování"
+            },
+            "15-17": {
+                "aa ": "Albánie",
+                "ae ": "Alžírsko",
+                "ag ": "Argentina",
+                "ai ": "Arménie",
+                "aj ": "Ázerbájdžán",
+                "ao ": "Angola",
+                "at ": "Austrálie",
+                "au ": "Rakousko",
+                "be ": "Belgie",
+                "bl ": "Brazílie",
+                "bn ": "Bosna a Hercegovina",
+                "bo ": "Bolívie",
+                "bu ": "Bulharsko",
+                "bw ": "Bělorusko",
+                "cau": "Kalifornie",
+                "cc ": "Čína",
+                "ch ": "Čína (Republika: 1949– )",
+                "ci ": "Chorvatsko",
+                "ck ": "Kolumbie",
+                "cl ": "Chile",
+                "cr ": "Kostarika",
+                "cu ": "Kuba",
+                "cy ": "Kypr",
+                "dk ": "Dánsko",
+                "dr ": "Dominikánská republika",
+                "ec ": "Ekvádor",
+                "enk": "Anglie",
+                "er ": "Estonsko",
+                "es ": "Salvador",
+                "et ": "Etiopie",
+                "fi ": "Finsko",
+                "fr ": "Francie",
+                "gr ": "Řecko",
+                "gs ": "Gruzie",
+                "gw ": "Německo",
+                "ho ": "Honduras",
+                "hu ": "Maďarsko",
+                "ic ": "Island",
+                "ie ": "Irsko",
+                "ii ": "Indie",
+                "io ": "Indonésie",
+                "ir ": "Írán",
+                "is ": "Izrael",
+                "it ": "Itálie",
+                "ja ": "Japonsko",
+                "jo ": "Jordánsko",
+                "kg ": "Kyrgyzstán",
+                "kn ": "Severní Korea",
+                "ko ": "Jižní Korea",
+                "kv ": "Kosovo",
+                "le ": "Libanon",
+                "li ": "Litva",
+                "lv ": "Lotyšsko",
+                "mg ": "Madagaskar",
+                "mnu": "Minnesota",
+                "mo ": "Černá Hora",
+                "mp ": "Mongolsko",
+                "mv ": "Moldavsko",
+                "mx ": "Mexiko",
+                "my ": "Malajsie",
+                "ncu": "Severní Karolína",
+                "ne ": "Nizozemsko",
+                "no ": "Norsko",
+                "nz ": "Nový Zéland",
+                "pe ": "Peru",
+                "ph ": "Filipíny",
+                "pl ": "Polsko",
+                "pn ": "Panama",
+                "po ": "Portugalsko",
+                "py ": "Paraguay",
+                "rb ": "Srbsko",
+                "rm ": "Rumunsko",
+                "ru ": "Rusko",
+                "sa ": "Jihoafrická republika",
+                "sp ": "Španělsko",
+                "stk": "Skotsko",
+                "sw ": "Švédsko",
+                "sy ": "Sýrie",
+                "sz ": "Švýcarsko",
+                "th ": "Thajsko",
+                "tu ": "Turecko",
+                "ua ": "Egypt",
+                "un ": "Ukrajina",
+                "utu": "Utah",
+                "uy ": "Uruguay",
+                "uz ": "Uzbekistán",
+                "ve ": "Venezuela",
+                "vm ": "Vietnam",
+                "vp ": "Různá místa",
+                "wlk": "Wales",
+                "xk ": "Svatá Lucie",
+                "xn ": "Severní Makedonie",
+                "xo ": "Slovensko",
+                "xr ": "Česká republika",
+                "xra": "Jižní Austrálie",
+                "xv ": "Slovinsko",
+                "xx ": "Neznámé / neurčené místo",
+                "xxc": "Kanada",
+                "xxk": "Spojené království",
+                "xxu": "USA"
+            },
+            "35-37": {
+                "alb": "Albánština",
+                "alt": "Altajština",
+                "amh": "Amharština",
+                "ara": "Arabština",
+                "aze": "Ázerbájdžánština",
+                "baq": "Baskičtina",
+                "bel": "Běloruština",
+                "bos": "Bosenština",
+                "bre": "Bretonština",
+                "bul": "Bulharština",
+                "cat": "Katalánština",
+                "chi": "Čínština",
+                "chm": "Marijština",
+                "chu": "Církevní slovanština",
+                "cze": "Čeština",
+                "dan": "Dánština",
+                "dut": "Nizozemština",
+                "eng": "Angličtina",
+                "epo": "Esperanto",
+                "est": "Estonština",
+                "fin": "Finština",
+                "fiu": "Finsko-ugrické jazyky (ostatní)",
+                "fre": "Francouzština",
+                "fry": "Fríština",
+                "geo": "Gruzínština",
+                "ger": "Němčina",
+                "gre": "Řečtina (novořečtina)",
+                "heb": "Hebrejština",
+                "hrv": "Chorvatština",
+                "hun": "Maďarština",
+                "ice": "Islandština",
+                "ind": "Indonéština",
+                "ita": "Italština",
+                "jpn": "Japonština",
+                "kor": "Korejština",
+                "lat": "Latina",
+                "lav": "Lotyština",
+                "lit": "Litevština",
+                "mac": "Makedonština",
+                "map": "Austronéské jazyky (ostatní)",
+                "may": "Malajština",
+                "mon": "Mongolština",
+                "mul": "Více jazyků",
+                "nds": "Dolnoněmčina",
+                "per": "Perština",
+                "phi": "Filipínské jazyky (ostatní)",
+                "pol": "Polština",
+                "por": "Portugalština",
+                "rum": "Rumunština",
+                "rus": "Ruština",
+                "sah": "Jakutština",
+                "scr": "Chorvatština",
+                "sla": "Slovanské jazyky (ostatní)",
+                "slo": "Slovenština",
+                "slv": "Slovinština",
+                "spa": "Španělština",
+                "srd": "Sardinština",
+                "srp": "Srbština",
+                "swe": "Švédština",
+                "tur": "Turečtina",
+                "ukr": "Ukrajinština",
+                "und": "Neurčeno",
+                "uzb": "Uzbečtina",
+                "vie": "Vietnamština",
+                "wen": "Lužickosrbské jazyky",
+                "yid": "Jidiš",
+                "zxx": "Bez jazykového obsahu"
+            }
+        },
+        "FMT": {
+            "BK": "Kniha",
+            "SE": "Periodikum",
+            "MP": "Mapa",
+            "MF": "Rukopis",
+            "GP": "Grafika"
+        }
+    },
+    "marcSearch": {
+        "title": "Hledání",
+        "help_button": "Nápověda k vyhledávání",
+        "switch_name": "Název",
+        "switch_code": "Kód",
+        "show_keyboard": "Zobrazovat klávesnici se speciálními znaky",
+        "display": "ZOBRAZENÍ",
+        "settings": "Nastavení",
+        "saved_queries": "Uložené dotazy",
+        "save": "Uložit dotaz",
+        "saved_queries_empty": "Žádné uložené dotazy",
+        "library": "Knihovna",
+        "base": "Báze",
+        "aggs": "Četnosti",
+        "agg_column_label": "{{index}}. sloupec",
+        "delete_col": "Smazat sloupec",
+        "add_col": "Přidat sloupec",
+        "agg_placeholder": "Vyberte pole",
+        "field_placeholder": "Vyberte pole",
+        "subfield_placeholder_df": "Vyberte podpole",
+        "subfield_placeholder_cf": "Zadejte indexy",
+        "subfield_item_placeholder_df": "přidá zadaný kód",
+        "subfield_item_placeholder_cf": "přidá zadané indexy",
+        "error_subfield_required": "Vyberte podpole.",
+        "add_condition": "Další podmínka",
+        "add_group": "Přidat skupinu",
+        "add_condition_first": "Přidat podmínku",
+        "add_to_field": "Přidat k \"{{field}}\"",
+        "delete_group": "Smazat skupinu",
+        "quantifier_group_enable": "Upravit na kvantifikátorovou skupinu",
+        "quantifier_group_disable": "Zrušit kvantifikátorovou skupinu",
+        "button_clear_all": "Obnovit hledání",
+        "button_search": "Hledat",
+        "query_operator_and": "AND",
+        "query_operator_or": "OR",
+        "quantifier": {
+            "at-least-one": "Alespoň 1",
+            "greater-than": "Více než",
+            "less-than": "Méně než",
+            "exactly": "Právě",
+            "all": "Pro všechny"
+        },
+        "help": {
+            "help": "Nápověda",
+            "title": "Nápověda k vyhledávání",
+            "sections": {
+                "library": {
+                    "title": "Knihovna",
+                    "text": "Vyberte knihovnu pro vyhledávání. Pokud má daná knihovna bázi, můžete zvolit i bázi nebo vyhledávat ve všech bázích knihovny."
+                },
+                "aggs": {
+                    "title": "Četnosti",
+                    "text": "Můžete zvolit až 3 sloupce, podle kterých se zobrazí tabulka četností. Tabulka četností zobrazuje počet záznamů obsahující kombinaci pro dané hodnoty polí."
+                },
+                "filters": {
+                    "title": "Filtry",
+                    "conditions_title": "Podmínky",
+                    "conditions_text_1": "Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete <span class=\"bold\">seskupit do skupin</span> pomocí logického <span class=\"bold\">AND</span> nebo <span class=\"bold\">OR</span>. Tyto skupiny můžete dále <span class=\"bold\">slučovat</span> opět pomocí logického <span class=\"bold\">AND</span> nebo <span class=\"bold\">OR</span>.",
+                    "conditions_text_2": "Můžete také přidávat <span class=\"bold\">vnořené podmínky</span> k vybranému poli a vybrat podpole, které odkazuje na <span class=\"bold\">stejný objekt v záznamu</span>.",
+                    "existence_title": "Existence/neexistence polí a podpolí",
+                    "existence_text_1": "Existence se zadá jako podmínka, která má <span class=\"bold\">prázdný</span> zadaný text a vybraný operátor je <span class=\"bold\">„rovná se“</span>. U neexistence je to potom operátor <span class=\"bold\">„nerovná se“</span>.",
+                    "existence_700_eq": "Podmínka 700= se interpretuje jako: <span class=\"bold\">existuje pole 700</span>.",
+                    "existence_700a_eq": "Podmínka 700.a= se interpretuje jako: <span class=\"bold\">existuje pole 700 a zároveň v něm existuje podpole a</span>.",
+                    "existence_700_neq": "Podmínka 700≠ se interpretuje jako: <span class=\"bold\">neexistuje pole 700</span>.",
+                    "existence_700a_neq": "Podmínka 700.a≠ se interpretuje jako: <span class=\"bold\">neexistuje pole 700 nebo (existuje pole 700 a zároveň v něm neexistuje podpole a)</span>.",
+                    "case_title": "Přepínač case sensitive",
+                    "case_text": "<span class=\"bold\">Výchozí nastavení</span> hledání je, že na velikosti písmen v zadaném textu nezáleží – <span class=\"bold\">case insensitive</span>, ale funguje to jen pro základní znaky abecedy (a=A), pro písmenka s diakritikou to nefunguje (č≠Č). <span class=\"bold\">Zakliknutím přepínače</span> nastavíte hledání na <span class=\"bold\">case sensitive</span>, tedy že na velikosti písmen záleží (a≠A a č≠Č).",
+                    "regex_title": "Přepínač regulárního výrazu",
+                    "regex_intro": "V podmínce u textového pole můžete zakliknout přepínač regulárního výrazu, potom bude zadaný text interpretován jako regulární výraz. Tady je pár tipů k tvorbě regulárního výrazu:",
+                    "regex_basic": "Základní operátory: . (libovolný znak), ? (0–1×), * (0+×), + (1+×), {n}, {n,}, {n,m}.",
+                    "regex_classes": "Znakové třídy: [abc], [a-z], negace [^...].",
+                    "regex_anchors": "Kotvy ^ a $ nejsou podporované.",
+                    "regex_example_contains_a": "Obsahuje a: <span class=\"bold\">.*a.*</span>",
+                    "regex_example_starts_ab": "Začíná na AB: <span class=\"bold\">AB.*</span>",
+                    "regex_example_ends_pdf": "Končí na .pdf: <span class=\"bold\">.*\\.pdf</span>",
+                    "regex_example_star": "Obsahuje znak hvězdičky *: <span class=\"bold\">.*\\*.*</span>",
+                    "regex_example_extensions": "Končí na jedno z jpg|png|gif: <span class=\"bold\">.*\\.(jpg|png|gif)</span>",
+                    "multi_value_title": "Přepínač zadávání více hodnot",
+                    "multi_value_text": "Můžete zadávat více hodnot pro jedno pole rozbalením inputu pomocí přepínače, <span class=\"bold\">hodnoty oddělujte pomocí Enteru</span>. Hodnoty oddělené Enterem mají mezi sebou logický operátor <span class=\"bold\">OR</span>.",
+                    "special_title": "Speciální symboly",
+                    "special_text_1": "V textovém poli můžete využít <span class=\"bold\">speciální symbol *</span>, který nahrazuje <span class=\"bold\">libovolný počet</span> (i nula) <span class=\"bold\">znaků</span>. Výchozí nastavení je, že pokud uživatel do podmínky nezadá žádnou hvězdičku, tak se vyhledává, zda pole obsahuje zadaná slova (tokeny). Pokud uživatel do textu zadá hvězdičku, žádné další hvězdičky se do hledaného textu nepřidávají a znaky se nahrazují jen na místech vybraných uživatelem.",
+                    "special_text_2": "V textovém poli můžete využít <span class=\"bold\">speciální symboly \"\"</span> pro nalezení <span class=\"bold\">přesné shody</span>. Aby podmínka vyhledávala přesnou shodu na poli, musí být celý zadaný text obalený jednou uvozovkou na začátku a jednou uvozovkou na konci.",
+                    "special_text_3": "Příklady zadání textu podmínky: <span class=\"bold\">Karel</span> (obsahuje Karel), <span class=\"bold\">\"Karel\"</span> (rovná se Karel), <span class=\"bold\">Karel*</span> (začíná na Karel), <span class=\"bold\">*Karel</span> (končí na Karel).",
+                    "special_text_4": "Pro hledání speciálních znaků hvězdičky nebo uvozovek v poli lze využít zadání podmínky pomocí regulárního výrazu.",
+                    "disable_condition_title": "Dočasné vypnutí podmínky",
+                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat.",
+                    "search_shift_enter_title": "Klávesová zkratka spuštění hledání",
+                    "search_shift_enter_text": "<span class=\"bold\">Shift</span> + <span class=\"bold\">Enter</span> spustí vyhledávání okamžitě z jakéhokoliv místa na obrazovce."
+                }
+            },
+            "buttons": {
+                "close": "Zavřít"
+            }
+        }
+    },
+    "marcResults": {
+        "dialog": {
+            "title": "Uložit dotaz",
+            "name_label": "Zadejte název dotazu",
+            "button": "Uložit dotaz",
+            "button_save_as_new": "Uložit jako nový",
+            "button_changes": "Uložit změny",
+            "button_save": "Uložit dotaz"
+        },
+        "buttons": {
+            "save": "Uložit",
+            "download_csv": "Stáhnout CSV",
+            "connect_register": "Registr digitalizace"
+        },
+        "alerts": {
+            "load_error": "Došlo k chybě při načítání výsledků.",
+            "no_results": "Nebyly nalezeny žádné výsledky."
+        },
+        "rows_count": "{{count}} řádků",
+        "input_edit_placeholder": "Upravit obsah",
+        "tooltip": {
+            "confirm_filter": "Potvrdit změnu filtru",
+            "move_left": "Posunout sloupec doleva",
+            "filter_regex": "Filtrovat obsah sloupce regulárním výrazem",
+            "merge": "Sloučit hodnoty do jednoho řádku",
+            "split": "Rozdělit hodnoty do více řádků",
+            "show_full_url": "Zobrazit plnou URL adresu",
+            "shorten_url": "Zkrátit zobrazení URL adresy",
+            "sort_asc": "Řadit vzestupně",
+            "sort_desc": "Řadit sestupně",
+            "remove_column": "Odebrat sloupec z tabulky",
+            "move_right": "Posunout sloupec doprava"
+        },
+        "save": {
+            "snackbar_success": "Uloženo jako: {{label}}",
+            "error_required": "Prosím, zadejte název dotazu.",
+            "error_generic": "Dotaz se nepodařilo uložit. Zkuste to prosím znovu."
+        }
+    },
+    "marcResult": {
+        "tab_info": "INFO",
+        "tab_marc": "MARC",
+        "tab_json": "JSON",
+        "label_title": "Název",
+        "label_subtitle": "Podtitul",
+        "label_author": "Autor",
+        "label_other_authors": "Další autoři",
+        "label_publisher": "Nakladatel",
+        "label_publish_date": "Datum vydání",
+        "label_sigla": "Sigla",
+        "label_signature": "Signatura",
+        "label_link": "Odkaz",
+        "snackbar_copied": "Zkopírováno: {{id}}",
+        "snackbar_failed": "Nepodařilo se: {{error}}",
+        "label_base": "Báze",
+        "tab_rdcz": "Registr digitalizace"
+    },
+    "marcAutocompleter": {
+        "case_sensitive": "Rozlišovat velikost písmen",
+        "regex": "Regulární výraz",
+        "singleline": "Zpět na jednořádkový vstup",
+        "multiline": "Přepnout na víceřádkový vstup",
+        "clear": "Smazat",
+        "no_results": "Žádné výsledky"
+    },
+    "nav": {
+        "catalog": {
+            "title": "Katalog",
+            "search": "Vyhledávání",
+            "saved_queries": "Uložené dotazy",
+            "history": "Historie hledání"
+        },
+        "kramerius": {
+            "title": "Kramerius",
+            "search": "Vyhledávání",
+            "saved_queries": "Uložené dotazy",
+            "diagnostics": "Diagnostika",
+            "history": "Historie hledání"
+        },
+        "processes": {
+            "title": "Procesy",
+            "long_running": "Dlouhotrvající dotazy"
+        },
+        "admin": {
+            "title": "Administrace",
+            "users": "Správa uživatelů"
+        }
+    },
+    "dtdDetail": {
+        "buttons": {
+            "download": "Stáhnout",
+            "delete": "Odstranit proces"
+        },
+        "tabs": {
+            "info": "Info",
+            "log": "Log"
+        },
+        "search": {
+            "placeholder": "Hledat v tabulce"
+        },
+        "info": {
+            "params": "Zadané parametry",
+            "status": "Stav",
+            "created": "Vytvořeno",
+            "started": "Spuštěno",
+            "finished": "Dokončeno",
+            "outputs": "Výstupy",
+            "no_outputs": "— Žádné výstupy nejsou definovány —"
+        },
+        "note": {
+            "no_output_available": "Žádný výstup není aktuálně k dispozici."
+        },
+        "alerts": {
+            "no_results": "Nebyly nalezeny žádné výsledky."
+        },
+        "unsupported": {
+            "text": "Tento typ souboru nelze zobrazit. Použijte prosím „Stáhnout“."
+        },
+        "friendlyType": {
+            "log": "Log",
+            "json": "JSON",
+            "csv": "CSV",
+            "xml": "XML",
+            "text": "Text",
+            "file": "Soubor"
+        },
+        "boolean": {
+            "true": "ano",
+            "false": "ne"
+        }
+    },
+    "dtdList": {
+        "loading": {
+            "title": "Zpracovávám požadavek",
+            "deleting": "Odstraňuji proces…",
+            "delete_success": "Proces byl úspěšně odstraněn.",
+            "delete_error": "Dotaz se nepodařilo odstranit. Zkuste to prosím znovu.",
+            "killing": "Ukončuji proces…",
+            "kill_success": "Proces byl úspěšně ukončen.",
+            "kill_error": "Proces se nepodařilo ukončit. Zkuste to prosím znovu."
+        },
+        "deleteDialog": {
+            "title": "Odstranit proces",
+            "text_prefix": "Opravdu chcete odstranit",
+            "confirm": "Odstranit",
+            "confirm_in_progress": "Odstraňuji…"
+        },
+        "killDialog": {
+            "title": "Ukončit provádění procesu",
+            "text_prefix": "Opravdu chcete ukončit provádění procesu",
+            "confirm": "Ukončit proces",
+            "confirm_in_progress": "Ukončování..."
+        },
+        "buttons": {
+            "close": "Zavřít",
+            "new_query": "Spustit nový dotaz"
+        },
+        "search": {
+            "placeholder": "Hledat"
+        },
+        "table": {
+            "header_name": "Název",
+            "header_created": "Vytvořeno",
+            "header_finished": "Dokončeno",
+            "header_status": "Stav",
+            "tooltip_delete": "Odstranit proces",
+            "tooltip_kill": "Ukončit provádění procesu",
+            "header_params": "Parametry"
+        }
+    },
+    "dtdTemplateList": {
+        "title": "Vyberte proces, který chcete spustit",
+        "search": {
+            "placeholder": "Hledat"
+        },
+        "buttons": {
+            "open": "Otevřít"
+        },
+        "loading": "Načítám šablony…",
+        "empty": "Žádné šablony neodpovídají filtru.",
+        "params": {
+            "none": "bez parametrů"
+        }
+    },
+    "dtdTemplateRun": {
+        "back_to_list": "Zpět na seznam",
+        "params": {
+            "title": "Zadejte parametry dotazu"
+        },
+        "boolean": {
+            "on": "Zapnuto",
+            "off": "Vypnuto"
+        },
+        "inputs": {
+            "enum_placeholder": "Vyberte možnost",
+            "list_placeholder": "např. a, b, c"
+        },
+        "outputs": {
+            "label": "Výstupy",
+            "unknown_type": "typ neznámý"
+        },
+        "buttons": {
+            "run": "Spustit"
+        },
+        "loading": "Načítám…",
+        "errors": {
+            "template_not_found": "Šablona \"{{code}}\" nebyla nalezena.",
+            "load_definitions_failed": "Nepodařilo se načíst definice DTD.",
+            "field_required": "Pole \"{{name}}\" je povinné.",
+            "field_integer": "Pole \"{{name}}\" musí být celé číslo.",
+            "field_enum_invalid": "Pole \"{{name}}\": hodnota \"{{value}}\" není mezi povolenými možnostmi.",
+            "field_list_required": "Pole \"{{name}}\" vyžaduje alespoň jednu položku.",
+            "create_failed": "Vytvoření DTD se nezdařilo. Zkuste to prosím znovu."
+        }
+    },
+    "krameriusData": {
+        "accessibility": "Dostupnost",
+        "public": "Veřejné",
+        "private": "Neveřejné",
+        "authors.search": "Autor",
+        "coords.bbox.center, coords.bbox.corner_ne, coords.bbox.corner_sw": "Obsahuje souřadnice",
+        "page.number": "Číslo strany",
+        "count_page": "Počet stran",
+        "count_track": "Počet nahrávek",
+        "count_monograph_unit": "Počet částí svazku",
+        "count_sound_unit": "Počet částí alba",
+        "count_issue": "Počet výtisků",
+        "count_volume": "Počet ročníků",
+        "count_internal_part": "Počet vnitřních částí",
+        "date_range_end.day, date_range_start.day": "Den (OD - DO)",
+        "date_range_end.month, date_range_start.month": "Měsíc (OD - DO)",
+        "date_range_end.year, date_range_start.year": "Rok (OD - DO)",
+        "date.max, date.min": "Datum",
+        "donator": "Donátor",
+        "ds.img_full.mime": "Formát souboru",
+        "genres.search": "Žánr",
+        "geographic_names.search": "Geografický název",
+        "id_barcode": "Čárový kód",
+        "id_ccnb": "čČNB",
+        "id_isbn": "ISBN",
+        "id_ismn": "ISMN",
+        "id_issn": "ISSN",
+        "id_oclc": "OCLC",
+        "id_sysno": "Systémové číslo",
+        "id_urnnbn": "URN:NBN",
+        "id_uuid": "UUID",
+        "issue.type.code": "Vydání výtisku",
+        "keywords.search": "Klíčové slovo",
+        "languages.facet": "Jazyk",
+        "licenses.facet": "Licence",
+        "model": "Model",
+        "archive": "Archiválie",
+        "article": "Článek",
+        "collection": "Sbírka",
+        "convolute": "Konvolut",
+        "graphic": "Grafika",
+        "chapter": "Kapitola",
+        "internalpart": "Vnitřní část",
+        "manuscript": "Rukopis",
+        "map": "Mapa",
+        "monograph": "Kniha",
+        "monographunit": "Část svazku",
+        "page": "Strana",
+        "periodical": "Periodikum",
+        "periodicalitem": "Výtisk",
+        "periodicalvolume": "Ročník",
+        "picture": "Obrázek",
+        "sheetmusic": "Hudebnina",
+        "soundrecording": "Zvukové nahrávky",
+        "soundunit": "Sound Unit",
+        "supplement": "Příloha",
+        "track": "Nahrávka",
+        "page.placement": "Pozice strany",
+        "left": "Vlevo",
+        "right": "Vpravo",
+        "single": "Jednotlivě",
+        "page.type": "Typ strany",
+        "part.name": "Název části",
+        "part.number.str": "Číslo části",
+        "physical_locations.facet": "Místo uložení",
+        "publication_places.search": "Místo vydání",
+        "publishers.search": "Nakladatel",
+        "root.model": "Root model",
+        "root.title": "Titul",
+        "shelf_locators": "Signatura",
+        "subject_names_personal.facet": "Osobní jméno",
+        "subject_names_corporate.facet": "Jméno korporace",
+        "subject_temporals.facet": "Chronologický termín",
+        "title.search": "Název",
+        "abk": "abcházština",
+        "aym": "ajmarština",
+        "akk": "akkadština",
+        "alb": "albánština",
+        "amh": "amharština",
+        "eng": "angličtina",
+        "ara": "arabština",
+        "arc": "aramejština",
+        "arm": "arménština",
+        "ava": "avarština",
+        "ave": "avestánština",
+        "aze": "ázerbájdžánština",
+        "baq": "baskičtina",
+        "bel": "běloruština",
+        "ben": "bengálština",
+        "nob": "bokmål",
+        "bos": "bosenština",
+        "bre": "bretonština",
+        "bul": "bulharština",
+        "che": "čečenština",
+        "cze": "čeština",
+        "ces": "čeština",
+        "chi": "čínština",
+        "chv": "čuvaština",
+        "dan": "dánština",
+        "egy": "egyptština",
+        "epo": "esperanto",
+        "est": "estonština",
+        "ewe": "eveština",
+        "fin": "finština",
+        "fre": "francouzština",
+        "fra": "francouzština",
+        "geo": "gruzínština",
+        "hau": "hauština",
+        "haw": "havajština",
+        "heb": "hebrejština",
+        "her": "hererština",
+        "hin": "hindština",
+        "hit": "chetitština",
+        "scr": "chorvatština",
+        "hrv": "chorvatština",
+        "ido": "ido",
+        "inc": "indické jazyky",
+        "ine": "indoevropské jazyky",
+        "ind": "indonéština",
+        "ina": "interlingua",
+        "ira": "íránské jazyky",
+        "gle": "irština",
+        "ice": "islandština",
+        "isl": "islandština",
+        "ita": "italština",
+        "jpn": "japonština",
+        "mis": "jazyky bez kódu",
+        "yid": "jidiš",
+        "csb": "kašubština",
+        "cat": "katalánština",
+        "kaz": "kazaština",
+        "khm": "khmerština",
+        "run": "kirundština",
+        "cop": "koptština",
+        "kor": "korejština",
+        "kir": "kyrgyzština",
+        "lao": "laoština",
+        "lat": "latina",
+        "lit": "litevština",
+        "lav": "lotyština",
+        "ven": "luvendština",
+        "wen": "lužickosrbské jazyky",
+        "hun": "maďarština",
+        "mac": "makedonština",
+        "mal": "malajámština",
+        "may": "malajština",
+        "mao": "maorština",
+        "mar": "maráthština",
+        "mol": "moldavština",
+        "mon": "mongolština",
+        "ger": "němčina",
+        "deu": "němčina",
+        "und": "neurčený jazyk",
+        "dut": "nizozemština",
+        "nor": "norština",
+        "nno": "nynorsk",
+        "oci": "okcitánština",
+        "oss": "osetština",
+        "pli": "páli",
+        "pan": "paňdžábština",
+        "pus": "paštština",
+        "per": "perština",
+        "pol": "polština",
+        "por": "portugalština",
+        "roh": "rétorománština",
+        "rom": "romština",
+        "rum": "rumunština",
+        "rus": "ruština",
+        "gre": "řečtina",
+        "san": "sanskrt",
+        "nde": "severní ndebelština",
+        "gla": "skotská gaelština",
+        "sla": "slovanské jazyky",
+        "slo": "slovenština",
+        "slk": "slovenština",
+        "slv": "slovinština",
+        "sl": "slovinština",
+        "mul": "směs více jazyků",
+        "srp": "srbština",
+        "scc": "srbština",
+        "fro": "starofrancouzština",
+        "grc": "starořečtina",
+        "chu": "staroslověnština",
+        "frm": "střední francouzština",
+        "dum": "střední nizozemština",
+        "sux": "sumerština",
+        "swa": "svahilština",
+        "syr": "syrština",
+        "spa": "španělština",
+        "swe": "švédština",
+        "tgk": "tádžičtina",
+        "tam": "tamilština",
+        "tat": "tatarština",
+        "tel": "telugština",
+        "tai": "thajské jazyky",
+        "tha": "thajština",
+        "tib": "tibetština",
+        "tir": "tigriňňa",
+        "tur": "turečtina",
+        "tuk": "turkmenština",
+        "uig": "ujgurština",
+        "ukr": "ukrajinština",
+        "urd": "urdština",
+        "uzb": "uzbečtina",
+        "wel": "velština",
+        "vie": "vietnamština",
+        "zxx": "žádný lingvistický obsah"
+    },
+    "kramerius": {
+        "libraries_dialog": {
+            "title": "Vyberte kramerie",
+            "search": "Hledat"
+        },
+        "common": {
+            "select_all": "Vybrat vše",
+            "remove_all": "Odebrat vše"
+        },
+        "save_query": {
+            "title": "Uložit dotaz",
+            "name_label": "Zadejte název dotazu",
+            "button": "Uložit dotaz",
+            "button_save_as_new": "Uložit jako nový",
+            "button_changes": "Uložit změny",
+            "error_no_name": "Prosím, zadejte název dotazu.",
+            "saved_as": "Uloženo jako: {{label}}",
+            "save_failed": "Dotaz se nepodařilo uložit. Zkuste to prosím znovu."
+        }
+    },
+    "krameriusSearch": {
+        "title": "Hledání",
+        "help": {
+            "title": "Nápověda k vyhledávání",
+            "sections": {
+                "kramerius": {
+                    "title": "Kramerius",
+                    "text": "Vyberte, pokud chcete vyhledávat pouze v jednom indexu."
+                },
+                "aggs": {
+                    "title": "Četnosti",
+                    "text": "Vybrané hodnoty se zobrazí v tabulce četností. Pokud je zvolen jeden kramerius nahoře, do sloupců i řádků lze zvolit libovolné hodnoty."
+                },
+                "filters": {
+                    "title": "Filtry",
+                    "text_1": "Tady můžete výsledky filtrovat. Filtrovat můžete pomocí jednotlivých podmínek, které můžete seskupit do skupin pomocí logického AND nebo OR. Tyto skupiny můžete dále slučovat opět pomocí logického AND nebo OR.",
+                    "text_2": "V input poli můžete využít speciální symbol *, který nahrazuje libovolný počet (i nula) znaků.",
+                    "disable_condition_title": "Dočasné vypnutí podmínky",
+                    "disable_condition_text": "Pokud při kliknutí na ikonu koše držíte klávesu <span class=\"bold\">Shift</span>, podmínka se nesmaže, ale pouze <span class=\"bold\">deaktivuje</span> (ikona se změní na přeškrtnuté oko). Taková podmínka se při vyhledávání ignoruje, ale vy se k ní můžete později vrátit a opětovným kliknutím ji zapnout bez nutnosti ji znovu vypisovat.",
+                    "search_shift_enter_title": "Klávesová zkratka spuštění hledání",
+                    "search_shift_enter_text": "<span class=\"bold\">Shift</span> + <span class=\"bold\">Enter</span> spustí vyhledávání okamžitě z jakéhokoliv místa na obrazovce."
+                }
+            },
+            "buttons": {
+                "close": "Zavřít"
+            }
+        },
+        "help_button": "Nápověda k vyhledávání",
+        "saved_queries": "Uložené dotazy",
+        "library": "Kramerius",
+        "aggs": "Četnosti",
+        "aggs_rows_label": "řádky",
+        "aggs_columns_label": "sloupce",
+        "aggs_indexes_button_selected": "Vybrané",
+        "aggs_indexes_button_selected_all": "vše",
+        "aggs_indexes_button_selected_indexes": "Vybrané indexy",
+        "field_placeholder": "Vyberte pole",
+        "value_placeholder": "Vyberte hodnotu",
+        "range_toggle_label": "Změnit na rozpětí (od-do)",
+        "add_condition": "Další podmínka",
+        "add_condition_first": "Přidat podmínku",
+        "add_group": "Přidat skupinu",
+        "delete_group": "Smazat skupinu",
+        "button_clear_all": "Obnovit hledání",
+        "button_search": "Hledat"
+    },
+    "krameriusResults": {
+        "add_column": "Přidat sloupec",
+        "button_save": "Uložit",
+        "button_download_csv": "Stáhnout CSV",
+        "error_loading_title": "Došlo k chybě při načítání výsledků.",
+        "no_results_title": "Nebyly nalezeny žádné výsledky.",
+        "thumbnail_alt": "Náhled"
+    },
+    "krameriusResult": {
+        "views": {
+            "data": "Údaje",
+            "mods": "MODS",
+            "solr": "SOLR",
+            "ocr": "OCR",
+            "alto": "ALTO",
+            "info": "Info",
+            "image": "Obrázek",
+            "potomci": "Potomci"
+        },
+        "info": {
+            "title": "Název",
+            "author": "Autor",
+            "model": "Model",
+            "title_search": "title.search",
+            "date": "Datum vydání",
+            "link": "Odkaz"
+        },
+        "children": {
+            "empty": "Objekt nemá žádné potomky",
+            "head_pid": "PID",
+            "head_title": "Název",
+            "head_title_search": "Title Search",
+            "head_date": "Datum",
+            "head_model": "Model",
+            "head_url": "URL"
+        },
+        "error_no_result_selected": "Žádný výsledek není vybrán.",
+        "error_access_denied": "Přístup odepřen.",
+        "error_missing_view": "Objekt {{model}} neobsahuje {{view}}.",
+        "copy_success": "PID zkopírováno do schránky.",
+        "copy_error": "Nepodařilo se zkopírovat PID.",
+        "go_to_parent": "Přejít na rodiče"
+    },
+    "krameriusAggs": {
+        "rows_placeholder": "Řádky",
+        "columns_placeholder": "Sloupce",
+        "csv_header_library": "Knihovna",
+        "csv_header_total": "Celkem",
+        "csv_header_value": "Hodnota",
+        "error_loading": "Došlo k chybě při načítání agregací.",
+        "total_label": "Celkem",
+        "no_results_title": "Nebyly nalezeny žádné výsledky."
+    },
+    "krameriusDiagnostics": {
+        "title": "Diagnostika",
+        "libraries_title": "Vyberte kramerie",
+        "libraries_search_placeholder": "Hledat",
+        "libraries_button_select_all": "vybrat vše",
+        "libraries_button_remove_all": "odebrat vše",
+        "diagnostics_title": "Vyberte, které diagnostiky chcete spustit",
+        "button_cancel": "Zrušit výběr",
+        "button_start": "Spustit",
+        "groups": {
+            "structural_errors": {
+                "label": "Strukturální chyby"
+            },
+            "licences_errors": {
+                "label": "Licenční chyby"
+            }
+        },
+        "diagnostics": {
+            "structural_errors": {
+                "orphan_pages": "Osamocené strany",
+                "orphan_tracks": "Osamocené nahrávky",
+                "orphan_periodical_volumes": "Osamocené ročníky",
+                "orphan_periodical_items": "Osamocené výtisky",
+                "orphan_internal_parts": "Osamocené vnitřní části",
+                "orphan_monograph_units": "Osamocené části svazku",
+                "mislinked_periodical_volumes": "Špatně připojené ročníky",
+                "mislinked_periodical_items": "Špatně připojené výtisky",
+                "pages_under_periodical": "Strany pod periodikem",
+                "mislinked_monographs": "Špatně připojené knihy"
+            },
+            "licences_errors": {
+                "no_license": "Objekty bez licence",
+                "periodicals_before_1914_without_public": "Periodika do 1914 bez public",
+                "periodicals_1915_1989_without_dnnto": "Periodika 1915 - 1989 bez dnnto",
+                "periodicals_from_2015_with_dnnto": "Periodika od 2015 s dnnto",
+                "monographs_from_2005_with_dnnto": "Knihy od 2005 s dnnto"
+            }
+        }
+    },
+    "krameriusDiagnosticsAggregations": {
+        "button_download_csv": "Stáhnout CSV",
+        "no_diagnostics_selected": "Není vybrána žádná diagnostika.",
+        "csv_header_title": "Diagnostika"
+    },
+    "krAutocompleter": {
+        "tooltip_regex": "Regulární výraz",
+        "tooltip_clear": "Smazat",
+        "no_results": "Žádné výsledky"
+    },
+    "dateDropdown": {
+        "from": "Od",
+        "to": "Do",
+        "year_placeholder": "Rok",
+        "confirm": "Potvrdit"
+    },
+    "userDropdown": {
+        "logout": "Odhlásit se"
+    },
+    "savedQueries": {
+        "delete_dialog_title": "Odstranit uložený dotaz",
+        "delete_dialog_title_history": "Odstranit dotaz z historie",
+        "delete_confirm_prefix": "Opravdu chcete odstranit ",
+        "delete_confirm_suffix": "?",
+        "edit_dialog_title": "Upravit název",
+        "save_from_history_title": "Uložit z historie",
+        "share_dialog_title": "Sdílet dotaz",
+        "share_info": "Kdokoli s tímto odkazem si dotaz otevře.",
+        "search_placeholder": "Hledat",
+        "info_total": "Celkem {{count}}",
+        "info_shown": "Zobrazeno {{shown}} z {{total}}",
+        "col_name": "Název",
+        "col_created": "Vytvořeno",
+        "col_lastModified": "Naposledy změněno",
+        "empty_no_queries": "Nemáte žádné uložené dotazy.",
+        "empty_no_queries_history": "Historie je zatím prázdná.",
+        "empty_no_match": "Žádná položka neodpovídá filtru.",
+        "download_csv": "Stáhnout CSV",
+        "copy_success": "Odkaz zkopírován do schránky",
+        "delete_error_403": "Nemáte oprávnění smazat tento dotaz.",
+        "delete_error_404": "Dotaz nebyl nalezen.",
+        "delete_error_500": "Nastala interní chyba serveru.",
+        "delete_error_default": "Nastala neočekávaná chyba. Kontaktujte podporu.",
+        "update_error_400": "Nesprávná data pro aktualizaci.",
+        "update_error_403": "Nemáte oprávnění aktualizovat tento dotaz.",
+        "update_error_404": "Dotaz nebyl nalezen.",
+        "update_error_500": "Nastala interní chyba serveru.",
+        "update_error_default": "Nastala neočekávaná chyba. Kontaktujte podporu.",
+        "tooltip": {
+            "search": "Hledat dotaz",
+            "share": "Sdílet dotaz",
+            "edit": "Upravit název",
+            "save_history": "Uložit z historie",
+            "delete": "Smazat dotaz"
+        }
+    },
+    "sharedQuery": {
+        "unknown_type": "Typ dotazu nelze rozpoznat.",
+        "not_found": "Sdílený dotaz nebyl nalezen (nebo byl odstraněn)."
+    },
+    "textInput": {
+        "regex_tooltip": "Regulární výraz",
+        "clear": "Smazat"
+    },
+    "users": {
+        "dialog": {
+            "user_title": "Uživatel",
+            "email": "E-mail",
+            "name": "Jméno",
+            "last_modified": "Naposledy změněno",
+            "access_rights": "Přístupová práva",
+            "reset_password": "Resetovat heslo",
+            "edit": "Upravit",
+            "close": "Zavřít",
+            "new_user_title": "Nový uživatel",
+            "required": "*povinné",
+            "create_user": "Vytvořit uživatele",
+            "edit_title": "Upravit údaje",
+            "user_created_title": "Uživatel byl vytvořen",
+            "login": "Login",
+            "password": "Heslo",
+            "error_title": "Vyskytla se chyba",
+            "password_reset_title": "Resetovat heslo",
+            "password_reset_confirm": "Opravdu chcete resetovat heslo pro uživatele {{login}}?",
+            "password_reset_done_title": "Heslo resetováno",
+            "save_changes": "Uložit změny",
+            "bases_all": "Všechny báze"
+        },
+        "list": {
+            "search_placeholder": "Hledat uživatele",
+            "add_user": "Přidat uživatele",
+            "total": "Celkem {{count}} uživatelů",
+            "shown": "Zobrazeno {{shown}} z {{total}}"
+        },
+        "errors": {
+            "save_changes": "Při ukládání změn došlo k chybě. Zkuste to prosím znovu.",
+            "create_user": "Při vytváření uživatele došlo k chybě. Zkuste to prosím znovu."
+        }
+    },
+    "common": {
+        "delete": "Odstranit",
+        "copy": "Kopírovat",
+        "search": "Hledat",
+        "search_noun": "Vyhledávání",
+        "show_all": "Zobrazit vše",
+        "apply": "Použít",
+        "remove_all": "Smazat vše",
+        "remove": "Smazat",
+        "chosen": "Vybrané",
+        "page": "strana",
+        "create": "Vytvořit",
+        "save": "Uložit",
+        "saved": "Uložené",
+        "close": "Zavřít",
+        "cancel": "Zrušit",
+        "login": "Přihlášení",
+        "login_action": "Přihlásit se",
+        "logout": "Odhlásit se",
+        "library": "Knihovna",
+        "total": "Celkem",
+        "link": "Odkaz",
+        "email": "E-mail",
+        "password": "Heslo",
+        "title": "název",
+        "code": "kód",
+        "results": "Výsledky",
+        "lang_cs": "CS",
+        "lang_en": "EN",
+        "language": "Jazyk",
+        "csv_delimiter": "Oddělovač CSV"
+    },
+    "login": {
+        "label_email": "E-mail",
+        "label_password": "Heslo",
+        "placeholder_email": "Zadejte e-mail",
+        "placeholder_password": "Zadejte heslo"
+    },
+    "dropdown": {
+        "user_management": "Správa uživatelů",
+        "search_management": "Správa uložených dotazů",
+        "logout": "Odhlásit se",
+        "custom_value": "Vlastní hodnota",
+        "loading": "Načítám...",
+        "empty": "Prázdný seznam"
+    },
+    "table": {
+        "zero_columns": "nulové sloupce",
+        "choose-libraries": "vybrat knihovny",
+        "manage_columns": "upravit sloupce",
+        "manage_rows": "upravit řádky",
+        "table_aggregations": "Tabulka četností",
+        "add_column": "Přidat sloupec",
+        "records_count": "Počet záznamů"
+    },
+    "search": {
+        "show_aggregations": "zobrazit četnosti"
+    },
+    "sentence": {
+        "delete_template": "Opravdu chcete smazat šablonu"
+    },
+    "about": {
+        "title": "Dev Info",
+        "build_info": "Build informace",
+        "commit": "Commit:",
+        "tag": "Tag:",
+        "dirty": "Neuložené změny:",
+        "build_date": "Build datum:",
+        "env_config": "Konfigurace prostředí",
+        "env_name": "Název prostředí:",
+        "env_code": "Kód prostředí:",
+        "dev_mode": "Dev mode:",
+        "static_config": "Statická konfigurace:",
+        "anakon_api": "Anakon API:",
+        "bool": {
+            "true": "Ano",
+            "false": "Ne"
+        }
+    }
+}

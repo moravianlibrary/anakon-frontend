@@ -26,7 +26,7 @@
 
         &.toggle {
             display: none;
-            transition: opacity .15s ease-in-out;
+            transition: opacity .2s ease-in-out;
         }
 
         &.active {
@@ -79,7 +79,7 @@
         }
 
         &:disabled {
-            background-color: $bg-main-tertiary-disable;
+            background-color: transparent;
 
             mat-icon {
                 color: $icon-tertiary-disable;
@@ -116,6 +116,7 @@
     }
 
     .textarea-wrapper {
+        position: relative;
         display: flex;
         height: 100%;
         width: 100%;
@@ -127,7 +128,21 @@
             margin-right: $gap-12;
         }
 
-        .textarea {
+        &.disabled {
+            cursor: auto;
+            opacity: 0.6;
+
+            textarea {
+                pointer-events: none;
+                color: $text-disable;
+            }
+
+            .icon {
+                color: $text-disable;
+            }
+        }
+
+        textarea {
             width: 100%;
             min-width: 0;
             flex: 1 1 auto;
@@ -151,11 +166,16 @@
                 outline: none;
                 box-shadow: inset 0 0 0 1px $border-primary-default;
             }
+
+            &:disabled {
+                color: $text-btn-tertiary-disable;
+            }
         }
     }
 
 
     .dropdown-trigger {
+        position: relative;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -178,8 +198,6 @@
                 pointer-events: none;
                 background-color: transparent;
                 color: $text-disable;
-                padding: 0;
-                height: unset;
             }
 
             .icon {
@@ -221,7 +239,7 @@
         position: absolute;
         top: calc(100% + $gap-4);
         left: 0;
-        width: max-content;
+        // width: max-content;
         min-width: 100%;
         background-color: $bg-main-base;
         border-radius: $border-radius;
@@ -253,6 +271,7 @@
             display: flex;
             flex-direction: row;
             align-items: center;
+            justify-content: space-between;
             background-color: $bg-main-base;
             padding: $gap-8 $gap-12;
             cursor: pointer;
@@ -272,7 +291,7 @@
                 color: $text-tertiary;
             }
 
-            &:hover {
+            &.hovered {
                 background-color: $bg-table-base-hover;
 
                 mat-icon {

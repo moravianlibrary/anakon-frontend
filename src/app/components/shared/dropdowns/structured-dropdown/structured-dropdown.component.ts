@@ -2,13 +2,14 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, On
 import { Subscription } from 'rxjs';
 import { DropdownService } from '../../../../services/dropdown.service';
 import { StructuredDropdownGroup, StructuredDropdownItem } from '../../../../models/structured-dropdown-group.model';
+import { TranslateService } from '@ngx-translate/core';
+import { determineFieldType } from '../../../../utils/marc-utils';
 
 @Component({
   selector: 'app-structured-dropdown',
   templateUrl: './structured-dropdown.component.html',
   styleUrl: './structured-dropdown.component.scss'
 })
-
 export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy {
   @Input() id!: string;
   @Input() placeholder: string = '';
@@ -18,13 +19,18 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() title: string = '';
   @Input() code: string = '';
 
-  @Input() groupTitlesClickable: boolean = false;
+  @Input() groupTitlesClickable: 'no' | 'yes' | 'onlyControl' = 'no';
 
   @Input() showIconsLeft: boolean = false;
   @Input() showCodesRight: boolean = false;
 
+  @Input() selectedGroupCode: string = '';
+  @Input() selectedItemCode: string = '';
   @Input() showSelectedItem: boolean = true;
   @Input() displayCode: boolean = false;
+
+  @Input() deletePreviousInputValue: boolean = true;
+  @Input() toggleDropdown: boolean = true;
 
   @Input() btnStyleClasses: string[] = [];
   @Input() listStyleClasses: string[] = [];
@@ -32,6 +38,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
   @Input() showDefaultIcon: boolean = false;
   @Input() showInputIcon: boolean = false;
   @Input() showDeleteIcon: boolean = false;
+  @Input() showRegexIcon: boolean = false;
   @Input() inputIcon: string = '';
 
   @Input() disabled: boolean = false;
@@ -39,6 +46,8 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   @Input() isMarcDropdown: boolean = false;
   @Input() isMarcSubfieldDropdown: boolean = false;
+
+  @Input() useRegex = false;
 
   @Output() selectionChange = new EventEmitter<{
     groupCode: string;
@@ -52,9 +61,14 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   @Output() clearSelection = new EventEmitter<void>();
 
+  @Output() useRegexChange = new EventEmitter<boolean>();
+
   @ViewChild('inputField') inputField!: ElementRef;
   @ViewChildren('groupTitle') groupTitleElements!: QueryList<ElementRef>;
   @ViewChildren('groupItem') groupItemElements!: QueryList<ElementRef>;
+
+  @ViewChild('trigger', { read: ElementRef }) triggerElement!: ElementRef;
+  @ViewChild('menu') menuElement?: ElementRef;
 
   isOpen: boolean = false;
 
@@ -77,10 +91,12 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
   private previousSelectedText: string = '';
   private subscription!: Subscription;
+  private scrollListenerFn: any;
 
   constructor(
     private dropdownService: DropdownService,
-    private elementRef: ElementRef
+    private elementRef: ElementRef,
+    private translate: TranslateService
   ) { }
 
   ngOnInit() {
@@ -91,16 +107,40 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         if (this.isOpen) {
           this.filterItems();
           setTimeout(() => {
+            this.calculateMenuPosition();
             this.inputField?.nativeElement.focus();
           }, 0);
         }
       });
-    this.filteredItems = this.items;
+
+    this.filteredItems = this.items || [];
+    this.rebuildFlatItems();
+
+    this.scrollListenerFn = this.onGlobalScroll.bind(this);
+    window.addEventListener('scroll', this.scrollListenerFn, true);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['resetKey']) {
       this.clearInternalSelection();
+    }
+
+    if (changes['items']) {
+      if (!this.inputText) {
+        this.filteredItems = this.items || [];
+      } else {
+        this.filterItems();
+      }
+      this.rebuildFlatItems();
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+    if (this.scrollListenerFn) {
+      window.removeEventListener('scroll', this.scrollListenerFn, true);
     }
   }
 
@@ -108,12 +148,14 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.flatItems = [];
     this.flatIndexMap = {};
 
-    this.filteredItems.forEach((group, groupIndex) => {
+    (this.filteredItems || []).forEach((group, groupIndex) => {
+      const groupItems = group.groupItems || [];
+
       this.flatIndexMap[groupIndex] = {
         items: []
       };
 
-      if (this.groupTitlesClickable) {
+      if (this.isGroupTitleClickable(group)) {
         this.flatItems.push({
           type: 'groupTitle',
           groupIndex
@@ -121,7 +163,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         this.flatIndexMap[groupIndex].groupTitle = this.flatItems.length - 1;
       }
 
-      group.groupItems.forEach((item, itemIndex) => {
+      groupItems.forEach((item, itemIndex) => {
         this.flatItems.push({
           type: 'item',
           groupIndex,
@@ -134,33 +176,35 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.activeFlatIndex = -1;
   }
 
-  ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
-  }
-
   onToggleDropdown(event: Event) {
     event.stopPropagation();
-    console.log('here');
-
 
     if (this.disabled) {
       return;
     }
+
     if (!this.isOpen) {
 
-      this.previousSelectedText = this.inputText;
-      this.inputText = '';
+      if (this.deletePreviousInputValue) {
+        this.previousSelectedText = this.inputText;
+        this.inputText = '';
+      }
+      else {
+        if (!this.inputText && (this.title || this.code)) {
+          const raw = this.displayCode && this.code ? this.code : this.title;
+          const t = this.translate.instant(raw || '');
+          this.inputText = t && t !== raw ? t : (raw || '');
+        }
+      }
 
-      this.filteredItems = this.items;
+      this.filteredItems = this.items || [];
 
       this.dropdownService.openDropdown(this.id);
-      setTimeout(() => {
-        this.inputField?.nativeElement.focus();
-      }, 0);
+
     } else {
-      this.closeDropdown(true);
+      if (this.toggleDropdown) {
+        this.closeDropdown(true);
+      }
     }
   }
 
@@ -179,9 +223,66 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     this.previousSelectedText = '';
 
-    this.filteredItems = this.items;
+    this.filteredItems = this.items || [];
     this.resetActiveIndexes();
     this.inputField?.nativeElement.blur();
+  }
+
+  calculateMenuPosition() {
+    if (!this.triggerElement || !this.menuElement) return;
+
+    const triggerRect = this.triggerElement.nativeElement.getBoundingClientRect();
+    const menuEl = this.menuElement.nativeElement;
+
+    const viewportHeight = window.innerHeight;
+    const estimatedMenuHeight = 300;
+    const offset = 4;
+
+    menuEl.style.top = 'auto';
+    menuEl.style.bottom = 'auto';
+
+    menuEl.style.left = `${triggerRect.left}px`;
+
+    const spaceBelow = viewportHeight - triggerRect.bottom;
+    const spaceAbove = triggerRect.top;
+
+    if (spaceBelow < estimatedMenuHeight && spaceAbove > spaceBelow) {
+      menuEl.style.bottom = `${viewportHeight - triggerRect.top + offset}px`;
+    } else {
+      menuEl.style.top = `${triggerRect.bottom + offset}px`;
+    }
+  }
+
+  private onGlobalScroll(event: Event) {
+    if (this.isOpen) {
+      if (this.menuElement && this.menuElement.nativeElement.contains(event.target)) {
+        return;
+      }
+      this.closeDropdown(true);
+    }
+  }
+
+  isGroupTitleClickable(group: StructuredDropdownGroup): boolean {
+    if (this.groupTitlesClickable === 'yes') return true;
+    if (this.groupTitlesClickable === 'no') return false;
+    if (this.groupTitlesClickable === 'onlyControl') {
+      return determineFieldType(group.groupCode || '') === 'cf';
+    }
+    return false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event) {
+    if (!this.elementRef.nativeElement.contains(event.target) && this.isOpen) {
+      this.closeDropdown(true);
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    if (this.isOpen) {
+      this.closeDropdown(true);
+    }
   }
 
   private parseMarcInput(raw: string): { code: string; rest: string } {
@@ -208,89 +309,101 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     return { code, rest };
   }
 
+  onToggleUseRegex(): void {
+    this.useRegex = !this.useRegex;
+    this.useRegexChange.emit(this.useRegex);
+  }
+
+  private norm(s: string): string {
+    return (s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  isSelected(group: any, item?: any): boolean {
+    if (!this.showSelectedItem) return false;
+
+    if (!this.selectedGroupCode && !this.selectedItemCode) return false;
+
+    if (item) {
+      const groupMatch = group.groupCode === this.selectedGroupCode;
+      const itemMatch = item.code === this.selectedItemCode;
+      return groupMatch && itemMatch;
+    } else {
+      return group.groupCode === this.selectedGroupCode && !this.selectedItemCode;
+    }
+  }
+
+  getTooltipText(container: HTMLElement, titleText: string | any, codeText: string | any, placeholderText: string): string | null {
+    if (this.isOpen || !container) {
+      return null;
+    }
+
+    let isOverflowing = false;
+
+    const spans = container.querySelectorAll('span');
+    spans.forEach(span => {
+      if (span.scrollWidth > span.clientWidth) {
+        isOverflowing = true;
+      }
+    });
+
+    if (isOverflowing) {
+      if (titleText || codeText) {
+        return [titleText, codeText].filter(Boolean).join(' ');
+      }
+      return placeholderText;
+    }
+
+    return null;
+  }
 
   filterItems() {
     if (!this.inputText) {
-      this.filteredItems = this.items;
+      this.filteredItems = this.items || [];
       this.rebuildFlatItems();
+      setTimeout(() => this.calculateMenuPosition(), 0);
       return;
     }
 
-    const search = this.inputText.toLowerCase();
+    const search = this.norm(this.inputText);
 
-    this.filteredItems = this.items
-      .map((group) => {
+    this.filteredItems = (this.items || [])
+      .map(group => {
         const groupSearchValues: string[] = [];
 
         if (group.groupTitle) {
-          groupSearchValues.push(group.groupTitle.toLowerCase());
+          groupSearchValues.push(this.getSearchableLabel(group.groupTitle, (group as any).translate));
         }
 
         if (this.showCodesRight && group.groupCode) {
-          groupSearchValues.push(group.groupCode.toLowerCase());
+          groupSearchValues.push(this.norm(group.groupCode));
         }
 
-        const matchesGroup = groupSearchValues.some((val) =>
-          val.includes(search)
-        );
+        const matchesGroup = groupSearchValues.some(val => val.includes(search));
+
+        const groupItems = group.groupItems || [];
+        const filteredItems = groupItems.filter(item => {
+          const itemSearchValues: string[] = [];
+
+          if (item.title) {
+            itemSearchValues.push(this.getSearchableLabel(item.title, item.translate));
+          }
+
+          if (this.showCodesRight && item.code) {
+            itemSearchValues.push(this.norm(item.code));
+          }
+
+          return itemSearchValues.some(val => val.includes(search));
+        });
 
         if (matchesGroup) {
-          return {
-            ...group,
-            groupItems: group.groupItems
-          };
-        } else {
-          const filteredItems = group.groupItems.filter((item) => {
-            const itemSearchValues: string[] = [];
+          return { ...group, groupItems };
+        }
 
-            if (item.groupItemTitle) {
-              itemSearchValues.push(item.groupItemTitle.toLowerCase());
-            }
-
-            if (this.showCodesRight && item.groupItemCode) {
-              itemSearchValues.push(item.groupItemCode.toLowerCase());
-            }
-
-            return itemSearchValues.some((val) =>
-              val.includes(search)
-            );
-          });
-
-          if (filteredItems.length > 0) {
-            return {
-              ...group,
-              groupItems: filteredItems
-            };
-          } else {
-            if (this.isMarcDropdown && this.showCodesRight && group.groupCode) {
-              const groupCode = group.groupCode;
-              const searchPrefix = search.slice(0, 3);
-
-              if (searchPrefix === groupCode) {
-                const searchRest = search.slice(3);
-
-                const filteredItems = group.groupItems.filter((item) => {
-                  const itemSearchValues: string[] = [];
-
-                  if (item.groupItemCode) {
-                    itemSearchValues.push(item.groupItemCode.toLowerCase());
-                  }
-
-                  return itemSearchValues.some((val) =>
-                    val.includes(searchRest)
-                  );
-                });
-
-                if (filteredItems.length > 0) {
-                  return {
-                    ...group,
-                    groupItems: filteredItems
-                  };
-                }
-
-              }
-            }
-          }
+        if (filteredItems.length > 0) {
+          return { ...group, groupItems: filteredItems };
         }
 
         return null;
@@ -298,13 +411,14 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       .filter((g) => g !== null) as StructuredDropdownGroup[];
 
     this.rebuildFlatItems();
+
+    setTimeout(() => this.calculateMenuPosition(), 0);
   }
 
   onSelectGroup(group: StructuredDropdownGroup, event: Event) {
     event.stopPropagation();
-    if (!this.groupTitlesClickable) return;
+    if (!this.isGroupTitleClickable(group)) return;
     this.emitSelection(group.groupCode || '', '', group.groupTitle || '', '');
-    this.setSelected(group, undefined);
     this.closeDropdown();
   }
 
@@ -314,40 +428,25 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     event: Event
   ) {
     event.stopPropagation();
-    this.emitSelection(group.groupCode || '', item.groupItemCode || '', group.groupTitle || '', item.groupItemTitle || '');
-    this.setSelected(group, item);
+    this.emitSelection(group.groupCode || '', item.code || '', group.groupTitle || '', item.title || '');
     this.closeDropdown();
   }
 
   private emitSelection(
     groupCode: string,
-    groupItemCode: string,
+    code: string,
     groupTitle: string,
     itemTitle: string) {
 
     this.selectionChange.emit({
       groupCode: groupCode || '',
-      itemCode: groupItemCode || ''
+      itemCode: code || ''
     });
 
     this.selectionChangeTitle.emit({
       groupTitle: groupTitle || '',
       itemTitle: itemTitle || ''
     });
-  }
-
-  private setSelected(group?: StructuredDropdownGroup, item?: StructuredDropdownItem) {
-    const groupTitle = group?.groupTitle || '';
-    const groupCode = group?.groupCode || '';
-    const itemTitle = item?.groupItemTitle || '';
-    const itemCode = item?.groupItemCode || '';
-
-    // Pokud není vybrána žádná hodnota, nezasahuj do inputText
-    if (!group && !item) {
-      this.inputText = '';
-      return;
-    }
-
   }
 
   private selectActiveItem(event: Event) {
@@ -357,7 +456,7 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
     if (flat.type === 'groupTitle') {
       const group = this.filteredItems[flat.groupIndex];
-      if (this.groupTitlesClickable) {
+      if (this.isGroupTitleClickable(group)) {
         this.onSelectGroup(group, event);
       }
     } else if (flat.type === 'item') {
@@ -365,6 +464,19 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       const item = group.groupItems[flat.itemIndex!];
       this.onSelectItem(group, item, event);
     }
+  }
+
+  private getSearchableLabel(raw: string | undefined, translateFlag?: boolean): string {
+    if (!raw) return '';
+
+    if (translateFlag) {
+      const t = this.translate.instant(raw);
+      if (t && t !== raw) {
+        return this.norm(t);
+      }
+    }
+
+    return this.norm(raw);
   }
 
   private resetActiveIndexes() {
@@ -412,12 +524,13 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
 
       let absoluteIndex = 0;
       for (let i = 0; i < flat.groupIndex; i++) {
-        if (this.groupTitlesClickable) {
+        if (this.isGroupTitleClickable(this.filteredItems[i])) {
           absoluteIndex += 1;
         }
         absoluteIndex += this.filteredItems[i].groupItems.length;
       }
-      if (this.groupTitlesClickable) {
+
+      if (this.isGroupTitleClickable(this.filteredItems[flat.groupIndex])) {
         absoluteIndex += 1;
       }
       absoluteIndex += flat.itemIndex ?? 0;
@@ -434,18 +547,6 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
     this.inputText = '';
   }
 
-
-  @HostListener('document:click', ['$event'])
-  onClickOutside(event: Event) {
-    if (
-      !this.elementRef.nativeElement.contains(event.target) &&
-      this.isOpen
-    ) {
-      this.closeDropdown(true);
-    }
-  }
-
-
   @HostListener('document:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
     if (this.isOpen) {
@@ -456,8 +557,12 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
         this.moveUp();
         event.preventDefault();
       } else if (event.key === 'Enter') {
-        if (this.activeFlatIndex === -1 && this.inputText.trim() !== '') {
+        if (this.activeFlatIndex === -1) {
           const custom = this.inputText.trim();
+
+          if (custom === '') {
+            this.closeDropdown();
+          }
 
           if (this.isMarcDropdown) {
             const { code, rest } = this.parseMarcInput(custom);
@@ -475,5 +580,4 @@ export class StructuredDropdownComponent implements OnInit, OnChanges, OnDestroy
       }
     }
   }
-
 }

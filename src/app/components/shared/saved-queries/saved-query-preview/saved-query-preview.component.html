@@ -1,0 +1,240 @@
+<div class="preview-modal" [class.visible]="isVisible">
+    <div class="preview-modal-content">
+        <div class="preview-header">
+            <div class="header-left">
+                <button class="btn-secondary btn-s-icon-only close-btn" (click)="close()">
+                    <mat-icon svgIcon="x"></mat-icon>
+                </button>
+                <h3 class="title m-big medium">{{ template?.label }}</h3>
+            </div>
+            <button class="btn-primary btn-m" (click)="openSearch()">
+                <mat-icon svgIcon="search-normal"></mat-icon>
+                <span>{{ 'common.search' | translate }}</span>
+            </button>
+        </div>
+
+        <div class="preview-body" *ngIf="template">
+
+            <div class="metadata-section">
+                <ng-container *ngIf="isMarc && marcQuery">
+                    <div class="meta-item" *ngIf="marcQuery.library">
+                        <span class="label xs regular">{{ 'marcSearch.library' | translate }}:</span>
+                        <span class="value s-small medium">{{ marcQuery.library | uppercase }}</span>
+                    </div>
+                    <div class="meta-item" *ngIf="marcQuery.bases?.length">
+                        <span class="label xs regular">{{ 'marcSearch.base' | translate }}:</span>
+                        <span class="value s-small medium">{{ marcQuery.bases?.join(', ') | uppercase }}</span>
+                    </div>
+
+                    <div class="meta-item aggs-meta"
+                        *ngIf="marcQuery.aggregation1?.userSelected || marcQuery.aggregation2?.userSelected">
+                        <span class="label xs regular">{{ 'marcSearch.aggs' | translate }}:</span>
+                        <div class="aggs-list">
+                            <span class="value s-small medium" *ngIf="marcQuery.aggregation1?.userSelected">
+                                {{ marcTranslate.getFieldName(marcQuery.aggregation1!.fieldCode + '.' +
+                                marcQuery.aggregation1!.subfieldCode, true) }}
+                            </span>
+                            <span class="value s-small medium" *ngIf="marcQuery.aggregation2?.userSelected">
+                                {{ marcTranslate.getFieldName(marcQuery.aggregation2!.fieldCode + '.' +
+                                marcQuery.aggregation2!.subfieldCode, true) }}
+                            </span>
+                            <span class="value s-small medium" *ngIf="marcQuery.aggregation3?.userSelected">
+                                {{ marcTranslate.getFieldName(marcQuery.aggregation3!.fieldCode + '.' +
+                                marcQuery.aggregation3!.subfieldCode, true) }}
+                            </span>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <ng-container *ngIf="!isMarc && krameriusQuery">
+                    <div class="meta-item" *ngIf="krameriusQuery.libraryCode">
+                        <span class="label xs regular">{{ 'krameriusSearch.library' | translate }}:</span>
+                        <span class="value s-small medium">{{ krameriusQuery.libraryCode }}</span>
+                    </div>
+                    <div class="meta-item" *ngIf="krameriusQuery.rows">
+                        <span class="label xs regular">{{ 'krameriusSearch.aggs_rows_label' | translate }}:</span>
+                        <span class="value s-small medium">{{ krameriusQuery.rows }}</span>
+                    </div>
+                    <div class="meta-item" *ngIf="krameriusQuery.columns">
+                        <span class="label xs regular">{{ 'krameriusSearch.aggs_columns_label' | translate }}:</span>
+                        <span class="value s-small medium">{{ krameriusQuery.columns }}</span>
+                    </div>
+                </ng-container>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="query-tree">
+
+                <ng-container *ngIf="isMarc && marcQuery">
+                    <div class="groups-layout">
+
+                        <div class="group-block quantifier-block" *ngIf="marcQuantifierGroup as qGroup">
+                            <div class="group-content">
+                                <div class="field-block" *ngFor="let field of qGroup.fields">
+
+                                    <div class="rule-grid-marc has-quantifier"
+                                        *ngFor="let rule of field.rules; let i = index"
+                                        [class.is-disabled]="rule.disabled">
+
+                                        <div class="col-quantifier s-small medium">
+                                            <ng-container *ngIf="i === 0 && field.quantifierType">
+                                                <span class="quantifier-badge">
+                                                    {{ 'marcSearch.quantifier.' + field.quantifierType | translate }} {{
+                                                    field.quantifierValue || '' }}
+                                                </span>
+                                            </ng-container>
+                                        </div>
+
+                                        <div class="col-field s-small medium">
+                                            <ng-container *ngIf="i === 0">
+                                                {{ marcTranslate.getFieldName(field.fieldCode + '.',
+                                                marcSearchService.showCodes) }}
+                                            </ng-container>
+                                        </div>
+
+                                        <div class="col-subfield s-small medium">{{ rule.subfieldCode ?
+                                            marcTranslate.getSubfieldName(field.fieldCode + '.' + rule.subfieldCode,
+                                            marcSearchService.showCodes) : '' }}</div>
+
+                                        <div class="col-operator s-small bold"
+                                            [class.not-eq]="rule.comparison === 'not-equals'">{{
+                                            getComparisonSymbol(rule.comparison) }}</div>
+
+
+                                        <div class="value-and-icons">
+
+                                            <div class="col-value s-small regular input-value">
+                                                <div *ngFor="let val of getExpandedValues(rule.input, rule.expanded)">
+                                                    {{ val }}
+                                                </div>
+                                            </div>
+                                            <div class="col-icons" *ngIf="rule.matchCase || rule.regex || rule.expanded"
+                                                || rule.disabled>
+                                                <span class="icon-badge-wrapper" *ngIf="rule.matchCase">
+                                                    <span class="icon-badge">aA</span>
+                                                </span>
+                                                <span class="icon-badge-wrapper" *ngIf="rule.regex">
+                                                    <span class="icon-badge" *ngIf="rule.regex">.*</span>
+                                                </span>
+                                                <span class="icon-badge-wrapper" *ngIf="rule.expanded">
+                                                    <mat-icon class="icon-badge-svg" *ngIf="rule.expanded"
+                                                        svgIcon="expand"></mat-icon>
+                                                </span>
+                                                <span class="icon-badge-wrapper" *ngIf="rule.disabled">
+                                                    <mat-icon class="icon-badge-svg" *ngIf="rule.disabled"
+                                                        svgIcon="eye-slash"></mat-icon>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="group-operator" *ngIf="qGroup.operator">
+                                <span>{{ qGroup.operator }}</span>
+                            </div>
+                        </div>
+
+                        <div class="normal-groups-container" *ngIf="marcNormalGroups.length > 0">
+                            <div class="groups-wrapper">
+                                <div class="group-block" *ngFor="let group of marcNormalGroups">
+                                    <div class="group-content">
+                                        <div class="field-block" *ngFor="let field of group.fields">
+                                            <div class="rule-grid-marc" *ngFor="let rule of field.rules; let i = index"
+                                                [class.is-disabled]="rule.disabled">
+                                                <div class="col-field s-small medium">
+                                                    <ng-container *ngIf="i === 0">
+                                                        {{ marcTranslate.getFieldName(field.fieldCode + '.',
+                                                        marcSearchService.showCodes) }}
+                                                    </ng-container>
+                                                </div>
+                                                <div class="col-subfield s-small medium">{{ rule.subfieldCode ?
+                                                    marcTranslate.getSubfieldName(field.fieldCode + '.' +
+                                                    rule.subfieldCode, marcSearchService.showCodes) : '' }}</div>
+                                                <div class="col-operator s-small bold"
+                                                    [class.not-eq]="rule.comparison === 'not-equals'">{{
+                                                    getComparisonSymbol(rule.comparison) }}</div>
+                                                <div class="value-and-icons">
+                                                    <div class="col-value s-small regular input-value">
+                                                        <div
+                                                            *ngFor="let val of getExpandedValues(rule.input, rule.expanded)">
+                                                            {{ val }}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-icons"
+                                                        *ngIf="rule.matchCase || rule.regex || rule.expanded" ||
+                                                        rule.disabled>
+                                                        <span class="icon-badge-wrapper" *ngIf="rule.matchCase">
+                                                            <span class="icon-badge">aA</span>
+                                                        </span>
+                                                        <span class="icon-badge-wrapper" *ngIf="rule.regex">
+                                                            <span class="icon-badge">.*</span>
+                                                        </span>
+                                                        <span class="icon-badge-wrapper" *ngIf="rule.expanded">
+                                                            <mat-icon class="icon-badge-svg"
+                                                                svgIcon="expand"></mat-icon>
+                                                        </span>
+                                                        <span class="icon-badge-wrapper" *ngIf="rule.disabled">
+                                                            <mat-icon class="icon-badge-svg"
+                                                                svgIcon="eye-slash"></mat-icon>
+                                                        </span>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="group-operator" *ngIf="group.operator">
+                                        <span>{{ group.operator }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="main-operator" *ngIf="marcQuery.operator && marcNormalGroups.length > 1">
+                                <span>{{ marcQuery.operator }}</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </ng-container>
+
+                <ng-container *ngIf="!isMarc && krameriusQuery">
+                    <div class="groups-wrapper">
+                        <div class="group-block" *ngFor="let group of krameriusQuery.groups">
+                            <div class="group-content">
+                                <div class="rule-grid-kramerius" *ngFor="let rule of group.rules"
+                                    [class.is-disabled]="rule.disabled">
+                                    <div class="col-field s-small medium">{{ rule.key }}</div>
+                                    <div class="col-operator s-small bold"
+                                        [class.not-eq]="rule.comparison === 'not-equals'">{{
+                                        getComparisonSymbol(rule.comparison) }}</div>
+
+                                    <div class="value-and-icons">
+                                        <div class="col-value s-small regular input-value">{{
+                                            formatKrameriusValue(rule.value) }}</div>
+
+                                        <div class="col-icons" *ngIf="rule.regex || rule.disabled">
+                                            <span class="icon-badge-wrapper" *ngIf="rule.regex">
+                                                <span class="icon-badge">.*</span>
+                                            </span>
+                                            <span class="icon-badge-wrapper" *ngIf="rule.disabled">
+                                                <mat-icon class="icon-badge-svg" svgIcon="eye-slash"></mat-icon>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="group-operator" *ngIf="group.operator">
+                                <span>{{ group.operator }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="main-operator" *ngIf="krameriusQuery.operator && krameriusQuery.groups.length > 1">
+                        <span>{{ krameriusQuery.operator }}</span>
+                    </div>
+                </ng-container>
+
+            </div>
+        </div>
+    </div>
+</div>

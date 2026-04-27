@@ -35,25 +35,48 @@ export class MARCResultField {
     private static parseSubfields(subfieldJson: any): MARCResultSubfield[] {
         const subfields: MARCResultSubfield[] = [];
 
-        const preferred: Record<string, string> = {};
+        const preferred: Record<string, string | string[]> = {};
+
         for (const [code, value] of Object.entries(subfieldJson)) {
             if (code.startsWith('ind')) continue;
 
             const isFull = code.endsWith('_full');
-            const baseCode = (isFull ? code.slice(0, -5) : code)
-                .toLowerCase();
-            const stringValue = String(value ?? '');
+            const baseCode = (isFull ? code.slice(0, -5) : code).toLowerCase();
+
+            const finalValue = Array.isArray(value) ? value : String(value ?? '');
 
             if (preferred[baseCode] === undefined || isFull) {
-                preferred[baseCode] = stringValue;
+                preferred[baseCode] = finalValue;
             }
         }
-
         for (const [code, value] of Object.entries(preferred)) {
             subfields.push({ code, value });
         }
 
-        return subfields.sort((a, b) => a.code.localeCompare(b.code));
+        return subfields.sort((a, b) => {
+            const aCode = a.code;
+            const bCode = b.code;
+
+            const aIsLetter = /^[a-zA-Z]+$/.test(aCode);
+            const bIsLetter = /^[a-zA-Z]+$/.test(bCode);
+            const aIsDigit = /^\d+$/.test(aCode);
+            const bIsDigit = /^\d+$/.test(bCode);
+
+            if (aIsLetter && bIsLetter) {
+                return aCode.localeCompare(bCode);
+            }
+
+            if (aIsLetter && !bIsLetter) return -1;
+            if (!aIsLetter && bIsLetter) return 1;
+
+            if (aIsDigit && bIsDigit) {
+                const aNum = parseInt(aCode, 10);
+                const bNum = parseInt(bCode, 10);
+                return bNum - aNum; // větší číslo dřív
+            }
+
+            return aCode.localeCompare(bCode);
+        });
     }
 
     static fromJsonArray(json: any): MARCResultField[] {
@@ -88,7 +111,7 @@ export class MARCResultField {
 
 export class MARCResultSubfield {
     code: string;
-    value: string;
+    value: string | string[];
 }
 
 export class MarcResult {

@@ -1,14 +1,15 @@
-import { Component } from '@angular/core';
+import { AfterViewChecked, Component } from '@angular/core';
 import { map } from 'rxjs';
 import { DtdService, DtdDefinition } from '../../../services/dtd.service';
 import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dtd-template-list',
   templateUrl: './dtd-template-list.component.html',
   styleUrl: './dtd-template-list.component.scss'
 })
-export class DtdTemplateListComponent {
+export class DtdTemplateListComponent implements AfterViewChecked {
   searchInput = '';
 
   definitions$ = this.dtd.getDefinitions().pipe(
@@ -17,8 +18,20 @@ export class DtdTemplateListComponent {
     ))
   );
 
-  constructor(private dtd: DtdService, private router: Router,) { }
+  constructor(
+    private dtd: DtdService,
+    private router: Router,
+    private translate: TranslateService
+  ) { }
 
+  ngAfterViewChecked() {
+    const tbody = document.querySelector('.table-body') as HTMLElement;
+    const table = document.querySelector('.table') as HTMLElement;
+    if (!tbody || !table) return;
+
+    const sbw = tbody.offsetWidth - tbody.clientWidth;
+    table.style.setProperty('--sbw', `${sbw || 0}px`);
+  }
 
   onBackToTable(): void {
     this.router.navigate(['/dtd/list']);
@@ -36,6 +49,10 @@ export class DtdTemplateListComponent {
 
   paramsList(d: DtdDefinition): string {
     const names = (d.inputs ?? []).map(i => i.name).filter(Boolean);
-    return names.length ? names.join(', ') : 'bez parametrů';
+    if (names.length) {
+      return names.join(', ');
+    }
+    return this.translate.instant('dtdTemplateList.params.none');
   }
+
 }

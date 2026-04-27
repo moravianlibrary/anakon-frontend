@@ -1,35 +1,36 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
-import { KrameriusLibrary } from '../../../models/kramerius-library.model';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import { KrameriusSearchService } from '../../../services/kramerius-search.service';
 import { DropdownService } from '../../../services/dropdown.service';
+import { TranslateService } from '@ngx-translate/core';
+import { KrameriusTranslateService } from '../../../services/kramerius-translate.service';
+import { downloadCsv } from '../../../utils/csv-utils';
 
 @Component({
   selector: 'app-kramerius-aggs-double',
   templateUrl: './kramerius-aggs-double.component.html',
   styleUrl: './kramerius-aggs-double.component.scss'
 })
-export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
+export class KrameriusAggsDoubleComponent implements AfterViewInit {
 
   tableScrolled = false;
   @ViewChild('sc', { static: false })
   private sc!: ElementRef<HTMLDivElement>;
 
-  sortColumn: string = '';
+  sortColumn: string | null = null;
   sortDirection: 'asc' | 'desc' = 'desc';
   sortColumnKey: string = '';
 
   hiddenColumns: string[] = [];
   hideZeroColumns: boolean = false;
   readonly TOTAL_KEY = '__TOTAL__';
-  readonly TOTAL_LABEL = 'Celkem';
 
   constructor(
     public krameriusService: KrameriusSearchService,
-    public dropdownService: DropdownService) { }
+    public dropdownService: DropdownService,
+    public translate: TranslateService,
+    public krTranslate: KrameriusTranslateService
+  ) { }
 
-  ngOnInit(): void {
-
-  }
 
   ngAfterViewInit(): void {
     this.sc.nativeElement.addEventListener('scroll', () => {
@@ -38,29 +39,18 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
   }
 
   labelFor(v: string): string {
-    return v === this.TOTAL_KEY ? this.TOTAL_LABEL : v;
+    if (v === this.TOTAL_KEY) {
+      return this.translate.instant('krameriusAggs.total_label');
+    }
+    return v;
   }
+
 
   onBackToSearch() {
     this.krameriusService.setVisibleView('search');
     this.krameriusService.query = this.krameriusService.searchedQuery;
+    this.krameriusService.resetResults();
   }
-
-  onChangeColumns(filterName: string): void {
-    if (filterName === this.krameriusService.colsFacetName) {
-      filterName = '';
-    }
-    this.krameriusService.changeColumns(filterName);
-  }
-
-  onRemoveColumn(column: string): void {
-    const index = this.krameriusService.colsFacetValues.indexOf(column);
-
-    if (index > -1) {
-      this.krameriusService.colsFacetValues.splice(index, 1);
-    }
-  }
-
 
   openRecordsDouble(colKey: string, rowKey: string): void {
     const totalKey = '__TOTAL__';
@@ -87,43 +77,7 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
 
     this.krameriusService.page = 1;
     this.krameriusService.setVisibleView('records');
-    this.krameriusService.startSearchTableRecords();
-  }
-
-
-
-
-  onChangeRows(filterName: string): void {
-    if (filterName === this.krameriusService.rowsFacetName) {
-      filterName = '';
-    }
-    this.krameriusService.changeRows(filterName);
-  }
-
-  onToggleZeroColumns(): void {
-    this.hideZeroColumns = !this.hideZeroColumns;
-    if (!this.hideZeroColumns) {
-      this.hiddenColumns = [];
-    }
-
-    else {
-      const columnsToHide: string[] = [];
-
-      this.krameriusService.colsFacetValues.forEach((column) => {
-        const isAllZero = this.krameriusService.selectedLibrariesData.every(
-          (library) => (library.aggregations?.[this.krameriusService.colsFacetName]?.[column] || 0) === 0
-        );
-        if (isAllZero) {
-          columnsToHide.push(column);
-        }
-      });
-
-      this.hiddenColumns = columnsToHide;
-    }
-  }
-
-  isColumnHidden(column: string): boolean {
-    return this.hiddenColumns.includes(column);
+    this.krameriusService.startSearchTableRecords();;
   }
 
   sort(col: string) {
@@ -153,45 +107,27 @@ export class KrameriusAggsDoubleComponent implements OnInit, AfterViewInit {
     this.tableScrolled = el.scrollLeft > 0;
   }
 
-  private csvCell(v: unknown): string {
-    const s = String(v ?? '');
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-
   onDownloadTableAsCSV(): void {
     const colsAll = this.krameriusService.colsFacetValues ?? [];
-    const visibleCols = colsAll.filter(c => !this.isColumnHidden(c));
     const rows = this.krameriusService.rowsFacetValues ?? [];
     const data = this.krameriusService.doubleAggsData ?? {};
 
-    const lines: string[] = [];
+    const lines: any[][] = [];
 
-    const headerFirst = this.krameriusService.rowsFacetName || '';
-    lines.push([headerFirst, ...visibleCols].map(v => this.csvCell(v)).join(','));
+    const headerFirst = this.translate.instant('krameriusAggs.csv_header_value');
+    lines.push([headerFirst, ...colsAll]);
 
     for (const r of rows) {
-      const vals = visibleCols.map(c => Number(data?.[r]?.[c] ?? 0));
-      lines.push([r, ...vals].map(v => this.csvCell(v)).join(','));
+      const vals = colsAll.map(c => Number(data?.[r]?.[c] ?? 0));
+      lines.push([r, ...vals]);
     }
 
-    const ts = new Date().toISOString().replace(/[:.]/g, '-');
     const libCode =
       this.krameriusService.doubleAggsLibrary?.code ||
-      this.krameriusService.query?.libraryCode ||
-      'library';
-    const filename = `kramerius_double-aggs_${libCode}_${ts}.csv`;
+      '';
+    const filename = `Kramerius-${libCode}-table.csv`;
 
-    const csv = '\uFEFF' + lines.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.setAttribute('download', filename);
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadCsv(filename, lines, { bom: true });
   }
-
 
 }

@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, Input, OnDestroy, ViewContainerRef } from '@angular/core';
+import { Directive, ElementRef, HostListener, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewContainerRef } from '@angular/core';
 import { Overlay, OverlayRef, OverlayPositionBuilder, ConnectedPosition } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { SmartTooltipPanelComponent } from './smart-tooltip-panel/smart-tooltip-panel.component';
@@ -6,12 +6,15 @@ import { SmartTooltipPanelComponent } from './smart-tooltip-panel/smart-tooltip-
 @Directive({
   selector: '[appSmartTooltip]'
 })
-export class SmartTooltipDirective implements OnDestroy {
+export class SmartTooltipDirective implements OnInit, OnChanges, OnDestroy {
   private overlayRef?: OverlayRef;
 
   @Input('appSmartTooltip') text: string | null = null;
 
   @Input() smartTooltipWrap: 'auto' | 'hard' | 'soft' | 'nowrap' = 'auto';
+
+  @Input() smartTooltipMinWidth: number | null = null;
+
 
   constructor(
     private overlay: Overlay,
@@ -19,6 +22,22 @@ export class SmartTooltipDirective implements OnDestroy {
     private host: ElementRef<HTMLElement>,
     private positionBuilder: OverlayPositionBuilder
   ) { }
+
+  ngOnInit(): void {
+
+    setTimeout(() => {
+      if (this.host.nativeElement.matches(':hover')) {
+        this.show();
+      }
+    }, 100);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['text'] && this.overlayRef) {
+      this.hide();
+      this.show();
+    }
+  }
 
   @HostListener('mouseenter')
   show(): void {
@@ -29,8 +48,8 @@ export class SmartTooltipDirective implements OnDestroy {
 
     const hostRect = el.getBoundingClientRect();
     const positions: ConnectedPosition[] = [
-      { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 12 },
-      { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -12 },
+      { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 4 },
+      { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -4 },
     ];
 
     const positionStrategy = this.positionBuilder
@@ -50,7 +69,8 @@ export class SmartTooltipDirective implements OnDestroy {
       scrollStrategy: this.overlay.scrollStrategies.reposition(),
       hasBackdrop: false,
       panelClass: ['smart-tooltip-panel', wrapClass],
-      width: hostRect.width + 24
+      width: hostRect.width + 24,
+      minWidth: this.smartTooltipMinWidth ?? undefined
     });
 
     const portal = new ComponentPortal(SmartTooltipPanelComponent, this.vcr);

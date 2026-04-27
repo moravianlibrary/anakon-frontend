@@ -1,115 +1,310 @@
 <div class="container">
-    <div class="content-wrapper">
-        <div class="row">
-            <div class="left">
-                <button class="btn-secondary btn-m-icon-only" (click)="onBackToTable()">
-                    <mat-icon svgIcon="arrow-left"></mat-icon>
-                    <span>Zpět na seznam</span>
+
+    <div *ngIf="showDeleteDtdDialog" class="dialog-background" (click)="closeAnyDialog()">
+        <div class="dialog" (click)="$event.stopPropagation()">
+            <div class="dialog-header">
+                <div class="dialog-title">
+                    <div class="title m-small medium">
+                        {{ 'dtdList.deleteDialog.title' | translate }}
+                    </div>
+                </div>
+                <mat-icon (click)="closeAnyDialog()" class="close" svgIcon="x"></mat-icon>
+            </div>
+
+            <div class="dialog-content">
+                <div class="dialog-group">
+                    <div class="value m-small regular extra-padding">
+                        <span>
+                            {{ 'dtdList.deleteDialog.text_prefix' | translate }}
+                            <span class="medium">{{ selectedDtd?.type }}</span>?
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dialog-btns">
+                <button class="btn-secondary btn-m" (click)="closeAnyDialog()">
+                    <span>{{ 'dtdList.buttons.close' | translate }}</span>
+                </button>
+
+                <button class="btn-accent btn-m" (click)="confirmDelete()" [disabled]="deleting">
+                    <span *ngIf="!deleting">
+                        {{ 'dtdList.deleteDialog.confirm' | translate }}
+                    </span>
+                    <span *ngIf="deleting">
+                        {{ 'dtdList.deleteDialog.confirm_in_progress' | translate }}
+                    </span>
                 </button>
             </div>
         </div>
+    </div>
 
+    <div class="content-wrapper">
+
+        <!-- horní lišta -->
         <section class="template-container">
             <div class="template">
 
-                <!-- HLAVIČKA -->
                 <div class="header">
-                    <h2 class="l regular">{{ dtd?.type }}</h2>
+                    <div class="row">
+                        <div class="left">
+                            <button class="btn-secondary btn-s-icon-only" (click)="onBack()">
+                                <mat-icon svgIcon="arrow-left"></mat-icon>
+
+                            </button>
+
+                            <div class="title-wrapper">
+                                <h2 class="xl regular title">
+                                    <span [class.medium]="currentTab === INFO_TAB" class="text-light">
+                                        {{ dtd?.type}}
+                                    </span>
+                                </h2>
+
+                                <span *ngIf="currentTab !== INFO_TAB" class=" xl file-name regular">
+                                    {{"/" }}
+                                </span>
+
+                                <span *ngIf="currentTab !== INFO_TAB" class=" xl file-name medium">
+                                    {{ headerOutputLabel }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="center">
+                            <span class="type s-small regular tag" [class.tag-grey]="dtd?.status === 'CREATED'"
+                                [class.tag-blue]="dtd?.status === 'RUNNING'"
+                                [class.tag-green]="dtd?.status === 'COMPLETED'"
+                                [class.tag-yellow]="dtd?.status === 'CANCELED'"
+                                [class.tag-red]="dtd?.status === 'FAILED'">
+                                {{ dtd?.status }}
+                            </span>
+                        </div>
+
+                        <div class="tools">
+                            <div class="actions">
+                                <div class="search" *ngIf="resultKind === 'csv'"
+                                    [ngClass]="{ 'focus': searchHasFocus }">
+                                    <label class="label" for="csv-table-search">
+                                        <mat-icon class="icon" svgIcon="search-normal-1"></mat-icon>
+                                    </label>
+
+                                    <input class="s-small regular" id="csv-table-search" type="text" autocomplete="off"
+                                        (input)="onSearchInputChange()" [(ngModel)]="searchInputTerm"
+                                        (focus)="searchHasFocus = true" (blur)="searchHasFocus = false"
+                                        [placeholder]="'dtdDetail.search.placeholder' | translate">
+
+                                </div>
+
+                                <button *ngIf="currentTab === INFO_TAB" class="btn-secondary btn-s warn" type="button"
+                                    (click)="openDeleteDialog($event)">
+                                    <span>{{ 'dtdDetail.buttons.delete' | translate }}</span>
+                                    <mat-icon svgIcon="trash"></mat-icon>
+                                </button>
+
+                                <button *ngIf="currentTab !== INFO_TAB && currentTab !== LOG_FILE && selected as sel"
+                                    class="btn-secondary btn-s" type="button" (click)="downloadCurrent()"
+                                    [disabled]="!sel.exists">
+                                    <span>{{ 'dtdDetail.buttons.download' | translate }}</span>
+                                    <mat-icon svgIcon="download"></mat-icon>
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- TĚLO -->
                 <div class="content">
 
-                    <!-- Parametry (label → hodnota) -->
-                    <div class="group">
-                        <div class="label s-small medium">Zadané parametry</div>
-                        <div class="list">
-                            <div class="list-item" *ngFor="let p of inputPairs">
-                                <div class="list-label s-small medium">{{ p.label }}</div>
-                                <div class="value s-big regular">{{ p.value }}</div>
+                    <!-- INFO ZÁLOŽKA -->
+                    <ng-container *ngIf="currentTab === INFO_TAB; else outputView">
+
+                        <!-- Časy -->
+                        <div class="two-cols">
+                            <div class="group group-border">
+                                <span class="label xs medium">
+                                    <mat-icon class="icon" svgIcon="clock-1"></mat-icon>
+                                    {{ 'dtdDetail.info.created' | translate }}
+                                </span>
+                                <div class="value s-big regular">
+                                    <span class="date">{{ dtd?.created | date:'d.M.yyyy' }}</span>
+                                    <span class="text-light">{{ dtd?.created | date:'H:mm:ss' }}</span>
+                                </div>
                             </div>
-                            <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
-                        </div>
-                    </div>
 
-                    <div class="group">
-                        <div class="label s-small medium">Stav</div>
-                        <div class="value s-big regular">
-                            <div class="type s-small medium">{{ dtd?.status }}</div>
+                            <div class="group group-border">
+                                <span class="label xs medium">
+                                    <mat-icon class="icon" svgIcon="play"></mat-icon>
 
-                        </div>
-                    </div>
-
-                    <!-- Časy -->
-                    <div class="two-cols">
-                        <div class="group">
-                            <span class="label s-small medium">Spuštěno</span>
-                            <div class="value s-big regular">
-                                <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
-                                <span class="text-light">{{ dtd?.started | date:'H:mm:ss' }}</span>
+                                    {{ 'dtdDetail.info.started' | translate }}
+                                </span>
+                                <div class="value s-big regular">
+                                    <span class="date">{{ dtd?.started | date:'d.M.yyyy' }}</span>
+                                    <span class="text-light">{{ dtd?.started | date:'H:mm:ss' }}</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="group">
-                            <span class="label s-small medium">Dokončeno</span>
-                            <div class="value s-big regular">
-                                <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
-                                <span class="text-light">{{ dtd?.finished | date:'H:mm:ss' }}</span>
-                            </div>
-                        </div>
-                    </div>
+                            <div class="group group-border">
+                                <span class="label xs medium">
+                                    <mat-icon class="icon" svgIcon="flag"></mat-icon>
 
-                    <!-- Log -->
-                    <ng-container *ngIf="hasLogButton">
-                        <div class="group">
-                            <div class="label s-small medium">Log</div>
-                            <div class="actions">
-                                <button class="btn-primary btn-s" type="button" (click)="openLog()"
-                                    [disabled]="!logExists">
-                                    <span>Zobrazit</span>
-                                    <mat-icon svgIcon="eye"></mat-icon>
-                                </button>
+                                    {{ 'dtdDetail.info.finished' | translate }}
+                                </span>
+                                <div class="value s-big regular">
+                                    <span class="date">{{ dtd?.finished | date:'d.M.yyyy' }}</span>
+                                    <span class="text-light">{{ dtd?.finished | date:'H:mm:ss' }}</span>
+                                </div>
                             </div>
                         </div>
-                    </ng-container>
 
-                    <!-- Outputs -->
-                    <div class="group" *ngIf="def">
-                        <div class="label s-small medium">Výstupy</div>
+                        <!-- Seznam výstupů (přes tlačítka se přepne na záložku výstupu) -->
+                        <div class="group" *ngIf="def">
+                            <div class="label l main-label medium">
+                                {{ 'dtdDetail.info.outputs' | translate }}
+                            </div>
 
-                        <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
-                            <div class="output-row" *ngFor="let o of outputs">
-                                <div class="meta">
-                                    <div class="type s-small medium">
-                                        {{ getFriendlyType(o.mime || o.file) }}
+                            <div class="outputs-list" *ngIf="outputs && outputs.length; else noDefinedOutputs">
+                                <div class="output-row" *ngFor="let o of outputs"
+                                    [ngClass]="{ 'is-log': o.kind === 'log' }">
+                                    <div class="meta" (click)="selectTab(o.file)">
+
+                                        <div class="meta-title">
+                                            <mat-icon class="icon" [svgIcon]="iconForOutput(o)"></mat-icon>
+
+                                            <div class="file-name s-small medium" *ngIf="o.kind !== 'log'">
+                                                {{ o.file }}
+                                            </div>
+                                            <div class="file-name s-small medium" *ngIf="o.kind === 'log'">
+                                                {{ "Log" }}
+                                            </div>
+                                        </div>
+
+
+                                        <div class="type s-small regular tag tag-blue">
+                                            {{ getFriendlyType(o.kind === 'log' ? LOG_FILE : (o.mime || o.file)) }}
+                                        </div>
+
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="actions">
-                                    <button class="btn-secondary btn-s" type="button" (click)="downloadOutput(o)"
-                                        [disabled]="!o.exists">
-                                        <span>Stáhnout</span>
-                                        <mat-icon svgIcon="download"></mat-icon>
-                                    </button>
-
-                                    <button class="btn-primary btn-s" type="button" (click)="openOutput(o)"
-                                        [disabled]="!o.exists">
-                                        <span>Zobrazit</span>
-                                        <mat-icon svgIcon="eye"></mat-icon>
-                                    </button>
+                            <ng-template #noDefinedOutputs>
+                                <div class="s-big regular empty">
+                                    {{ 'dtdDetail.info.no_outputs' | translate }}
                                 </div>
+                            </ng-template>
+                        </div>
+
+                        <!-- Parametry -->
+                        <div class="group">
+                            <div class="label l medium main-label">
+                                {{ 'dtdDetail.info.params' | translate }}
+                            </div>
+                            <div class="list">
+                                <div class="list-item" *ngFor="let p of inputPairs">
+                                    <div class="list-label xs regular">{{ p.label }}</div>
+                                    <div class="value s-big regular">{{ p.value }}</div>
+                                </div>
+                                <div class="empty s-big regular" *ngIf="inputPairs.length === 0">—</div>
                             </div>
                         </div>
 
-                        <ng-template #noDefinedOutputs>
-                            <div class="s-big regular empty">— Žádné výstupy nejsou definovány —</div>
-                        </ng-template>
-                    </div>
+                    </ng-container>
+
+                    <ng-template #outputView>
+                        <app-loader *ngIf="loading" class="loader"></app-loader>
+
+                        <div class="output-content" *ngIf="!loading">
+                            <div class="note s-small regular" *ngIf="outputs?.length && !selected">
+                                {{ 'dtdDetail.note.no_output_available' | translate }}
+                            </div>
+
+                            <!-- JSON -->
+                            <div class="json" *ngIf="resultKind === 'json'" [innerHTML]="jsonHtml"></div>
+
+                            <!-- CSV tabulka -->
+                            <div *ngIf="resultKind === 'csv'" class="table-wrapper">
+
+                                <div class="csv-header" #csvHeader>
+                                    <table class="results-table" #csvHeaderTable *ngIf="csvRows.length > 0">
+                                        <colgroup>
+                                            <col *ngFor="let w of csvColWidths" [style.width.px]="w" />
+                                        </colgroup>
+
+                                        <thead class="main-head">
+                                            <tr>
+                                                <th *ngFor="let h of csvRows[0]; let i = index" [class.first]="i === 0"
+                                                    [class.last]="i === (csvRows[0].length - 1)">
+                                                    <div class="main-header">
+                                                        <span class="header-text s-small medium" #hdrEl
+                                                            [appSmartTooltip]="checkTextOverflow(hdrEl) ? h : null"
+                                                            smartTooltipWrap="hard">
+                                                            {{ h }}
+                                                        </span>
+                                                    </div>
+                                                </th>
+                                                <th class="scrollbar-spacer"></th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+
+                                <cdk-virtual-scroll-viewport #csvScroller *ngIf="csvFilteredRows.length !== 0"
+                                    [itemSize]="40" class="scroll-container"
+                                    (scroll)="onCsvScroll(csvScroller, csvHeader)">
+
+                                    <table class="results-table" #csvBodyTable>
+                                        <colgroup>
+                                            <col *ngFor="let w of csvColWidths" [style.width.px]="w" />
+                                        </colgroup>
+
+                                        <tbody>
+                                            <tr class="table-row"
+                                                *cdkVirtualFor="let r of csvFilteredRows; let i = index"
+                                                [class.active]="i === csvDetailRowIndex"
+                                                (click)="openCsvRowDetail(r, i)">
+                                                <td *ngFor="let c of r">
+                                                    <ng-container *ngIf="extractLinks(c).length > 0; else plainCell">
+                                                        <span class="link-cell">
+                                                            <a *ngFor="let link of extractLinks(c); let idx = index"
+                                                                class="link s-small regular" [href]="sanitizeUrl(link)"
+                                                                target="_blank" rel="noopener noreferrer"
+                                                                [appSmartTooltip]="link" [smartTooltipWrap]="'hard'"
+                                                                [smartTooltipMinWidth]="300">
+                                                                {{ '[' + (idx + 1) + ']' }}
+                                                            </a>
+                                                        </span>
+                                                    </ng-container>
+
+                                                    <ng-template #plainCell>
+                                                        <span class="s-small regular cell" #textElement1
+                                                            [innerHTML]="(c || '') | highlight:searchInputTerm"
+                                                            [appSmartTooltip]="checkTextOverflow(textElement1) ? c : null"
+                                                            smartTooltipWrap="hard">
+                                                        </span>
+                                                    </ng-template>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </cdk-virtual-scroll-viewport>
+
+
+                            </div>
+
+                            <pre *ngIf="resultKind === 'text'" class="plain s-small regular">{{ textContent }}</pre>
+
+                            <div *ngIf="resultKind === 'unsupported'" class="note s-small regular">
+                                {{ 'dtdDetail.unsupported.text' | translate }}
+                            </div>
+                        </div>
+                    </ng-template>
 
                 </div>
-
 
             </div>
         </section>
     </div>
+    <app-csv-row-detail [isVisible]="csvDetailOpen" [headers]="csvRows[0] || []" [row]="csvDetailRow"
+        (closed)="closeCsvRowDetail()">
+    </app-csv-row-detail>
 </div>
